@@ -168,12 +168,7 @@ function Workspace({ project }) {
     if (Array.isArray(response.message) && response.message.length === 1) resumeWorkOrder(response.message[0], plan.name);
     else resumeOrders(plan.name);
   });
-  const transfer = (wo) => run(async () => {
-    const res = await get("method/erpnext_ui.api.get_project_material_transfer", { work_order: wo.name });
-    if (res.message.existing_name) { openDoc("Stock Entry", res.message.existing_name); return; }
-    const saved = await saveDocument({ doctype: "Stock Entry", doc: res.message });
-    openDoc("Stock Entry", saved.data.name);
-  });
+  const transfer = (wo) => setOrder({ ...wo, openTransfer: true });
   return <DashboardShell>
     {error && <div role="alert" className="border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</div>}
     {!data && !error && <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><Spinner />{t("common.loading")}</div>}
@@ -237,7 +232,7 @@ function Workspace({ project }) {
           onClick={() => step === "setup" || (step === "plans" && needsBomPlanning && !preview) ? previewPlan() : step === "plans" && preview ? savePlan() : selectStep(STEP_KEYS[stepIndex + 1])}>{t(step === "plans" && preview ? "manufacturing.savePlan" : "common.next")}<ArrowRight className="rtl:rotate-180" /></Button>
       </div>}
     </div>}
-    {order && <WorkOrderPreviewModal show doc={order} onClose={() => setOrder(null)} onSuccess={() => { setOrder(null); run(load); }} />}
+    {order && <WorkOrderPreviewModal show doc={order} startInTransfer={!!order.openTransfer} onClose={() => { setOrder(null); run(load); }} onSuccess={() => run(load)} />}
     {job && <JobCardPreviewModal show doc={job} onClose={() => setJob(null)} onSuccess={() => { setJob(null); run(load); }} />}
   </DashboardShell>;
 }
