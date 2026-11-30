@@ -4370,6 +4370,13 @@ def get_project_material_transfer_shortages(work_order, qty=None):
     return transfer_shortages(work_order, qty)
 
 
+@frappe.whitelist(allow_guest=False)
+def get_project_transfer_tracking_options(work_order, item_code, source_warehouse):
+    from erpnext_ui.manufacturing import transfer_tracking_options
+
+    return transfer_tracking_options(work_order, item_code, source_warehouse)
+
+
 @frappe.whitelist(allow_guest=False, methods=["POST"])
 def start_project_production_job(args):
     """Require Job Card write and enforce operation approvals before starting."""

@@ -304,6 +304,25 @@ def transfer_shortages(work_order, qty=None):
 	return {"shortages": shortages, "materials": materials, "existing_draft": existing_draft}
 
 
+def transfer_tracking_options(work_order, item_code, source_warehouse):
+	"""Return selectable tracking numbers for a work order's source material."""
+	from erpnext.stock.doctype.batch.batch import get_batch_qty
+
+	order = readable("Work Order", work_order)
+	readable("Warehouse", source_warehouse)
+	item = readable("Item", item_code)
+	if not any(row.get("item_code") == item_code and (row.get("source_warehouse") or order.get("source_warehouse")) == source_warehouse for row in order.get("required_items") or []):
+		frappe.throw("Item and warehouse must belong to the work order.")
+	batches = []
+	serials = []
+	if item.get("has_batch_no"):
+		frappe.has_permission("Batch", "read", throw=True)
+		batches = [{"name": row.get("batch_no"), "qty": row.get("qty")} for row in get_batch_qty(item_code=item_code, warehouse=source_warehouse) or [] if row.get("batch_no") and flt(row.get("qty")) > 0]
+	if item.get("has_serial_no"):
+		serials = frappe.get_list("Serial No", filters={"item_code": item_code, "warehouse": source_warehouse}, fields=["name", "batch_no"], limit_page_length=0, order_by="name asc")
+	return {"batches": batches, "serials": serials}
+
+
 def start_job(args):
 	"""Start a job after its required material transfer has been reviewed."""
 	from erpnext.manufacturing.doctype.job_card.job_card import make_time_log

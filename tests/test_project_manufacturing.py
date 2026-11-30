@@ -217,6 +217,19 @@ class ManufacturingTests(unittest.TestCase):
 		manufacturing.prepare_transfer("WO1", "2.5")
 		mapper.make_stock_entry.assert_called_once_with("WO1", "Material Transfer for Manufacture", qty=2.5)
 
+	def test_tracking_options_are_scoped_to_work_order_material_and_warehouse(self):
+		batch_module = types.ModuleType("erpnext.stock.doctype.batch.batch")
+		batch_module.get_batch_qty = Mock(return_value=[Doc(batch_no="B1", qty=4), Doc(batch_no="B2", qty=0)])
+		order = Doc(required_items=[Doc(item_code="RAW", source_warehouse="WH")])
+		item = Doc(has_batch_no=1, has_serial_no=1)
+		with patch.dict(sys.modules, {batch_module.__name__: batch_module}), patch.object(manufacturing, "readable", side_effect=lambda dt, name: {"Work Order": order, "Warehouse": Doc(), "Item": item}[dt]):
+			frappe.get_list.return_value = [Doc(name="S1", batch_no="B1")]
+			result = manufacturing.transfer_tracking_options("WO1", "RAW", "WH")
+			self.assertEqual(result["batches"], [{"name": "B1", "qty": 4}])
+			self.assertEqual(result["serials"][0].name, "S1")
+			with self.assertRaisesRegex(ValueError, "belong"):
+				manufacturing.transfer_tracking_options("WO1", "RAW", "OTHER")
+
 	def test_transfer_shortages_combine_rows_for_same_item_and_warehouse(self):
 		stock_utils = types.ModuleType("erpnext.stock.utils")
 		stock_utils.get_stock_balance = Mock(return_value=3)
