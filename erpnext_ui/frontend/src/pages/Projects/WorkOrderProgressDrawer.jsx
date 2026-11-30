@@ -2,8 +2,9 @@ import { useTranslation } from "react-i18next";
 import RightDrawer from "../../components/RightDrawer";
 import { StatusBadge } from "../../components/List/StatusBadge";
 import { statusTone } from "../../components/List/statusTones";
+import { Button } from "@/components/ui/button";
 
-export default function WorkOrderProgressDrawer({ order, jobCards, onClose }) {
+export default function WorkOrderProgressDrawer({ order, jobCards, onClose, onReview }) {
   const { t } = useTranslation();
   const cards = (jobCards || []).filter((card) => card.work_order === order?.name);
   const qty = Number(order?.qty) || 0;
@@ -11,6 +12,7 @@ export default function WorkOrderProgressDrawer({ order, jobCards, onClose }) {
   const progress = qty > 0 ? Math.min(100, Math.max(0, produced / qty * 100)) : 0;
   return <RightDrawer show={Boolean(order)} onClose={onClose} title={order?.name || t("production.workOrders")} width="lg">
     {order && <div className="space-y-5">
+      {Number(order.docstatus) === 1 && <Button type="button" size="sm" variant="outline" onClick={onReview}>{t("production.reviewWorkOrder")}</Button>}
       <div className="space-y-2"><p className="font-semibold">{order.production_item || "—"}</p><StatusBadge tone={statusTone(order.status)}>{order.status || "—"}</StatusBadge>
         <p className="text-sm text-muted-foreground">{t("production.woQty", { produced, total: qty })}</p>
         <div role="progressbar" aria-label={t("projects.completion")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)} className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${progress}%` }} /></div>

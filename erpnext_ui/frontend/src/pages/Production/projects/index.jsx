@@ -13,7 +13,6 @@ import GenericFormPage from "../../../components/GenericForm";
 import { Button } from "@/components/ui/button";
 import PlanningContent from "./PlanningContent";
 import { mergeWarehouseDefaults, resolvePlanningBomDraft } from "./bomDraft";
-import WorkOrderPreviewModal from "../work-order/WorkOrderPreviewModal";
 import JobCardPreviewModal from "../job-cards/JobCardPreviewModal";
 
 const STEP_KEYS = ["setup", "bom", "plans", "orders", "timeline"];
@@ -63,7 +62,6 @@ function Workspace({ project }) {
   const [start, setStart] = useState("");
   const [warehouses, setWarehouses] = useState({ source: "", wip: "", fg: "" });
   const [preview, setPreview] = useState(null);
-  const [order, setOrder] = useState(null);
   const [job, setJob] = useState(null);
   const [rawMaterials, setRawMaterials] = useState([]);
   const [bomDraft, setBomDraft] = useState(null);
@@ -168,7 +166,8 @@ function Workspace({ project }) {
     if (Array.isArray(response.message) && response.message.length === 1) resumeWorkOrder(response.message[0], plan.name);
     else resumeOrders(plan.name);
   });
-  const transfer = (wo) => setOrder({ ...wo, openTransfer: true });
+  const openWorkOrderReview = (wo, transfer = false) => navigate(`/projects/view/${encodeURIComponent(project)}/work-order/${encodeURIComponent(wo.name)}/review${transfer ? "?transfer=1" : ""}`);
+  const transfer = (wo) => openWorkOrderReview(wo, true);
   return <DashboardShell>
     {error && <div role="alert" className="border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</div>}
     {!data && !error && <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><Spinner />{t("common.loading")}</div>}
@@ -222,7 +221,7 @@ function Workspace({ project }) {
       onResumePlan={resumePlan}
       onResumeOrders={resumeOrders} orderPlan={step === "orders" ? params.get("plan") : null} onAllOrders={closePlan}
       onResumeWorkOrder={resumeWorkOrder}
-      onOpen={openDoc} onCreateBom={() => navigate(`/projects/view/${encodeURIComponent(project)}/bom/create`)} onCreateOrders={createOrders} onTransfer={transfer} onOrder={setOrder} onJob={setJob} />
+      onOpen={openDoc} onCreateBom={() => navigate(`/projects/view/${encodeURIComponent(project)}/bom/create`)} onCreateOrders={createOrders} onTransfer={transfer} onOrder={openWorkOrderReview} onJob={setJob} />
       }
       </div>
       {step !== "bom" && !selectedPlan && !selectedWorkOrder && <div className="flex items-center justify-between gap-2 border-t border-border/60 px-3 py-2">
@@ -232,7 +231,6 @@ function Workspace({ project }) {
           onClick={() => step === "setup" || (step === "plans" && needsBomPlanning && !preview) ? previewPlan() : step === "plans" && preview ? savePlan() : selectStep(STEP_KEYS[stepIndex + 1])}>{t(step === "plans" && preview ? "manufacturing.savePlan" : "common.next")}<ArrowRight className="rtl:rotate-180" /></Button>
       </div>}
     </div>}
-    {order && <WorkOrderPreviewModal show doc={order} startInTransfer={!!order.openTransfer} onClose={() => { setOrder(null); run(load); }} onSuccess={() => run(load)} />}
     {job && <JobCardPreviewModal show doc={job} onClose={() => setJob(null)} onSuccess={() => { setJob(null); run(load); }} />}
   </DashboardShell>;
 }

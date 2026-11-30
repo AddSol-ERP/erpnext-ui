@@ -88,9 +88,10 @@ function Overview({ project }) {
           { id: "item", header: t("manufacturing.item"), cell: (order) => order.production_item || "—" },
           { id: "status", header: t("common.status"), cell: (order) => <StatusBadge tone={statusTone(order.status)}>{order.status || "—"}</StatusBadge> },
           { id: "progress", header: t("projects.completion"), cell: (order) => t("production.woQty", { produced: order.produced_qty ?? 0, total: order.qty ?? 0 }) },
+          { id: "review", header: t("common.actions"), cell: (order) => Number(order.docstatus) === 1 ? <Button type="button" size="sm" variant="outline" onClick={(event) => { event.stopPropagation(); navigate(`/projects/view/${encodeURIComponent(project)}/work-order/${encodeURIComponent(order.name)}/review`); }}>{t("production.reviewWorkOrder")}</Button> : null },
         ]} />}
       </section>
-      <WorkOrderProgressDrawer order={selectedOrder} jobCards={data.job_cards} onClose={() => setSelectedOrder(null)} />
+      <WorkOrderProgressDrawer order={selectedOrder} jobCards={data.job_cards} onClose={() => setSelectedOrder(null)} onReview={() => navigate(`/projects/view/${encodeURIComponent(project)}/work-order/${encodeURIComponent(selectedOrder.name)}/review`)} />
       <section className="overflow-hidden border border-border/70 bg-card">
         <h3 className="border-b border-border/60 px-4 py-3 text-sm font-semibold">{t("projects.boms")}</h3>
         {!projectBoms.length ? <p className="p-4 text-sm text-muted-foreground">{t("projects.noBoms")}</p> : <DataTable

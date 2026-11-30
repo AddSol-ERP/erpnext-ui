@@ -23,6 +23,7 @@ import ProductionDashboard from "./pages/Production";
 import QualityDashboard from "./pages/Quality";
 import JobCardsList from "./pages/Production/job-cards";
 import WorkOrderList from "./pages/Production/work-order";
+import WorkOrderReviewPage from "./pages/Production/work-order/WorkOrderReviewPage";
 import StoreDashboard from "./pages/Store";
 import IndentQueue from "./pages/Store/indents";
 import QualityTemplateList from "./pages/Quality/templates";
@@ -187,6 +188,8 @@ export default function App() {
 
           <Route path="/production/job-cards" element={<JobCardsList />} />
           <Route path="/production/work-order" element={<WorkOrderList />} />
+          <Route path="/production/work-order/:name/review" element={<WorkOrderReviewPage />} />
+          <Route path="/projects/view/:project/work-order/:name/review" element={<ManufacturingGuard><WorkOrderReviewPage /></ManufacturingGuard>} />
           <Route path="/store" element={<StoreDashboard />} />
           <Route path="/store/stock-entry" element={<StockEntryPage />} />
           <Route path="/store/direct-issue" element={<StockEntryPage key="direct-issue" directIssue />} />

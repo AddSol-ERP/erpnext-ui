@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHeader } from "../../../context/HeaderContext";
@@ -11,7 +11,6 @@ import { StatusBadge } from "../../../components/List/StatusBadge";
 import useListPagination from "../../../hooks/useListPagination";
 import { get } from "../../../services/api";
 import { listFilterHandlers } from "../../../lib/filterChips";
-import WorkOrderPreviewModal from "./WorkOrderPreviewModal";
 
 import ProductionTabs from "../ProductionTabs";
 import { WORK_ORDER_TABS } from "../actions";
@@ -30,6 +29,7 @@ const getStatus = (row, t) => {
 export default function WorkOrderList() {
   const { setHeader } = useHeader();
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = ["ongoing", "waiting", "completed"].includes(searchParams.get("tab")) ? searchParams.get("tab") : "all";
@@ -41,8 +41,6 @@ export default function WorkOrderList() {
 
   const [selectedFilters, setSelectedFilters] = useState({});
 
-  const [previewDoc, setPreviewDoc] = useState(null);
-  const [showPreview, setShowPreview] = useState(false);
 
   const {
     page,
@@ -89,6 +87,7 @@ export default function WorkOrderList() {
         fields: JSON.stringify([
           "name",
           "production_item",
+          "project",
           "qty",
           "produced_qty",
           "status",
@@ -232,13 +231,6 @@ export default function WorkOrderList() {
 
   return (
     <>
-      <WorkOrderPreviewModal
-        show={showPreview}
-        onClose={() => setShowPreview(false)}
-        doc={previewDoc}
-        onSuccess={loadData}
-      />
-
       <ListLayout
         tabs={<ProductionTabs value={tab} counts={counts} onChange={(next) => {
           const params = new URLSearchParams(searchParams);
@@ -267,8 +259,7 @@ export default function WorkOrderList() {
                 item={item}
                 index={limit_start + i + 1}
                 onClick={(doc) => {
-                  setPreviewDoc(doc);
-                  setShowPreview(true);
+                  navigate(doc.project ? `/projects/view/${encodeURIComponent(doc.project)}/work-order/${encodeURIComponent(doc.name)}/review` : `/production/work-order/${encodeURIComponent(doc.name)}/review`);
                 }}
               />
             ))}
@@ -280,8 +271,7 @@ export default function WorkOrderList() {
             data={listData}
             rowKey={(row) => row.raw?.name}
             onRowClick={(row) => {
-              setPreviewDoc(row.raw);
-              setShowPreview(true);
+              navigate(row.raw.project ? `/projects/view/${encodeURIComponent(row.raw.project)}/work-order/${encodeURIComponent(row.raw.name)}/review` : `/production/work-order/${encodeURIComponent(row.raw.name)}/review`);
             }}
             loading={loading}
             rowOffset={limit_start}

@@ -179,7 +179,7 @@ export default function StartWorkModal({
 
   const runWorkOrderAction = (row, key) => {
     if (key === "startNext") {
-      onReviewWorkOrder(row);
+      onReviewWorkOrder({ ...row, project });
       return;
     }
 
