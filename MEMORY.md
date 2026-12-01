@@ -4165,3 +4165,19 @@ Project overview lists permission-filtered draft BOMs alongside submitted BOMs.
 Draft rows resume inside the production-planning BOM step via the `bom` query
 parameter. The workspace resolves that parameter only against its project's
 readable draft BOMs; unavailable or submitted records do not open as drafts.
+
+
+## Receive Material: invoice charges across purchase orders
+
+Receive Material creates one Purchase Receipt containing the selected PO-linked
+items. Each added PO must share the receipt supplier, company, currency,
+and subcontracting context. The user can choose one receipt exchange rate even
+when source POs use different rates. The supplier invoice supplies one
+set of editable tax and charge rows; supplier tax rules (then the company
+default template) prefill new receipts, and user edits are never replaced by
+an asynchronous default lookup. PO-specific fixed charges are not prorated.
+Receipt-level discounts also need invoice review when combining orders.
+`purchase_receipt_totals.preview` checks receipt permissions and runs the same
+validation and UOM-pricing hooks in a rolled-back savepoint; the form shows
+only a result corresponding to the current payload. Saved documents remain
+the authority for the final totals and stock valuation.

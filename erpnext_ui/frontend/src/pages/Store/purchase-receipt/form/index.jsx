@@ -1,4 +1,3 @@
-import UomPricingEstimate from "../../../../components/UomPricingEstimate";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -10,14 +9,17 @@ import {
   Info,
   Lock,
   Pencil,
-  Scale,
   Truck,
   QrCode,
 } from "lucide-react";
-import { get } from "../../../../services/api";
+import { get, post } from "../../../../services/api";
+import ReceiptTaxes from "../components/ReceiptTaxes";
+import { receiptOrderCompatible } from "../../../../lib/receiptOrders";
+import { receiptChargeable, receiptChargeableVariance } from "../../../../lib/receiptChargeable";
 import { saveDocument, submitDocument } from "../../../../lib/docTransition";
 import {
   withCleanChildRows,
+  stripChildRow,
   nextRid,
 } from "../../../../lib/childRows";
 import { FormField } from "../../../../components/FormField";
@@ -134,6 +136,7 @@ function toSavePayload(doc) {
   const payload = withCleanChildRows(doc, { extra: RECEIPT_ITEM_CLIENT_FIELDS });
   // The receipt quantity is the amount physically received. Rejected quantity
   // is determined by quality inspection, not entered before inspection.
+  payload.taxes = (payload.taxes || []).map((tax) => stripChildRow(tax));
   payload.items = payload.items.map((row) => ({
     ...row,
     rejected_qty: 0,
@@ -193,6 +196,16 @@ export default function PurchaseReceiptForm() {
   const [purchaseOrderDrafts, setPurchaseOrderDrafts] = useState({});
   const [purchaseOrderSourceValues, setPurchaseOrderSourceValues] = useState({});
   const [createdReceipts, setCreatedReceipts] = useState([]);
+  const [taxesTouched, setTaxesTouched] = useState(false);
+  const [taxDefaultsError, setTaxDefaultsError] = useState("");
+  const [taxDefaultsLoading, setTaxDefaultsLoading] = useState(false);
+  const [taxPreview, setTaxPreview] = useState(null);
+  const [taxPreviewError, setTaxPreviewError] = useState("");
+  const [automaticTaxRows, setAutomaticTaxRows] = useState(false);
+  const [taxPreviewLoading, setTaxPreviewLoading] = useState(false);
+  const [companyCurrencyResult, setCompanyCurrencyResult] = useState({ company: "", value: "", error: false });
+  const companyCurrency = companyCurrencyResult.company === doc.company ? companyCurrencyResult.value : "";
+  const companyCurrencyError = companyCurrencyResult.company === doc.company && companyCurrencyResult.error;
   const [purchaseOrderPickerOpen, setPurchaseOrderPickerOpen] = useState(false);
   const [purchaseOrderCandidate, setPurchaseOrderCandidate] = useState("");
   const [purchaseOrderPickerError, setPurchaseOrderPickerError] = useState("");
@@ -258,6 +271,96 @@ export default function PurchaseReceiptForm() {
       target?.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   }, [trackingItemRow, loading, rows.length]);
+
+  useEffect(() => {
+    if (!doc.company) return;
+    let cancelled = false;
+    get("method/frappe.client.get_value", {
+      doctype: "Company", filters: JSON.stringify({ name: doc.company }), fieldname: "default_currency",
+    }).then((result) => {
+      if (!cancelled) {
+        setCompanyCurrencyResult({ company: doc.company, value: result.message?.default_currency || "", error: !result.message?.default_currency });
+      }
+    }).catch(() => {
+      if (!cancelled) setCompanyCurrencyResult({ company: doc.company, value: "", error: true });
+    });
+    return () => { cancelled = true; };
+  }, [doc.company]);
+
+  // ERPNext resolves the supplier's tax rule, then falls back to the company template.
+  useEffect(() => {
+    if (isEdit || taxesTouched || !doc.supplier || !doc.company) return;
+    let cancelled = false;
+    (async () => {
+      setTaxDefaultsLoading(true);
+      try {
+        const party = await get("method/erpnext.accounts.party.get_party_details", {
+          party: doc.supplier, party_type: "Supplier", company: doc.company,
+          posting_date: doc.posting_date, party_address: doc.supplier_address,
+          shipping_address: doc.shipping_address, doctype: "Purchase Receipt",
+          fetch_payment_terms_template: false,
+        });
+        let template = party.message?.taxes_and_charges;
+        let taxes;
+        if (template) {
+          const result = await get("method/erpnext.controllers.accounts_controller.get_taxes_and_charges", {
+            master_doctype: "Purchase Taxes and Charges Template", master_name: template,
+          });
+          taxes = result.message || [];
+        } else {
+          const result = await get("method/erpnext.controllers.accounts_controller.get_default_taxes_and_charges", {
+            master_doctype: "Purchase Taxes and Charges Template", company: doc.company,
+          });
+          template = result.message?.taxes_and_charges || "";
+          taxes = result.message?.taxes || [];
+        }
+        if (!cancelled) {
+          setTaxDefaultsError("");
+          setDoc((previous) => ({ ...previous, taxes_and_charges: template || "", taxes }));
+        }
+      } catch (e) {
+        if (!cancelled) setTaxDefaultsError(e.message || t("store.receipt.taxes.defaultError"));
+      } finally {
+        if (!cancelled) setTaxDefaultsLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isEdit, taxesTouched, doc.supplier, doc.company, doc.posting_date, doc.supplier_address, doc.shipping_address, doc.tax_category, t]);
+
+  // Calculate on the server so inclusive, item-specific and valuation-only taxes
+  // follow the same ERPNext and site hooks as the eventual save.
+  useEffect(() => {
+    if (doc.docstatus || !doc.items.length || !doc.supplier || !doc.company) return;
+    let cancelled = false;
+    const payload = toSavePayload(doc);
+    const payloadKey = JSON.stringify(payload);
+    const timer = setTimeout(async () => {
+      setTaxPreviewLoading(true);
+      setTaxPreview(null);
+      setTaxPreviewError("");
+      try {
+        const result = await post("method/erpnext_ui.purchase_receipt_totals.preview", {
+          doc: payload, name: isEdit ? name : undefined,
+        });
+        if (!cancelled) {
+          const calculatedTaxes = result.message?.taxes || [];
+          if (!payload.taxes.length && calculatedTaxes.length && JSON.stringify(toSavePayload(docRef.current)) === payloadKey) {
+            // ERPNext can add rows from item tax templates even when the table
+            // is empty. Surface those rows so users can review the real total.
+            setAutomaticTaxRows(true);
+            setDoc((previous) => ({ ...previous, taxes: calculatedTaxes.map((row) => stripChildRow(row)) }));
+          } else {
+            setTaxPreview({ payloadKey, result: result.message });
+          }
+        }
+      } catch (e) {
+        if (!cancelled) setTaxPreviewError(e.message || t("store.receipt.taxes.previewError"));
+      } finally {
+        if (!cancelled) setTaxPreviewLoading(false);
+      }
+    }, 600);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [doc, isEdit, name, t]);
 
   /* ================= LOADERS ================= */
 
@@ -593,6 +696,10 @@ export default function PurchaseReceiptForm() {
       );
       const draft = Array.isArray(res.message) ? res.message[0] : res.message;
       if (!draft) throw new Error(t("store.receipt.purchaseOrderHasNoOutstandingItems", { po: sourceName }));
+      const current = docRef.current;
+      if (!receiptOrderCompatible(current, draft)) {
+        throw new Error(t("store.receipt.taxes.incompatibleOrder"));
+      }
 
       const catalogue = (draft.items || []).map((row) => ({
         ...row,
@@ -1044,6 +1151,14 @@ export default function PurchaseReceiptForm() {
 
   const handleSave = async () => {
     const current = docRef.current;
+    if (taxDefaultsLoading && !taxesTouched) {
+      setError(t("store.receipt.taxes.defaultsLoading"));
+      return;
+    }
+    if (current.currency && (!Number.isFinite(Number(current.conversion_rate)) || !(Number(current.conversion_rate) > 0))) {
+      setError(t("store.receipt.taxes.exchangeRateRequired"));
+      return;
+    }
     const creatingFromPurchaseOrders = !isEdit && hasPurchaseOrders;
     if (creatingFromPurchaseOrders) {
       const selectionErrors = {};
@@ -1093,72 +1208,6 @@ export default function PurchaseReceiptForm() {
     try {
       setLoading(true);
       setError("");
-      if (creatingFromPurchaseOrders) {
-        const groupedItems = current.items.reduce((groups, row) => {
-          if (!row.purchase_order) return groups;
-          (groups[row.purchase_order] ||= []).push(row);
-          return groups;
-        }, {});
-        const created = [];
-        const failures = [];
-        for (const [purchaseOrder, items] of Object.entries(groupedItems)) {
-          try {
-            const source = purchaseOrderDrafts[purchaseOrder];
-            if (!source) throw new Error(t("store.receipt.purchaseOrderDataMissing", { po: purchaseOrder }));
-            const receipt = {
-              ...source,
-              supplier_delivery_note: current.supplier_delivery_note || source.supplier_delivery_note || "",
-              transporter_name: current.transporter_name || source.transporter_name || "",
-              lr_no: current.lr_no || source.lr_no || "",
-              remarks: current.remarks || source.remarks || "",
-              items: items.map((row) => ({ ...row })),
-              docstatus: 0,
-            };
-            const sourceOrder = purchaseOrderSourceValues[purchaseOrder];
-            const fullOrderNet = Number(sourceOrder?.net_total) || (sourceOrder?.items || []).reduce(
-              (sum, row) => sum + (Number(row.net_amount) || Number(row.qty) * Number(row.net_rate || row.rate || 0)),
-              0,
-            );
-            const selectedNet = items.reduce((sum, row) => {
-              const mapped = source.items.find((sourceRow) => sourceRow.purchase_order_item === row.purchase_order_item);
-              const netRate = Number(mapped?.net_rate ?? mapped?.rate ?? row.rate) || 0;
-              return sum + Number(row.qty) * netRate;
-            }, 0);
-            if (fullOrderNet > 0 && selectedNet >= 0) {
-              const share = selectedNet / fullOrderNet;
-              receipt.taxes = (receipt.taxes || []).map((tax) => {
-                if (tax.charge_type !== "Actual") return tax;
-                const sourceTax = (sourceOrder?.taxes || []).find((row) =>
-                  row.idx === tax.idx && row.account_head === tax.account_head,
-                );
-                const fullTaxAmount = Number(sourceTax?.tax_amount ?? tax.tax_amount);
-                return Number.isFinite(fullTaxAmount)
-                  ? { ...tax, tax_amount: fullTaxAmount * share }
-                  : tax;
-              });
-            }
-            const result = await saveDocument({
-              doctype: "Purchase Receipt",
-              doc: toSavePayload(receipt),
-              initialAttachment,
-            });
-            const receiptName = result?.data?.name;
-            if (!receiptName) throw new Error(t("store.receipt.purchaseReceiptCreateFailed", { po: purchaseOrder }));
-            created.push({ name: receiptName, purchaseOrder });
-          } catch (createError) {
-            if (createError?.savedDocName) {
-              created.push({ name: createError.savedDocName, purchaseOrder });
-            }
-            failures.push(`${purchaseOrder}: ${createError.message || t("common.saveFailed")}`);
-          }
-        }
-        if (created.length) {
-          setCreatedReceipts(created);
-          if (failures.length) setError(failures.join("\n"));
-          return;
-        }
-        if (failures.length) throw new Error(failures.join("\n"));
-      }
       const res = await saveDocument({
         doctype: "Purchase Receipt",
         name: isEdit ? name : undefined,
@@ -1412,7 +1461,7 @@ export default function PurchaseReceiptForm() {
 
     return () => setHeader({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEdit, name, doc.docstatus, doc.items?.length, loading, initialAttachment, printingLabels, createdReceipts.length]);
+  }, [isEdit, name, doc.docstatus, doc.items?.length, loading, initialAttachment, printingLabels, createdReceipts.length, taxDefaultsLoading, taxesTouched]);
 
   /* ================= MOUNT ================= */
 
@@ -1474,6 +1523,8 @@ export default function PurchaseReceiptForm() {
 
           setDoc({
             ...draft,
+            taxes: [],
+            taxes_and_charges: "",
             posting_date: draft.posting_date || todayISO(),
             items: [],
             docstatus: 0,
@@ -1509,6 +1560,15 @@ export default function PurchaseReceiptForm() {
     : null;
   const pickedKeys = rows.map((r) => r.purchase_order_item || r.item_code);
   const outstanding = hasPurchaseOrders ? available.length : null;
+  const financialPreview = doc.docstatus ? doc : taxPreview?.payloadKey === JSON.stringify(toSavePayload(doc)) ? taxPreview.result : null;
+  const totalsPending = rows.length > 0 && (taxPreviewLoading || (taxDefaultsLoading && !taxesTouched));
+  const formatMoney = (value, currency = doc.currency) => {
+    if (value == null || !Number.isFinite(Number(value))) return "—";
+    try { return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(Number(value)); }
+    catch { return `${currency || ""} ${Number(value).toLocaleString()}`; }
+  };
+  const foreignCurrency = Boolean(doc.currency && companyCurrency && doc.currency !== companyCurrency);
+
 
   const openCreatedReceipt = (receiptName) => {
     // The multi-receipt success panel and the detail route render this same
@@ -1547,7 +1607,7 @@ export default function PurchaseReceiptForm() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 pt-4">
+    <div className="flex w-full flex-col gap-3">
       <RequiredAttachmentDialog
         show={!isEdit && showAttach}
         onClose={() => setShowAttach(false)}
@@ -1656,21 +1716,16 @@ export default function PurchaseReceiptForm() {
       ) : null}
 
       {hasPurchaseOrders ? (
-        <section className="flex flex-col gap-3 rounded-lg border border-border/70 bg-card px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-          <div className="flex min-w-0 items-start gap-2 text-sm">
-            <Lock className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <div className="min-w-0">
-              <p className="font-medium">{t("store.receipt.purchaseOrdersInReceipt")}</p>
-              <div className="mt-1 flex flex-wrap gap-1.5">
-                {selectedPurchaseOrders.map((po) => (
-                  <span key={po} className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">{po}</span>
-                ))}
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">{t("store.receipt.lockedFromPo")}</p>
-            </div>
+        <section className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-card px-3 py-2 ring-1 ring-foreground/10">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm" title={t("store.receipt.lockedFromPo")}>
+            <Lock className="size-4 shrink-0 text-muted-foreground" />
+            <span className="font-medium">{t("store.receipt.purchaseOrdersInReceipt")}</span>
+            {selectedPurchaseOrders.map((po) => (
+              <span key={po} className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">{po}</span>
+            ))}
           </div>
           {!isEdit && !doc.docstatus ? (
-            <Button type="button" variant="outline" className="shrink-0" onClick={() => { setPurchaseOrderCandidate(""); setPurchaseOrderPickerError(""); setPurchaseOrderPickerOpen(true); }}>
+            <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => { setPurchaseOrderCandidate(""); setPurchaseOrderPickerError(""); setPurchaseOrderPickerOpen(true); }}>
               <Plus /> {t("store.receipt.addPurchaseOrder")}
             </Button>
           ) : null}
@@ -1803,188 +1858,112 @@ export default function PurchaseReceiptForm() {
         </FormField>
       </FormSection>
 
-      {/* ITEMS */}
-        <FormSection
+      <FormSection
         title={t("store.receipt.addedLines")}
         icon={ClipboardList}
+        action={(
+          <div className="flex flex-wrap items-center gap-2">
+            <ReceiptTaxes
+              doc={doc}
+              error={taxPreviewError || taxDefaultsError}
+              automaticTaxRows={automaticTaxRows}
+              onDiscountChange={(patch) => setDoc((previous) => ({ ...previous, ...patch }))}
+              onChange={(taxes) => {
+                setTaxesTouched(true);
+                setTaxPreview(null);
+                setDoc((previous) => ({ ...previous, taxes_and_charges: "", taxes }));
+              }}
+            />
+            {!doc.docstatus ? (
+              hasPurchaseOrders && !isEdit ? (
+                <Button type="button" size="sm" variant="outline" onClick={() => setPickerOpen(true)}><Plus />{t("store.receipt.addFromPo")}</Button>
+              ) : (
+                <Button type="button" size="sm" variant="outline" onClick={addFreeRow}><Plus />{t("store.getItems.addItem")}</Button>
+              )
+            ) : null}
+          </div>
+        )}
       >
-        {/* Progress. A picker on its own removes the ability to tell a
-            half-finished receipt from a finished one, which is the one thing a
-            shopfloor user needs at a glance. */}
         {hasPurchaseOrders && rows.length + (outstanding || 0) > 0 ? (
-          <p className="mb-1 text-xs text-muted-foreground">
-            {t("store.receipt.progress", {
-              picked: rows.length,
-              total: rows.length + (outstanding || 0),
-            })}
-          </p>
+          <p className="mb-2 text-xs text-muted-foreground">{t("store.receipt.progress", { picked: rows.length, total: rows.length + (outstanding || 0) })}</p>
         ) : null}
-
-        <FormField
-          name="items"
-          error={fieldErrors.items}
-          className={fieldErrors.items ? "" : "sr-only"}
-        >
+        <FormField name="items" error={fieldErrors.items} className={fieldErrors.items ? "" : "sr-only"}>
           <span className="sr-only">{t("store.receipt.items")}</span>
         </FormField>
-
-        {rows.length === 0 ? (
-          <p className="flex items-center gap-2 px-1 text-sm text-muted-foreground">
-            <Info className="size-3.5" />
-            {t("store.receipt.noLinesYet")}
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-1">
-            {rows.map((row) => {
-              const info = uomInfo[row._rid];
-              const looksWeighed = needsMeasuredTotal(info, row.uom);
-              const rowErr = uomErrors[row._rid];
-              const batchNumbers = row.tracking_batches?.length
-                ? row.tracking_batches
-                : row.batch_no ? [row.batch_no] : [];
-              const serialNumbers = row.tracking_serials?.length
-                ? row.tracking_serials
-                : String(row.serial_no || "").split(/[\n,]/).map((serial) => serial.trim()).filter(Boolean);
-              return (
-                <li
-                  key={row._rid}
-                  data-receipt-item={row.name || undefined}
-                  className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2 ${trackingItemRow === row.name ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium">
-                      {row.item_code || t("store.receipt.validation.pickItem")}
-                      {row.item_name ? (
-                        <span className="ml-2 font-normal text-muted-foreground">
-                          {row.item_name}
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-                      <span>
-                        {row.qty} {row.uom}
-                      </span>
-                      {batchNumbers.length ? (
-                        <span className="break-all">
-                          <span className="font-medium">{t("store.receipt.batchNumberLabel")}:</span> {batchNumbers.join(", ")}
-                        </span>
-                      ) : null}
-                      {serialNumbers.length > 1 ? (
-                        <button type="button" className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => setSerialDetails({ itemCode: row.item_code, serials: serialNumbers })}>
-                          {t("store.receipt.viewSerialNumbers", { count: serialNumbers.length })}
-                        </button>
-                      ) : serialNumbers.length === 1 ? (
-                        <span className="min-w-0 max-w-48 truncate" title={serialNumbers[0]}>
-                          <span className="font-medium">{t("store.receipt.serialNumberLabel")}:</span> {serialNumbers[0]}
-                        </span>
-                      ) : null}
-                      {!hasPurchaseOrders && looksWeighed ? (
-                        <span className="flex items-center gap-1">
-                          <Scale className="size-3" />
-                          {row.stock_qty === "" || row.stock_qty === undefined
-                            ? "—"
-                            : `${row.stock_qty} ${row.stock_uom}`}
-                        </span>
-                      ) : null}
-                      {!hasPurchaseOrders && row.warehouse ? <span>{row.warehouse}</span> : null}
-                      {!hasPurchaseOrders && row.rate !== "" && row.rate !== undefined ? (
-                        <span>
-                          {t("store.receipt.rate")}: {row.rate}
-                        </span>
-                      ) : null}
-                      {!hasPurchaseOrders && (plateItems[row._rid] || row.custom_is_plate) ? (
-                        <>
-                          {row.custom_supplier_weight_kg ? (
-                            <span>
-                              {t("store.receipt.supplierWeight")}: {row.custom_supplier_weight_kg} Kg
-                            </span>
-                          ) : null}
-                          {row.custom_est_weight_kg !== undefined ? (
-                            <span>{t("store.receipt.estimatedWeight")}: {row.custom_est_weight_kg} Kg</span>
-                          ) : null}
-                          {row.custom_billable_weight_kg !== undefined ? (
-                            <span>{t("store.receipt.acceptedWeight")}: {row.custom_billable_weight_kg} Kg</span>
-                          ) : null}
-                          {row.custom_weighbridge_weight_kg ? (
-                            <span>{t("store.receipt.weighbridgeWeight")}: {row.custom_weighbridge_weight_kg} Kg</span>
-                          ) : null}
-                          {row.custom_rate_per_kg ? (
-                            <span>{t("store.receipt.ratePerKg")}: {row.custom_rate_per_kg}</span>
-                          ) : null}
-                        </>
-                      ) : null}
-                    </div>
-                    <UomPricingEstimate row={row} side="buying" readOnly={!!doc.docstatus} />
-                    {rowErr ? (
-                      <p className="mt-1 text-xs text-destructive">{rowErr}</p>
-                    ) : null}
-                  </div>
-
-                  {!doc.docstatus ? (
-                    <div className="flex shrink-0 items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setEditing(row._rid);
-                          if (hasPurchaseOrders && !isEdit) {
-                            setActivePurchaseOrder(row.purchase_order || activePurchaseOrder);
-                            setPickerOpen(true);
-                          }
-                        }}
-                        aria-label={t("store.receipt.editLine")}
-                      >
-                        <Pencil className="size-3.5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeRow(row._rid)}
-                        aria-label={t("common.delete")}
-                      >
-                        <Trash2 className="size-3.5 text-destructive" />
-                      </Button>
-                    </div>
-                  ) : null}
-                  {isEdit && !inspectionsLoading ? (
-                    hasCompletedInspection(row) ? (
-                      <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                        {t("store.receipt.qualityInspectionComplete")}
-                      </span>
-                    ) : (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => startQualityInspection(row)}
-                        aria-label={t("store.receipt.attemptQualityInspection", { item: row.item_code })}
-                      >
-                        <ClipboardCheck className="size-3.5" />
-                        {t("store.receipt.attemptQualityInspection")}
-                      </Button>
-                    )
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        {!doc.docstatus ? (
-          <div className="sticky bottom-0 z-10 -mx-2 flex justify-end bg-background/95 px-2 py-2 backdrop-blur">
-            {hasPurchaseOrders && !isEdit ? (
-              <Button size="sm" variant="outline" onClick={() => setPickerOpen(true)}>
-                <Plus />
-                {t("store.receipt.addFromPo")}
-              </Button>
-            ) : (
-              <Button size="sm" variant="outline" onClick={addFreeRow}>
-                <Plus />
-                {t("store.getItems.addItem")}
-              </Button>
-            )}
+        {companyCurrencyError ? <p role="alert" className="mb-2 text-xs text-destructive">{t("store.receipt.taxes.companyCurrencyError")}</p> : null}
+        {doc.currency && (foreignCurrency || !companyCurrency) ? (
+          <div className="mb-3 flex flex-wrap items-end gap-3 text-sm">
+            <FormField label={t("store.receipt.taxes.exchangeRate", { from: doc.currency, to: companyCurrency || "—" })}>
+              <Input type="number" min="0" step="any" className="h-8 w-40" value={doc.conversion_rate ?? ""} disabled={!!doc.docstatus} onChange={(e) => setDoc((previous) => ({ ...previous, conversion_rate: e.target.value }))} />
+            </FormField>
           </div>
         ) : null}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead className="border-b border-border text-xs text-muted-foreground">
+              <tr><th scope="col" className="py-2 text-start font-medium">{t("store.receipt.taxes.itemOrCharge")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.taxes.quantity")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.taxes.chargeableColumn")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.rate")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.taxes.amount")}</th><th scope="col" className="w-24"><span className="sr-only">{t("store.receipt.taxes.actions")}</span></th></tr>
+            </thead>
+            <tbody className="divide-y divide-border/60">
+              {!rows.length ? <tr><td colSpan={6} className="py-3 text-muted-foreground"><span className="flex items-center gap-2"><Info className="size-3.5" />{t("store.receipt.noLinesYet")}</span></td></tr> : null}
+              {rows.map((row, index) => {
+                const serials = row.tracking_serials?.length ? row.tracking_serials : String(row.serial_no || "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean);
+                const batches = row.tracking_batches?.length ? row.tracking_batches : row.batch_no ? [row.batch_no] : [];
+                const calculated = financialPreview?.items?.[index];
+                const chargeable = financialPreview ? receiptChargeable(row, calculated) : null;
+                const variance = chargeable ? receiptChargeableVariance(row, calculated) : null;
+                const itemError = uomErrors[row._rid];
+                return (
+                  <tr key={row._rid} data-receipt-item={row.name || undefined} className={trackingItemRow === row.name ? "bg-primary/5" : ""}>
+                    <td className="py-2 pe-2 align-top">
+                      <div className="font-medium">{row.item_code || t("store.receipt.validation.pickItem")} {row.item_name ? <span className="font-normal text-muted-foreground">{row.item_name}</span> : null}</div>
+                      <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+                        {row.purchase_order ? <span>{row.purchase_order}</span> : null}
+                        {batches.length ? <span>{t("store.receipt.batchNumberLabel")}: {batches.join(", ")}</span> : null}
+                        {serials.length > 1 ? <button type="button" className="text-primary hover:underline" onClick={() => setSerialDetails({ itemCode: row.item_code, serials })}>{t("store.receipt.viewSerialNumbers", { count: serials.length })}</button> : serials.length === 1 ? <span>{t("store.receipt.serialNumberLabel")}: {serials[0]}</span> : null}
+                        {!hasPurchaseOrders && needsMeasuredTotal(uomInfo[row._rid], row.uom) && row.stock_qty != null && row.stock_qty !== "" ? <span>{row.stock_qty} {row.stock_uom}</span> : null}
+                        {!hasPurchaseOrders && row.warehouse ? <span>{row.warehouse}</span> : null}
+                        {!hasPurchaseOrders && row.custom_supplier_weight_kg ? <span>{t("store.receipt.supplierWeight")}: {row.custom_supplier_weight_kg} Kg</span> : null}
+                        {!hasPurchaseOrders && row.custom_est_weight_kg ? <span>{t("store.receipt.estimatedWeight")}: {row.custom_est_weight_kg} Kg</span> : null}
+                        {!hasPurchaseOrders && row.custom_billable_weight_kg ? <span>{t("store.receipt.acceptedWeight")}: {row.custom_billable_weight_kg} Kg</span> : null}
+                        {!hasPurchaseOrders && row.custom_weighbridge_weight_kg ? <span>{t("store.receipt.weighbridgeWeight")}: {row.custom_weighbridge_weight_kg} Kg</span> : null}
+                        {!hasPurchaseOrders && row.custom_rate_per_kg ? <span>{t("store.receipt.ratePerKg")}: {row.custom_rate_per_kg}</span> : null}
+                      </div>
+                      {itemError ? <p className="text-xs text-destructive">{itemError}</p> : null}
+                    </td>
+                    <td className="px-3 py-2 text-end align-top whitespace-nowrap">{row.qty} {row.uom}</td>
+                    <td className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">
+                      {chargeable ? `${chargeable.quantity} ${chargeable.unit}` : "—"}
+                      {variance ? <div className="text-xs font-normal text-muted-foreground">{t("store.receipt.taxes.chargeableVariance")}: {variance.difference > 0 ? "+" : ""}{variance.difference.toLocaleString(undefined, { maximumFractionDigits: 6 })} {chargeable.unit}{variance.percent != null ? ` (${variance.percent > 0 ? "+" : ""}${variance.percent.toFixed(2)}%)` : ""}</div> : null}
+                    </td>
+                    <td className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">{formatMoney(calculated?.rate)}</td>
+                    <td className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">{formatMoney(calculated?.amount)}</td>
+                    <td className="py-1 text-end align-top"><div className="flex justify-end">
+                      {!doc.docstatus ? <><Button type="button" variant="ghost" size="sm" aria-label={t("store.receipt.editLine")} onClick={() => { setEditing(row._rid); if (hasPurchaseOrders && !isEdit) { setActivePurchaseOrder(row.purchase_order || activePurchaseOrder); setPickerOpen(true); } }}><Pencil className="size-3.5" /></Button><Button type="button" variant="ghost" size="sm" aria-label={t("common.delete")} onClick={() => removeRow(row._rid)}><Trash2 className="size-3.5 text-destructive" /></Button></> : null}
+                      {isEdit && !inspectionsLoading ? hasCompletedInspection(row) ? <span className="text-xs text-emerald-700">{t("store.receipt.qualityInspectionComplete")}</span> : <Button type="button" variant="outline" size="sm" onClick={() => startQualityInspection(row)} aria-label={t("store.receipt.attemptQualityInspection", { item: row.item_code })}><ClipboardCheck className="size-3.5" />{t("store.receipt.attemptQualityInspection")}</Button> : null}
+                    </div></td>
+                  </tr>
+                );
+              })}
+              {(doc.taxes || []).map((tax, index) => {
+                const calculated = financialPreview?.taxes?.[index];
+                const rate = tax.charge_type === "Actual" ? "—" : tax.charge_type === "On Item Quantity" ? String(tax.rate ?? "—") : `${tax.rate ?? 0}%`;
+                const amount = calculated?.tax_amount_after_discount_amount ?? calculated?.tax_amount;
+                return <tr key={tax.name || index}>
+                  <td className="py-2 pe-2"><span>{tax.description || tax.account_head || t("store.receipt.taxes.title")}</span>{tax.category === "Valuation" ? <span className="ms-2 text-xs text-muted-foreground">{t("store.receipt.taxes.categories.Valuation")}</span> : null}{Number(tax.included_in_print_rate) ? <span className="ms-2 text-xs text-muted-foreground">{t("store.receipt.taxes.included")}</span> : null}</td>
+                  <td /><td /><td className="px-3 py-2 text-end tabular-nums">{rate}</td><td className="px-3 py-2 text-end tabular-nums whitespace-nowrap">{formatMoney(tax.add_deduct_tax === "Deduct" && amount != null ? -Math.abs(Number(amount)) : amount)}</td><td />
+                </tr>;
+              })}
+              {Number(financialPreview?.discount_amount) > 0 ? <tr><td className="py-2">{t("store.receipt.taxes.discountAmount")}</td><td /><td /><td /><td className="px-3 py-2 text-end tabular-nums">−{formatMoney(financialPreview.discount_amount)}</td><td /></tr> : null}
+            </tbody>
+            <tfoot className="border-t border-border font-semibold">
+              <tr><th scope="row" colSpan={4} className="py-3 text-end">{t("store.receipt.taxes.grandTotal")}</th><td className="px-3 py-3 text-end tabular-nums whitespace-nowrap" aria-live="polite">{totalsPending ? "…" : formatMoney(financialPreview?.grand_total)}</td><td /></tr>
+              {!Number(doc.disable_rounded_total) && financialPreview?.rounded_total != null && Number(financialPreview.rounded_total) !== Number(financialPreview.grand_total) ? <tr><th scope="row" colSpan={4} className="pb-2 text-end">{t("store.receipt.taxes.roundedTotal")}</th><td className="px-3 pb-2 text-end tabular-nums">{formatMoney(financialPreview.rounded_total)}</td><td /></tr> : null}
+              {foreignCurrency ? <tr><th scope="row" colSpan={4} className="pb-2 text-end text-xs text-muted-foreground">{t("store.receipt.taxes.companyTotal", { currency: companyCurrency })}</th><td className="px-3 pb-2 text-end tabular-nums">{formatMoney(financialPreview?.base_grand_total, companyCurrency)}</td><td /></tr> : null}
+            </tfoot>
+          </table>
+        </div>
+        {taxPreviewError || taxDefaultsError ? <p role="alert" className="mt-2 text-xs text-destructive">{t("store.receipt.taxes.unavailable")}: {taxPreviewError || taxDefaultsError}</p> : null}
+        {!doc.docstatus ? <p className="mt-2 text-xs text-muted-foreground">{t("store.receipt.taxes.previewHint")}</p> : null}
       </FormSection>
 
       {/* ONE surface, two sections: the outstanding lines on the left, the line
