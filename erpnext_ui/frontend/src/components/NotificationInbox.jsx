@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, Volume2, VolumeX } from "lucide-react";
+import { io } from "socket.io-client";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { getMethod, post } from "../services/api";
@@ -37,11 +38,36 @@ export default function NotificationInbox() {
     } catch { setError(true); }
   }, [sound]);
   useEffect(() => {
-    const timer = setInterval(() => refresh(offset), 15000);
+    let socket;
+    let stopped = false;
+    let fallback;
+    const startFallback = () => {
+      if (!fallback) fallback = setInterval(() => refresh(offset), 15000);
+    };
+    const stopFallback = () => { clearInterval(fallback); fallback = undefined; };
     const onVisible = () => { if (document.visibilityState === "visible") refresh(offset); };
     document.addEventListener("visibilitychange", onVisible);
-    const initial = setTimeout(() => refresh(offset), 0);
-    return () => { clearTimeout(initial); clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
+    const initial = setTimeout(async () => {
+      refresh(offset);
+      try {
+        const { site } = await getMethod(`${API}realtime_config`);
+        if (stopped) return;
+        if (!site) throw new Error("Missing realtime site");
+        const apiBase = import.meta.env.VITE_API_BASE_URL || window.location.origin;
+        const origin = import.meta.env.VITE_SOCKET_URL || new URL(apiBase, window.location.origin).origin;
+        socket = io(`${origin}/${encodeURIComponent(site)}`, { withCredentials: true, transports: ["websocket"] });
+        socket.on("connect", () => { stopFallback(); refresh(offset); });
+        socket.on("notification", () => refresh(offset));
+        socket.on("disconnect", startFallback);
+        socket.on("connect_error", startFallback);
+      } catch { if (!stopped) startFallback(); }
+    }, 0);
+    return () => {
+      stopped = true; clearTimeout(initial); stopFallback();
+      document.removeEventListener("visibilitychange", onVisible);
+      socket?.removeAllListeners();
+      socket?.disconnect();
+    };
   }, [refresh, offset]);
   async function mark(name, all = false) {
     try { await post(`${API}mark_read`, all ? { all_items: 1 } : { name }); await refresh(offset); }

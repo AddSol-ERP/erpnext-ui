@@ -53,3 +53,10 @@ def mark_read(name=None, all_items=0):
             frappe.throw(_("Notification not found"), frappe.DoesNotExistError)
         frappe.db.set_value("Notification Log", name, "read", 1, update_modified=False)
     return {"ok": True}
+
+
+@frappe.whitelist(allow_guest=False)
+def realtime_config():
+    """Return the authenticated site namespace used by Frappe Socket.IO."""
+    _user()
+    return {"site": frappe.local.site}
