@@ -537,6 +537,9 @@
   "bomUnavailable": "This draft BOM is unavailable for this project or you do not have access.",
   "productionItem": "Production item",
   "productionQuantity": "Production quantity (stock UOM)",
+  "orderedQuantity": "Sales Order {order}: {qty} {uom} ordered. You can plan a smaller quantity.",
+  "quantityWithinOrder": "Enter a quantity greater than zero and no more than {qty} {uom}.",
+  "orderQuantityUnavailable": "The Sales Order quantity in stock units could not be loaded. Refresh and try again.",
   "noRequestItems": "No outstanding production items were found for this project.",
   "steps": {
    "bom": "BOM setup",
@@ -672,10 +675,14 @@
   "product": "Finished product",
   "materials": "Raw materials",
   "operations": "Production operations",
-  "extras": "Costing and extras",
+  "extras": "Scrap and vendors",
   "review": "Review",
   "navigation": "BOM setup steps",
   "saveDraft": "Save BOM draft",
+  "productRequired": "Select the finished product.",
+  "quantityPositive": "Enter a production quantity greater than zero.",
+  "inspectionTemplateRequired": "Select a quality inspection template when inspection is required.",
+  "companyCurrencyMissing": "The project company's default currency could not be loaded.",
   "materialRequired": "Add at least one raw material.",
   "operationRequired": "Add at least one production operation.",
   "reviewHelp": "Review the BOM details before saving or submitting. Use the steps to make changes.",
@@ -683,6 +690,7 @@
   "operationCount_other": "{count} production operations"
  },
  "bomForm": {
+  "precisionUnavailable": "Could not load the configured BOM precision. Refresh to display amounts.",
   "approvedVendors": "Approved Vendor List",
   "details": "BOM details",
   "materials": "Raw materials",

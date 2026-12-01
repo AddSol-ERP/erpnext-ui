@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Timeline from "./Timeline";
 import ProjectSalesItemSelect from "../../Projects/bom/ProjectSalesItemSelect";
+import { salesOrderStockQuantity, validSalesOrderQuantity } from "./salesOrderQuantity";
 
 function PlanningSection(props) {
   return <FormSection {...props} className="overflow-visible bg-transparent p-0 ring-0 hover:shadow-none [&>div:first-child>div:first-child]:flex [&>div:first-child>div:first-child]:items-start [&>div:first-child>div:first-child]:gap-2" />;
@@ -38,7 +39,8 @@ export default function PlanningContent({ step = "setup", data, source, sourceNa
   const itemCodes = rawMaterials.map((row) => row.item_code).filter(Boolean);
   const duplicateItems = new Set(itemCodes.filter((code, index) => itemCodes.indexOf(code) !== index));
   const validMaterials = !duplicateItems.size && rawMaterials.length > 0 && rawMaterials.every((row) => row.item_code && Number.isFinite(Number(row.qty)) && Number(row.qty) > 0);
-  const validProduction = !!productionItem && Number.isFinite(Number(qty)) && Number(qty) > 0;
+  const orderedQty = salesOrderStockQuantity(productionItem);
+  const validProduction = validSalesOrderQuantity(productionItem, qty);
   const options = source === "BOM" ? data.boms.filter((bom) => bom.docstatus === 1) : data.material_requests;
   const warehouseOptions = { company: data.project.company, is_group: 0, disabled: 0 };
   const field = (key, children, required = true) => <FormField name={key} label={t(`manufacturing.${key}`)} required={required}>{children}</FormField>;
@@ -67,11 +69,11 @@ export default function PlanningContent({ step = "setup", data, source, sourceNa
       </div>
       {(source === "new" || (source === "Material Request" && sourceName)) && <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <FormField label={t("manufacturing.productionItem")} required>
-          {source === "new" ? <ProjectSalesItemSelect project={data.project.name} value={productionItem?.item_code || ""} disabled={busy} onSelect={onProductionItem} /> :
+          {source === "new" ? <ProjectSalesItemSelect project={data.project.name} value={productionItem?.item_code || ""} selectedRow={productionItem?.row || ""} selectOrderLine disabled={busy} onSelect={onProductionItem} /> :
             <FormSelect value={requestItem || ""} disabled={busy || requestLoading} placeholder={t("manufacturing.select")} options={requestItems.map((row) => ({ value: row.name, label: `${row.item_code} · ${row.item_name || row.item_code} · ${row.pending} ${row.stock_uom || ""}` }))} onChange={onRequestItem} />}
           {source === "Material Request" && !requestLoading && !requestItems.length && <p className="text-xs text-muted-foreground">{t("manufacturing.noRequestItems")}</p>}
         </FormField>
-        <FormField label={t("manufacturing.productionQuantity")} required><Input type="number" min="0" step="any" value={qty} disabled={busy} onChange={(event) => onQty(event.target.value)} /></FormField>
+        <FormField label={t("manufacturing.productionQuantity")} required error={source === "new" && productionItem && orderedQty === null ? t("manufacturing.orderQuantityUnavailable") : source === "new" && productionItem && (!Number.isFinite(Number(qty)) || Number(qty) <= 0 || Number(qty) > orderedQty) ? t("manufacturing.quantityWithinOrder", { qty: orderedQty, uom: productionItem.stock_uom || "" }) : undefined} hint={source === "new" && productionItem && orderedQty !== null ? t("manufacturing.orderedQuantity", { qty: orderedQty, uom: productionItem.stock_uom || "", order: productionItem.sales_order }) : undefined}><Input type="number" min="0" max={source === "new" && orderedQty !== null ? orderedQty : undefined} step="any" value={qty} disabled={busy} onChange={(event) => onQty(event.target.value)} /></FormField>
       </div>}
       {source === "BOM" && <div className="mt-3 flex flex-wrap items-end gap-2">
         <div className="min-w-48 flex-1"><FormField label={t("manufacturing.bom")} required><FormSelect value={bomItems[0]?.bom || ""} disabled={busy || lockBomSource} placeholder={t("manufacturing.select")} options={options.map((bom) => ({ value: bom.name, label: `${bom.item || "—"} · ${bom.name}` }))} onChange={(value) => onBomItems([{ ...bomItems[0], bom: value }])} /></FormField></div>

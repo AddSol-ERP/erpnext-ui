@@ -26,7 +26,7 @@ klass = next(node for node in tree.body if isinstance(node, ast.ClassDef) and no
 method = next(node for node in klass.body if isinstance(node, ast.FunctionDef) and node.name == "validate")
 klass = ast.ClassDef(name="TestBOM", bases=[ast.Name(id="BOM", ctx=ast.Load())], keywords=[], body=[method], decorator_list=[])
 frappe = types.SimpleNamespace(throw=lambda msg: (_ for _ in ()).throw(ValueError(msg)))
-namespace = {"BOM": BOM, "frappe": frappe, "math": math}
+namespace = {"BOM": BOM, "frappe": frappe, "math": math, "flt": lambda value: float(value or 0)}
 exec(compile(ast.fix_missing_locations(ast.Module(body=[klass], type_ignores=[])), str(path), "exec"), namespace)
 
 class BOMOperationValidationTests(unittest.TestCase):
@@ -47,5 +47,13 @@ class BOMOperationValidationTests(unittest.TestCase):
         for value in ("bad", "NaN", "inf"):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "Operation row 1: time"):
                 namespace["TestBOM"]([Row(idx=1, time_in_mins=value)]).validate()
+
+    def test_required_inspection_needs_template(self):
+        doc = namespace["TestBOM"]([])
+        doc.get = lambda key: {"operations": [], "inspection_required": 1, "quality_inspection_template": ""}.get(key)
+        with self.assertRaisesRegex(ValueError, "Quality Inspection Template"):
+            doc.validate()
+        doc.get = lambda key: {"operations": [], "inspection_required": 1, "quality_inspection_template": "QC-1"}.get(key)
+        doc.validate()
 
 if __name__ == "__main__": unittest.main()

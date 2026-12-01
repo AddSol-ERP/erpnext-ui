@@ -62,6 +62,8 @@ def apply_pricing_uom(doc, row):
 
 class UomPricingBOM(BOM):
 	def validate(self):
+		if flt(self.get("inspection_required")) and not (self.get("quality_inspection_template") or "").strip():
+			frappe.throw("Select a Quality Inspection Template when quality inspection is required.")
 		# Frappe calls controller validation before normalizing child Float
 		# fields. REST clients may therefore send a numeric string here.
 		for row in self.get("operations") or []:

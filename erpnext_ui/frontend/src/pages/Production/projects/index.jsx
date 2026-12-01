@@ -13,6 +13,7 @@ import GenericFormPage from "../../../components/GenericForm";
 import { Button } from "@/components/ui/button";
 import PlanningContent from "./PlanningContent";
 import { mergeWarehouseDefaults, resolvePlanningBomDraft } from "./bomDraft";
+import { salesOrderStockQuantity, validSalesOrderQuantity } from "./salesOrderQuantity";
 import JobCardPreviewModal from "../job-cards/JobCardPreviewModal";
 
 const STEP_KEYS = ["setup", "bom", "plans", "orders", "timeline"];
@@ -201,13 +202,14 @@ function Workspace({ project }) {
       }} /> : step === "bom" ? <p role={requestedBom ? "alert" : undefined} className={requestedBom ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>{t(requestedBom ? "manufacturing.bomUnavailable" : "manufacturing.chooseBomDraft")}</p> : <PlanningContent step={step === "plans" && needsBomPlanning && !preview ? "setup" : step} data={data} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy} lockBomSource={step === "plans" && needsBomPlanning && !preview}
       onSource={(value) => { invalidate(); setSource(value); setSourceName(""); setRequestItem(""); setRequestItems([]); setRequestLoading(false); setProductionItem(null); setQty(1); }}
       onSourceName={(value) => { invalidate(); setSourceName(value); setRequestItem(""); setRequestItems([]); setRequestLoading(!!value); }}
-      productionItem={productionItem} onProductionItem={setProductionItem} requestItems={requestItems} requestItem={requestItem} requestLoading={requestLoading}
+      productionItem={productionItem} onProductionItem={(item) => { invalidate(); setProductionItem(item || null); setQty(salesOrderStockQuantity(item) ?? ""); }} requestItems={requestItems} requestItem={requestItem} requestLoading={requestLoading}
       onRequestItem={(value) => { invalidate(); setRequestItem(value); setQty(requestItems.find((row) => row.name === value)?.pending || ""); }}
       bomItems={bomItems} onBomItems={(rows) => { invalidate(); setBomItems(rows); }}
       onQty={(value) => { invalidate(); setQty(value); }}
       onStart={(value) => { invalidate(); setStart(value); }}
       onWarehouse={(key, value) => { invalidate(); setWarehouses((old) => ({ ...old, [key]: value })); }}
       rawMaterials={rawMaterials} onRawMaterials={setRawMaterials} onContinueMaterials={() => run(async () => {
+        if (!validSalesOrderQuantity(productionItem, qty)) throw new Error(t("manufacturing.quantityWithinOrder", { qty: productionItem?.stock_qty || 0, uom: productionItem?.stock_uom || "" }));
         const rows = await Promise.all(rawMaterials.map(async (row) => {
           const response = await get(`resource/Item/${encodeURIComponent(row.item_code)}`);
           const item = response.data;

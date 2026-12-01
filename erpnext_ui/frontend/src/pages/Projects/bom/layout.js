@@ -29,7 +29,9 @@ export function buildBomLayout(fields, t, { template = false } = {}) {
 }
 
 export function buildPlanningBomLayout(fields, t) {
-  const sections = buildBomLayout(fields, t).flatMap((tab) => tab.sections);
+  const sections = buildBomLayout(fields, t).flatMap((tab) => tab.sections)
+    .filter((section) => section.label !== t("bomForm.costing") && section.label !== t("bomForm.additional"));
+  const inspection = buildLayoutTree(fields).flatMap((tab) => tab.sections.flatMap((section) => section.fields)).filter((field) => ["inspection_required", "quality_inspection_template"].includes(field.fieldname));
   const groups = [
     { id: "product", label: t("bomPlanning.product"), sections: [] },
     { id: "materials", label: t("bomPlanning.materials"), sections: [] },
@@ -40,6 +42,11 @@ export function buildPlanningBomLayout(fields, t) {
     const names = new Set(section.fields.map((field) => field.fieldname));
     const index = names.has("item") ? 0 : names.has("items") || names.has("exploded_items") ? 1 : names.has("operations") || names.has("with_operations") ? 2 : 3;
     groups[index].sections.push(section);
+  }
+  if (inspection.length) {
+    const operations = groups[2].sections[0];
+    if (operations) operations.fields.push(...inspection);
+    else groups[2].sections.push({ label: t("bomPlanning.operations"), fields: inspection });
   }
   return [...groups.filter((group) => group.sections.length), { id: "review", label: t("bomPlanning.review"), sections: [] }];
 }

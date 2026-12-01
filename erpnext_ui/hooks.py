@@ -325,11 +325,13 @@ doc_events = {
 
 # A saved comparison is readable only while its source documents remain readable.
 has_permission = {
+	"UI Operation Approval Event": "erpnext_ui.addsol_erpnext_ui.doctype.ui_operation_approval_event.ui_operation_approval_event.has_permission",
 	"UI Quotation Evaluation": "erpnext_ui.addsol_erpnext_ui.doctype.ui_quotation_evaluation.ui_quotation_evaluation.has_permission",
 	"UI Quotation AI Request": "erpnext_ui.addsol_erpnext_ui.doctype.ui_quotation_evaluation.ui_quotation_evaluation.has_permission",
 }
 
 permission_query_conditions = {
+	"UI Operation Approval Event": "erpnext_ui.addsol_erpnext_ui.doctype.ui_operation_approval_event.ui_operation_approval_event.permission_query_conditions",
 	"UI Quotation Evaluation": "erpnext_ui.addsol_erpnext_ui.doctype.ui_quotation_evaluation.ui_quotation_evaluation.permission_query_conditions",
 	"UI Quotation AI Request": "erpnext_ui.addsol_erpnext_ui.doctype.ui_quotation_evaluation.ui_quotation_evaluation.ai_request_query_conditions",
 }

@@ -3,6 +3,19 @@
 import frappe
 
 
+def project_company_currency(project, company):
+	"""Resolve the project company's currency for a new or incomplete planning BOM."""
+	project_doc = frappe.get_doc("Project", project)
+	project_doc.check_permission("read")
+	frappe.has_permission("BOM", "read", throw=True)
+	if not project_doc.company or project_doc.company != company:
+		frappe.throw("The BOM company must match the project company.")
+	currency = frappe.get_cached_value("Company", company, "default_currency")
+	if not currency:
+		frappe.throw("Set a default currency on the project company before creating a BOM.")
+	return currency
+
+
 def prepare_copy(project, source_bom, source_type="BOM"):
 	if source_type not in ("BOM", "UI BOM Template"):
 		frappe.throw("Select a BOM or BOM Template.")
@@ -118,6 +131,8 @@ def project_sales_order_items(project):
 					"item_name": item.item_name,
 					"qty": row.qty,
 					"uom": row.uom,
+					"conversion_factor": row.get("conversion_factor"),
+					"stock_qty": row.get("stock_qty") if row.get("stock_qty") is not None else (row.qty or 0) * (row.get("conversion_factor") or 1),
 					"stock_uom": item.stock_uom,
 				}
 			)

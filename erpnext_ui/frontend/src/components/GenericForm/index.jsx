@@ -3,6 +3,7 @@ import ProjectSalesItemPicker from "../../pages/Projects/bom/ProjectSalesItemPic
 import ProjectSalesItemSelect from "../../pages/Projects/bom/ProjectSalesItemSelect";
 import { operationsEnabled, routingOperations, routingApprovalRules, operationFieldVisible } from "../../pages/Projects/bom/routing";
 import { buildBomLayout, buildPlanningBomLayout, bomTableColumns } from "../../pages/Projects/bom/layout";
+import { validatePlanningInspection, validatePlanningProduct } from "../../pages/Projects/bom/planningValidation";
 import { buildProductionPlanLayout } from "../../pages/Production/projects/productionPlanLayout";
 import { deskNewUrl, deskDocUrl } from "../../lib/deskUrl";
 import { useCallback, useEffect, useState, useRef, useMemo } from "react";
@@ -452,6 +453,7 @@ export default function GenericFormPage({ embedded }) {
   const validateAllAndJump = () => {
     if (!meta) return true;
     const newErrors = validateRequired(docRef.current, meta, t);
+    if (isEmbeddedBom) Object.assign(newErrors, validatePlanningProduct(docRef.current, t), validatePlanningInspection(docRef.current, t));
     return applyErrors(newErrors);
   };
 
@@ -776,6 +778,12 @@ export default function GenericFormPage({ embedded }) {
             initialDoc.quantity = location.state.planningQuantity;
           }
         }
+        if (isEmbeddedBom && !initialDoc.currency && initialDoc.project && initialDoc.company) {
+          const response = await get("method/erpnext_ui.api.get_project_bom_currency", { project: initialDoc.project, company: initialDoc.company });
+          if (!response.message) throw new Error(t("bomPlanning.companyCurrencyMissing"));
+          initialDoc.currency = response.message;
+          initialDoc.conversion_rate = 1;
+        }
         setDoc(initialDoc);
         setDirty(false);
         setActiveTab(0);
@@ -784,7 +792,7 @@ export default function GenericFormPage({ embedded }) {
         setSectionOpenOverrides({});
       } catch (e) {
         console.error("Failed to load form:", e);
-        toast.error(t("common.failedToLoad", { name: decodedDoctype }));
+        toast.error(isEmbeddedBom && e.message ? e.message : t("common.failedToLoad", { name: decodedDoctype }));
         if (isNew && decodedDoctype === "BOM" && location.state?.bomSource) {
           navigate(`/projects/view/${encodeURIComponent(location.state.manufacturingProject)}/bom/create`, { replace: true });
         }
@@ -1047,6 +1055,7 @@ export default function GenericFormPage({ embedded }) {
                 <ChildTable
                   fillHeight={fillTable}
                   inlineBomFields={decodedDoctype === "BOM"}
+                  precisionDoctype={decodedDoctype === "BOM" ? cf.options : undefined}
                   title={cf.label}
                   operationRules={["BOM Operation", "Work Order Operation"].includes(cf.options) ? doc.custom_approval_rules || [] : undefined}
                   onOperationRulesChange={["BOM Operation", "Work Order Operation"].includes(cf.options) && meta?.some((field) => field.fieldname === "custom_approval_rules") ? (value) => handleFieldChange("custom_approval_rules", value) : undefined}
@@ -1060,6 +1069,7 @@ export default function GenericFormPage({ embedded }) {
                   columns={editableChildFields
                     .map((c) => ({
                       field: c.fieldname,
+                      fieldtype: c.fieldtype,
                       label: c.label,
                       type:
                         c.fieldtype === "Attach" || c.fieldtype === "Attach Image"
@@ -1113,7 +1123,7 @@ export default function GenericFormPage({ embedded }) {
                     ) : (
                       <FormField
                         label={field.label}
-                        required={Boolean(field.reqd) && !isReadOnly}
+                        required={(Boolean(field.reqd) || (decodedDoctype === "BOM" && field.fieldname === "quality_inspection_template" && Number(doc.inspection_required) === 1)) && !isReadOnly}
                         name={field.fieldname}
                         htmlFor={field.fieldname}
                         error={errors[field.fieldname]}
@@ -1261,18 +1271,23 @@ export default function GenericFormPage({ embedded }) {
   const renderPlanningBom = () => {
     const current = tabsTree[activeTab];
     if (!current) return null;
-    const next = () => {
-      const fields = current.sections.flatMap((section) => section.fields);
+    const validateBomStage = (stage) => {
+      const fields = stage.sections.flatMap((section) => section.fields);
       const stepErrors = validateRequired(doc, fields, t);
-      if (current.id === "materials" && !(doc.items || []).some((row) => row.item_code)) stepErrors.items = t("bomPlanning.materialRequired");
-      if (current.id === "operations" && operationsEnabled(doc) && !(doc.operations || []).some((row) => row.operation)) stepErrors.operations = t("bomPlanning.operationRequired");
-      if (!applyErrors(stepErrors)) return;
+      if (stage.id === "product") Object.assign(stepErrors, validatePlanningProduct(doc, t));
+      if (stage.id === "operations") Object.assign(stepErrors, validatePlanningInspection(doc, t));
+      if (stage.id === "materials" && !(doc.items || []).some((row) => row.item_code)) stepErrors.items = t("bomPlanning.materialRequired");
+      if (stage.id === "operations" && operationsEnabled(doc) && !(doc.operations || []).some((row) => row.operation)) stepErrors.operations = t("bomPlanning.operationRequired");
+      return applyErrors(stepErrors);
+    };
+    const next = () => {
+      if (!validateBomStage(current)) return;
       setActiveTab((index) => Math.min(index + 1, tabsTree.length - 1));
       setMaxReached((index) => Math.max(index, activeTab + 1));
     };
     return <div className="flex min-h-0 flex-1 flex-col gap-2 md:flex-row">
       <nav aria-label={t("bomPlanning.navigation")} className="flex gap-1 overflow-x-auto border-b border-border pb-1.5 md:w-44 md:shrink-0 md:flex-col md:border-b-0 md:border-e md:pe-2">
-        {tabsTree.map((tab, index) => <button key={tab.id} type="button" disabled={index > maxReached} aria-current={index === activeTab ? "step" : undefined} onClick={() => { setActiveTab(index); setSummary(""); }} className={`shrink-0 rounded px-2 py-1.5 text-start text-sm disabled:opacity-50 ${index === activeTab ? "bg-primary/10 font-semibold text-primary" : "hover:bg-muted"}`}>
+        {tabsTree.map((tab, index) => <button key={tab.id} type="button" disabled={index > maxReached} aria-current={index === activeTab ? "step" : undefined} onClick={() => { if (index > activeTab && !tabsTree.slice(0, index).every(validateBomStage)) return; setActiveTab(index); setSummary(""); }} className={`shrink-0 rounded px-2 py-1.5 text-start text-sm disabled:opacity-50 ${index === activeTab ? "bg-primary/10 font-semibold text-primary" : "hover:bg-muted"}`}>
           <span className="me-2 tabular-nums">{index + 1}.</span>{tab.label}
         </button>)}
         <div className="flex shrink-0 gap-1 border-s border-border ps-2 md:mt-auto md:flex-col md:border-s-0 md:border-t md:ps-0 md:pt-2">{embeddedActions.filter((action) => [t("attachments.open"), t("bomCreation.refreshRates")].includes(action.label)).map((action, index) => <Button key={`${action.label}-${index}`} type="button" size="sm" variant="outline" className="justify-start" disabled={action.disabled} onClick={action.onClick}>{action.label}</Button>)}</div>

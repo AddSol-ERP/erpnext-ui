@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import FieldRenderer from "./FieldRenderer";
+import { formatBomNumber } from "./bomPrecision";
 import FormSelect from "../FormSelect";
 import OperationApprovals from "./OperationApprovals";
 import { get } from "../../services/api";
@@ -35,6 +36,7 @@ export default function ChildTable({
   currency,
   fillHeight = false,
   inlineBomFields = false,
+  precisionDoctype,
   attachmentDoctype,
   attachmentDocname,
   approvalOperations,
@@ -45,12 +47,23 @@ export default function ChildTable({
   const [data, setData] = useState(value || []);
   const [editingRow, setEditingRow] = useState(null);
   const [attachmentRow, setAttachmentRow] = useState(null);
+  const [precisionState, setPrecisionState] = useState({ key: "", values: null, error: false });
+  const precisionSupported = ["BOM Item", "BOM Operation", "BOM Scrap Item", "BOM Explosion Item"].includes(precisionDoctype);
+  const precisionKey = `${precisionDoctype || ""}|${currency || ""}`;
+  const precision = precisionState.key === precisionKey ? precisionState.values : null;
+  useEffect(() => {
+    let active = true;
+    if (precisionSupported) get("method/erpnext_ui.api.get_bom_table_precision", { doctype: precisionDoctype, currency: currency || "" })
+      .then((response) => { if (active) setPrecisionState({ key: precisionKey, values: response.message || {}, error: false }); })
+      .catch(() => { if (active) setPrecisionState({ key: precisionKey, values: null, error: true }); });
+    return () => { active = false; };
+  }, [precisionSupported, precisionDoctype, currency, precisionKey]);
   const visibleColumns = Array.isArray(compactFields) ? columns.filter((column) => compactFields.includes(column.field)) : columns;
   const rowActionLabel = t(disabled ? "common.view" : "common.edit");
   const RowActionIcon = disabled ? Eye : Pencil;
   const totalColumnIndex = visibleColumns.findIndex((column) => column.field === totalField);
   const cellValue = (row, field) => inlineBomFields && field === "custom_purchase_amount" && row.qty !== "" && row.custom_purchase_rate !== "" && row.qty != null && row.custom_purchase_rate != null
-    ? Math.round((Number(row.qty) * Number(row.custom_purchase_rate) + Number.EPSILON) * 100) / 100
+    ? Number(row.qty) * Number(row.custom_purchase_rate)
     : row[field];
   const total = totalField ? data.reduce((sum, row) => {
     const value = Number(cellValue(row, totalField));
@@ -59,7 +72,13 @@ export default function ChildTable({
   const displayValue = (row, column) => {
     const value = cellValue(row, column.field);
     if (column.type === "checkbox") return t(Number(value) === 1 ? "common.yes" : "common.no");
-    return value == null || value === "" ? "—" : String(value);
+    if (value == null || value === "") return "—";
+    if (precisionSupported && ["Currency", "Float"].includes(column.fieldtype)) {
+      const places = precision?.[column.field];
+      if (places == null) return "—";
+      return formatBomNumber(value, places);
+    }
+    return String(value);
   };
 
   useEffect(() => {
@@ -240,13 +259,15 @@ export default function ChildTable({
                 {t(totalField === "custom_purchase_amount" ? "bomForm.totalPurchaseAmount" : "bomForm.totalAmount")}
               </TableCell>
               <TableCell className="font-semibold tabular-nums">
-                {currency ? `${currency} ` : ""}{total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                {currency ? `${currency} ` : ""}{precisionSupported ? formatBomNumber(total, precision?.[totalField]) : total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </TableCell>
               <TableCell colSpan={visibleColumns.length - totalColumnIndex + (bomAttachments ? 1 : 0)} />
             </TableRow>
           </TableFooter>}
         </Table>
       </div>
+
+      {precisionSupported && precisionState.key === precisionKey && precisionState.error && <p role="alert" className="text-xs text-destructive">{t("bomForm.precisionUnavailable")}</p>}
 
       {bomAttachments && attachmentRow != null && data[attachmentRow] && <AppModal show onClose={() => setAttachmentRow(null)} width="lg"
         title={`${t("attachments.open")} · ${data[attachmentRow].item_code || attachmentRow + 1}`}>
@@ -268,7 +289,7 @@ export default function ChildTable({
               disabled={disabled || column.readOnly} onChange={(next) => handleChange(editingRow, column.field, next)} />
             <label htmlFor={`child-row-${column.field}`}>{column.label}{column.required && !disabled && <span className="ms-1 text-destructive">*</span>}</label>
           </div> : <FormField key={column.field} label={column.label} required={column.required && !disabled} className={column.type === "link" && column.options === "Item" ? "sm:col-span-2" : undefined}>
-            {column.field === "operation_row" && approvalOperations ? <FormSelect value={data[editingRow][column.field] || ""} placeholder={t("production.selectOperation")} options={approvalOperations.filter((operation) => operation.name).map((operation, index) => ({ value: operation.name, label: `${index + 1}. ${operation.operation || "—"}` }))} disabled={disabled} onChange={(next) => handleChange(editingRow, column.field, next)} /> : <FieldRenderer type={column.type} value={data[editingRow][column.field]} options={column.options} filters={column.options === "UI Operation Approval Instruction" ? { enabled: 1, ...(data[editingRow].perspective ? { perspective: data[editingRow].perspective } : {}), ...(data[editingRow].approval_point ? { approval_point: data[editingRow].approval_point } : {}) } : undefined}
+            {column.field === "operation_row" && approvalOperations ? <FormSelect value={data[editingRow][column.field] || ""} placeholder={t("production.selectOperation")} options={approvalOperations.filter((operation) => operation.name).map((operation, index) => ({ value: operation.name, label: `${index + 1}. ${operation.operation || "—"}` }))} disabled={disabled} onChange={(next) => handleChange(editingRow, column.field, next)} /> : <FieldRenderer type={column.type} value={(disabled || column.readOnly) && precisionSupported && ["Currency", "Float"].includes(column.fieldtype) && precision?.[column.field] != null && data[editingRow][column.field] != null && data[editingRow][column.field] !== "" ? Number(data[editingRow][column.field]).toFixed(precision[column.field]) : data[editingRow][column.field]} options={column.options} filters={column.options === "UI Operation Approval Instruction" ? { enabled: 1, ...(data[editingRow].perspective ? { perspective: data[editingRow].perspective } : {}), ...(data[editingRow].approval_point ? { approval_point: data[editingRow].approval_point } : {}) } : undefined}
               disabled={disabled || column.readOnly} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} attachmentField={column.field} onChange={(next) => handleChange(editingRow, column.field, next)} />}
             {pricingSide && column.field === "custom_chargeable_qty" && <UomPricingEstimate row={data[editingRow]} side={pricingSide} readOnly={disabled || !!data[editingRow].docstatus} />}
           </FormField>)}

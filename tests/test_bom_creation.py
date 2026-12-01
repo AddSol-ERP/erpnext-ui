@@ -71,6 +71,16 @@ class BomCreationTests(unittest.TestCase):
 		self.assertNotIn("project", self.source)
 		self.frappe.has_permission.assert_called_with("BOM", "create", throw=True)
 
+	def test_project_bom_currency_uses_permitted_project_company(self):
+		self.frappe.get_cached_value = Mock(return_value="INR")
+		self.assertEqual(self.module.project_company_currency("PROJECT", "ACME"), "INR")
+		self.frappe.get_cached_value.assert_called_once_with("Company", "ACME", "default_currency")
+		with self.assertRaises(ValueError):
+			self.module.project_company_currency("PROJECT", "OTHER")
+		self.frappe.get_cached_value.return_value = None
+		with self.assertRaises(ValueError):
+			self.module.project_company_currency("PROJECT", "ACME")
+
 	def test_template_rows_do_not_keep_source_identities(self):
 		self.source.uom = "Box"
 		self.source.currency = "USD"
@@ -135,7 +145,7 @@ class BomCreationTests(unittest.TestCase):
 		self.assertFalse(result.get("operations"))
 
 	def test_project_sales_items_filter_orders_and_preserve_units(self):
-		order = Doc(name="SO-1", items=[Doc(name="ROW-1", item_code="FG", qty=12, uom="Box", delivery_date="2026-12-05")])
+		order = Doc(name="SO-1", items=[Doc(name="ROW-1", item_code="FG", qty=12, uom="Box", conversion_factor=5, stock_qty=60, delivery_date="2026-12-05")])
 		item = Doc(name="FG", item_name="Product", stock_uom="Nos", is_stock_item=1)
 		item.has_permission = Mock(return_value=True)
 		self.frappe.get_list = Mock(return_value=[Doc(name="SO-1")])
@@ -146,6 +156,7 @@ class BomCreationTests(unittest.TestCase):
 		self.assertEqual(result[0]["sales_order"], "SO-1")
 		self.assertEqual(result[0]["delivery_date"], "2026-12-05")
 		self.assertEqual((result[0]["stock_uom"], result[0]["uom"]), ("Nos", "Box"))
+		self.assertEqual(result[0]["stock_qty"], 60)
 		filters = self.frappe.get_list.call_args.kwargs["filters"]
 		self.assertEqual(filters["project"], "PROJECT")
 		self.assertEqual(filters["company"], "ACME")

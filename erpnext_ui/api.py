@@ -4283,6 +4283,20 @@ def get_project_bom_sales_items(project):
 
 
 @frappe.whitelist(allow_guest=False)
+def get_project_bom_currency(project, company):
+    from erpnext_ui.bom_creation import project_company_currency
+
+    return project_company_currency(project, company)
+
+
+@frappe.whitelist(allow_guest=False)
+def get_bom_table_precision(doctype, currency=None):
+    from erpnext_ui.bom_precision import table_precision
+
+    return table_precision(doctype, currency)
+
+
+@frappe.whitelist(allow_guest=False)
 def get_project_bom_draft(project, source_bom, source_type="BOM"):
     """Prepare a permission-checked unsaved copy for the standard BOM form."""
     from erpnext_ui.bom_creation import prepare_copy

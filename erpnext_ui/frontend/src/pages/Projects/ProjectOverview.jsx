@@ -37,6 +37,7 @@ function Overview({ project }) {
     return () => setHeader({});
   }, [data, project, setHeader, t, navigate]);
   const manufacturing = `/projects/view/${encodeURIComponent(project)}/manufacturing`;
+  const visibleWorkOrders = (data?.work_orders || []).filter((order) => Number(order.docstatus) !== 2);
   const projectBoms = [...(data?.draft_boms || []), ...(data?.boms || [])];
   const openBom = (bom) => Number(bom.docstatus) === 0
     ? navigate(`${manufacturing}?step=bom&bom=${encodeURIComponent(bom.name)}`)
@@ -83,7 +84,7 @@ function Overview({ project }) {
       </section>}
       <section className="overflow-hidden border border-border/70 bg-card">
         <h3 className="border-b border-border/60 px-4 py-3 text-sm font-semibold">{t("production.workOrders")}</h3>
-        {!(data.all_work_orders || data.work_orders || []).length ? <p className="p-4 text-sm text-muted-foreground">{t("manufacturing.noOrders")}</p> : <DataTable data={data.all_work_orders || data.work_orders} rowKey={(order) => order.name} onRowClick={setSelectedOrder} columns={[
+        {!visibleWorkOrders.length ? <p className="p-4 text-sm text-muted-foreground">{t("manufacturing.noOrders")}</p> : <DataTable data={visibleWorkOrders} rowKey={(order) => order.name} onRowClick={setSelectedOrder} columns={[
           { id: "name", header: t("common.name"), cell: (order) => <span className="font-medium">{order.name}</span> },
           { id: "item", header: t("manufacturing.item"), cell: (order) => order.production_item || "—" },
           { id: "status", header: t("common.status"), cell: (order) => <StatusBadge tone={statusTone(order.status)}>{order.status || "—"}</StatusBadge> },
