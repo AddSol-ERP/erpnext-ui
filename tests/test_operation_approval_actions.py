@@ -44,6 +44,29 @@ class ApprovalTests(unittest.TestCase):
         self.record_mock = self.record.start()
         self.addCleanup(self.record.stop)
 
+    def test_pending_queue_enforces_role_and_job_card_read_permission(self):
+        frappe.get_roles.return_value = ["Inspector", "All"]
+        allowed = Row(name="JC1", docstatus=0, status="Open", custom_approval_rules=[
+            Row(name="R1", approval_role="Inspector", approval_point="After Work"),
+            Row(name="R2", approval_role="Manager", approval_point="Before Start"),
+            Row(name="R3", approval_role="Inspector", approved_by="someone"),
+        ])
+        allowed.has_permission = lambda permission: True
+        denied = Row(name="JC2", custom_approval_rules=[Row(name="R4", approval_role="Inspector")])
+        denied.has_permission = lambda permission: False
+        frappe.get_list = Mock(return_value=[Row(name="JC1"), Row(name="JC2")])
+        frappe.get_doc.side_effect = lambda doctype, name: {"JC1": allowed, "JC2": denied}[name]
+        self.addCleanup(lambda: setattr(frappe.get_doc, "side_effect", None))
+        with patch.object(actions, "work_recorded", return_value=False):
+            result = actions.pending_approval_queue()
+        self.assertEqual([item["rule_name"] for item in result], ["R1"])
+        self.assertFalse(result[0]["ready"])
+
+    def test_all_pending_queue_requires_manager(self):
+        frappe.get_roles.return_value = ["Inspector"]
+        with self.assertRaises(PermissionError):
+            actions.pending_approval_queue("all")
+
     def test_only_configured_role_can_approve(self):
         with self.assertRaises(PermissionError): actions.approve_job_card("JC1")
         frappe.db.set_value.assert_not_called()

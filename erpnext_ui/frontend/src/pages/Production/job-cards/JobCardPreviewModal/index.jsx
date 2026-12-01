@@ -8,6 +8,7 @@ import AppModal from "../../../../components/AppModal";
 import { StatusBadge } from "../../../../components/List/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { JOB_CARD_STATUS_UI, jobCardActionsFor } from "../../actions";
@@ -43,10 +44,11 @@ const DONE_TOAST_KEY = {
   resume: "production.jobResumedToast",
 };
 
-export default function JobCardPreviewModal({ show, onClose, doc, onSuccess }) {
+export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, focusRule }) {
   const { t } = useTranslation();
   const toast = useToast();
   const { userRoles, currentUser } = useRole();
+  const [activeTab, setActiveTab] = useState("work");
   const [loading, setLoading] = useState(false);
   const [fullDoc, setFullDoc] = useState(null);
   const [approvalFiles, setApprovalFiles] = useState({});
@@ -91,10 +93,17 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show, doc]);
 
+  useEffect(() => {
+    if (show && fullDoc && focusRule && activeTab === "work") {
+      document.getElementById(`approval-rule-${focusRule}`)?.scrollIntoView({ block: "center" });
+    }
+  }, [show, fullDoc, focusRule, activeTab]);
+
   /** Closing also dismisses the in-place quantity editor, so reopening the
    * card (or the next one) starts from the summary, not from a stale form. */
   const close = () => {
     setCompleting(false);
+    setActiveTab("work");
     setQty("");
     setApprovalFiles({});
     setApprovalNotes({});
@@ -152,6 +161,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess }) {
    * to too -- so "Complete" is one click for a full lot, and an override is
    * still one edit away. */
   const beginComplete = () => {
+    setActiveTab("work");
     setQty(String(outstanding));
     setCompleting(true);
   };
@@ -184,6 +194,11 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess }) {
   const actions = fullDoc ? jobCardActionsFor(fullDoc.status) : [];
   const approvalPending = !!fullDoc?.custom_approval_stage && !fullDoc?.custom_approval_by;
   const newRules = fullDoc?.custom_approval_rules || [];
+  const pending = newRules.filter((rule) => !rule.approved_by);
+  const recorded = new Set(approvalHistory.map((event) => event.rule_reference));
+  const snapshots = newRules.filter((rule) => rule.approved_by && !recorded.has(rule.name)).map((rule) => ({ name: `snapshot-${rule.name}`, instruction: rule.instruction_snapshot || rule.instruction, approval_point: rule.approval_point, perspective: rule.perspective, approval_role: rule.approval_role, approved_by: rule.approved_by, approved_at: rule.approved_at, attachment: rule.approval_attachment }));
+  if (fullDoc?.custom_approval_by && !recorded.has("legacy")) snapshots.push({ name: "snapshot-legacy", instruction: fullDoc.custom_approval_reason, approval_point: fullDoc.custom_approval_stage, approval_role: fullDoc.custom_approval_role, approved_by: fullDoc.custom_approval_by, approved_at: fullDoc.custom_approval_at });
+  const history = [...approvalHistory, ...snapshots];
   const canApprove = (role) => role === "All" ? !!currentUser && currentUser !== "Guest" : !!role && userRoles?.includes(role);
   const afterWorkRules = newRules.filter((rule) => rule.approval_point === "After Work");
   const logs = fullDoc?.time_logs || [];
@@ -286,7 +301,8 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess }) {
   return (
     <AppModal
       show={show}
-      onClose={onClose}
+      onClose={close}
+      contentClassName="h-[min(85vh,48rem)]"
       title={t("production.jobCardTitle", { name: doc?.name })}
       width="lg"
       footer={footer}
@@ -297,10 +313,12 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess }) {
           {t("common.loading")}
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList><TabsTrigger value="work">Work {pending.length + (approvalPending ? 1 : 0) > 0 && `(${pending.length + (approvalPending ? 1 : 0)})`}</TabsTrigger><TabsTrigger value="history">{t("production.approvalHistory")} ({history.length})</TabsTrigger></TabsList>
+          <TabsContent value="work" className="flex flex-col gap-3">
           {!!afterWorkRules.length && workRecorded && newRules.some((rule) => !rule.approved_by) && <p role="status" className="text-sm font-semibold text-amber-700">{t("production.awaitingOperationApproval")}</p>}
-          {(newRules.length > 0 || fullDoc.custom_approval_stage) && <h3 className="text-sm font-semibold">{t("production.operationApprovals")}</h3>}
-          {newRules.map((rule) => <div key={rule.name} className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+          {(pending.length > 0 || approvalPending) && <h3 className="text-sm font-semibold">{t("production.operationApprovals")}</h3>}
+          {pending.map((rule) => <div id={`approval-rule-${rule.name}`} key={rule.name} className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
             <p className="font-semibold">{rule.approved_by ? t("production.approvalGranted") : t("production.approvalPending")} · {rule.approval_point} · {rule.perspective}</p>
             <p>{rule.instruction_snapshot || rule.instruction}</p>
             {rule.note && <p>{rule.note}</p>}
@@ -312,7 +330,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess }) {
             {rule.approved_by ? <p>{t("production.approvedBy")}: {rule.approved_by} · {rule.approved_at}</p> :
               canApprove(rule.approval_role) && <Button type="button" size="sm" disabled={loading || (rule.approval_point === "After Work" && !workRecorded) || (Number(rule.attachment_required) === 1 && !approvalFiles[rule.name])} onClick={() => approve(rule.name)}>{t("production.approveOperation")}</Button>}
           </div>)}
-          {fullDoc.custom_approval_stage && <div className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+          {approvalPending && <div id="approval-rule-legacy" className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
             <p className="font-semibold">{fullDoc.custom_approval_by ? t("production.approvalGranted") : t("production.approvalPending")} · {fullDoc.custom_approval_stage}</p>
             <p>{fullDoc.custom_approval_reason}</p>
             <p>{t("production.approvalRole")}: {fullDoc.custom_approval_role}</p>
@@ -320,15 +338,6 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess }) {
             {fullDoc.custom_approval_by ? <p>{t("production.approvedBy")}: {fullDoc.custom_approval_by} · {fullDoc.custom_approval_at}</p> :
               canApprove(fullDoc.custom_approval_role) && <Button type="button" size="sm" disabled={loading} onClick={approve}>{t("production.approveOperation")}</Button>}
           </div>}
-          <section className="space-y-2 border-t border-border pt-3" aria-label={t("production.approvalHistory")}>
-            <h3 className="text-sm font-semibold">{t("production.approvalHistory")}</h3>
-            {historyError ? <p role="alert" className="text-xs text-destructive">{t("production.approvalHistoryError")}: {historyError}</p> : !approvalHistory.length ? <p className="text-xs text-muted-foreground">{t("production.noApprovalHistory")}</p> : approvalHistory.map((event) => <div key={event.name} className="rounded border border-border p-2 text-xs">
-              <p className="font-medium">{event.instruction || t("production.approvalGranted")} · {event.approval_point}{event.perspective ? ` · ${event.perspective}` : ""}</p>
-              <p>{t("production.approvedBy")}: {event.approved_by} · {event.approved_at} · {event.approval_role}</p>
-              {event.remark && <p>{t("production.approvalTransactionNote")}: {event.remark}</p>}
-              {event.attachment && (attachmentDetails[event.attachment]?.file_url ? <a className="text-primary underline" href={attachmentDetails[event.attachment].file_url} target="_blank" rel="noreferrer">{t("production.approvalAttachment")}: {attachmentDetails[event.attachment].file_name}</a> : <p>{t("production.approvalAttachment")}: {event.attachment}</p>)}
-            </div>)}
-          </section>
           {/* STATUS HEADER */}
           <div className="flex items-center justify-between gap-2">
             <div className="text-lg font-semibold">{fullDoc.operation}</div>
@@ -398,7 +407,20 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess }) {
               {t("production.jobInProgress")}
             </div>
           )}
-        </div>
+          </TabsContent>
+          <TabsContent value="history">
+          <section className="space-y-2 border-t border-border pt-3" aria-label={t("production.approvalHistory")}>
+            <h3 className="text-sm font-semibold">{t("production.approvalHistory")}</h3>
+            {historyError && <p role="alert" className="text-xs text-destructive">{t("production.approvalHistoryError")}: {historyError}</p>}
+            {!history.length ? <p className="text-xs text-muted-foreground">No approval transactions recorded yet.</p> : history.map((event) => <div key={event.name} className="rounded border border-border p-2 text-xs">
+              <p className="font-medium">{event.instruction || t("production.approvalGranted")} · {event.approval_point}{event.perspective ? ` · ${event.perspective}` : ""}</p>
+              <p>{t("production.approvedBy")}: {event.approved_by} · {event.approved_at} · {event.approval_role}</p>
+              {event.remark && <p>{t("production.approvalTransactionNote")}: {event.remark}</p>}
+              {event.attachment && (attachmentDetails[event.attachment]?.file_url ? <a className="text-primary underline" href={attachmentDetails[event.attachment].file_url} target="_blank" rel="noreferrer">{t("production.approvalAttachment")}: {attachmentDetails[event.attachment].file_name}</a> : <p>{t("production.approvalAttachment")}: {event.attachment}</p>)}
+            </div>)}
+          </section>
+          </TabsContent>
+        </Tabs>
       )}
     </AppModal>
   );

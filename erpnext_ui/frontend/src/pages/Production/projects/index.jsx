@@ -123,31 +123,37 @@ function Workspace({ project }) {
   }, []);
   const invalidate = () => { revision.current += 1; setPreview(null); };
   const openDoc = useCallback((doctype, name) => navigate(`/projects/${encodeURIComponent(doctype)}/${encodeURIComponent(name)}`), [navigate]);
-  const previewPlan = useCallback(() => run(async () => {
+  const buildPlan = useCallback(async () => {
     const version = revision.current;
     const res = await get("method/erpnext_ui.api.get_project_production_preview", { project, source,
       source_name: source === "BOM" ? bomItems[0]?.bom : sourceName, qty: source === "BOM" ? bomItems[0]?.qty : qty,
       bom_items: source === "BOM" ? JSON.stringify(bomItems) : undefined, request_item: source === "Material Request" ? requestItem : undefined,
       source_warehouse: warehouses.source, fg_warehouse: warehouses.fg, planned_start: start.replace("T", " ") });
-    if (version !== revision.current) return;
+    if (version !== revision.current) throw new Error(t("manufacturing.planInputsChanged"));
     if (source === "BOM") {
       const rows = res.message?.po_items;
       if (!Array.isArray(rows) || rows.length !== bomItems.length || bomItems.some((item) => !rows.some((row) => row.bom_no === item.bom && Number(row.planned_qty) === Number(item.qty)))) {
         throw new Error(t("manufacturing.previewBomMismatch"));
       }
     }
-    setPreview(res.message);
+    return res.message;
+  }, [project, source, sourceName, requestItem, qty, bomItems, warehouses, start, t]);
+  const previewPlan = useCallback(() => run(async () => {
+    const plan = await buildPlan();
+    setPreview(plan);
     setNeedsBomPlanning(false);
     setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.delete("plan"); next.delete("work_order"); return next; });
-  }), [run, project, source, sourceName, requestItem, qty, bomItems, warehouses, start, setParams, t]);
+  }), [run, buildPlan, setParams]);
   const savePlan = useCallback(() => run(async () => {
-    const res = await saveDocument({ doctype: "Production Plan", doc: preview });
+    const plan = preview || await buildPlan();
+    const res = await saveDocument({ doctype: "Production Plan", doc: plan });
+    if (!res.data?.name) throw new Error(t("manufacturing.planSaveMissingName"));
     setData((current) => current ? { ...current, plans: [res.data, ...current.plans.filter((plan) => plan.name !== res.data.name)] } : current);
     setPreview(null);
     setNeedsBomPlanning(false);
-    selectStep("plans");
+    setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", res.data.name); next.delete("work_order"); return next; });
     await load();
-  }), [run, preview, load, selectStep]);
+  }), [run, preview, buildPlan, load, setParams, t]);
   useEffect(() => {
     setHeader({ title: t("projects.planning"), subtitle: data ? `${data.project.project_name} · ${data.project.company}` : project, breadcrumbs: [
       { label: t("projects.title"), path: "/projects" },
@@ -156,8 +162,8 @@ function Workspace({ project }) {
     ], actions: [
       { label: t("projects.backToProject"), icon: ArrowLeft, variant: "btn-outline-secondary", disabled: busy || bomDirty || planDirty, onClick: () => navigate(`/projects/view/${encodeURIComponent(project)}`) },
       { label: t("common.refresh"), icon: RefreshCcw, variant: "btn-outline-secondary", disabled: busy || bomDirty || planDirty || !data, onClick: () => run(load) },
-      ...((step === "setup" || (step === "plans" && !selectedPlan && (preview || needsBomPlanning))) && source !== "new" ? [{ label: t(preview && step === "plans" ? "manufacturing.savePlan" : "manufacturing.preview"), icon: preview && step === "plans" ? Save : Search, variant: "btn-primary",
-        disabled: busy || !data || (!preview && (!(source === "BOM" ? validBomItems : sourceName && validRequestItem) || !start || !warehouses.source || !warehouses.fg)), onClick: preview && step === "plans" ? savePlan : previewPlan }] : []),
+      ...(step === "setup" && !selectedPlan && source !== "new" && source !== "BOM" ? [{ label: t("manufacturing.preview"), icon: Search, variant: "btn-primary",
+        disabled: busy || !data || (!(source === "BOM" ? validBomItems : sourceName && validRequestItem) || !start || !warehouses.source || !warehouses.fg), onClick: previewPlan }] : []),
     ] });
     return () => setHeader({});
   }, [setHeader, t, data, project, busy, bomDirty, planDirty, navigate, run, load, preview, source, sourceName, validBomItems, validRequestItem, start, warehouses, savePlan, previewPlan, step, selectedPlan, needsBomPlanning]);
@@ -173,7 +179,7 @@ function Workspace({ project }) {
     {error && <div role="alert" className="border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</div>}
     {!data && !error && <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><Spinner />{t("common.loading")}</div>}
     {data && <div className="border border-border/70 bg-card shadow-sm">
-      <FormStepper steps={STEP_KEYS.map((key) => ({ id: key, label: t(`manufacturing.steps.${key}`) }))} current={stepIndex} maxReached={STEP_KEYS.length - 1}
+      <FormStepper steps={STEP_KEYS.map((key) => ({ id: key, label: t(`manufacturing.steps.${key}`) }))} current={stepIndex} maxReached={selectedPlan && Number(data.plans.find((plan) => plan.name === selectedPlan)?.docstatus) !== 1 ? stepIndex : STEP_KEYS.length - 1}
         className="px-2 pt-2 sm:px-3 [&_button]:gap-1 [&_button]:pb-1.5 [&_button>span:first-child>span]:size-7"
         onSelect={busy || bomDirty || planDirty ? undefined : (index) => selectStep(STEP_KEYS[index])} />
       <div className="space-y-3 p-2.5 sm:p-3">
@@ -189,10 +195,7 @@ function Workspace({ project }) {
       }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.orderUnavailable")}</p> : step === "plans" && selectedPlan ? canResumePlan ? <><GenericFormPage key={`plan-${selectedPlan}-${planRevision}`} embedded={{ doctype: "Production Plan", name: selectedPlan, onDirtyChange: setPlanDirty, onClose: closePlan, onNext: () => selectStep("orders"),
         header: <span className="text-xs text-muted-foreground">{selectedPlan}</span>,
         onSaved: () => run(async () => { await load(); setPlanRevision((value) => value + 1); }),
-        onSubmitted: (name) => run(async () => { const response = await get(`resource/Production%20Plan/${encodeURIComponent(name)}`); await load();
-          if (Number(response.data.docstatus) === 1) selectStep("orders");
-          else setPlanRevision((value) => value + 1);
-        }),
+        onSubmitted: () => run(async () => { await load(); setPlanRevision((value) => value + 1); }),
       }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : step === "bom" && activeBomDraft ? <GenericFormPage key={`${activeBomDraft.name || "new"}-${bomRevision}`} embedded={{ name: activeBomDraft.name, initialState: activeBomDraft.initialState, onDirtyChange: setBomDirty,
         onSaved: (saved) => { setBomDraft((current) => ({ ...(current?.name === activeBomDraft.name ? current : activeBomDraft), name: saved.name })); run(load); },
         onSubmitted: (name) => run(async () => { const response = await get(`resource/BOM/${encodeURIComponent(name)}`); const updated = await load();
@@ -230,9 +233,9 @@ function Workspace({ project }) {
         <Button size="sm" variant="outline" disabled={busy || stepIndex === 0} onClick={() => selectStep(step === "plans" ? "setup" : STEP_KEYS[stepIndex - 1])}><ArrowLeft className="rtl:rotate-180" />{t("common.back")}</Button>
         <span className="text-xs tabular-nums text-muted-foreground">{t("common.stepOf", { current: stepIndex + 1, total: STEP_KEYS.length })}</span>
         <Button size="sm" disabled={busy || stepIndex === STEP_KEYS.length - 1 || ((step === "setup" || (step === "plans" && needsBomPlanning && !preview)) && (source === "new" || !(source === "BOM" ? validBomItems : sourceName && validRequestItem) || !start || !warehouses.source || !warehouses.fg))}
-          onClick={() => step === "setup" || (step === "plans" && needsBomPlanning && !preview) ? previewPlan() : step === "plans" && preview ? savePlan() : selectStep(STEP_KEYS[stepIndex + 1])}>{t(step === "plans" && preview ? "manufacturing.savePlan" : "common.next")}<ArrowRight className="rtl:rotate-180" /></Button>
+          onClick={() => step === "setup" && source === "BOM" ? savePlan() : step === "setup" ? previewPlan() : step === "plans" && (preview || needsBomPlanning) ? savePlan() : selectStep(STEP_KEYS[stepIndex + 1])}>{t((step === "setup" && source === "BOM") || (step === "plans" && (preview || needsBomPlanning)) ? "common.save" : "common.next")}{(step === "setup" && source === "BOM") || (step === "plans" && (preview || needsBomPlanning)) ? <Save /> : <ArrowRight className="rtl:rotate-180" />}</Button>
       </div>}
     </div>}
-    {job && <JobCardPreviewModal show doc={job} onClose={() => setJob(null)} onSuccess={() => { setJob(null); run(load); }} />}
+    {job && <JobCardPreviewModal show doc={job} onClose={() => setJob(null)} onSuccess={() => run(load)} />}
   </DashboardShell>;
 }

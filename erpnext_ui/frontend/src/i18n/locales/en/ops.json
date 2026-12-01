@@ -562,6 +562,8 @@
   "addProduct": "Add another product",
   "duplicateBom": "Select each BOM only once; adjust its quantity instead.",
   "previewBomMismatch": "The preview did not include all selected BOMs and quantities. Refresh and check that the server supports multi-BOM planning.",
+  "planInputsChanged": "Planning details changed. Check them and save again.",
+  "planSaveMissingName": "The saved Production Plan name was not returned. Refresh before retrying.",
   "draftBoms": "Existing draft BOMs for this project",
   "draftPlans": "Draft production plans",
   "submittedPlans": "Submitted production plans",

@@ -384,6 +384,7 @@ def get_ui_access():
 
     return {
         "approvals": {dt: _can_read(dt) for dt in SPA_APPROVAL_DOCTYPES},
+        "capabilities": {"operation_approvals": _can_read("Job Card") and (frappe.session.user == "Administrator" or bool(set(frappe.get_roles(frappe.session.user)) & {"Manufacturing User", "Manufacturing Manager", "System Manager"}))},
         "reports": reports,
         "apps": {app: (app in installed) for app in SPA_OPTIONAL_APPS},
     }
@@ -4342,6 +4343,13 @@ def get_job_card_approval_history(name):
     from erpnext_ui.operation_approval import approval_history
 
     return approval_history(name)
+
+
+@frappe.whitelist(allow_guest=False)
+def get_pending_operation_approvals(scope="mine"):
+    from erpnext_ui.operation_approval import pending_approval_queue
+
+    return pending_approval_queue(scope)
 
 
 @frappe.whitelist(allow_guest=False, methods=["POST"])

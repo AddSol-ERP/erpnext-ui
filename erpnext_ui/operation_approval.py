@@ -92,6 +92,31 @@ def approval_history(name):
 		order_by="approved_at asc, creation asc", limit_page_length=0)
 
 
+def pending_approval_queue(scope="mine"):
+	"""Return pending rules only for Job Cards the current user may read."""
+	user = frappe.session.user
+	roles = set(frappe.get_roles(user))
+	if scope not in ("mine", "all"):
+		frappe.throw("Invalid approval queue scope.")
+	if scope == "all" and user != "Administrator" and not roles.intersection({"Manufacturing Manager", "System Manager"}):
+		frappe.throw("Only production managers can view all pending approvals.", frappe.PermissionError)
+	result = []
+	for item in frappe.get_list("Job Card", filters={"docstatus": ["!=", 2], "status": ["not in", ["Completed", "Cancelled"]]}, fields=["name"], limit_page_length=0):
+		card = frappe.get_doc("Job Card", item.name)
+		if not card.has_permission("read"):
+			continue
+		finished = work_recorded(card)
+		rules = list(card.get("custom_approval_rules") or [])
+		if card.get("custom_approval_stage") and not card.get("custom_approval_by"):
+			rules.append({"name": "legacy", "approval_point": card.get("custom_approval_stage"), "approval_role": card.get("custom_approval_role"), "instruction_snapshot": card.get("custom_approval_reason")})
+		for rule in rules:
+			role = rule.get("approval_role")
+			if rule.get("approved_by") or not role or (scope == "mine" and role not in roles):
+				continue
+			result.append({"job_card": card.name, "work_order": card.get("work_order"), "project": card.get("project"), "operation": card.get("operation"), "status": card.get("status"), "rule_name": rule.get("name"), "approval_point": rule.get("approval_point"), "perspective": rule.get("perspective"), "instruction": rule.get("instruction_snapshot") or rule.get("instruction"), "approval_role": role, "attachment_required": rule.get("attachment_required") or 0, "ready": rule.get("approval_point") != "After Work" or finished, "can_approve": role in roles})
+	return result
+
+
 def approve_job_card(name, rule_name=None, upload=None, remark=None):
 	card = frappe.get_doc("Job Card", name)
 	card.check_permission("read")

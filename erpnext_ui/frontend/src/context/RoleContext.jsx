@@ -22,6 +22,7 @@ export function RoleProvider({ children }) {
   // showing them.
   const [doctypeAccess, setDoctypeAccess] = useState({
     approvals: {},
+    capabilities: {},
     reports: {},
     // Empty means "no optional app", so a customer's site never sees an NL-only
     // tile before -- or instead of -- the answer arriving. Fail closed, like
@@ -38,6 +39,7 @@ export function RoleProvider({ children }) {
 
       const access = {
         approvals: accessRes?.message?.approvals || {},
+        capabilities: accessRes?.message?.capabilities || {},
         reports: accessRes?.message?.reports || {},
         apps: accessRes?.message?.apps || {},
       };
@@ -66,7 +68,7 @@ export function RoleProvider({ children }) {
       // every user the Approvals hub and the Reports page. Withhold everything
       // that is not explicitly public instead.
       console.error("Failed to load user roles:", e);
-      setDoctypeAccess({ approvals: {}, reports: {}, apps: {} });
+      setDoctypeAccess({ approvals: {}, capabilities: {}, reports: {}, apps: {} });
       setAccessibleModules(getFailClosedModules());
     } finally {
       setLoading(false);

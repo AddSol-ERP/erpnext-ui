@@ -20,6 +20,7 @@ export default function ProductionDashboard() {
   const navigate = useNavigate();
   const { setHeader } = useHeader();
   const { canReadReport, userRoles } = useRole();
+  const [approvalCount, setApprovalCount] = useState(null);
   const [counts, setCounts] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -28,6 +29,7 @@ export default function ProductionDashboard() {
   const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
+    get("method/erpnext_ui.api.get_pending_operation_approvals", { scope: "mine" }).then((result) => setApprovalCount((result.message || []).length)).catch(() => setApprovalCount(null));
     try {
       const entries = await Promise.all(SECTIONS.map(async (section) => {
         const totals = await Promise.all(TAB_KEYS.map(async (key) => {
@@ -56,6 +58,7 @@ export default function ProductionDashboard() {
     <StartWorkModal show={startOpen} onClose={() => setStartOpen(false)} onStarted={() => { setStartOpen(false); loadData(); }} onReviewJobCard={(card) => { setStartOpen(false); setReviewJob(card); }} onReviewWorkOrder={(order) => { setStartOpen(false); navigate(`/projects/view/${encodeURIComponent(order.project)}/work-order/${encodeURIComponent(order.name)}/review?transfer=1`); }} />
     {reviewJob && <JobCardPreviewModal show doc={reviewJob} onClose={() => setReviewJob(null)} onSuccess={loadData} />}
     <div className="flex flex-wrap justify-end gap-2">
+      <Button size="sm" variant="outline" onClick={() => navigate("/production/operation-approvals")}>My approvals{approvalCount !== null ? ` (${approvalCount})` : ""}</Button>
       {userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role)) && <>
         <Button size="sm" variant="outline" onClick={() => navigate("/production/Operation")}>{t("production.operations")}</Button>
         <Button size="sm" variant="outline" onClick={() => navigate("/production/UI%20Operation%20Approval%20Perspective")}>{t("production.approvalPerspectives")}</Button>

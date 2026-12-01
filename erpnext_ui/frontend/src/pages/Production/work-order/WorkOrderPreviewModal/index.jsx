@@ -37,7 +37,7 @@ const ACTION_LABEL_KEY = {
 
 function ReviewSurface({ pageMode, onClose, title, children, footer, ...modalProps }) {
   if (!pageMode) return <AppModal {...modalProps} onClose={onClose} title={title} footer={footer}>{children}</AppModal>;
-  return <div className="flex h-[calc(100vh-5rem)] min-h-[30rem] flex-col overflow-hidden rounded-md border border-border bg-card"><header className="flex items-center gap-2 border-b border-border px-3 py-1.5"><Button size="sm" variant="outline" onClick={onClose} aria-label="Back">←</Button><h1 className="text-sm font-semibold">{title}</h1></header><div className="min-h-0 flex-1 overflow-y-auto md:overflow-hidden">{children}</div><footer className="border-t border-border p-3">{footer}</footer></div>;
+  return <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-md border border-border bg-card"><div className="min-h-0 flex-1 overflow-y-auto md:overflow-hidden">{children}</div><footer className="border-t border-border p-3">{footer}</footer></div>;
 }
 
 function ProjectDetails({ name }) {
