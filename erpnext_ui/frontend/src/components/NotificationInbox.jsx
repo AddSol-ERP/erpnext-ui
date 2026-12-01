@@ -18,25 +18,45 @@ export default function NotificationInbox() {
   const [error, setError] = useState(false);
   const [sound, setSound] = useState(() => localStorage.getItem("inbox-sound") === "on");
   const previous = useRef(null);
+  const audio = useRef(null);
+  const [audioError, setAudioError] = useState(false);
+  const unlockAudio = useCallback(async () => {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) throw new Error("Audio unavailable");
+      if (!audio.current || audio.current.state === "closed") audio.current = new AudioContext();
+      if (audio.current.state !== "running") await audio.current.resume();
+      if (audio.current.state !== "running") throw new Error("Audio blocked");
+      setAudioError(false);
+      return true;
+    } catch { setAudioError(true); return false; }
+  }, []);
+  const playSound = useCallback(() => {
+    const context = audio.current;
+    if (!context || context.state !== "running") { setAudioError(true); return; }
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.connect(gain); gain.connect(context.destination);
+    oscillator.frequency.value = 660; gain.gain.value = 0.15;
+    oscillator.start(); oscillator.stop(context.currentTime + 0.18);
+    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+  }, []);
+  useEffect(() => {
+    if (!sound) return;
+    const unlock = () => { unlockAudio(); };
+    document.addEventListener("pointerdown", unlock, { once: true });
+    document.addEventListener("keydown", unlock, { once: true });
+    return () => { document.removeEventListener("pointerdown", unlock); document.removeEventListener("keydown", unlock); };
+  }, [sound, unlockAudio]);
+  useEffect(() => () => { audio.current?.close(); audio.current = null; }, []);
   const refresh = useCallback(async (start = 0) => {
     try {
       const data = await getMethod(`${API}list_notifications`, { start, limit: 20 });
-      if (previous.current !== null && data.unread > previous.current && sound && document.visibilityState === "visible") {
-        try {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          const context = new AudioContext();
-          const oscillator = context.createOscillator();
-          const gain = context.createGain();
-          oscillator.connect(gain); gain.connect(context.destination);
-          oscillator.frequency.value = 660; gain.gain.value = 0.05;
-          oscillator.start(); oscillator.stop(context.currentTime + 0.12);
-          oscillator.onended = () => context.close();
-        } catch { /* Browser can block audio until interaction. */ }
-      }
+      if (previous.current !== null && data.unread > previous.current && sound) playSound();
       previous.current = data.unread;
       setUnread(data.unread); setItems(data.items || []); setOffset(start); setError(false);
     } catch { setError(true); }
-  }, [sound]);
+  }, [sound, playSound]);
   useEffect(() => {
     let socket;
     let stopped = false;
@@ -80,8 +100,12 @@ export default function NotificationInbox() {
     if (item.document_type === "ToDo") navigate("/ess/todo");
     else openInDesk(item.document_type, item.document_name);
   }
-  function toggleSound() {
-    setSound(!sound); localStorage.setItem("inbox-sound", sound ? "off" : "on");
+  async function toggleSound() {
+    if (sound) {
+      setSound(false); localStorage.setItem("inbox-sound", "off"); setAudioError(false);
+    } else if (await unlockAudio()) {
+      setSound(true); localStorage.setItem("inbox-sound", "on"); playSound();
+    }
   }
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger asChild><button type="button" className="relative rounded-md p-2 hover:bg-accent" aria-label={t("inbox.title") + ` (${unread})`}>
@@ -92,6 +116,7 @@ export default function NotificationInbox() {
         <button type="button" onClick={toggleSound} aria-label={t(sound ? "inbox.mute" : "inbox.enableSound")}>{sound ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>
         <button type="button" className="text-xs underline" onClick={() => mark(null, true)}>{t("inbox.markAll")}</button>
       </div></div>
+      {audioError && <p role="alert" className="text-sm text-destructive">{t("inbox.audioError")}</p>}
       {error && <p role="alert" className="text-sm text-destructive">{t("inbox.error")}</p>}
       <div className="max-h-[60vh] overflow-y-auto divide-y">
         {items.map(item => <button type="button" key={item.name} onClick={() => openItem(item)} className={`w-full p-3 text-start hover:bg-accent ${item.read ? "" : "bg-primary/5 font-semibold"}`}><span className="block break-words">{item.subject || t("inbox.title")}</span><span className="mt-1 block text-xs font-normal text-muted-foreground">{item.creation}</span></button>)}
