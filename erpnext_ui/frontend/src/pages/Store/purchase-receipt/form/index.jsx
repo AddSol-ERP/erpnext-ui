@@ -9,6 +9,7 @@ import {
   Info,
   Lock,
   Pencil,
+  Printer,
   Truck,
   QrCode,
 } from "lucide-react";
@@ -1401,7 +1402,9 @@ export default function PurchaseReceiptForm() {
   useEffect(() => {
     setHeader({
       title: isEdit ? name : t("store.receipt.newTitle"),
-      subtitle: t("store.receipt.subtitle"),
+      subtitle: isEdit && !loading
+        ? `${t("common.status")}: ${doc.status || t(doc.docstatus === 2 ? "common.cancelled" : doc.docstatus === 1 ? "common.submitted" : "common.draft")}`
+        : t("store.receipt.subtitle"),
       breadcrumbs: [
         { label: t("common.home"), path: "/" },
         { label: t("nav.store"), path: "/store" },
@@ -1440,6 +1443,12 @@ export default function PurchaseReceiptForm() {
             setShowAttach(true);
           },
         },
+        isEdit && {
+          label: t("common.print"),
+          variant: "btn-outline-primary",
+          icon: Printer,
+          onClick: () => navigate(`/store/print/${encodeURIComponent("Purchase Receipt")}/${encodeURIComponent(name)}`),
+        },
         isEdit && doc.items?.length > 0 && {
           label: printingLabels ? t("store.receipt.preparingLabels") : t("store.receipt.printItemLabels"),
           variant: "btn-outline-primary",
@@ -1461,7 +1470,7 @@ export default function PurchaseReceiptForm() {
 
     return () => setHeader({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEdit, name, doc.docstatus, doc.items?.length, loading, initialAttachment, printingLabels, createdReceipts.length, taxDefaultsLoading, taxesTouched]);
+  }, [isEdit, name, doc.docstatus, doc.status, doc.items?.length, loading, initialAttachment, printingLabels, createdReceipts.length, taxDefaultsLoading, taxesTouched]);
 
   /* ================= MOUNT ================= */
 
@@ -1704,16 +1713,6 @@ export default function PurchaseReceiptForm() {
         </div>
       </AppModal>
       <FormErrorSummary summary={error} fieldErrors={fieldErrors} />
-
-      {doc.docstatus === 1 ? (
-        <section className="rounded border border-green-600/30 bg-green-600/10 px-3 py-2 text-sm">
-          <p role="status">{t("store.receipt.submittedReceiptReadOnly", { name })}</p>
-          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs">
-            <span>{t("store.receipt.totalEstimatedWeight")}: {doc.custom_total_est_weight_kg || 0} Kg</span>
-            <span>{t("store.receipt.totalAcceptedWeight")}: {doc.custom_total_billable_weight_kg || 0} Kg</span>
-          </div>
-        </section>
-      ) : null}
 
       {hasPurchaseOrders ? (
         <section className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-card px-3 py-2 ring-1 ring-foreground/10">
