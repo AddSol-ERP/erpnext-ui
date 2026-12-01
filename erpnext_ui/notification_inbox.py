@@ -60,3 +60,9 @@ def realtime_config():
     """Return the authenticated site namespace used by Frappe Socket.IO."""
     _user()
     return {"site": frappe.local.site}
+
+
+def publish_inbox_event(doc, method=None):
+    """Notify only the recipient after commit; document details remain permission-checked on fetch."""
+    if doc.for_user:
+        frappe.publish_realtime("erpnext_ui_inbox", {"name": doc.name}, user=doc.for_user, after_commit=True)

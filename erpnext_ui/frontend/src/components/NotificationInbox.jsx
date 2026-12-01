@@ -18,6 +18,9 @@ export default function NotificationInbox() {
   const [error, setError] = useState(false);
   const [sound, setSound] = useState(() => localStorage.getItem("inbox-sound") === "on");
   const previous = useRef(null);
+  const eventVersion = useRef(0);
+  const seenEvents = useRef(new Set());
+  const [dirtyInbox, setDirtyInbox] = useState(false);
   const audio = useRef(null);
   const [audioError, setAudioError] = useState(false);
   const unlockAudio = useCallback(async () => {
@@ -50,11 +53,13 @@ export default function NotificationInbox() {
   }, [sound, unlockAudio]);
   useEffect(() => () => { audio.current?.close(); audio.current = null; }, []);
   const refresh = useCallback(async (start = 0) => {
+    const version = eventVersion.current;
     try {
       const data = await getMethod(`${API}list_notifications`, { start, limit: 20 });
+      if (version !== eventVersion.current) return;
       if (previous.current !== null && data.unread > previous.current && sound) playSound();
       previous.current = data.unread;
-      setUnread(data.unread); setItems(data.items || []); setOffset(start); setError(false);
+      setUnread(data.unread); setItems(data.items || []); setOffset(start); setError(false); setDirtyInbox(false);
     } catch { setError(true); }
   }, [sound, playSound]);
   useEffect(() => {
@@ -77,7 +82,18 @@ export default function NotificationInbox() {
         const origin = import.meta.env.VITE_SOCKET_URL || new URL(apiBase, window.location.origin).origin;
         socket = io(`${origin}/${encodeURIComponent(site)}`, { withCredentials: true, transports: ["websocket"] });
         socket.on("connect", () => { stopFallback(); refresh(offset); });
-        socket.on("notification", () => refresh(offset));
+        socket.on("erpnext_ui_inbox", (event) => {
+          if (!event?.name || seenEvents.current.has(event.name)) return;
+          seenEvents.current.add(event.name);
+          if (seenEvents.current.size > 500) seenEvents.current.delete(seenEvents.current.values().next().value);
+          eventVersion.current += 1;
+          if (previous.current !== null) {
+            previous.current += 1;
+            setUnread(previous.current);
+          }
+          setDirtyInbox(true);
+          if (sound) playSound();
+        });
         socket.on("disconnect", startFallback);
         socket.on("connect_error", startFallback);
       } catch { if (!stopped) startFallback(); }
@@ -88,7 +104,7 @@ export default function NotificationInbox() {
       socket?.removeAllListeners();
       socket?.disconnect();
     };
-  }, [refresh, offset]);
+  }, [refresh, offset, sound, playSound]);
   async function mark(name, all = false) {
     try { await post(`${API}mark_read`, all ? { all_items: 1 } : { name }); await refresh(offset); }
     catch { setError(true); }
@@ -107,7 +123,7 @@ export default function NotificationInbox() {
       setSound(true); localStorage.setItem("inbox-sound", "on"); playSound();
     }
   }
-  return <Popover open={open} onOpenChange={setOpen}>
+  return <Popover open={open} onOpenChange={(next) => { setOpen(next); if (next && dirtyInbox) refresh(0); }}>
     <PopoverTrigger asChild><button type="button" className="relative rounded-md p-2 hover:bg-accent" aria-label={t("inbox.title") + ` (${unread})`}>
       <Bell className="size-5" />{unread > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-red-600 px-1 text-[10px] text-white">{unread > 99 ? "99+" : unread}</span>}
     </button></PopoverTrigger>
@@ -116,6 +132,7 @@ export default function NotificationInbox() {
         <button type="button" onClick={toggleSound} aria-label={t(sound ? "inbox.mute" : "inbox.enableSound")}>{sound ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>
         <button type="button" className="text-xs underline" onClick={() => mark(null, true)}>{t("inbox.markAll")}</button>
       </div></div>
+      {dirtyInbox && <button type="button" className="text-start text-sm underline" onClick={() => refresh(0)}>{t("inbox.loadNew")}</button>}
       {audioError && <p role="alert" className="text-sm text-destructive">{t("inbox.audioError")}</p>}
       {error && <p role="alert" className="text-sm text-destructive">{t("inbox.error")}</p>}
       <div className="max-h-[60vh] overflow-y-auto divide-y">

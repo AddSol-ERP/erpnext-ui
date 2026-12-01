@@ -314,6 +314,7 @@ scheduler_events = {
 
 # Generate once before naming, then reassert before insert validation completes.
 doc_events = {
+	"Notification Log": {"after_insert": "erpnext_ui.notification_inbox.publish_inbox_event"},
 	"Operation": {"validate": "erpnext_ui.operation_approval_rules.validate_operation"},
 	"Stock Entry": {"validate": "erpnext_ui.store_issue.validate_direct_issue"},
 	"Item": {

@@ -309,6 +309,7 @@
     "mute": "Mute sound",
     "newer": "Newer",
     "older": "Older",
-    "audioError": "Sound is blocked. Enable sound again or check your browser settings."
+    "audioError": "Sound is blocked. Enable sound again or check your browser settings.",
+    "loadNew": "New notifications available — refresh"
   }
 }
