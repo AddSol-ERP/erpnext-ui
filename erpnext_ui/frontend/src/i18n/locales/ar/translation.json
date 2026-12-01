@@ -164,7 +164,12 @@
     "secondaryColor": "اللون الثانوي",
     "language": "اللغة",
     "textSize": "حجم النص",
-    "fontSize": { "extraSmall": "صغير جدًا", "small": "صغير", "medium": "متوسط", "extraLarge": "كبير جدًا" }
+    "fontSize": {
+      "extraSmall": "صغير جدًا",
+      "small": "صغير",
+      "medium": "متوسط",
+      "extraLarge": "كبير جدًا"
+    }
   },
   "language": {
     "en": "English",
@@ -241,7 +246,10 @@
       "emptyTitle": "لا توجد مهام معلقة",
       "emptyDescription": "ستظهر هنا المهام الجديدة المسندة إليك.",
       "due": "تاريخ الاستحقاق {date}",
-      "priority": { "high": "عالية", "low": "منخفضة" }
+      "priority": {
+        "high": "عالية",
+        "low": "منخفضة"
+      }
     }
   },
   "userMenu": {
@@ -295,5 +303,15 @@
     "scannedUnits_many": "تم مسح {{count}} ملصقاً",
     "scannedUnits_other": "تم مسح {{count}} ملصق",
     "useScanner": "استخدم القارئ لإضافة وحدات أخرى إلى هذا الصنف الممسوح."
+  },
+  "inbox": {
+    "title": "الإشعارات",
+    "markAll": "تحديد الكل كمقروء",
+    "empty": "لا توجد إشعارات بعد.",
+    "error": "تعذر تحميل الإشعارات.",
+    "enableSound": "تفعيل الصوت",
+    "mute": "كتم الصوت",
+    "newer": "الأحدث",
+    "older": "الأقدم"
   }
 }

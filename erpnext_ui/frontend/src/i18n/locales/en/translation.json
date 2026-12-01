@@ -164,7 +164,12 @@
     "secondaryColor": "Secondary color",
     "language": "Language",
     "textSize": "Text size",
-    "fontSize": { "extraSmall": "Extra small", "small": "Small", "medium": "Medium", "extraLarge": "Extra large" }
+    "fontSize": {
+      "extraSmall": "Extra small",
+      "small": "Small",
+      "medium": "Medium",
+      "extraLarge": "Extra large"
+    }
   },
   "language": {
     "en": "English",
@@ -241,7 +246,10 @@
       "emptyTitle": "You’re all caught up",
       "emptyDescription": "New tasks assigned to you will show up here.",
       "due": "Due {date}",
-      "priority": { "high": "High", "low": "Low" }
+      "priority": {
+        "high": "High",
+        "low": "Low"
+      }
     }
   },
   "userMenu": {
@@ -291,5 +299,15 @@
     "scannedUnits_one": "{{count}} label scanned",
     "scannedUnits_other": "{{count}} labels scanned",
     "useScanner": "Use the scanner to add more units to this scanned item."
+  },
+  "inbox": {
+    "title": "Notifications",
+    "markAll": "Mark all read",
+    "empty": "No notifications yet.",
+    "error": "Unable to load notifications.",
+    "enableSound": "Enable sound",
+    "mute": "Mute sound",
+    "newer": "Newer",
+    "older": "Older"
   }
 }

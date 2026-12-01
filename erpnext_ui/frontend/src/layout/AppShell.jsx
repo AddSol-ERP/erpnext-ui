@@ -63,6 +63,7 @@ import { useRole } from "../context/RoleContext";
 import { useHeader } from "../context/HeaderContext";
 import { TopBarNav, TitleBlock, GlobalTools } from "../components/PageHeader";
 import PageToolbar from "../components/PageToolbar";
+import NotificationInbox from "../components/NotificationInbox";
 import { TOP_BAR } from "../config/topBar";
 
 /**
@@ -571,6 +572,7 @@ export default function AppShell({ children }) {
           />
           <div id="project-list-header-search" className="hidden min-w-0 shrink-0 xl:block" />
           <div id="list-header-search" className="hidden min-w-0 shrink-0 xl:block" />
+          <NotificationInbox />
           <GlobalTools />
         </header>
 

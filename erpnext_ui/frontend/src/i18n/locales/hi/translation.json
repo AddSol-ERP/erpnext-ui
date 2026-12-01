@@ -164,7 +164,12 @@
     "secondaryColor": "द्वितीयक रंग",
     "language": "भाषा",
     "textSize": "पाठ का आकार",
-    "fontSize": { "extraSmall": "बहुत छोटा", "small": "छोटा", "medium": "मध्यम", "extraLarge": "बहुत बड़ा" }
+    "fontSize": {
+      "extraSmall": "बहुत छोटा",
+      "small": "छोटा",
+      "medium": "मध्यम",
+      "extraLarge": "बहुत बड़ा"
+    }
   },
   "language": {
     "en": "English",
@@ -241,7 +246,10 @@
       "emptyTitle": "अभी कोई लंबित कार्य नहीं है",
       "emptyDescription": "आपको सौंपे गए नए कार्य यहाँ दिखाई देंगे।",
       "due": "अंतिम तिथि {date}",
-      "priority": { "high": "उच्च", "low": "कम" }
+      "priority": {
+        "high": "उच्च",
+        "low": "कम"
+      }
     }
   },
   "userMenu": {
@@ -291,5 +299,15 @@
     "scannedUnits_one": "{{count}} लेबल स्कैन किया गया",
     "scannedUnits_other": "{{count}} लेबल स्कैन किए गए",
     "useScanner": "इस स्कैन किए गए आइटम में और इकाइयाँ जोड़ने के लिए स्कैनर उपयोग करें।"
+  },
+  "inbox": {
+    "title": "सूचनाएं",
+    "markAll": "सभी पढ़ी हुई चिह्नित करें",
+    "empty": "अभी कोई सूचना नहीं है।",
+    "error": "सूचनाएं लोड नहीं हो सकीं।",
+    "enableSound": "ध्वनि चालू करें",
+    "mute": "ध्वनि बंद करें",
+    "newer": "नई",
+    "older": "पुरानी"
   }
 }
