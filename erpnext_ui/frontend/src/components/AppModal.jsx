@@ -41,6 +41,7 @@ export default function AppModal({
   show,
   onClose,
   title,
+  headerLeading,
   children,
   footer,
   width = "md",
@@ -61,9 +62,12 @@ export default function AppModal({
       >
         {/* HEADER */}
         <DialogHeader className="border-b border-border px-5 py-4">
-          <DialogTitle className="text-base font-semibold">
-            {title}
-          </DialogTitle>
+          <div className="flex min-w-0 items-center gap-2 pe-8">
+            {headerLeading}
+            <DialogTitle className="min-w-0 text-base font-semibold">
+              {title}
+            </DialogTitle>
+          </div>
           <Button
             variant="ghost"
             size="icon-sm"

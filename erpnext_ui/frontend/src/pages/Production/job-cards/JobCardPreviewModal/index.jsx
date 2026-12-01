@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Timer } from "lucide-react";
+import { ArrowLeft, Timer } from "lucide-react";
 import { get, post, uploadFile } from "../../../../services/api";
 import { useToast } from "../../../../context/ToastContext";
 import { useRole } from "../../../../context/RoleContext";
@@ -44,7 +44,7 @@ const DONE_TOAST_KEY = {
   resume: "production.jobResumedToast",
 };
 
-export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, focusRule }) {
+export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, focusRule, onBack }) {
   const { t } = useTranslation();
   const toast = useToast();
   const { userRoles, currentUser } = useRole();
@@ -280,7 +280,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
       </Button>
     </div>
   ) : (
-    <div className="flex w-full gap-2">
+    <div className="flex w-full flex-wrap gap-2">
       {actions.map((key) => (
         <Button
           key={key}
@@ -303,6 +303,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
       show={show}
       onClose={close}
       contentClassName="h-[min(85vh,48rem)]"
+      headerLeading={onBack && <Button type="button" variant="ghost" size="icon-sm" disabled={loading} onClick={close} aria-label={t("production.backToJobCards")} title={t("production.backToJobCards")}><ArrowLeft className="rtl:rotate-180" /></Button>}
       title={t("production.jobCardTitle", { name: doc?.name })}
       width="lg"
       footer={footer}

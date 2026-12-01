@@ -26,6 +26,7 @@ export default function ProductionDashboard() {
   const [error, setError] = useState(null);
   const [startOpen, setStartOpen] = useState(false);
   const [reviewJob, setReviewJob] = useState(null);
+  const [startProject, setStartProject] = useState("");
   const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -55,8 +56,8 @@ export default function ProductionDashboard() {
     loadData();
   }, [loadData]);
   return <DashboardShell>
-    <StartWorkModal show={startOpen} onClose={() => setStartOpen(false)} onStarted={() => { setStartOpen(false); loadData(); }} onReviewJobCard={(card) => { setStartOpen(false); setReviewJob(card); }} onReviewWorkOrder={(order) => { setStartOpen(false); navigate(`/projects/view/${encodeURIComponent(order.project)}/work-order/${encodeURIComponent(order.name)}/review?transfer=1`); }} />
-    {reviewJob && <JobCardPreviewModal show doc={reviewJob} onClose={() => setReviewJob(null)} onSuccess={loadData} />}
+    <StartWorkModal show={startOpen} project={startProject} onClose={() => setStartOpen(false)} onStarted={() => { setStartOpen(false); loadData(); }} onReviewJobCard={(card, project) => { setStartProject(project); setStartOpen(false); setReviewJob(card); }} onReviewWorkOrder={(order) => { setStartOpen(false); navigate(`/projects/view/${encodeURIComponent(order.project)}/work-order/${encodeURIComponent(order.name)}/review?transfer=1`); }} />
+    {reviewJob && <JobCardPreviewModal show doc={reviewJob} onClose={() => { setReviewJob(null); setStartOpen(true); }} onBack onSuccess={loadData} />}
     <div className="flex flex-wrap justify-end gap-2">
       <Button size="sm" variant="outline" onClick={() => navigate("/production/operation-approvals")}>My approvals{approvalCount !== null ? ` (${approvalCount})` : ""}</Button>
       {userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role)) && <>
@@ -65,7 +66,7 @@ export default function ProductionDashboard() {
         <Button size="sm" variant="outline" onClick={() => navigate("/production/UI%20Operation%20Approval%20Instruction")}>{t("production.approvalInstructions")}</Button>
       </>}
       {canReadReport("manufacturing") && <Button size="sm" variant="outline" onClick={() => navigate("/projects")}>{t("projects.title")}</Button>}
-      <Button size="sm" onClick={() => setStartOpen(true)}><Play />{t("production.startWork")}</Button>
+      <Button size="sm" onClick={() => { setStartProject(""); setStartOpen(true); }}><Play />{t("production.startWork")}</Button>
       <Button size="sm" variant="outline" disabled={loading} onClick={loadData}>{t("common.refresh")}</Button>
     </div>
     {error && <div role="alert" className="border border-border bg-card p-3 text-sm">{t("production.loadFailed")} <Button size="sm" variant="outline" onClick={loadData}>{t("common.retry")}</Button></div>}

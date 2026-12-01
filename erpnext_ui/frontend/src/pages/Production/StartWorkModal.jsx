@@ -310,7 +310,7 @@ export default function StartWorkModal({
                         work_order: jc.work_order || "-",
                       }),
                       statusLabel(JOB_CARD_STATUS_UI, jc.status),
-                      <><Button type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => onReviewJobCard(jc)}>{t("production.viewApprovals")}</Button>{actionButtons(
+                      <><Button type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => onReviewJobCard(jc, project)}>{t("production.viewApprovals")}</Button>{actionButtons(
                         "jc",
                         jc,
                         jobCardActionsFor(jc.status),

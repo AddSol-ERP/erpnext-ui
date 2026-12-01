@@ -39,6 +39,7 @@
   "workOrderDesc": "Manage Work Orders",
   "workOrdersSubtitle": "Track and manage production jobs",
   "jobCards": "Job Cards",
+  "backToJobCards": "Back to job cards",
   "jobCardsDesc": "Manage work orders & job cards",
   "jobCardsSubtitle": "Track and control shop floor operations",
   "jobSubtitle": "{operation} · WO: {work_order}",
