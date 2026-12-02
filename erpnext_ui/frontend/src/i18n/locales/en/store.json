@@ -327,7 +327,14 @@
         "quantity": "Quantity",
         "actions": "Actions",
         "chargeableColumn": "Chargeable qty",
-        "chargeableVariance": "Variance vs estimate"
+        "chargeableVariance": "Variance vs estimate",
+        "rowNumber": "Row {{number}}",
+        "moveUp": "Move charge up",
+        "moveDown": "Move charge down",
+        "selectPreviousRow": "Select a previous row",
+        "orderHint": "To tax items plus a charge, place the charge first, set the tax calculation type to “Percentage of previous row total”, and select the charge row. That total also includes any other preceding amounts included in the receipt total.",
+        "invalidReference": "Select a valid earlier row for each percentage based on a previous row.",
+        "dependencyError": "This change would break a tax row reference. Change or remove the dependent reference first."
       }
     },
     "projectItems": {
