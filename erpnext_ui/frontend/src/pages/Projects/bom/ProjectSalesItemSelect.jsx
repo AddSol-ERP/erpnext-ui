@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import FormSelect from "../../../components/FormSelect";
 import { get } from "../../../services/api";
 import { salesOrderStockQuantity } from "../../Production/projects/salesOrderQuantity";
+import { plainText } from "../../../lib/displayText";
 
 export default function ProjectSalesItemSelect({ project, value, disabled, onSelect, selectOrderLine = false, selectedRow = "" }) {
   const { t } = useTranslation();
@@ -30,7 +31,7 @@ export default function ProjectSalesItemSelect({ project, value, disabled, onSel
   }, [project, selectOrderLine]);
   const loading = result.project !== project;
   const rows = loading ? [] : result.rows;
-  const options = selectOrderLine ? rows.map((row) => ({ value: row.row, label: `${row.item_code} · ${row.sales_order} · ${row.qty} ${row.uom || ""}` })) : [...new Map(rows.map((row) => [row.item_code, { value: row.item_code, label: `${row.item_code} · ${row.item_name}` }])).values()];
+  const options = selectOrderLine ? rows.map((row) => ({ value: row.row, label: [row.item_code, plainText(row.description) || row.item_name, row.sales_order, `${row.qty} ${row.uom || ""}`.trim()].filter(Boolean).join(" · ") })) : [...new Map(rows.map((row) => [row.item_code, { value: row.item_code, label: `${row.item_code} · ${row.item_name}` }])).values()];
   const selected = selectOrderLine ? selectedRow : value;
   const existingOutsideOrders = !selectOrderLine && !loading && value && !options.some((option) => option.value === value);
   if (!selectOrderLine && value && !options.some((option) => option.value === value)) options.unshift({ value, label: value });

@@ -129,6 +129,7 @@ def project_sales_order_items(project):
 					"row": row.name,
 					"item_code": item.name,
 					"item_name": item.item_name,
+					"description": row.get("description") or item.description,
 					"qty": row.qty,
 					"uom": row.uom,
 					"conversion_factor": row.get("conversion_factor"),
