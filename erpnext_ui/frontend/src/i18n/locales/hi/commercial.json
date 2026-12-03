@@ -34,6 +34,10 @@
 		},
 		"costAndSchedule": {
 			"title": "लागत और समय-सारणी", "documents": "अनुमान और योजनाएँ", "masters": "मास्टर", "reports": "रिपोर्ट",
+			"totalCost": "कुल लागत",
+			"ratingDescription": "रेटिंग विवरण",
+			"formTabs": { "header": "शीर्षलेख", "details": "विवरण" },
+			"validation": { "endBeforeStart": "पंक्ति {row} में समाप्ति तिथि, प्रारंभ तिथि से पहले नहीं हो सकती।" },
 			"tiles": {
 				"predesignCost": { "title": "प्रारंभिक लागत", "description": "सामग्री, सेवाओं और ओवरहेड के अनुमान बनाएँ और प्रबंधित करें" },
 				"operationSchedulePlan": { "title": "ऑपरेशन समय-सारणी योजना", "description": "ऑपरेशन हेड के अनुसार तारीखों की योजना बनाएँ" },

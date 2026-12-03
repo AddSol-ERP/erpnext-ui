@@ -131,6 +131,8 @@ endpoints but means they are reachable pre-login; `_get_scope()` collapses to
 | `get_current_user()` | `:83-100` | `{user, roles}`, filters out `"All"`/`"Guest"` (`:98`) |
 | `get_my_open_todos()` | new | Open ToDos assigned to `frappe.session.user`, split by `ToDo.custom_for_information_only` into Action Needed / For Information; returns each task's color for its home-card accent, blank flags count as Action Needed, and accepts no user parameter. The custom Check field is created and old NULL values are normalized by `setup.todo.setup_todo_fields` after migrate. |
 | `get_csrf_token()` | `:125-143` | The SPA is static assets and never evaluates desk's boot script, so `frappe.csrf_token` doesn't exist client-side. Without this, **every write fails** `CSRFTokenError`. |
+| `get_default_company_currency()` | `:728-748` | Returns the session user's default Company's currency after checking read permission; used to default new PreDesign Cost estimates. |
+| `get_session_company()` | `:751-771` | Returns the session user's default Company after checking read permission; used to default new Operation Schedule Plans. |
 | `leave_balance_report(...)` | `:361-492` | ⚠️ bare whitelist (guest-reachable) |
 | `leave_balance_employees(...)` | `:495-533` | ⚠️ bare whitelist |
 | `monthly_attendance(...)` | `:607-782` | ⚠️ bare whitelist |
@@ -154,7 +156,7 @@ Before each task is created or refreshed, `NotificationWithTodos.assignee_can_re
 
 This is an event-time gate; it does not proactively revisit every generated ToDo when a user's document permissions change. Existing generated tasks may need explicit remediation if their assignee's access is later revoked.
 
-**48 functions decorated `@frappe.whitelist`; 3 use the bare decorator, which
+**50 functions decorated `@frappe.whitelist`; 3 use the bare decorator, which
 defaults to `allow_guest=True`.** That is deliberate for the read-only report
 endpoints but means they are reachable pre-login; `_get_scope()` collapses to
 "my own record only" for a Guest session, so no data leaks. (Counted by parsing
@@ -1097,8 +1099,10 @@ docstatus 2 (Cancelled) → Back, Delete   (isSubmitted = docstatus > 0, so lock
  *** hidden when a Workflow exists — the Workflow owns cancellation
 ```
 
-Save on a new form navigates to the **saved document**, not the list (`:426-431`),
-because a new form only offers Save and that's where Submit becomes reachable.
+GenericForm Save keeps an existing document on its current form. Saving a new
+document replaces its `/new` route with the saved document route, so Submit is
+available without returning to the list. The shared Close action returns to the
+doctype list (or closes its parent surface for an embedded form).
 
 #### Attendance Request
 

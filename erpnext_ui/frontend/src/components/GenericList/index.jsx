@@ -13,6 +13,7 @@ import { ListRow } from "../List/ListRow";
 import DataTable from "../List/DataTable";
 import { StatusBadge } from "../List/StatusBadge";
 import { statusTone } from "../List/statusTones";
+import { formatMoney } from "../../lib/money";
 import useListPagination from "../../hooks/useListPagination";
 import { listFilterHandlers } from "../../lib/filterChips";
 import { getApprovalMeta } from "../../lib/approvalMeta";
@@ -307,6 +308,7 @@ export default function GenericListPage({ doctypeOverride }) {
       customFields.push(cfg.titleField);
     if (cfg.subtitleField) customFields.push(cfg.subtitleField);
     if (cfg.metaField) customFields.push(cfg.metaField);
+    if (cfg.currencyField) customFields.push(cfg.currencyField);
     if (cfg.statusField) customFields.push(cfg.statusField);
     customFields.push(...(cfg.additionalFields || []));
     customFields.push(...(cfg.additionalColumns || []).map((column) => column.field));
@@ -559,7 +561,11 @@ export default function GenericListPage({ doctypeOverride }) {
       subtitle: decodedDoctype === "ToDo"
         ? todoSubtitle
         : `${cfg.subtitleField ? row[cfg.subtitleField] || "" : ""}${hub === "purchase" && decodedDoctype === "Supplier Quotation" && quotationOrderStatus?.[row.name] ? " · Purchase order exists" : ""}`,
-      meta: cfg.metaField ? row[cfg.metaField] || "" : "",
+      meta: cfg.metaField
+        ? cfg.metaFormat === "currency"
+          ? formatMoney(row[cfg.metaField], row[cfg.currencyField])
+          : row[cfg.metaField] || ""
+        : "",
       metaHeader: cfg.metaHeaderKey ? t(cfg.metaHeaderKey) : t("common.modified"),
       statusLabel: status.label,
       statusColor: status.color,
@@ -647,7 +653,11 @@ export default function GenericListPage({ doctypeOverride }) {
               : "dashboard.myTodos.actionNeeded")}
           </span>
         ) : (
-          <span className="text-xs text-muted-foreground">{row.raw[column.field] || "—"}</span>
+          <span className="text-xs text-muted-foreground">
+            {column.format === "currency"
+              ? formatMoney(row.raw[column.field], row.raw[column.currencyField || config.list.currencyField])
+              : row.raw[column.field] || "—"}
+          </span>
         ),
       })),
     {

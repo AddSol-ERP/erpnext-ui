@@ -34,6 +34,10 @@
 		},
 		"costAndSchedule": {
 			"title": "Cost and Schedule", "documents": "Estimates and Plans", "masters": "Masters", "reports": "Reports",
+			"totalCost": "Total Cost",
+			"ratingDescription": "Rating Description",
+			"formTabs": { "header": "Header", "details": "Details" },
+			"validation": { "endBeforeStart": "End Date in row {row} cannot be earlier than Start Date." },
 			"tiles": {
 				"predesignCost": { "title": "PreDesign Cost", "description": "Create and manage material, service, and overhead estimates" },
 				"operationSchedulePlan": { "title": "Operation Schedule Plan", "description": "Plan operation dates by operation head" },

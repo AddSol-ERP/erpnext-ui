@@ -254,16 +254,16 @@ export default function QualityTemplateForm() {
 
       const payload = preparePayload();
 
-      await saveDocument({
+      const saved = await saveDocument({
         doctype: "Quality Inspection Template",
         name: name || undefined,
         doc: payload,
       });
 
       toast.success(t("quality.savedSuccess"));
-      // The list is /quality/templates; /quality-templates was never registered, so
-      // this redirected into the catch-all and looked like a dead app.
-      navigate("/quality/templates");
+      if (!name && saved?.data?.name) {
+        navigate(`/quality/templates/${encodeURIComponent(saved.data.name)}`, { replace: true });
+      }
     } catch (e) {
       console.error(e);
       toast.error(t("quality.saveFailed"));

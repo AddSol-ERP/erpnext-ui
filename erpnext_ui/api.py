@@ -725,6 +725,53 @@ def get_csrf_token():
 
 
 @frappe.whitelist(allow_guest=False)
+def get_default_company_currency():
+	"""Return the current user's default Company's currency, if readable.
+
+	Permission model: choose only the session user's Company default, falling
+	back to the site's configured default Company. Read permission on that
+	Company is required; no Company name or currency is accepted from the
+	caller.
+	"""
+	company = (
+		frappe.defaults.get_user_default("Company")
+		or frappe.db.get_default("company")
+		or frappe.db.get_single_value("Global Defaults", "default_company")
+	)
+	if not company or not frappe.db.exists("Company", company):
+		return ""
+
+	company_doc = frappe.get_doc("Company", company)
+	if not frappe.has_permission(doc=company_doc, ptype="read"):
+		frappe.throw(frappe._("You are not permitted to read the default Company."), frappe.PermissionError)
+
+	return company_doc.default_currency or ""
+
+
+@frappe.whitelist(allow_guest=False)
+def get_session_company():
+	"""Return the session user's default Company when it is readable.
+
+	Permission model: resolve Company only from the session user's defaults or
+	the site's default, then require read permission; callers cannot choose a
+	Company name.
+	"""
+	company = (
+		frappe.defaults.get_user_default("Company")
+		or frappe.db.get_default("company")
+		or frappe.db.get_single_value("Global Defaults", "default_company")
+	)
+	if not company or not frappe.db.exists("Company", company):
+		return ""
+
+	company_doc = frappe.get_doc("Company", company)
+	if not frappe.has_permission(doc=company_doc, ptype="read"):
+		frappe.throw(frappe._("You are not permitted to read the default Company."), frappe.PermissionError)
+
+	return company
+
+
+@frappe.whitelist(allow_guest=False)
 def can_delete_expense_claim(name):
 	"""Whether the current user may delete this draft or cancelled claim."""
 	try:

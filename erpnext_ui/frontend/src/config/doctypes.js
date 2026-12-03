@@ -250,9 +250,30 @@ export const DOCTYPE_CONFIG = {
       titleField: "customer",
       subtitleField: "name",
       metaField: "cost_date",
+      additionalColumns: [
+        {
+          field: "rating_description",
+          headerKey: "sales.costAndSchedule.ratingDescription",
+        },
+        {
+          field: "total_cost",
+          headerKey: "sales.costAndSchedule.totalCost",
+          format: "currency",
+          currencyField: "currency",
+        },
+      ],
+      currencyField: "currency",
       statusField: "status",
     },
     searchFields: ["name", "customer", "project", "sales_order"],
+    form: {
+      layout: "tabs",
+      tabLabelKeys: [
+        "sales.costAndSchedule.formTabs.header",
+        "sales.costAndSchedule.formTabs.details",
+      ],
+      mergeSectionFieldnamesIntoFirstTab: ["section_totals"],
+    },
   },
   "Operation Schedule Plan": {
     list: {

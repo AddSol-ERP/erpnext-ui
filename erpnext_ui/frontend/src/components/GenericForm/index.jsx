@@ -75,6 +75,14 @@ const SYSTEM_FIELDS = [
   "doctype",
 ];
 
+function localDateToday() {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 /** Pick a section header icon from the dominant field type in the section. */
 function sectionIcon(section) {
   const fields = section?.fields || [];
@@ -201,10 +209,34 @@ export default function GenericFormPage({ embedded }) {
   const isEmbeddedBom = isEmbedded && decodedDoctype === "BOM";
   const isEmbeddedWorkOrder = isEmbedded && decodedDoctype === "Work Order";
   const isProjectPlan = hub === "projects" && decodedDoctype === "Production Plan" && !isNew;
-  const tabsTree = useMemo(
-    () => meta ? isEmbeddedBom ? buildPlanningBomLayout(meta, t) : isProjectPlan ? buildProductionPlanLayout(meta, t) : isBomForm ? buildBomLayout(meta, t, { template: decodedDoctype === "UI BOM Template" }) : explicitLayout === "stepper" ? buildLayoutTree(meta) : sectionsAsTabs(buildLayoutTree(meta)) : [],
-    [meta, decodedDoctype, isBomForm, explicitLayout, t, isEmbeddedBom, isProjectPlan],
-  );
+  const tabsTree = useMemo(() => {
+    if (!meta) return [];
+    const tree = isEmbeddedBom
+      ? buildPlanningBomLayout(meta, t)
+      : isProjectPlan
+        ? buildProductionPlanLayout(meta, t)
+        : isBomForm
+          ? buildBomLayout(meta, t, { template: decodedDoctype === "UI BOM Template" })
+          : explicitLayout === "stepper"
+            ? buildLayoutTree(meta)
+            : sectionsAsTabs(buildLayoutTree(meta));
+    const mergedSectionNames = doctypeConfig?.form?.mergeSectionFieldnamesIntoFirstTab || [];
+    if (tree.length > 1 && mergedSectionNames.length) {
+      const firstTab = tree[0];
+      const mergedTabs = tree.filter((tab, index) =>
+        index > 0 && tab.sections.some((section) => mergedSectionNames.includes(section.fieldname)),
+      );
+      firstTab.sections = [
+        ...firstTab.sections,
+        ...mergedTabs.flatMap((tab) => tab.sections),
+      ];
+      for (let index = tree.length - 1; index > 0; index -= 1) {
+        if (mergedTabs.includes(tree[index])) tree.splice(index, 1);
+      }
+    }
+    const labelKeys = doctypeConfig?.form?.tabLabelKeys || [];
+    return tree.map((tab, index) => labelKeys[index] ? { ...tab, label: t(labelKeys[index]) } : tab);
+  }, [meta, decodedDoctype, isBomForm, explicitLayout, t, isEmbeddedBom, isProjectPlan, doctypeConfig]);
 
   const hasCompactTabs = tabsTree.length > 0;
   useEffect(() => {
@@ -453,6 +485,16 @@ export default function GenericFormPage({ embedded }) {
   const validateAllAndJump = () => {
     if (!meta) return true;
     const newErrors = validateRequired(docRef.current, meta, t);
+    if (decodedDoctype === "Operation Schedule Plan") {
+      const invalidRow = (docRef.current.schedule_items || []).findIndex(
+        (row) => row.start_date && row.end_date && row.end_date < row.start_date,
+      );
+      if (invalidRow >= 0) {
+        newErrors.schedule_items = t("sales.costAndSchedule.validation.endBeforeStart", {
+          row: invalidRow + 1,
+        });
+      }
+    }
     if (isEmbeddedBom) Object.assign(newErrors, validatePlanningProduct(docRef.current, t), validatePlanningInspection(docRef.current, t));
     return applyErrors(newErrors);
   };
@@ -489,14 +531,14 @@ export default function GenericFormPage({ embedded }) {
 
       if (embedded) {
         embedded.onSaved(saved.data);
-      } else if (hub === "projects" && decodedDoctype === "Project" && saved.data?.name) {
-        navigate(`/projects/view/${encodeURIComponent(saved.data.name)}`);
-      } else if (hub === "projects" && payload.project && ["Production Plan", "Work Order", "Stock Entry"].includes(decodedDoctype)) {
-        navigate(`/projects/view/${encodeURIComponent(payload.project)}/manufacturing?step=${decodedDoctype === "Production Plan" ? "plans" : "orders"}`);
-      } else if (hub === "projects" && payload.project) {
-        navigate(`/projects/view/${encodeURIComponent(payload.project)}`);
       } else {
-        navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}`);
+        if (saved.data) setDoc(saved.data);
+        if (isNew && saved.data?.name) {
+          navigate(
+            `/${hub}/${encodeURIComponent(decodedDoctype)}/${encodeURIComponent(saved.data.name)}`,
+            { replace: true },
+          );
+        }
       }
     } catch (e) {
       console.error("Save failed:", e);
@@ -519,8 +561,18 @@ export default function GenericFormPage({ embedded }) {
    */
   const [transitions, setTransitions] = useState([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
   const [hasWorkflow, setHasWorkflow] = useState(false);
   const [workflowChecked, setWorkflowChecked] = useState(false);
+
+  const closeForm = () => {
+    setConfirmClose(false);
+    if (embedded) {
+      embedded.onClose?.();
+    } else {
+      navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}`);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -746,6 +798,9 @@ export default function GenericFormPage({ embedded }) {
         if (isNew && hub === "projects" && decodedDoctype === "Project") {
           initialDoc.is_active = initialDoc.is_active || "Yes";
         }
+        if (isNew && decodedDoctype === "PreDesign Cost" && !initialDoc.cost_date) {
+          initialDoc.cost_date = localDateToday();
+        }
         if (isNew && decodedDoctype === "Stock Entry" && location.state?.manufacturingTransfer) {
           Object.keys(initialDoc).forEach((key) => {
             if (location.state.manufacturingTransfer[key] !== undefined) initialDoc[key] = location.state.manufacturingTransfer[key];
@@ -784,6 +839,26 @@ export default function GenericFormPage({ embedded }) {
           initialDoc.currency = response.message;
           initialDoc.conversion_rate = 1;
         }
+        if (isNew && decodedDoctype === "PreDesign Cost" && !initialDoc.currency) {
+          try {
+            const response = await get("method/erpnext_ui.api.get_default_company_currency");
+            initialDoc.currency = response.message || "";
+          } catch (error) {
+            // Currency remains editable; a failed default lookup must not
+            // prevent opening the estimate form.
+            console.warn("Failed to load default Company currency:", error);
+          }
+        }
+        if (isNew && decodedDoctype === "Operation Schedule Plan" && !initialDoc.company) {
+          try {
+            const response = await get("method/erpnext_ui.api.get_session_company");
+            initialDoc.company = response.message || "";
+          } catch (error) {
+            // Company remains editable; a failed default lookup must not
+            // prevent opening the plan form.
+            console.warn("Failed to load the session Company:", error);
+          }
+        }
         setDoc(initialDoc);
         setDirty(false);
         setActiveTab(0);
@@ -813,8 +888,16 @@ export default function GenericFormPage({ embedded }) {
     const isStepper = layoutMode === "stepper" && steps.length > 1;
     const canGoBack = isStepper && activeStep > 0;
     const canGoNext = isStepper && activeStep < steps.length - 1;
+    const hasUnsavedChanges = dirty || Boolean(initialAttachment?.files?.length || initialAttachment?.file);
 
     const actions = [];
+
+    actions.push({
+      label: t("common.close"),
+      variant: "btn-outline-primary",
+      disabled: saving || loading,
+      onClick: () => (hasUnsavedChanges ? setConfirmClose(true) : closeForm()),
+    });
 
     if (canGoBack) {
       actions.push({
@@ -1066,6 +1149,9 @@ export default function GenericFormPage({ embedded }) {
                   bomName={decodedName}
                   totalField={decodedDoctype === "BOM" && cf.fieldname === "items" ? (bomTableColumns(cf.options, childFields)?.includes("amount") ? "amount" : "custom_purchase_amount") : decodedDoctype === "PreDesign Cost" && cf.fieldname === "items" ? "amount" : undefined}
                   calculateBasePriceAmount={decodedDoctype === "PreDesign Cost" && cf.fieldname === "items"}
+                  dateRangeFields={decodedDoctype === "Operation Schedule Plan" && cf.options === "Operation Schedule Plan Item"
+                    ? { start: "start_date", end: "end_date", errorKey: "sales.costAndSchedule.validation.endBeforeStart" }
+                    : undefined}
                   currency={doc.currency}
                   compactFields={(isBomForm && bomTableColumns(cf.options, childFields)) || (cf.options === "Work Order Operation" ? ["operation", "workstation", "time_in_mins", "custom_preferred_start", "custom_preferred_end", "planned_start_time", "planned_end_time"].filter((name) => editableChildFields.some((field) => field.fieldname === name)) : (listChildFields.length ? listChildFields : editableChildFields.slice(0, 4)).map((field) => field.fieldname))}
                   pricingSide={["Purchase Order", "Purchase Receipt", "Purchase Invoice", "Supplier Quotation", "Material Request"].includes(decodedDoctype) ? "buying" : ["Sales Order", "Sales Invoice", "Delivery Note", "Quotation", "POS Invoice"].includes(decodedDoctype) ? "selling" : undefined}
@@ -1074,6 +1160,9 @@ export default function GenericFormPage({ embedded }) {
                       field: c.fieldname,
                       fieldtype: c.fieldtype,
                       label: c.label,
+                      default: decodedDoctype === "PreDesign Cost" && cf.options === "PreDesign Cost Item" && c.fieldname === "qty"
+                        ? "1"
+                        : undefined,
                       type:
                         c.fieldtype === "Attach" || c.fieldtype === "Attach Image"
                           ? "attach"
@@ -1081,6 +1170,8 @@ export default function GenericFormPage({ embedded }) {
                           ? "checkbox"
                           : c.fieldtype === "Datetime"
                             ? "datetime"
+                            : c.fieldtype === "Date"
+                              ? "date"
                           : c.fieldtype === "Select"
                             ? "select"
                             : c.fieldtype === "Int" ||
@@ -1093,7 +1184,11 @@ export default function GenericFormPage({ embedded }) {
                       options: c.options,
                       required: c.reqd,
                       readOnly: !!c.read_only,
-                      fetchFrom: c.fetch_from,
+                      fetchFrom: decodedDoctype === "PreDesign Cost" && cf.options === "PreDesign Cost Item"
+                        ? ({ line_type: "cost_head.line_type", uom: "cost_head.uom" }[c.fieldname] || c.fetch_from)
+                        : c.fetch_from,
+                      hideInEditor: decodedDoctype === "PreDesign Cost" && cf.options === "PreDesign Cost Item"
+                        && ["line_type", "uom"].includes(c.fieldname),
                     }))}
                   attachmentDoctype={decodedDoctype}
                   attachmentDocname={!isNew ? decodedName : undefined}
@@ -1424,6 +1519,17 @@ export default function GenericFormPage({ embedded }) {
         title={t("common.deleteConfirmTitle")}
         message={t("common.deleteConfirm", { name: decodedDoctype })}
         loading={saving}
+      />
+
+      <ConfirmDialog
+        open={confirmClose}
+        onCancel={() => setConfirmClose(false)}
+        onConfirm={closeForm}
+        title={t("common.unsavedChangesTitle")}
+        message={t("common.unsavedChangesClose")}
+        confirmLabel={t("common.discardChanges")}
+        variant="destructive"
+        icon={false}
       />
 
       <AttachDialog

@@ -328,9 +328,7 @@ export default function AttendanceRequestForm() {
 
       setDirty(false);
 
-      if (isEdit) {
-        navigate("/ess/attendance-request");
-      } else {
+      if (!isEdit) {
         // A new form offers Save only, so land on the saved document where
         // Submit (or the Workflow transitions) is reachable.
         navigate(`/ess/attendance-request/${res?.data?.name}`);

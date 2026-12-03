@@ -1291,7 +1291,6 @@ export default function PurchaseReceiptForm() {
       inspection_type: "Incoming",
       reference_type: "Purchase Receipt",
       reference_name: name,
-      return_to: `/store/purchase-receipt/${encodeURIComponent(name)}`,
     });
     const serials = row.tracking_serials?.length
       ? row.tracking_serials

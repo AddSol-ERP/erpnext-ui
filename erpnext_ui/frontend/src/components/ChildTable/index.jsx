@@ -4,6 +4,7 @@ import { FormField } from "../FormField";
 import UomPricingEstimate from "../UomPricingEstimate";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useToast } from "../../context/ToastContext";
 import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import FieldRenderer from "./FieldRenderer";
 import { formatBomNumber } from "./bomPrecision";
@@ -43,8 +44,10 @@ export default function ChildTable({
   approvalOperations,
   operationRules,
   onOperationRulesChange,
+  dateRangeFields,
 }) {
   const { t } = useTranslation();
+  const toast = useToast();
   const [data, setData] = useState(value || []);
   const [editingRow, setEditingRow] = useState(null);
   const [attachmentRow, setAttachmentRow] = useState(null);
@@ -173,6 +176,27 @@ export default function ChildTable({
     update(data.filter((_, i) => i !== index));
   };
 
+  const closeRowEditor = () => {
+    const row = data[editingRow];
+    const missingRequired = columns.find(
+      (column) => column.required && (row?.[column.field] == null || row[column.field] === ""),
+    );
+    if (missingRequired) {
+      toast.error(t("common.fieldRequired", { field: missingRequired.label || missingRequired.field }));
+      return;
+    }
+    if (
+      dateRangeFields &&
+      row?.[dateRangeFields.start] &&
+      row?.[dateRangeFields.end] &&
+      row[dateRangeFields.end] < row[dateRangeFields.start]
+    ) {
+      toast.error(t(dateRangeFields.errorKey, { row: editingRow + 1 }));
+      return;
+    }
+    setEditingRow(null);
+  };
+
   const emptyMessage = (
     <div className="py-4 text-center text-sm text-muted-foreground">
       {t("common.noData")}
@@ -281,17 +305,17 @@ export default function ChildTable({
         <AttachmentsPanel key={`${bomName || "new"}-${data[attachmentRow].name || attachmentRow}`} doctype="BOM"
           docname={bomName && data[attachmentRow].name ? bomName : null} bomItem={data[attachmentRow].name} readOnly={disabled} />
       </AppModal>}
-      {editingRow != null && data[editingRow] && <AppModal show onClose={() => setEditingRow(null)} width={onOperationRulesChange ? "xl" : "lg"}
+      {editingRow != null && data[editingRow] && <AppModal show onClose={closeRowEditor} width={onOperationRulesChange ? "xl" : "lg"}
         contentClassName={onOperationRulesChange ? "h-[min(85vh,52rem)]" : undefined}
         bodyClassName={onOperationRulesChange ? "px-0 py-0 md:overflow-hidden" : undefined}
         preventOutsideClose={!!onOperationRulesChange}
         title={`${title} · ${t("common.row", { n: editingRow + 1 })}`}
-        footer={<Button variant="outline" onClick={() => setEditingRow(null)}>{t("common.close")}</Button>}>
+        footer={<Button variant="outline" onClick={closeRowEditor}>{t("common.close")}</Button>}>
         <div className={onOperationRulesChange ? "flex min-h-0 flex-col md:h-full md:flex-row" : undefined}>
         <section className={onOperationRulesChange ? "min-w-0 px-5 py-4 md:w-1/2 md:overflow-y-auto md:overscroll-contain" : undefined}>
         {onOperationRulesChange && <h3 className="mb-3 text-sm font-semibold">{t("production.operationDetails")}</h3>}
         <div className={onOperationRulesChange ? "grid gap-4 xl:grid-cols-2" : "grid gap-4 sm:grid-cols-2"}>
-          {columns.map((column) => column.type === "checkbox" ? <div key={column.field} className="flex min-h-8 items-center gap-2 text-sm md:min-h-7">
+          {columns.filter((column) => !column.hideInEditor).map((column) => column.type === "checkbox" ? <div key={column.field} className="flex min-h-8 items-center gap-2 text-sm md:min-h-7">
             <FieldRenderer id={`child-row-${column.field}`} type={column.type} value={data[editingRow][column.field]} options={column.options}
               disabled={disabled || column.readOnly} onChange={(next) => handleChange(editingRow, column.field, next)} />
             <label htmlFor={`child-row-${column.field}`}>{column.label}{column.required && !disabled && <span className="ms-1 text-destructive">*</span>}</label>
