@@ -134,10 +134,79 @@ const PLATE_RECEIPT_WEIGHT_VARIANCE = {
   },
 };
 
+const SALES_PREDESIGN_COST_VARIANCE = {
+  titleKey: "sales.costAndSchedule.reportTitles.predesignCostVariance",
+  subtitleKey: "sales.costAndSchedule.reportDescriptions.predesignCostVariance",
+  primaryFilters: ["company", "project"],
+  deferInitialQuery: true,
+  filters: [
+    { fieldname: "company", labelKey: "sales.costAndSchedule.filters.company", fieldtype: "Link", options: "Company", mandatory: 1 },
+    { fieldname: "project", labelKey: "sales.costAndSchedule.filters.project", fieldtype: "Link", options: "Project", mandatory: 1 },
+    { fieldname: "work_order", labelKey: "sales.costAndSchedule.filters.workOrder", fieldtype: "Link", options: "Work Order" },
+    { fieldname: "cost_head", labelKey: "sales.costAndSchedule.filters.costHead", fieldtype: "Link", options: "Cost Head" },
+    { fieldname: "show_item_detail", labelKey: "sales.costAndSchedule.filters.showItemDetail", fieldtype: "Check" },
+    { fieldname: "include_landed_cost", labelKey: "sales.costAndSchedule.filters.includeLandedCost", fieldtype: "Check" },
+  ],
+  emptyTitleKey: "sales.costAndSchedule.selectFiltersTitle",
+  emptyDescriptionKey: "sales.costAndSchedule.selectFiltersHint",
+  breadcrumb: { labelKey: "sales.costAndSchedule.title", path: "/sales/cost-and-schedule" },
+};
+
+const SALES_PREDESIGN_COST_VARIANCE_SUMMARY = {
+  titleKey: "sales.costAndSchedule.reportTitles.predesignCostVarianceSummary",
+  subtitleKey: "sales.costAndSchedule.reportDescriptions.predesignCostVarianceSummary",
+  primaryFilters: ["company", "from_date", "to_date"],
+  deferInitialQuery: true,
+  filters: [
+    { fieldname: "company", labelKey: "sales.costAndSchedule.filters.company", fieldtype: "Link", options: "Company", mandatory: 1 },
+    { fieldname: "from_date", labelKey: "sales.costAndSchedule.filters.fromDate", fieldtype: "Date" },
+    { fieldname: "to_date", labelKey: "sales.costAndSchedule.filters.toDate", fieldtype: "Date" },
+    { fieldname: "customer", labelKey: "sales.costAndSchedule.filters.customer", fieldtype: "Link", options: "Customer" },
+  ],
+  emptyTitleKey: "sales.costAndSchedule.selectFiltersTitle",
+  emptyDescriptionKey: "sales.costAndSchedule.selectFiltersHint",
+  breadcrumb: { labelKey: "sales.costAndSchedule.title", path: "/sales/cost-and-schedule" },
+};
+
+const SALES_OPERATION_COST_SCHEDULE = {
+  titleKey: "sales.costAndSchedule.reportTitles.operationCostSchedule",
+  subtitleKey: "sales.costAndSchedule.reportDescriptions.operationCostSchedule",
+  primaryFilters: ["company", "project", "work_order"],
+  deferInitialQuery: true,
+  filters: [
+    { fieldname: "company", labelKey: "sales.costAndSchedule.filters.company", fieldtype: "Link", options: "Company", mandatory: 1 },
+    { fieldname: "project", labelKey: "sales.costAndSchedule.filters.project", fieldtype: "Link", options: "Project" },
+    { fieldname: "work_order", labelKey: "sales.costAndSchedule.filters.workOrder", fieldtype: "Link", options: "Work Order" },
+    { fieldname: "operation_head", labelKey: "sales.costAndSchedule.filters.operationHead", fieldtype: "Link", options: "Operation Head" },
+  ],
+  emptyTitleKey: "sales.costAndSchedule.selectFiltersTitle",
+  emptyDescriptionKey: "sales.costAndSchedule.selectOperationScopeHint",
+  breadcrumb: { labelKey: "sales.costAndSchedule.title", path: "/sales/cost-and-schedule" },
+};
+
+const SALES_OPERATION_COST_SCHEDULE_SUMMARY = {
+  titleKey: "sales.costAndSchedule.reportTitles.operationCostScheduleSummary",
+  subtitleKey: "sales.costAndSchedule.reportDescriptions.operationCostScheduleSummary",
+  primaryFilters: ["company"],
+  deferInitialQuery: true,
+  filters: [
+    { fieldname: "company", labelKey: "sales.costAndSchedule.filters.company", fieldtype: "Link", options: "Company", mandatory: 1 },
+    { fieldname: "project", labelKey: "sales.costAndSchedule.filters.project", fieldtype: "Link", options: "Project" },
+    { fieldname: "operation_head", labelKey: "sales.costAndSchedule.filters.operationHead", fieldtype: "Link", options: "Operation Head" },
+  ],
+  emptyTitleKey: "sales.costAndSchedule.selectFiltersTitle",
+  emptyDescriptionKey: "sales.costAndSchedule.selectFiltersHint",
+  breadcrumb: { labelKey: "sales.costAndSchedule.title", path: "/sales/cost-and-schedule" },
+};
+
 export const REPORT_PAGES = {
   "plate-stock-register": PLATE_STOCK_REGISTER,
   "plate-offcut-register": PLATE_OFFCUT_REGISTER,
   "plate-receipt-weight-variance": PLATE_RECEIPT_WEIGHT_VARIANCE,
+  "sales-predesign-cost-variance": SALES_PREDESIGN_COST_VARIANCE,
+  "sales-predesign-cost-variance-summary": SALES_PREDESIGN_COST_VARIANCE_SUMMARY,
+  "sales-operation-cost-schedule": SALES_OPERATION_COST_SCHEDULE,
+  "sales-operation-cost-schedule-summary": SALES_OPERATION_COST_SCHEDULE_SUMMARY,
 };
 
 export default REPORT_PAGES;

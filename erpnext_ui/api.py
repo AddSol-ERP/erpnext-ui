@@ -57,6 +57,53 @@ SPA_CUSTOM_REPORTS = {
         "Plate Receipt Weight Variance",
         "addsol_nl_custom",
     ),
+    "sales-predesign-cost-variance": (
+        "PreDesign Cost Variance",
+        "addsol_sales_costing",
+    ),
+    "sales-predesign-cost-variance-summary": (
+        "PreDesign Cost Variance Summary",
+        "addsol_sales_costing",
+    ),
+    "sales-operation-cost-schedule": (
+        "Operation Cost and Schedule",
+        "addsol_sales_costing",
+    ),
+    "sales-operation-cost-schedule-summary": (
+        "Operation Cost Schedule Summary",
+        "addsol_sales_costing",
+    ),
+}
+
+# These reports declare filters in their Script Report JavaScript rather than
+# the Report Filter child table. Keep the server-side allowlist here so the SPA
+# can render those controls and the request sanitizer still drops unknown keys.
+SPA_CUSTOM_REPORT_FILTERS = {
+    "sales-predesign-cost-variance": (
+        ("company", "Company", "Link", "Company", 1),
+        ("project", "Project", "Link", "Project", 1),
+        ("work_order", "Work Order", "Link", "Work Order", 0),
+        ("cost_head", "Cost Head", "Link", "Cost Head", 0),
+        ("show_item_detail", "Show Item Detail", "Check", "", 0),
+        ("include_landed_cost", "Include Landed Cost", "Check", "", 0),
+    ),
+    "sales-predesign-cost-variance-summary": (
+        ("company", "Company", "Link", "Company", 1),
+        ("from_date", "From SO Date", "Date", "", 0),
+        ("to_date", "To SO Date", "Date", "", 0),
+        ("customer", "Customer", "Link", "Customer", 0),
+    ),
+    "sales-operation-cost-schedule": (
+        ("company", "Company", "Link", "Company", 1),
+        ("project", "Project", "Link", "Project", 0),
+        ("work_order", "Work Order", "Link", "Work Order", 0),
+        ("operation_head", "Operation Head", "Link", "Operation Head", 0),
+    ),
+    "sales-operation-cost-schedule-summary": (
+        ("company", "Company", "Link", "Company", 1),
+        ("project", "Project", "Link", "Project", 0),
+        ("operation_head", "Operation Head", "Link", "Operation Head", 0),
+    ),
 }
 
 # Apps that only exist on SOME customer sites. Their reports are gated per-key by
@@ -66,7 +113,7 @@ SPA_CUSTOM_REPORTS = {
 #
 # App names are not sensitive and are already present in the shipped bundle --
 # the Store receipt calls `addsol_nl_custom...` methods by path.
-SPA_OPTIONAL_APPS = ("addsol_nl_custom",)
+SPA_OPTIONAL_APPS = ("addsol_nl_custom", "addsol_sales_costing")
 
 
 def _can_read(doctype):
@@ -4087,12 +4134,12 @@ def _resolve_report_filter_default(value):
 
 
 def _sanitise_report_filters(raw, declared):
-    """Reduce caller-supplied filters to the ones the Report actually declares.
+    """Reduce caller-supplied filters to the report's declared allowlist.
 
     `get_report_result` hands the whole dict straight to `execute(filters)` as a
     `frappe._dict`, so anything extra rides along into report code. Intersecting
-    with the declared child-table rows means the report only ever sees fieldnames
-    it published, and an unknown key cannot smuggle a value through.
+    with the Report Filter child rows (or the static allowlist for app reports
+    whose filters live in JavaScript) means unknown keys cannot pass through.
 
     `raw` arrives as a JSON STRING, not a dict. Frappe does NOT decode JSON
     parameters -- `frappe.parse_val` only coerces dates, so every whitelisted
@@ -4168,7 +4215,7 @@ def get_custom_report_data(report_key, filters=None):
     Args:
         report_key (str): Key from SPA_CUSTOM_REPORTS.
         filters (dict | str): JSON-encoded object; intersected with the report's
-            declared `Report Filter` rows.
+            declared filter allowlist.
 
     Returns:
         dict: {
@@ -4202,6 +4249,19 @@ def get_custom_report_data(report_key, filters=None):
     report = query_report.get_report_doc(report_name)
 
     declared = list(report.filters or [])
+    if report_key in SPA_CUSTOM_REPORT_FILTERS:
+        declared = [
+            frappe._dict(
+                fieldname=fieldname,
+                label=label,
+                fieldtype=fieldtype,
+                options=options,
+                mandatory=mandatory,
+                default="",
+            )
+            for fieldname, label, fieldtype, options, mandatory
+            in SPA_CUSTOM_REPORT_FILTERS[report_key]
+        ]
     clean_filters = _sanitise_report_filters(filters, declared)
 
     raw = query_report.get_report_result(report, clean_filters) or []
@@ -4245,10 +4305,8 @@ def get_custom_report_data(report_key, filters=None):
         "data": data,
         "total_row": total_row,
         "message": message,
-        # Filter metadata straight off the Report's child table. `options` is
-        # Small Text on Report Filter, so it carries either a Link's target
-        # doctype or a Select's option list -- the SPA tells them apart by
-        # fieldtype.
+        # Filter metadata from the declared rows or the app-specific static
+        # allowlist. `options` carries a Link target or a Select's option list.
         "filters": [
             {
                 "fieldname": f.fieldname,

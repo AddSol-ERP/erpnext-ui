@@ -982,6 +982,8 @@ export default function GenericFormPage({ embedded }) {
   ============================== */
   const renderField = (field) => {
     const Renderer = getFieldRenderer(field.fieldtype);
+    const configuredReadOnly = !isNew && doctypeConfig?.readOnlyFields?.includes(field.fieldname);
+    const fieldDisabled = isReadOnly || Boolean(field.read_only) || Boolean(configuredReadOnly);
     if (decodedDoctype === "BOM" && field.fieldname === "item" && ((isNew && Array.isArray(location.state?.planningMaterials)) || (!isNew && doc.project))) {
       return <ProjectSalesItemSelect project={doc.project} value={doc.item} disabled={isReadOnly || !!field.read_only || !!location.state?.planningItem} onSelect={(row) => {
         handleFieldChange("item", row?.item_code || "");
@@ -1004,7 +1006,7 @@ export default function GenericFormPage({ embedded }) {
         value={doc[field.fieldname]}
         onChange={(val) => handleFieldChange(field.fieldname, val)}
         error={errors[field.fieldname]}
-        disabled={isReadOnly}
+        disabled={fieldDisabled}
       />
     );
   };
@@ -1062,7 +1064,8 @@ export default function GenericFormPage({ embedded }) {
                   approvalOperations={cf.options === "UI Operation Approval Rule" && ["BOM", "Work Order"].includes(decodedDoctype) ? doc.operations || [] : undefined}
                   bomAttachments={decodedDoctype === "BOM" && cf.fieldname === "items" && attachmentsEnabled}
                   bomName={decodedName}
-                  totalField={decodedDoctype === "BOM" && cf.fieldname === "items" ? (bomTableColumns(cf.options, childFields)?.includes("amount") ? "amount" : "custom_purchase_amount") : undefined}
+                  totalField={decodedDoctype === "BOM" && cf.fieldname === "items" ? (bomTableColumns(cf.options, childFields)?.includes("amount") ? "amount" : "custom_purchase_amount") : decodedDoctype === "PreDesign Cost" && cf.fieldname === "items" ? "amount" : undefined}
+                  calculateBasePriceAmount={decodedDoctype === "PreDesign Cost" && cf.fieldname === "items"}
                   currency={doc.currency}
                   compactFields={(isBomForm && bomTableColumns(cf.options, childFields)) || (cf.options === "Work Order Operation" ? ["operation", "workstation", "time_in_mins", "custom_preferred_start", "custom_preferred_end", "planned_start_time", "planned_end_time"].filter((name) => editableChildFields.some((field) => field.fieldname === name)) : (listChildFields.length ? listChildFields : editableChildFields.slice(0, 4)).map((field) => field.fieldname))}
                   pricingSide={["Purchase Order", "Purchase Receipt", "Purchase Invoice", "Supplier Quotation", "Material Request"].includes(decodedDoctype) ? "buying" : ["Sales Order", "Sales Invoice", "Delivery Note", "Quotation", "POS Invoice"].includes(decodedDoctype) ? "selling" : undefined}

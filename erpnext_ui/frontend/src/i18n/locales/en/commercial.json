@@ -29,7 +29,27 @@
 			"quotation": { "title": "Quotation", "description": "Customer quotations" },
 			"salesOrder": { "title": "Sales Order", "description": "Manage sales orders" },
 			"salesInvoice": { "title": "Sales Invoice", "description": "Create sales invoices" },
-			"item": { "title": "Item", "description": "Manage products & services" }
+			"item": { "title": "Item", "description": "Manage products & services" },
+			"costAndSchedule": { "title": "Cost and Schedule", "description": "Plan presales and premanufacturing estimates" }
+		},
+		"costAndSchedule": {
+			"title": "Cost and Schedule", "documents": "Estimates and Plans", "masters": "Masters", "reports": "Reports",
+			"tiles": {
+				"predesignCost": { "title": "PreDesign Cost", "description": "Create and manage material, service, and overhead estimates" },
+				"operationSchedulePlan": { "title": "Operation Schedule Plan", "description": "Plan operation dates by operation head" },
+				"costHead": { "title": "Cost Head", "description": "Group material and service costs" },
+				"operationHead": { "title": "Operation Head", "description": "Group manufacturing operations" },
+				"predesignCostVariance": { "title": "PreDesign Cost Variance", "description": "Compare estimate, BOM, purchase commitments, and invoices by project" },
+				"predesignCostVarianceSummary": { "title": "PreDesign Cost Variance Summary", "description": "Compare cost layers across sales orders" },
+				"operationCostSchedule": { "title": "Operation Cost and Schedule", "description": "Compare planned and actual operation effort, cost, and dates" },
+				"operationCostScheduleSummary": { "title": "Operation Cost Schedule Summary", "description": "Review operation schedule and cost status by project" }
+			},
+			"reportTitles": { "predesignCostVariance": "PreDesign Cost Variance", "predesignCostVarianceSummary": "PreDesign Cost Variance Summary", "operationCostSchedule": "Operation Cost and Schedule", "operationCostScheduleSummary": "Operation Cost Schedule Summary" },
+			"reportDescriptions": { "predesignCostVariance": "Compare the approved estimate with BOM estimates, purchase orders, and invoices.", "predesignCostVarianceSummary": "Compare the four project cost layers across sales orders.", "operationCostSchedule": "Review operation cost and schedule performance by project or work order.", "operationCostScheduleSummary": "Review planned and actual operation dates and effort by project." },
+			"filters": { "company": "Company", "project": "Project", "workOrder": "Work Order", "costHead": "Cost Head", "operationHead": "Operation Head", "showItemDetail": "Show Item Detail", "includeLandedCost": "Include Landed Cost", "fromDate": "From SO Date", "toDate": "To SO Date", "customer": "Customer" },
+			"selectFiltersTitle": "Choose report filters",
+			"selectFiltersHint": "Set the filters above, then apply them to load the report.",
+			"selectOperationScopeHint": "Choose a company and a project or work order, then apply the filters."
 		}
 	},
 	"purchase": {

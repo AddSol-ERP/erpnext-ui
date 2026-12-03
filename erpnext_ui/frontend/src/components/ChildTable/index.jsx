@@ -33,6 +33,7 @@ export default function ChildTable({
   bomAttachments = false,
   bomName,
   totalField,
+  calculateBasePriceAmount = false,
   currency,
   fillHeight = false,
   inlineBomFields = false,
@@ -111,6 +112,12 @@ export default function ChildTable({
       const qty = parseFloat(updated[rowIndex].qty) || 0;
       const rate = parseFloat(updated[rowIndex].rate) || 0;
       updated[rowIndex].amount = qty * rate;
+    }
+
+    if (calculateBasePriceAmount && colFields.includes("amount") && ["qty", "base_price"].includes(field)) {
+      const qty = parseFloat(updated[rowIndex].qty) || 0;
+      const basePrice = parseFloat(updated[rowIndex].base_price) || 0;
+      updated[rowIndex].amount = qty * basePrice;
     }
 
     // ===== fetch_from auto-population in child rows =====

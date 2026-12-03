@@ -29,7 +29,27 @@
 			"quotation": { "title": "कोटेशन", "description": "ग्राहक कोटेशन" },
 			"salesOrder": { "title": "सेल्स ऑर्डर", "description": "सेल्स ऑर्डर प्रबंधित करें" },
 			"salesInvoice": { "title": "सेल्स इनवॉइस", "description": "सेल्स इनवॉइस बनाएँ" },
-			"item": { "title": "आइटम", "description": "उत्पाद और सेवाएँ प्रबंधित करें" }
+			"item": { "title": "आइटम", "description": "उत्पाद और सेवाएँ प्रबंधित करें" },
+			"costAndSchedule": { "title": "लागत और समय-सारणी", "description": "बिक्री-पूर्व और विनिर्माण-पूर्व अनुमान की योजना बनाएँ" }
+		},
+		"costAndSchedule": {
+			"title": "लागत और समय-सारणी", "documents": "अनुमान और योजनाएँ", "masters": "मास्टर", "reports": "रिपोर्ट",
+			"tiles": {
+				"predesignCost": { "title": "प्रारंभिक लागत", "description": "सामग्री, सेवाओं और ओवरहेड के अनुमान बनाएँ और प्रबंधित करें" },
+				"operationSchedulePlan": { "title": "ऑपरेशन समय-सारणी योजना", "description": "ऑपरेशन हेड के अनुसार तारीखों की योजना बनाएँ" },
+				"costHead": { "title": "लागत हेड", "description": "सामग्री और सेवा लागत को समूहित करें" },
+				"operationHead": { "title": "ऑपरेशन हेड", "description": "निर्माण ऑपरेशन को समूहित करें" },
+				"predesignCostVariance": { "title": "प्रारंभिक लागत अंतर", "description": "परियोजना के अनुसार अनुमान, BOM, खरीद प्रतिबद्धता और इनवॉइस की तुलना करें" },
+				"predesignCostVarianceSummary": { "title": "प्रारंभिक लागत अंतर सारांश", "description": "सेल्स ऑर्डर के अनुसार लागत स्तरों की तुलना करें" },
+				"operationCostSchedule": { "title": "ऑपरेशन लागत और समय-सारणी", "description": "योजना और वास्तविक ऑपरेशन प्रयास, लागत और तारीखों की तुलना करें" },
+				"operationCostScheduleSummary": { "title": "ऑपरेशन लागत समय-सारणी सारांश", "description": "परियोजना के अनुसार ऑपरेशन समय-सारणी और लागत देखें" }
+			},
+			"reportTitles": { "predesignCostVariance": "प्रारंभिक लागत अंतर", "predesignCostVarianceSummary": "प्रारंभिक लागत अंतर सारांश", "operationCostSchedule": "ऑपरेशन लागत और समय-सारणी", "operationCostScheduleSummary": "ऑपरेशन लागत समय-सारणी सारांश" },
+			"reportDescriptions": { "predesignCostVariance": "स्वीकृत अनुमान की BOM अनुमान, खरीद आदेश और इनवॉइस से तुलना करें।", "predesignCostVarianceSummary": "सेल्स ऑर्डर के अनुसार चार परियोजना लागत स्तरों की तुलना करें।", "operationCostSchedule": "परियोजना या कार्य आदेश के अनुसार ऑपरेशन लागत और समय-सारणी देखें।", "operationCostScheduleSummary": "परियोजना के अनुसार नियोजित और वास्तविक तारीखें तथा प्रयास देखें।" },
+			"filters": { "company": "कंपनी", "project": "परियोजना", "workOrder": "कार्य आदेश", "costHead": "लागत हेड", "operationHead": "ऑपरेशन हेड", "showItemDetail": "आइटम विवरण दिखाएँ", "includeLandedCost": "लैंडेड लागत शामिल करें", "fromDate": "सेल्स ऑर्डर की तारीख से", "toDate": "सेल्स ऑर्डर की तारीख तक", "customer": "ग्राहक" },
+			"selectFiltersTitle": "रिपोर्ट फ़िल्टर चुनें",
+			"selectFiltersHint": "ऊपर फ़िल्टर सेट करें और रिपोर्ट लोड करने के लिए लागू करें।",
+			"selectOperationScopeHint": "कंपनी और परियोजना या कार्य आदेश चुनें, फिर फ़िल्टर लागू करें।"
 		}
 	},
 	"purchase": {

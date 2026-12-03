@@ -73,6 +73,8 @@ const CustomReportPage = lazy(
 // NEW ROLE HUBS
 import HRDashboard from "./pages/HR";
 import SalesDashboard from "./pages/Sales";
+import CostAndSchedule from "./pages/Sales/CostAndSchedule";
+import SalesCostingReportRoute from "./pages/Sales/SalesCostingReportRoute";
 import PurchaseDashboard from "./pages/Purchase";
 import QuotationComparison from "./pages/Purchase/QuotationComparison";
 import SavedComparisons from "./pages/Purchase/QuotationComparison/SavedComparisons";
@@ -489,6 +491,8 @@ export default function App() {
               SALES HUB
           ================================ */}
           <Route path="/sales" element={<SalesDashboard />} />
+          <Route path="/sales/cost-and-schedule" element={<CostAndSchedule />} />
+          <Route path="/sales/cost-and-schedule/reports/:reportKey" element={<SalesCostingReportRoute />} />
           <Route path="/sales/:doctype" element={<GenericListPage />} />
           <Route path="/sales/:doctype/new" element={<GenericFormPage />} />
           <Route path="/sales/:doctype/:name" element={<GenericFormPage />} />

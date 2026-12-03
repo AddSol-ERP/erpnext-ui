@@ -69,7 +69,13 @@ export default function CustomReportPage({ reportKey }) {
   const [columns, setColumns] = useState([]);
   const [data, setData] = useState([]);
   const [totalRow, setTotalRow] = useState(null);
-  const [declaredFilters, setDeclaredFilters] = useState([]);
+  const [declaredFilters, setDeclaredFilters] = useState(() =>
+    (page.filters || []).map((filter) => ({
+      ...filter,
+      label: filter.labelKey ? t(filter.labelKey) : filter.label,
+    })),
+  );
+  const [hasRun, setHasRun] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -82,6 +88,7 @@ export default function CustomReportPage({ reportKey }) {
 
   const fetchReport = useCallback(
     async (activeFilters) => {
+      setHasRun(true);
       setLoading(true);
       setError(null);
       try {
@@ -100,7 +107,15 @@ export default function CustomReportPage({ reportKey }) {
         // rather than on. Only unseeded keys are filled — a filter the user
         // already cleared must not be re-defaulted on the next fetch.
         if (payload.filters?.length) {
-          setDeclaredFilters(payload.filters);
+          const localLabels = new Map(
+            (page.filters || []).map((filter) => [filter.fieldname, filter.labelKey]),
+          );
+          setDeclaredFilters(payload.filters.map((filter) => ({
+            ...filter,
+            label: localLabels.get(filter.fieldname)
+              ? t(localLabels.get(filter.fieldname))
+              : filter.label,
+          })));
           setFilters((prev) => {
             const seeded = { ...prev };
             let changed = false;
@@ -123,19 +138,19 @@ export default function CustomReportPage({ reportKey }) {
         setLoading(false);
       }
     },
-    [reportKey],
+    [page, reportKey, t],
   );
 
   useEffect(() => {
     setHeader({
       title: t(page.titleKey),
       subtitle: t(page.subtitleKey),
-      // These reports are a Store surface now, so the trail points at the
-      // module that owns them. Keeping "Reports" here would send the user to a
-      // hub that no longer lists the page they came from.
       breadcrumbs: [
         { label: t("common.home"), path: "/" },
-        { label: t("nav.store"), path: "/store" },
+        {
+          label: t(page.breadcrumb?.labelKey || "nav.store"),
+          path: page.breadcrumb?.path || "/store",
+        },
         { label: t(page.titleKey) },
       ],
       actions: [
@@ -143,19 +158,21 @@ export default function CustomReportPage({ reportKey }) {
           label: t("common.refresh"),
           variant: "btn-outline-primary",
           onClick: () => fetchReport(filters),
+          disabled: page.deferInitialQuery && !hasRun,
         },
       ],
     });
     return () => setHeader({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page.titleKey, page.subtitleKey, filters]);
+  }, [page.titleKey, page.subtitleKey, page.deferInitialQuery, hasRun, filters]);
 
   useEffect(() => {
     // fetchReport setStates only after an awaited API response; the rule
     // conservatively flags any setState-reaching call from an effect.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchReport({});
-  }, [fetchReport]);
+    if (page.deferInitialQuery) setLoading(false);
+    else fetchReport({});
+  }, [fetchReport, page.deferInitialQuery]);
 
   // `hidden` is how a report removes a column from display without removing it
   // from the row dict. A report that appends one at runtime must not shift
@@ -241,6 +258,13 @@ export default function CustomReportPage({ reportKey }) {
             <EmptyDescription>
               {error.message || t("reports.loadFailedHint")}
             </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : page.deferInitialQuery && !hasRun ? (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyTitle>{t(page.emptyTitleKey || "reports.noColumnsTitle")}</EmptyTitle>
+            <EmptyDescription>{t(page.emptyDescriptionKey || "reports.noColumnsHint")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : !visibleColumns.length && !loading ? (
