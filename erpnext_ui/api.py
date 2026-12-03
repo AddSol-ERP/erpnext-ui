@@ -4238,13 +4238,12 @@ def get_custom_report_data(report_key, filters=None):
     `report_key` is a key of SPA_CUSTOM_REPORTS, never a report name: the
     client cannot name a report, only select one this app already declared.
 
-    Permission model: `_resolve_custom_report` re-runs the full availability
-    probe on every call -- app installed, Report present, and `get_report_doc`
-    (role table + `ref_doctype` report permission + not disabled). That is
-    deliberate. The boolean cached in `get_ui_access` is VISIBILITY only
-    (AGENTS.md invariant 8); the boundary is this call. The probe is three
-    queries on a path that already loads a document and a report result, so
-    re-checking is cheaper than the trust it would cost.
+    Permission model: the caller supplies only a key in `SPA_CUSTOM_REPORTS`;
+    the owning app must be installed and the Report must exist. Frappe's
+    `query_report.get_report_doc()` is then the single authoritative run check
+    for report roles, `ref_doctype` report permission and disabled status.
+    The boolean cached in `get_ui_access` is visibility only (AGENTS.md
+    invariant 8), so the run is always authorised again here.
 
     A disallowed key raises `frappe.PermissionError` rather than returning an
     empty result, because "no rows" and "not allowed" must not look alike.
@@ -4273,24 +4272,26 @@ def get_custom_report_data(report_key, filters=None):
             "filters": [{"fieldname","label","fieldtype","options","default"}],
         }
     """
-    report_name = _resolve_custom_report(report_key)
-    if not report_name:
+    entry = SPA_CUSTOM_REPORTS.get(report_key)
+    if (
+        not entry
+        or entry[1] not in frappe.get_installed_apps()
+        or not frappe.db.exists("Report", entry[0])
+    ):
         # Same error the desk gives when a user opens a report they may not run,
-        # so an absent app and a refused role are indistinguishable to a caller.
+        # so an unknown key, absent app and absent report are indistinguishable.
         frappe.throw(
             frappe._("You are not permitted to view this report."),
             frappe.PermissionError,
         )
+    report_name, _app = entry
 
     from frappe.core.utils import ljust_list
     from frappe.desk import query_report
 
-    # THIS IS THE BOUNDARY, not the probe. `_custom_report_available` decided
-    # visibility with its own per-gate checks (it has to, so
-    # `explain_custom_report_access` can name the failing gate), but the run is
-    # authorised by Frappe's own `get_report_doc` -- role table, ref_doctype
-    # report permission and the disabled flag, in one authoritative place. If the
-    # two ever disagree, this one wins and the call is refused.
+    # Frappe's own `get_report_doc` is the sole report permission boundary here.
+    # Running a second, separate role probe first could reject a user that
+    # Frappe itself permits, and obscured which permission check actually failed.
     #
     # It is also what populates `report.filters` for _sanitise_report_filters.
     report = query_report.get_report_doc(report_name)
