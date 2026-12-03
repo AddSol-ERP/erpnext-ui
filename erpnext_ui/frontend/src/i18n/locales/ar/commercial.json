@@ -29,7 +29,31 @@
 			"quotation": { "title": "عرض سعر", "description": "عروض أسعار العملاء" },
 			"salesOrder": { "title": "أمر بيع", "description": "إدارة أوامر البيع" },
 			"salesInvoice": { "title": "فاتورة مبيعات", "description": "إنشاء فواتير المبيعات" },
-			"item": { "title": "صنف", "description": "إدارة المنتجات والخدمات" }
+			"item": { "title": "صنف", "description": "إدارة المنتجات والخدمات" },
+			"costAndSchedule": { "title": "التكلفة والجدول الزمني", "description": "تخطيط تقديرات ما قبل البيع وما قبل التصنيع" }
+		},
+		"costAndSchedule": {
+			"title": "التكلفة والجدول الزمني", "documents": "التقديرات والخطط", "masters": "البيانات الأساسية", "reports": "التقارير",
+			"totalCost": "إجمالي التكلفة",
+			"ratingDescription": "وصف التصنيف",
+			"formTabs": { "header": "الرأس", "details": "التفاصيل" },
+			"validation": { "endBeforeStart": "لا يمكن أن يسبق تاريخ الانتهاء تاريخ البدء في الصف {row}." },
+			"tiles": {
+				"predesignCost": { "title": "تكلفة ما قبل التصميم", "description": "إنشاء وإدارة تقديرات المواد والخدمات والتكاليف العامة" },
+				"operationSchedulePlan": { "title": "خطة جدول العمليات", "description": "تخطيط تواريخ العمليات حسب مجموعة العمليات" },
+				"costHead": { "title": "مجموعة التكلفة", "description": "تجميع تكاليف المواد والخدمات" },
+				"operationHead": { "title": "مجموعة العمليات", "description": "تجميع عمليات التصنيع" },
+				"predesignCostVariance": { "title": "انحراف تكلفة ما قبل التصميم", "description": "مقارنة التقدير وBOM والتزامات الشراء والفواتير حسب المشروع" },
+				"predesignCostVarianceSummary": { "title": "ملخص انحراف تكلفة ما قبل التصميم", "description": "مقارنة طبقات التكلفة عبر أوامر البيع" },
+				"operationCostSchedule": { "title": "تكلفة وجدول العمليات", "description": "مقارنة الجهد والتكلفة والتواريخ المخططة والفعلية" },
+				"operationCostScheduleSummary": { "title": "ملخص تكلفة وجدول العمليات", "description": "مراجعة حالة تكلفة وجدول العمليات حسب المشروع" }
+			},
+			"reportTitles": { "predesignCostVariance": "انحراف تكلفة ما قبل التصميم", "predesignCostVarianceSummary": "ملخص انحراف تكلفة ما قبل التصميم", "operationCostSchedule": "تكلفة وجدول العمليات", "operationCostScheduleSummary": "ملخص تكلفة وجدول العمليات" },
+			"reportDescriptions": { "predesignCostVariance": "قارن التقدير المعتمد بتقديرات BOM وأوامر الشراء والفواتير.", "predesignCostVarianceSummary": "قارن طبقات تكلفة المشروع الأربع عبر أوامر البيع.", "operationCostSchedule": "راجع أداء تكلفة وجدول العمليات حسب المشروع أو أمر العمل.", "operationCostScheduleSummary": "راجع تواريخ وجهد العمليات المخطط والفعلي حسب المشروع." },
+			"filters": { "company": "الشركة", "project": "المشروع", "workOrder": "أمر العمل", "costHead": "مجموعة التكلفة", "operationHead": "مجموعة العمليات", "showItemDetail": "عرض تفاصيل الصنف", "includeLandedCost": "تضمين التكاليف الإضافية", "fromDate": "من تاريخ أمر البيع", "toDate": "إلى تاريخ أمر البيع", "customer": "العميل" },
+			"selectFiltersTitle": "اختر عوامل التصفية",
+			"selectFiltersHint": "اضبط عوامل التصفية أعلاه ثم طبّقها لتحميل التقرير.",
+			"selectOperationScopeHint": "اختر الشركة ومشروعاً أو أمر عمل، ثم طبّق عوامل التصفية."
 		}
 	},
 	"purchase": {

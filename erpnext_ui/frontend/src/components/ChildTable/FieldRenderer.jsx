@@ -10,6 +10,8 @@ function FieldRenderer({ type, value, options, onChange, id, disabled = false, f
   const [uploading, setUploading] = useState(false);
   const { t } = useTranslation();
   switch (type) {
+    case "date":
+      return <Input type="date" value={value || ""} disabled={disabled} onChange={(event) => onChange(event.target.value)} />;
     case "datetime":
       return <Input type="datetime-local" step="1" value={value ? String(value).replace(" ", "T") : ""} disabled={disabled} onChange={(event) => onChange(event.target.value.replace("T", " "))} />;
     case "attach":

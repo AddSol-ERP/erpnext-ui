@@ -245,6 +245,67 @@ export const DOCTYPE_CONFIG = {
     },
     searchFields: ["item_name", "item_code"],
   },
+  "PreDesign Cost": {
+    list: {
+      titleField: "customer",
+      subtitleField: "name",
+      metaField: "cost_date",
+      additionalColumns: [
+        {
+          field: "rating_description",
+          headerKey: "sales.costAndSchedule.ratingDescription",
+        },
+        {
+          field: "total_cost",
+          headerKey: "sales.costAndSchedule.totalCost",
+          format: "currency",
+          currencyField: "currency",
+        },
+      ],
+      currencyField: "currency",
+      statusField: "status",
+    },
+    searchFields: ["name", "customer", "project", "sales_order"],
+    form: {
+      layout: "tabs",
+      tabLabelKeys: [
+        "sales.costAndSchedule.formTabs.header",
+        "sales.costAndSchedule.formTabs.details",
+      ],
+      mergeSectionFieldnamesIntoFirstTab: ["section_totals"],
+    },
+  },
+  "Operation Schedule Plan": {
+    list: {
+      titleField: "project",
+      subtitleField: "customer",
+      metaField: "company",
+      statusField: "docstatus",
+    },
+    searchFields: ["name", "project", "customer", "sales_order"],
+  },
+  "Cost Head": {
+    list: {
+      titleField: "cost_head_name",
+      subtitleField: "line_type",
+      metaField: "parent_cost_head",
+      statusField: "disabled",
+    },
+    searchFields: ["cost_head_name", "parent_cost_head"],
+    // These masters use autoname=field:*. Frappe rewrites the field from the
+    // stored name on save, so edits need a rename operation instead.
+    readOnlyFields: ["cost_head_name"],
+  },
+  "Operation Head": {
+    list: {
+      titleField: "operation_head_name",
+      subtitleField: "parent_operation_head",
+      metaField: "sort_order",
+      statusField: "disabled",
+    },
+    searchFields: ["operation_head_name", "parent_operation_head"],
+    readOnlyFields: ["operation_head_name"],
+  },
 
   // ============================
   // PURCHASE MODULE

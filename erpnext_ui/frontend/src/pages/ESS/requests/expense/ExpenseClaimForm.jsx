@@ -388,9 +388,7 @@ export default function ExpenseClaimForm() {
 
       setDirty(false);
 
-      if (isEdit) {
-        navigate("/ess/expense-claim");
-      } else {
+      if (!isEdit) {
         // A new form offers Save only, so land on the saved document where
         // Submit (or the Workflow transitions) is reachable.
         navigate(`/ess/expense-claim/${res?.data?.name}`);

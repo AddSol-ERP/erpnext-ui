@@ -97,17 +97,19 @@ export default function InspectionParameterForm() {
           description: current.description,
           custom_response_config: serializeResponseConfig(current.responseConfig),
       };
+      let savedName = name;
       if (name) {
         await post("method/erpnext_ui.quality_inspection.update_quality_inspection_parameter", {
           name,
           ...payload,
         });
       } else {
-        await saveDocument({ doctype: "Quality Inspection Parameter", doc: payload });
+        const saved = await saveDocument({ doctype: "Quality Inspection Parameter", doc: payload });
+        savedName = saved?.data?.name;
       }
 
       toast.success(t("quality.savedSuccess"));
-      navigate("/quality/parameters");
+      if (!name && savedName) navigate(`/quality/parameters/${encodeURIComponent(savedName)}`, { replace: true });
     } catch (e) {
       console.error(e);
       toast.error(e.message || t("quality.saveFailed"));

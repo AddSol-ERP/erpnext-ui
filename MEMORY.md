@@ -131,6 +131,8 @@ endpoints but means they are reachable pre-login; `_get_scope()` collapses to
 | `get_current_user()` | `:83-100` | `{user, roles}`, filters out `"All"`/`"Guest"` (`:98`) |
 | `get_my_open_todos()` | new | Open ToDos assigned to `frappe.session.user`, split by `ToDo.custom_for_information_only` into Action Needed / For Information; returns each task's color for its home-card accent, blank flags count as Action Needed, and accepts no user parameter. The custom Check field is created and old NULL values are normalized by `setup.todo.setup_todo_fields` after migrate. |
 | `get_csrf_token()` | `:125-143` | The SPA is static assets and never evaluates desk's boot script, so `frappe.csrf_token` doesn't exist client-side. Without this, **every write fails** `CSRFTokenError`. |
+| `get_default_company_currency()` | `:728-748` | Returns the session user's default Company's currency after checking read permission; used to default new PreDesign Cost estimates. |
+| `get_session_company()` | `:751-771` | Returns the session user's default Company after checking read permission; used to default new Operation Schedule Plans. |
 | `leave_balance_report(...)` | `:361-492` | ⚠️ bare whitelist (guest-reachable) |
 | `leave_balance_employees(...)` | `:495-533` | ⚠️ bare whitelist |
 | `monthly_attendance(...)` | `:607-782` | ⚠️ bare whitelist |
@@ -154,7 +156,7 @@ Before each task is created or refreshed, `NotificationWithTodos.assignee_can_re
 
 This is an event-time gate; it does not proactively revisit every generated ToDo when a user's document permissions change. Existing generated tasks may need explicit remediation if their assignee's access is later revoked.
 
-**48 functions decorated `@frappe.whitelist`; 3 use the bare decorator, which
+**50 functions decorated `@frappe.whitelist`; 3 use the bare decorator, which
 defaults to `allow_guest=True`.** That is deliberate for the read-only report
 endpoints but means they are reachable pre-login; `_get_scope()` collapses to
 "my own record only" for a Guest session, so no data leaks. (Counted by parsing
@@ -569,12 +571,13 @@ filters on status and the form renders a "nothing outstanding" state.
 
 `Plate Stock Register`, `Plate Offcut Register` and `Plate Receipt Weight
 Variance` live in `addsol_nl_custom` and are rendered inside the SPA's **Store**
-module under `/store/reports/*` (the old `/reports/*` links redirect). They
-answer store questions, so their tiles sit in the Store hub's Reports section and
-their sidebar children hang off Store. `SPA_CUSTOM_REPORTS`
-(`api.py:33-51`) maps a key to
-`(report name, owning app)`, `get_custom_report_data(report_key, filters)`
-(`:2526`) runs it.
+module under `/store/reports/*` (the old `/reports/*` links redirect). The four
+Sales Costing reports (`PreDesign Cost Variance`, its Summary, `Operation Cost
+and Schedule`, and its Summary) live in `addsol_sales_costing` and are rendered
+under Sales > Cost and Schedule. `SPA_CUSTOM_REPORTS` (`api.py`) maps a key to
+`(report name, owning app)`, and `get_custom_report_data(report_key, filters)`
+runs it. Both apps are optional and checked server-side before reports are
+offered.
 
 **The plate register and the offcut register are TWO POPULATIONS, not two views
 of one.** The plate register holds whole plates and the remainder a cutting
@@ -647,6 +650,9 @@ filter the user toggled. The page renders whatever `columns` the report returns
 (`pages/Reports/custom-report/format.js:visibleColumns`). The same applies to the
 filter bar: `Report.filters` is a **`Report Filter` child table**, not JSON, so
 fieldname/fieldtype/options/default are read off the Report record per call.
+The Sales Costing Script Reports declare filters in their own JavaScript instead;
+their exact filter allowlist is mirrored server-side in
+`SPA_CUSTOM_REPORT_FILTERS`, and unknown submitted filter keys are still dropped.
 `Report Filter.default` is Small Text, so a Check's default arrives as the string
 `"0"` — which is **truthy in Python**, and the report tests
 `filters.get("above_tolerance_only")` for truthiness. `_sanitise_report_filters`
@@ -1093,8 +1099,10 @@ docstatus 2 (Cancelled) → Back, Delete   (isSubmitted = docstatus > 0, so lock
  *** hidden when a Workflow exists — the Workflow owns cancellation
 ```
 
-Save on a new form navigates to the **saved document**, not the list (`:426-431`),
-because a new form only offers Save and that's where Submit becomes reachable.
+GenericForm Save keeps an existing document on its current form. Saving a new
+document replaces its `/new` route with the saved document route, so Submit is
+available without returning to the list. The shared Close action returns to the
+doctype list (or closes its parent surface for an embedded form).
 
 #### Attendance Request
 

@@ -428,9 +428,6 @@ export default function LeaveApplicationForm() {
         });
         setDirty(false);
         toast.success(t("requests.leave.updatedSuccess"));
-        // The <Toaster /> is mounted by ToastProvider above the router, so this
-        // confirmation stays visible on the page we land on.
-        navigate("/ess/leave");
       } else {
         const res = await saveDocument({
           doctype: "Leave Application",

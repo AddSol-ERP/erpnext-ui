@@ -70,9 +70,9 @@ export function buildLayoutTree(fields = []) {
     return currentTab;
   };
 
-  const ensureSection = (label = "", description = "") => {
+  const ensureSection = (label = "", description = "", fieldname = "") => {
     if (!currentTab) ensureTab();
-    currentSection = { label, description, fields: [] };
+    currentSection = { label, description, fieldname, fields: [] };
     currentTab.sections.push(currentSection);
     return currentSection;
   };
@@ -87,7 +87,7 @@ export function buildLayoutTree(fields = []) {
     }
 
     if (ft === "Section Break") {
-      ensureSection(field.label || "", field.description || "");
+      ensureSection(field.label || "", field.description || "", field.fieldname || "");
       return;
     }
 

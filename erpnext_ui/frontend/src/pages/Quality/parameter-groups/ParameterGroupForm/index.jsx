@@ -172,12 +172,14 @@ export default function ParameterGroupForm() {
     try {
       // `autoname: field:group_name` means the name IS the label, so this
       // creates a document literally called "value".
-      await saveDocument({
+      const saved = await saveDocument({
         doctype: PARAMETER_GROUP_DOCTYPE,
         doc: { group_name: value },
       });
       toast.success(t("quality.parameterGroupSaved"));
-      navigate("/quality/parameter-groups");
+      if (saved?.data?.name) {
+        navigate(`/quality/parameter-groups/${encodeURIComponent(saved.data.name)}`, { replace: true });
+      }
     } catch (e) {
       // A duplicate name is rejected by the doctype's `unique` flag; Frappe's
       // own message says so and is more useful than anything we could write.

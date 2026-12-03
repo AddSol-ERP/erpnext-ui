@@ -57,6 +57,53 @@ SPA_CUSTOM_REPORTS = {
         "Plate Receipt Weight Variance",
         "addsol_nl_custom",
     ),
+    "sales-predesign-cost-variance": (
+        "PreDesign Cost Variance",
+        "addsol_sales_costing",
+    ),
+    "sales-predesign-cost-variance-summary": (
+        "PreDesign Cost Variance Summary",
+        "addsol_sales_costing",
+    ),
+    "sales-operation-cost-schedule": (
+        "Operation Cost and Schedule",
+        "addsol_sales_costing",
+    ),
+    "sales-operation-cost-schedule-summary": (
+        "Operation Cost Schedule Summary",
+        "addsol_sales_costing",
+    ),
+}
+
+# These reports declare filters in their Script Report JavaScript rather than
+# the Report Filter child table. Keep the server-side allowlist here so the SPA
+# can render those controls and the request sanitizer still drops unknown keys.
+SPA_CUSTOM_REPORT_FILTERS = {
+    "sales-predesign-cost-variance": (
+        ("company", "Company", "Link", "Company", 1),
+        ("project", "Project", "Link", "Project", 1),
+        ("work_order", "Work Order", "Link", "Work Order", 0),
+        ("cost_head", "Cost Head", "Link", "Cost Head", 0),
+        ("show_item_detail", "Show Item Detail", "Check", "", 0),
+        ("include_landed_cost", "Include Landed Cost", "Check", "", 0),
+    ),
+    "sales-predesign-cost-variance-summary": (
+        ("company", "Company", "Link", "Company", 1),
+        ("from_date", "From SO Date", "Date", "", 0),
+        ("to_date", "To SO Date", "Date", "", 0),
+        ("customer", "Customer", "Link", "Customer", 0),
+    ),
+    "sales-operation-cost-schedule": (
+        ("company", "Company", "Link", "Company", 1),
+        ("project", "Project", "Link", "Project", 0),
+        ("work_order", "Work Order", "Link", "Work Order", 0),
+        ("operation_head", "Operation Head", "Link", "Operation Head", 0),
+    ),
+    "sales-operation-cost-schedule-summary": (
+        ("company", "Company", "Link", "Company", 1),
+        ("project", "Project", "Link", "Project", 0),
+        ("operation_head", "Operation Head", "Link", "Operation Head", 0),
+    ),
 }
 
 # Apps that only exist on SOME customer sites. Their reports are gated per-key by
@@ -66,7 +113,7 @@ SPA_CUSTOM_REPORTS = {
 #
 # App names are not sensitive and are already present in the shipped bundle --
 # the Store receipt calls `addsol_nl_custom...` methods by path.
-SPA_OPTIONAL_APPS = ("addsol_nl_custom",)
+SPA_OPTIONAL_APPS = ("addsol_nl_custom", "addsol_sales_costing")
 
 
 def _can_read(doctype):
@@ -675,6 +722,53 @@ def get_csrf_token():
     from frappe.sessions import get_csrf_token as _get_csrf_token
 
     return {"csrf_token": _get_csrf_token()}
+
+
+@frappe.whitelist(allow_guest=False)
+def get_default_company_currency():
+	"""Return the current user's default Company's currency, if readable.
+
+	Permission model: choose only the session user's Company default, falling
+	back to the site's configured default Company. Read permission on that
+	Company is required; no Company name or currency is accepted from the
+	caller.
+	"""
+	company = (
+		frappe.defaults.get_user_default("Company")
+		or frappe.db.get_default("company")
+		or frappe.db.get_single_value("Global Defaults", "default_company")
+	)
+	if not company or not frappe.db.exists("Company", company):
+		return ""
+
+	company_doc = frappe.get_doc("Company", company)
+	if not frappe.has_permission(doc=company_doc, ptype="read"):
+		frappe.throw(frappe._("You are not permitted to read the default Company."), frappe.PermissionError)
+
+	return company_doc.default_currency or ""
+
+
+@frappe.whitelist(allow_guest=False)
+def get_session_company():
+	"""Return the session user's default Company when it is readable.
+
+	Permission model: resolve Company only from the session user's defaults or
+	the site's default, then require read permission; callers cannot choose a
+	Company name.
+	"""
+	company = (
+		frappe.defaults.get_user_default("Company")
+		or frappe.db.get_default("company")
+		or frappe.db.get_single_value("Global Defaults", "default_company")
+	)
+	if not company or not frappe.db.exists("Company", company):
+		return ""
+
+	company_doc = frappe.get_doc("Company", company)
+	if not frappe.has_permission(doc=company_doc, ptype="read"):
+		frappe.throw(frappe._("You are not permitted to read the default Company."), frappe.PermissionError)
+
+	return company
 
 
 @frappe.whitelist(allow_guest=False)
@@ -4097,12 +4191,12 @@ def _resolve_report_filter_default(value):
 
 
 def _sanitise_report_filters(raw, declared):
-    """Reduce caller-supplied filters to the ones the Report actually declares.
+    """Reduce caller-supplied filters to the report's declared allowlist.
 
     `get_report_result` hands the whole dict straight to `execute(filters)` as a
     `frappe._dict`, so anything extra rides along into report code. Intersecting
-    with the declared child-table rows means the report only ever sees fieldnames
-    it published, and an unknown key cannot smuggle a value through.
+    with the Report Filter child rows (or the static allowlist for app reports
+    whose filters live in JavaScript) means unknown keys cannot pass through.
 
     `raw` arrives as a JSON STRING, not a dict. Frappe does NOT decode JSON
     parameters -- `frappe.parse_val` only coerces dates, so every whitelisted
@@ -4154,13 +4248,12 @@ def get_custom_report_data(report_key, filters=None):
     `report_key` is a key of SPA_CUSTOM_REPORTS, never a report name: the
     client cannot name a report, only select one this app already declared.
 
-    Permission model: `_resolve_custom_report` re-runs the full availability
-    probe on every call -- app installed, Report present, and `get_report_doc`
-    (role table + `ref_doctype` report permission + not disabled). That is
-    deliberate. The boolean cached in `get_ui_access` is VISIBILITY only
-    (AGENTS.md invariant 8); the boundary is this call. The probe is three
-    queries on a path that already loads a document and a report result, so
-    re-checking is cheaper than the trust it would cost.
+    Permission model: the caller supplies only a key in `SPA_CUSTOM_REPORTS`;
+    the owning app must be installed and the Report must exist. Frappe's
+    `query_report.get_report_doc()` is then the single authoritative run check
+    for report roles, `ref_doctype` report permission and disabled status.
+    The boolean cached in `get_ui_access` is visibility only (AGENTS.md
+    invariant 8), so the run is always authorised again here.
 
     A disallowed key raises `frappe.PermissionError` rather than returning an
     empty result, because "no rows" and "not allowed" must not look alike.
@@ -4178,7 +4271,7 @@ def get_custom_report_data(report_key, filters=None):
     Args:
         report_key (str): Key from SPA_CUSTOM_REPORTS.
         filters (dict | str): JSON-encoded object; intersected with the report's
-            declared `Report Filter` rows.
+            declared filter allowlist.
 
     Returns:
         dict: {
@@ -4189,29 +4282,44 @@ def get_custom_report_data(report_key, filters=None):
             "filters": [{"fieldname","label","fieldtype","options","default"}],
         }
     """
-    report_name = _resolve_custom_report(report_key)
-    if not report_name:
+    entry = SPA_CUSTOM_REPORTS.get(report_key)
+    if (
+        not entry
+        or entry[1] not in frappe.get_installed_apps()
+        or not frappe.db.exists("Report", entry[0])
+    ):
         # Same error the desk gives when a user opens a report they may not run,
-        # so an absent app and a refused role are indistinguishable to a caller.
+        # so an unknown key, absent app and absent report are indistinguishable.
         frappe.throw(
             frappe._("You are not permitted to view this report."),
             frappe.PermissionError,
         )
+    report_name, _app = entry
 
     from frappe.core.utils import ljust_list
     from frappe.desk import query_report
 
-    # THIS IS THE BOUNDARY, not the probe. `_custom_report_available` decided
-    # visibility with its own per-gate checks (it has to, so
-    # `explain_custom_report_access` can name the failing gate), but the run is
-    # authorised by Frappe's own `get_report_doc` -- role table, ref_doctype
-    # report permission and the disabled flag, in one authoritative place. If the
-    # two ever disagree, this one wins and the call is refused.
+    # Frappe's own `get_report_doc` is the sole report permission boundary here.
+    # Running a second, separate role probe first could reject a user that
+    # Frappe itself permits, and obscured which permission check actually failed.
     #
     # It is also what populates `report.filters` for _sanitise_report_filters.
     report = query_report.get_report_doc(report_name)
 
     declared = list(report.filters or [])
+    if report_key in SPA_CUSTOM_REPORT_FILTERS:
+        declared = [
+            frappe._dict(
+                fieldname=fieldname,
+                label=label,
+                fieldtype=fieldtype,
+                options=options,
+                mandatory=mandatory,
+                default="",
+            )
+            for fieldname, label, fieldtype, options, mandatory
+            in SPA_CUSTOM_REPORT_FILTERS[report_key]
+        ]
     clean_filters = _sanitise_report_filters(filters, declared)
 
     raw = query_report.get_report_result(report, clean_filters) or []
@@ -4255,10 +4363,8 @@ def get_custom_report_data(report_key, filters=None):
         "data": data,
         "total_row": total_row,
         "message": message,
-        # Filter metadata straight off the Report's child table. `options` is
-        # Small Text on Report Filter, so it carries either a Link's target
-        # doctype or a Select's option list -- the SPA tells them apart by
-        # fieldtype.
+        # Filter metadata from the declared rows or the app-specific static
+        # allowlist. `options` carries a Link target or a Select's option list.
         "filters": [
             {
                 "fieldname": f.fieldname,

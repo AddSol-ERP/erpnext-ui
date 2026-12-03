@@ -75,11 +75,6 @@ const DEFAULT_SAMPLE_SIZE = 1;
 const EMPTY_REFERENCE_ITEMS = [];
 const ADDITIONAL_FIELDS_METHOD = "method/erpnext_ui.quality_inspection.get_quality_inspection_field_config";
 
-function getInternalReturnTo(params) {
-  const value = params.get("return_to") || "";
-  return /^\/store\/purchase-receipt\/[^/?#]+$/.test(value) ? value : "";
-}
-
 function configuredFieldDefault(field) {
   return field.fieldtype === "Check" ? 0 : "";
 }
@@ -161,7 +156,6 @@ export default function InspectionForm() {
   const { t } = useTranslation();
 
   const isEdit = !!name;
-  const returnTo = getInternalReturnTo(searchParams);
 
   // The Store > Inspection Pending report opens this form with the stock row
   // already filled in. The parameters are initial values only; every field
@@ -866,7 +860,7 @@ export default function InspectionForm() {
 
     setSaving(true);
     try {
-      await saveDocument({
+      const saved = await saveDocument({
         doctype: "Quality Inspection",
         name: isEdit ? name : undefined,
         doc: payload,
@@ -879,10 +873,14 @@ export default function InspectionForm() {
           ? t("common.updatedSuccess", { name: "Quality Inspection" })
           : t("common.createdSuccess", { name: "Quality Inspection" }),
       );
+      setDoc(saved.data || current);
+      setDirty(false);
       // The document is on the server now, so the in-progress paper is no
       // longer the place to come back to.
       clearInspectionDraft();
-      navigate(returnTo || "/quality/inspection");
+      if (!isEdit && saved?.data?.name) {
+        navigate(`/quality/inspection/${encodeURIComponent(saved.data.name)}`, { replace: true });
+      }
     } catch (e) {
       // e.message is already the server's own wording, resolved from
       // _server_messages and with informational `alert: 1` entries filtered
