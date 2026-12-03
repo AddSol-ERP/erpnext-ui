@@ -4181,3 +4181,31 @@ Receipt-level discounts also need invoice review when combining orders.
 validation and UOM-pricing hooks in a rolled-back savepoint; the form shows
 only a result corresponding to the current payload. Saved documents remain
 the authority for the final totals and stock valuation.
+
+
+### Purchase Receipt inspection eligibility
+
+The receipt's inspection action is shown only after item metadata confirms
+`Item.inspection_required_before_purchase`, the flag ERPNext uses for incoming
+purchase inspection. `get_item_uom_options` returns it with the same Item read
+permission check as its UOM and tracking data. The frontend unwraps Frappe's
+`message` response and verifies the item code before displaying the action, so
+a stale or failed lookup cannot enable inspection for a different item.
+
+The Inspection Pending report is a warehouse stock report: it does not filter
+by that Item flag or completed inspection, and a balance remains visible until
+it leaves the chosen warehouse. This is separate from receipt eligibility.
+
+### QC stock transfer requests
+
+A submitted Incoming Quality Inspection can request a Material Transfer with
+separate accepted and rejected lines. The requester chooses quantities in stock
+UOM and the source/destination warehouses. Creating the request never posts
+stock; the existing Store queue maps and submits the Stock Entry. Serial/batch
+identity is carried on the Material Request Item and checked again when a Stock
+Entry is validated. One non-cancelled request is permitted per inspection.
+`setup.qc_transfer.setup_qc_transfer_fields` creates the linking fields on
+migration. The requester needs Material Request create and submit permissions;
+active Material Request workflows are not bypassed and currently prevent this
+automatic submission. Item availability and tracked quantities are checked when
+creating the request and again by ERPNext when the Store posts the transfer.

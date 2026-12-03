@@ -295,6 +295,7 @@ after_sync = [
 ]
 
 after_migrate = [
+	"erpnext_ui.setup.qc_transfer.setup_qc_transfer_fields",
 	"erpnext_ui.setup.todo.setup_todo_fields",
 	"erpnext_ui.setup.notification_todos.setup_notification_todo_fields",
 	"erpnext_ui.setup.uom_pricing_layout.execute",
@@ -316,7 +317,7 @@ scheduler_events = {
 doc_events = {
 	"Notification Log": {"after_insert": "erpnext_ui.notification_inbox.publish_inbox_event"},
 	"Operation": {"validate": "erpnext_ui.operation_approval_rules.validate_operation"},
-	"Stock Entry": {"validate": "erpnext_ui.store_issue.validate_direct_issue"},
+	"Stock Entry": {"before_validate": "erpnext_ui.qc_transfer.validate_stock_entry", "validate": "erpnext_ui.store_issue.validate_direct_issue"},
 	"Item": {
 		"before_naming": "erpnext_ui.item_naming.apply_item_code",
 		"autoname": "erpnext_ui.item_naming.apply_item_code",

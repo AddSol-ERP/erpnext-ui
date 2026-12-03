@@ -183,6 +183,7 @@
   "inspections": "عمليات الفحص",
   "inspectionsSubtitle": "مراقبة وإدارة سجلات فحص الجودة",
   "newInspection": "فحص جديد",
+  "qcTransfer": {"title": "طلب نقل مخزون فحص الجودة", "hint": "أدخل الكميات الفعلية المراد نقلها. سينقلها فريق المخزن بعد تقديم الطلب. الكميات بوحدة مخزون الصنف.", "source": "مستودع فحص الجودة", "acceptedQty": "الكمية المقبولة", "acceptedWarehouse": "مستودع المقبول", "rejectedQty": "الكمية المرفوضة", "rejectedWarehouse": "مستودع المرفوض", "create": "إنشاء طلب النقل", "failed": "تعذر إنشاء طلب النقل."},
   "inspectionTitle": "الفحص {name}",
   "emptyInspections": "لا توجد عمليات فحص",
   "statusPass": "ناجح",

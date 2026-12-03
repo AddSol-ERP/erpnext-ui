@@ -1,0 +1,50 @@
+"""Fields linking QC transfer requests to the inspected stock."""
+
+import frappe
+from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+FIELDS = {
+	"Material Request": [
+		{
+			"fieldname": "custom_qc_inspection",
+			"label": "Quality Inspection",
+			"fieldtype": "Link",
+			"options": "Quality Inspection",
+			"insert_after": "company",
+			"read_only": 1,
+			"no_copy": 1,
+		}
+	],
+	"Material Request Item": [
+		{
+			"fieldname": "custom_qc_batch",
+			"label": "Inspected Batch",
+			"fieldtype": "Link",
+			"options": "Batch",
+			"insert_after": "item_code",
+			"read_only": 1,
+			"no_copy": 1,
+		},
+		{
+			"fieldname": "custom_qc_serial",
+			"label": "Inspected Serial",
+			"fieldtype": "Link",
+			"options": "Serial No",
+			"insert_after": "custom_qc_batch",
+			"read_only": 1,
+			"no_copy": 1,
+		},
+	],
+}
+
+
+def setup_qc_transfer_fields():
+	missing = {
+		dt: [field for field in fields if not frappe.get_meta(dt).has_field(field["fieldname"])]
+		for dt, fields in FIELDS.items()
+	}
+	missing = {dt: fields for dt, fields in missing.items() if fields}
+	if missing:
+		create_custom_fields(missing)
+		for doctype in missing:
+			frappe.clear_cache(doctype=doctype)

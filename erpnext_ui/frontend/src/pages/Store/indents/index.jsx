@@ -134,15 +134,21 @@ export default function IndentQueue() {
       // update_completed_qty check throws on over-issue.
       const wanted = giveQty[request.name] || {};
       const items = (draft.items || []).map((row) => {
+        const requestItem = request.items.find((item) => item.name === row.material_request_item);
+        const tracking = requestItem?.qc_serial || requestItem?.qc_batch ? {
+          use_serial_batch_fields: 1,
+          serial_no: requestItem.qc_serial || "",
+          batch_no: requestItem.qc_batch || "",
+        } : {};
         const wantedQty = wanted[row.material_request_item];
-        if (wantedQty === undefined || wantedQty === "") return row;
+        if (wantedQty === undefined || wantedQty === "") return { ...row, ...tracking };
         const converted = Number(wantedQty) / (Number(row.conversion_factor) || 1);
         // transfer_qty is read-only and re-derived server-side by
         // set_transfer_qty, so posting a value here would be discarded. Strip it
         // rather than sending a stale one.
         const row2 = { ...row };
         delete row2.transfer_qty;
-        return { ...row2, qty: Math.min(Math.max(converted, 0), Number(row.qty) || 0) };
+        return { ...row2, ...tracking, qty: Math.min(Math.max(converted, 0), Number(row.qty) || 0) };
       });
 
       const keepable = items.filter((row) => Number(row.qty) > 0);
@@ -249,6 +255,8 @@ export default function IndentQueue() {
                             <div className="truncate text-xs text-muted-foreground">
                               {[
                                 item.item_code,
+                                item.qc_serial || item.qc_batch,
+                                item.target_warehouse ? `→ ${item.target_warehouse}` : "",
                                 item.project || t("store.scopes.general"),
                                 t("store.giveItems.outstanding") +
                                   `: ${item.outstanding_qty} ${item.stock_uom || ""}`,

@@ -16,6 +16,7 @@ import {
 import { get, post } from "../../../../services/api";
 import ReceiptTaxes from "../components/ReceiptTaxes";
 import { receiptOrderCompatible } from "../../../../lib/receiptOrders";
+import { requiresPurchaseInspection } from "../../../../lib/receiptInspection";
 import { receiptChargeable, receiptChargeableVariance } from "../../../../lib/receiptChargeable";
 import { saveDocument, submitDocument } from "../../../../lib/docTransition";
 import {
@@ -457,12 +458,13 @@ export default function PurchaseReceiptForm() {
     async (rid, itemCode) => {
       if (!itemCode) return;
       try {
-        const message = await get(
+        const response = await get(
           "method/erpnext_ui.api.get_item_uom_options",
           {
             item_code: itemCode,
           },
         );
+        const message = response?.message ?? response;
         setUomInfo((p) => ({ ...p, [rid]: message }));
         setUomErrors((p) => ({ ...p, [rid]: null }));
       } catch {
@@ -1938,7 +1940,7 @@ export default function PurchaseReceiptForm() {
                     <td className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">{formatMoney(calculated?.amount)}</td>
                     <td className="py-1 text-end align-top"><div className="flex justify-end">
                       {!doc.docstatus ? <><Button type="button" variant="ghost" size="sm" aria-label={t("store.receipt.editLine")} onClick={() => { setEditing(row._rid); if (hasPurchaseOrders && !isEdit) { setActivePurchaseOrder(row.purchase_order || activePurchaseOrder); setPickerOpen(true); } }}><Pencil className="size-3.5" /></Button><Button type="button" variant="ghost" size="sm" aria-label={t("common.delete")} onClick={() => removeRow(row._rid)}><Trash2 className="size-3.5 text-destructive" /></Button></> : null}
-                      {isEdit && !inspectionsLoading ? hasCompletedInspection(row) ? <span className="text-xs text-emerald-700">{t("store.receipt.qualityInspectionComplete")}</span> : <Button type="button" variant="outline" size="sm" onClick={() => startQualityInspection(row)} aria-label={t("store.receipt.attemptQualityInspection", { item: row.item_code })}><ClipboardCheck className="size-3.5" />{t("store.receipt.attemptQualityInspection")}</Button> : null}
+                      {isEdit && !inspectionsLoading && requiresPurchaseInspection(uomInfo[row._rid], row.item_code) ? hasCompletedInspection(row) ? <span className="text-xs text-emerald-700">{t("store.receipt.qualityInspectionComplete")}</span> : <Button type="button" variant="outline" size="sm" onClick={() => startQualityInspection(row)} aria-label={t("store.receipt.attemptQualityInspection", { item: row.item_code })}><ClipboardCheck className="size-3.5" />{t("store.receipt.attemptQualityInspection")}</Button> : null}
                     </div></td>
                   </tr>
                 );

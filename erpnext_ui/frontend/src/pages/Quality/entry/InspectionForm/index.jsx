@@ -48,6 +48,7 @@ import {
 import QuestionRail from "./QuestionRail";
 import InspectionQuestion from "./InspectionQuestion";
 import InspectionReview from "./InspectionReview";
+import QcTransferDialog from "./QcTransferDialog";
 
 /*
  * ERPNext option strings, copied verbatim from
@@ -215,6 +216,7 @@ export default function InspectionForm() {
   // outlived the form itself). Attaching here is the same server call: the
   // report's rows were docstatus 1, so submitted attach is the working case.
   const [showAttach, setShowAttach] = useState(false);
+  const [showQcTransfer, setShowQcTransfer] = useState(false);
   const [initialAttachment, setInitialAttachment] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [additionalFields, setAdditionalFields] = useState([]);
@@ -967,7 +969,7 @@ export default function InspectionForm() {
         t("common.submittedSuccess", { name: "Quality Inspection" }),
       );
       clearInspectionDraft();
-      navigate("/quality/inspection");
+      navigate(current.inspection_type === "Incoming" ? `/quality/inspection/${encodeURIComponent(savedName)}` : "/quality/inspection");
     } catch (e) {
       toast.error(e.message || t("common.submitFailed"));
       if (e?.savedDocName) navigate(`/quality/inspection/${encodeURIComponent(e.savedDocName)}`);
@@ -1038,6 +1040,11 @@ export default function InspectionForm() {
       // while the document still has unsaved changes -- and it refuses (and
       // jumps to the first missing reading) when the paper is incomplete.
       actions: [
+        isEdit && Number(doc.docstatus) === 1 && doc.inspection_type === "Incoming" && {
+          label: t("quality.qcTransfer.title"),
+          variant: "btn-outline-primary",
+          onClick: () => setShowQcTransfer(true),
+        },
         isEdit && {
           label: t("common.print"),
           variant: "btn-outline-primary",
@@ -1526,6 +1533,7 @@ export default function InspectionForm() {
         events={["save", "submit"]}
       />
 
+      <QcTransferDialog show={showQcTransfer} inspection={doc} onClose={() => setShowQcTransfer(false)} onCreated={(requestName) => { setShowQcTransfer(false); navigate(`/store/material-request/${encodeURIComponent(requestName)}`); }} />
       <AttachDialog
         show={isEdit && showAttach}
         doctype="Quality Inspection"

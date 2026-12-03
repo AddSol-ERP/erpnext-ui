@@ -1,0 +1,214 @@
+"""Create a Store transfer request from an incoming Quality Inspection."""
+
+import math
+
+import frappe
+from frappe import _
+from frappe.utils import flt, nowdate
+
+
+def _amount(value):
+	try:
+		number = float(value or 0)
+	except (TypeError, ValueError):
+		frappe.throw(_("Enter valid transfer quantities."))
+	if not math.isfinite(number) or number < 0:
+		frappe.throw(_("Transfer quantities must be zero or greater."))
+	return number
+
+
+def _warehouse(name, company=None):
+	if not name:
+		frappe.throw(_("Choose a warehouse."))
+	warehouse = frappe.get_doc("Warehouse", name)
+	warehouse.check_permission("read")
+	if warehouse.is_group or warehouse.disabled:
+		frappe.throw(_("Choose an active, non-group warehouse."))
+	if company and warehouse.company != company:
+		frappe.throw(_("All warehouses must belong to the same company."))
+	return warehouse
+
+
+@frappe.whitelist(allow_guest=False, methods=["POST"])
+def create_transfer_request(
+	inspection,
+	source_warehouse,
+	accepted_warehouse=None,
+	rejected_warehouse=None,
+	accepted_qty=0,
+	rejected_qty=0,
+):
+	"""Create and submit one MR; normal MR permissions and workflows apply.
+
+	The inspection row is locked to prevent duplicate requests. No stock is
+	moved here: the Store fulfils the request using ERPNext's Stock Entry mapper.
+	"""
+	from erpnext.stock.doctype.batch.batch import get_batch_qty
+	from erpnext.stock.utils import get_stock_balance
+	from frappe.model.workflow import get_workflow_name
+
+	quality = frappe.get_doc("Quality Inspection", inspection)
+	quality.check_permission("read")
+	frappe.has_permission("Material Request", "create", throw=True)
+	frappe.has_permission("Material Request", "submit", throw=True)
+	if get_workflow_name("Material Request"):
+		frappe.throw(
+			_(
+				"This site has a Material Request workflow. Create and approve the transfer through that workflow."
+			)
+		)
+	if quality.docstatus != 1 or quality.inspection_type != "Incoming":
+		frappe.throw(_("Submit the incoming Quality Inspection before requesting a stock transfer."))
+	for doctype, field in (
+		("Material Request", "custom_qc_inspection"),
+		("Material Request Item", "custom_qc_batch"),
+		("Material Request Item", "custom_qc_serial"),
+	):
+		if not frappe.get_meta(doctype).has_field(field):
+			frappe.throw(
+				_("QC transfer fields are missing. Run the site migration before creating a request.")
+			)
+	frappe.db.sql("select name from `tabQuality Inspection` where name = %s for update", (quality.name,))
+	existing = frappe.db.sql(
+		"select name from `tabMaterial Request` where custom_qc_inspection = %s and docstatus < 2 for update",
+		(quality.name,),
+	)
+	if existing:
+		frappe.throw(_("A transfer request already exists for this inspection: {0}").format(existing[0][0]))
+	accepted = _amount(accepted_qty)
+	rejected = _amount(rejected_qty)
+	if accepted + rejected <= 0:
+		frappe.throw(_("Enter an accepted or rejected quantity."))
+	source = _warehouse(source_warehouse)
+	if quality.get("company") and quality.company != source.company:
+		frappe.throw(_("The QC warehouse must belong to the inspection's company."))
+	if accepted and rejected and accepted_warehouse == rejected_warehouse:
+		frappe.throw(_("Choose different warehouses for accepted and rejected stock."))
+	if accepted:
+		_warehouse(accepted_warehouse, source.company)
+	if rejected:
+		_warehouse(rejected_warehouse, source.company)
+	if (accepted and accepted_warehouse == source.name) or (rejected and rejected_warehouse == source.name):
+		frappe.throw(_("The destination must differ from the QC warehouse."))
+	item = frappe.get_doc("Item", quality.item_code)
+	item.check_permission("read")
+	serial = quality.item_serial_no or ""
+	batch = quality.batch_no or ""
+	if item.has_serial_no:
+		if not serial or accepted + rejected != 1 or (accepted and rejected):
+			frappe.throw(_("A serial-numbered inspection must move its inspected serial as one unit."))
+		serial_doc = frappe.get_doc("Serial No", serial)
+		serial_doc.check_permission("read")
+		if serial_doc.item_code != item.name or serial_doc.warehouse != source.name:
+			frappe.throw(_("The inspected serial is not in the selected QC warehouse."))
+		if not batch:
+			batch = serial_doc.get("batch_no") or ""
+	if item.has_batch_no:
+		if not batch:
+			frappe.throw(_("The inspection must identify the batch to be transferred."))
+		batch_doc = frappe.get_doc("Batch", batch)
+		batch_doc.check_permission("read")
+		if batch_doc.item != item.name:
+			frappe.throw(_("The inspected batch does not belong to this item."))
+		available = flt(get_batch_qty(batch_no=batch, warehouse=source.name, item_code=item.name))
+	else:
+		available = flt(get_stock_balance(item.name, source.name))
+	if accepted + rejected > available:
+		frappe.throw(_("The requested quantity exceeds the stock available in the QC warehouse."))
+	request = frappe.new_doc("Material Request")
+	request.update(
+		{
+			"material_request_type": "Material Transfer",
+			"company": source.company,
+			"transaction_date": nowdate(),
+			"schedule_date": nowdate(),
+			"custom_qc_inspection": quality.name,
+		}
+	)
+	for qty, destination in ((accepted, accepted_warehouse), (rejected, rejected_warehouse)):
+		if qty:
+			request.append(
+				"items",
+				{
+					"item_code": item.name,
+					"qty": qty,
+					"uom": item.stock_uom,
+					"stock_uom": item.stock_uom,
+					"conversion_factor": 1,
+					"schedule_date": nowdate(),
+					"from_warehouse": source.name,
+					"warehouse": destination,
+					"custom_qc_batch": batch,
+					"custom_qc_serial": serial,
+				},
+			)
+	request.insert()
+	request.submit()
+	return {"name": request.name}
+
+
+def validate_stock_entry(doc, method=None):
+	"""Keep QC-linked transfers tied to their requested item and tracking."""
+	if not frappe.get_meta("Material Request").has_field("custom_qc_inspection"):
+		return
+	if not all(
+		frappe.get_meta("Material Request Item").has_field(field)
+		for field in ("custom_qc_batch", "custom_qc_serial")
+	):
+		return
+	for row in doc.get("items") or []:
+		if not row.get("material_request_item"):
+			continue
+		requested = frappe.db.get_value(
+			"Material Request Item",
+			row.material_request_item,
+			["parent", "item_code", "from_warehouse", "warehouse", "custom_qc_batch", "custom_qc_serial"],
+			as_dict=True,
+		)
+		if not requested:
+			continue
+		inspection_name = frappe.db.get_value("Material Request", requested.parent, "custom_qc_inspection")
+		if not inspection_name:
+			continue
+		inspection = frappe.db.get_value(
+			"Quality Inspection",
+			inspection_name,
+			["item_code", "batch_no", "item_serial_no", "docstatus"],
+			as_dict=True,
+		)
+		if not inspection or inspection.docstatus != 1 or inspection.item_code != requested.item_code:
+			frappe.throw(_("The QC transfer must reference a submitted inspection for the requested item."))
+		if (inspection.batch_no and inspection.batch_no != requested.custom_qc_batch) or (
+			inspection.item_serial_no and inspection.item_serial_no != requested.custom_qc_serial
+		):
+			frappe.throw(_("The QC transfer tracking must match the inspected batch or serial."))
+		if (
+			row.get("material_request") != requested.parent
+			or row.item_code != requested.item_code
+			or row.s_warehouse != requested.from_warehouse
+			or row.t_warehouse != requested.warehouse
+		):
+			frappe.throw(_("A QC transfer must use the requested item and warehouses."))
+		if not requested.custom_qc_batch and not requested.custom_qc_serial:
+			continue
+		entries = []
+		if row.get("serial_and_batch_bundle"):
+			entries = frappe.get_all(
+				"Serial and Batch Entry",
+				filters={"parent": row.serial_and_batch_bundle},
+				fields=["serial_no", "batch_no"],
+			)
+		serials = (
+			{entry.serial_no for entry in entries if entry.serial_no}
+			if entries
+			else set((row.get("serial_no") or "").split())
+		)
+		batches = (
+			{entry.batch_no for entry in entries if entry.batch_no}
+			if entries
+			else {row.get("batch_no")} - {None, ""}
+		)
+		if requested.custom_qc_serial and serials != {requested.custom_qc_serial}:
+			frappe.throw(_("A QC transfer must move the inspected serial number."))
+		if requested.custom_qc_batch and batches != {requested.custom_qc_batch}:
+			frappe.throw(_("A QC transfer must move the inspected batch."))

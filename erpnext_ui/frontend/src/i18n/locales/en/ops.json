@@ -217,6 +217,7 @@
   "inspections": "Inspections",
   "inspectionsSubtitle": "Monitor and manage quality inspection records",
   "newInspection": "New Inspection",
+  "qcTransfer": {"title": "Request QC stock transfer", "hint": "Enter the actual quantities to move. The Store team will transfer them after the request is submitted. Quantities use the item’s stock unit.", "source": "QC warehouse", "acceptedQty": "Accepted quantity", "acceptedWarehouse": "Accepted warehouse", "rejectedQty": "Rejected quantity", "rejectedWarehouse": "Rejected warehouse", "create": "Create transfer request", "failed": "Could not create the transfer request."},
   "inspectionTitle": "Inspection {name}",
   "emptyInspections": "No inspections found",
   "statusPass": "PASS",

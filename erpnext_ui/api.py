@@ -2162,6 +2162,10 @@ def get_indent_queue(company=None):
 	by_name = {r.name: dict(r) for r in requests}
 	names = list(by_name)
 
+	qc_fields_available = all(
+		frappe.get_meta("Material Request Item").has_field(field)
+		for field in ("custom_qc_batch", "custom_qc_serial")
+	)
 	item_rows = frappe.get_all(
 		"Material Request Item",
 		filters={"parent": ("in", names)},
@@ -2178,7 +2182,7 @@ def get_indent_queue(company=None):
 			"stock_uom",
 			"warehouse",
 			"from_warehouse",
-		],
+		] + (["custom_qc_batch", "custom_qc_serial"] if qc_fields_available else []),
 		order_by="idx asc",
 		ignore_permissions=True,
 	)
@@ -2219,6 +2223,9 @@ def get_indent_queue(company=None):
 				"uom": row.uom,
 				"stock_uom": row.stock_uom,
 				"warehouse": source or "",
+				"target_warehouse": (row.warehouse or "") if request["material_request_type"] == "Material Transfer" else "",
+				"qc_batch": row.get("custom_qc_batch") or "",
+				"qc_serial": row.get("custom_qc_serial") or "",
 			}
 		)
 
@@ -2706,6 +2713,7 @@ def get_item_uom_options(item_code):
 		  "uoms": [{"uom", "must_be_whole_number"}],
 		  "has_serial_no", "serial_no_series",
 		  "has_batch_no", "create_new_batch", "batch_number_series",
+		  "inspection_required_before_purchase",
 		}
 	"""
 	if not item_code:
@@ -2756,6 +2764,7 @@ def get_item_uom_options(item_code):
 			"has_batch_no",
 			"create_new_batch",
 			"batch_number_series",
+			"inspection_required_before_purchase",
 		],
 		as_dict=True,
 	) or {}
@@ -2769,6 +2778,7 @@ def get_item_uom_options(item_code):
 		"has_batch_no": cint(tracking.get("has_batch_no")),
 		"create_new_batch": cint(tracking.get("create_new_batch")),
 		"batch_number_series": tracking.get("batch_number_series") or "",
+		"inspection_required_before_purchase": cint(tracking.get("inspection_required_before_purchase")),
 	}
 
 
