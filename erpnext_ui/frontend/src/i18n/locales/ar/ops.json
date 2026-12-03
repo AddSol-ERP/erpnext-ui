@@ -122,6 +122,7 @@
   "jobStartedToast": "تم بدء العمل",
   "jobPausedToast": "تم إيقاف العمل مؤقتًا",
   "jobResumedToast": "تم استئناف العمل",
+  "jobWorkRecordedToast": "تم تسجيل العمل",
   "jobCompletedToast": "اكتمل العمل",
   "woStoppedToast": "تم إيقاف أمر العمل",
   "woReopenedToast": "تمت إعادة فتح أمر العمل",

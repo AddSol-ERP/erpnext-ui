@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
+import { getWorkflowActions, hasConfiguredWorkflow, submitDocument, workflowActionLabelKey } from "../../../../lib/docTransition";
 import { JOB_CARD_STATUS_UI, jobCardActionsFor } from "../../actions";
 import {
   completeJobCard,
@@ -44,6 +45,11 @@ const DONE_TOAST_KEY = {
   resume: "production.jobResumedToast",
 };
 
+function hasClosedWorkLogs(card) {
+  const logs = card?.time_logs || [];
+  return logs.length > 0 && logs.every((row) => row.to_time);
+}
+
 export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, focusRule, onBack }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -51,6 +57,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
   const [activeTab, setActiveTab] = useState("work");
   const [loading, setLoading] = useState(false);
   const [fullDoc, setFullDoc] = useState(null);
+  const [workflow, setWorkflow] = useState({ hasWorkflow: false, actions: [] });
   const [approvalFiles, setApprovalFiles] = useState({});
   const [attachmentDetails, setAttachmentDetails] = useState({});
   const [approvalHistory, setApprovalHistory] = useState([]);
@@ -65,6 +72,10 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
 
   const loadDoc = async () => {
     const res = await get(`resource/Job Card/${doc.name}`);
+    const workflowEnabled = Number(res.data.docstatus) === 0 && hasClosedWorkLogs(res.data)
+      && await hasConfiguredWorkflow("Job Card");
+    const transitions = workflowEnabled ? await getWorkflowActions({ doc: res.data, doctype: "Job Card" }) : null;
+    setWorkflow({ hasWorkflow: Boolean(workflowEnabled), actions: transitions?.actions || [] });
     setFullDoc(res.data);
     let events = [];
     try {
@@ -82,13 +93,14 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
       catch { return [name, null]; }
     }));
     setAttachmentDetails(Object.fromEntries(files));
+    return res.data;
   };
 
   useEffect(() => {
     if (show && doc) {
       // loadDoc only setStates after an awaited API response.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      loadDoc();
+      loadDoc().catch((error) => toast.error(error.message || t("production.loadFailed")));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show, doc]);
@@ -102,7 +114,13 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
   /** Closing also dismisses the in-place quantity editor, so reopening the
    * card (or the next one) starts from the summary, not from a stale form. */
   const close = () => {
+    if (loading) return;
+    dismiss();
+  };
+
+  const dismiss = () => {
     setCompleting(false);
+    setFullDoc(null);
     setActiveTab("work");
     setQty("");
     setApprovalFiles({});
@@ -134,8 +152,8 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
 
       toast.success(t(DONE_TOAST_KEY[action]));
       await loadDoc();
-      onSuccess && onSuccess();
-      close();
+      await onSuccess?.();
+      dismiss();
     } catch (e) {
       // The server's own sentence ("Materials needs to be transferred to the
       // work in progress warehouse...") is what tells the operator what to do
@@ -171,10 +189,10 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
     try {
       setLoading(true);
       await completeJobCard(doc.name, parsedQty);
-      toast.success(t("production.jobCompletedToast"));
+      setCompleting(false);
+      toast.success(t("production.jobWorkRecordedToast"));
       await loadDoc();
-      onSuccess && onSuccess();
-      close();
+      await onSuccess?.();
     } catch (e) {
       console.error(e);
       toast.error(e?.message || t("production.actionFailed"));
@@ -191,7 +209,8 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
   // can never disagree about which status offers which button. "On Hold" now
   // offers Resume -- it previously offered nothing, so a paused card had no
   // way back to work from this UI at all.
-  const actions = fullDoc ? jobCardActionsFor(fullDoc.status) : [];
+  const isDraft = fullDoc?.name === doc?.name && Number(fullDoc?.docstatus) === 0;
+  const closedLogs = hasClosedWorkLogs(fullDoc);
   const approvalPending = !!fullDoc?.custom_approval_stage && !fullDoc?.custom_approval_by;
   const newRules = fullDoc?.custom_approval_rules || [];
   const pending = newRules.filter((rule) => !rule.approved_by);
@@ -202,8 +221,16 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
   const canApprove = (role) => role === "All" ? !!currentUser && currentUser !== "Guest" : !!role && userRoles?.includes(role);
   const afterWorkRules = newRules.filter((rule) => rule.approval_point === "After Work");
   const logs = fullDoc?.time_logs || [];
-  const workRecorded = logs.length > 0 && logs.every((row) => row.to_time) &&
+  const workRecorded = closedLogs &&
     logs.reduce((total, row) => total + (Number(row.completed_qty) || 0), 0) + (Number(fullDoc?.process_loss_qty) || 0) >= Number(fullDoc?.for_quantity || 0);
+  // ERPNext v15 set_status reports Work In Progress for a draft with time logs
+  // even after make_time_log closes the timer. Read the logs to choose actions.
+  const actions = !isDraft ? [] : fullDoc.status === "Work In Progress" && closedLogs
+    ? workRecorded ? [] : ["start"]
+    : jobCardActionsFor(fullDoc.status);
+  const canOfferSubmit = isDraft && closedLogs && fullDoc.status !== "Cancelled"
+    && (fullDoc.status !== "On Hold" || workRecorded);
+  const submissionBlocked = approvalPending || pending.length > 0;
   const blocked = (action) => (approvalPending && (fullDoc.custom_approval_stage === "Before Start" || action === "complete")) ||
     (["start", "resume"].includes(action) && (newRules.some((rule) => !rule.approved_by && rule.approval_point === "Before Start") || (workRecorded && afterWorkRules.length > 0)));
   const approve = async (ruleName) => {
@@ -222,18 +249,21 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
       }
       if (typeof ruleName === "string") setApprovalFiles((current) => { const next = { ...current }; delete next[ruleName]; return next; });
       await loadDoc();
-      onSuccess?.();
+      await onSuccess?.();
     } catch (e) {
       toast.error(e?.message || t("production.actionFailed"));
     } finally { setLoading(false); }
   };
-  const release = async () => {
+  const submit = async (action) => {
     try {
       setLoading(true);
-      await post("method/erpnext_ui.api.release_operation_job_card", { name: doc.name });
-      await loadDoc();
-      onSuccess?.();
-      close();
+      await submitDocument({ doctype: "Job Card", name: doc.name, action });
+      const updated = await loadDoc();
+      await onSuccess?.();
+      if (Number(updated.docstatus) === 1) {
+        toast.success(t("production.jobCompletedToast"));
+        dismiss();
+      }
     } catch (e) { toast.error(e?.message || t("production.actionFailed")); }
     finally { setLoading(false); }
   };
@@ -294,7 +324,13 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
           {loading ? t("production.processing") : t(ACTION_LABEL_KEY[key])}
         </Button>
       ))}
-      {!!afterWorkRules.length && workRecorded && Number(fullDoc?.docstatus) === 0 && <Button disabled={loading || newRules.some((rule) => !rule.approved_by)} onClick={release}>{t("production.releaseOperation")}</Button>}
+      {canOfferSubmit && (workflow.hasWorkflow
+        ? workflow.actions.map(({ action, from, to }) => (
+          <Button key={JSON.stringify([action, from, to])} disabled={loading || submissionBlocked} onClick={() => submit(action)}>
+            {t(workflowActionLabelKey(action) || action)}
+          </Button>
+        ))
+        : <Button disabled={loading || submissionBlocked} onClick={() => submit()}>{t("common.submit")}</Button>)}
     </div>
   );
 

@@ -122,6 +122,7 @@
   "jobStartedToast": "कार्य शुरू हुआ",
   "jobPausedToast": "कार्य रोका गया",
   "jobResumedToast": "कार्य फिर से शुरू हुआ",
+  "jobWorkRecordedToast": "कार्य का विवरण दर्ज किया गया",
   "jobCompletedToast": "कार्य पूर्ण हुआ",
   "woStoppedToast": "कार्य आदेश रोका गया",
   "woReopenedToast": "कार्य आदेश फिर से खोला गया",

@@ -156,6 +156,7 @@
   "jobStartedToast": "Job started",
   "jobPausedToast": "Job paused",
   "jobResumedToast": "Job resumed",
+  "jobWorkRecordedToast": "Job work recorded",
   "jobCompletedToast": "Job completed",
   "woStoppedToast": "Work Order stopped",
   "woReopenedToast": "Work Order re-opened",

@@ -170,7 +170,7 @@ export default function WorkOrderPreviewModal({
 
   if (projectContext && fullDoc.project !== projectContext) return <div className="space-y-2 p-4"><p role="alert" className="text-sm text-destructive">{t("production.workOrderProjectMismatch")}</p><Button size="sm" variant="outline" onClick={onClose}>{t("common.back")}</Button></div>;
 
-  if (selectedCard) return <JobCardPreviewModal show doc={selectedCard} onClose={() => { setSelectedCard(null); loadDoc(); }} onSuccess={loadDoc} />;
+  if (selectedCard) return <JobCardPreviewModal show doc={selectedCard} onClose={() => setSelectedCard(null)} onSuccess={loadDoc} />;
 
   const statusUi = WORK_ORDER_STATUS_UI[fullDoc.status] || {
     labelKey: "production.statusUnknown",
