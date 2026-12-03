@@ -392,6 +392,11 @@ export default function GenericListPage({ doctypeOverride }) {
 
   const buildOrFilters = useCallback(
     (realFields) => {
+      // An empty search means "show everything"; `LIKE '%%'` is not equivalent
+      // because SQL does not match NULL link fields, which hid plans without a
+      // Project/Customer from the list.
+      if (!search.trim()) return [];
+
       const fields = config.searchFields || ["name"];
       // Same reasoning as the list's columns: a search field the doctype does
       // not have fails the whole query, so it is dropped rather than fatal.
