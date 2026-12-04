@@ -1,0 +1,6 @@
+{
+ "doctype": "DocType", "name": "Cutting Plan Job", "module": "Addsol Erpnext UI", "istable": 1, "editable_grid": 1,
+ "field_order": ["job_card"],
+ "fields": [{"fieldname": "job_card", "fieldtype": "Link", "label": "Job Card", "options": "Job Card", "reqd": 1, "in_list_view": 1}],
+ "permissions": []
+}

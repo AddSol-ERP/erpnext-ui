@@ -1,0 +1,14 @@
+{
+ "doctype": "DocType", "name": "Cutting Work Session", "module": "Addsol Erpnext UI", "autoname": "hash", "track_changes": 1,
+ "field_order": ["cutting_plan", "source_serial_no", "status", "started_by", "started_at", "ended_by", "ended_at", "jobs"],
+ "fields": [
+  {"fieldname": "cutting_plan", "fieldtype": "Link", "label": "Cutting Plan", "options": "Cutting Plan", "reqd": 1, "read_only": 1},
+  {"fieldname": "source_serial_no", "fieldtype": "Link", "label": "Source Serial No", "options": "Serial No", "reqd": 1, "read_only": 1},
+  {"fieldname": "status", "fieldtype": "Select", "label": "Status", "options": "In Progress\nStopped", "reqd": 1, "read_only": 1},
+  {"fieldname": "started_by", "fieldtype": "Link", "label": "Started By", "options": "User", "reqd": 1, "read_only": 1},
+  {"fieldname": "started_at", "fieldtype": "Datetime", "label": "Started At", "reqd": 1, "read_only": 1},
+  {"fieldname": "ended_by", "fieldtype": "Link", "label": "Stopped By", "options": "User", "read_only": 1},
+  {"fieldname": "ended_at", "fieldtype": "Datetime", "label": "Stopped At", "read_only": 1},
+  {"fieldname": "jobs", "fieldtype": "Table", "label": "Job Cards", "options": "Cutting Work Session Job", "read_only": 1}
+ ], "permissions": [], "sort_field": "creation", "sort_order": "DESC"
+}

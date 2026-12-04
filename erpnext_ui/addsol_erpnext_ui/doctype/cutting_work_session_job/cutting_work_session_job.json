@@ -1,0 +1,9 @@
+{
+ "doctype": "DocType", "name": "Cutting Work Session Job", "module": "Addsol Erpnext UI", "istable": 1,
+ "field_order": ["job_card", "time_log_names", "sub_operation"],
+ "fields": [
+  {"fieldname": "job_card", "fieldtype": "Link", "label": "Job Card", "options": "Job Card", "reqd": 1, "read_only": 1},
+  {"fieldname": "time_log_names", "fieldtype": "Long Text", "label": "Session Time Log Names", "reqd": 1, "read_only": 1},
+  {"fieldname": "sub_operation", "fieldtype": "Data", "label": "Sub Operation", "read_only": 1}
+ ], "permissions": []
+}

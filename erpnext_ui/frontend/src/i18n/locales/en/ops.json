@@ -1,5 +1,6 @@
 {
  "production": {
+  "cuttingPlanUnavailable": "Cutting plans are unavailable. Update and migrate the ERP UI app, then reload.",
   "cuttingSession": "Cutting session",
   "cuttingSessionHelp": "Start the selected job cards after Store's source transfer is acknowledged. Stopping pauses the session's job logs without completing the cards.",
   "cuttingSessionActive": "Started by {user} at {date}.",

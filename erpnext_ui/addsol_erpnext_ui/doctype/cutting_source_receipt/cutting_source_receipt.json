@@ -1,0 +1,13 @@
+{
+ "doctype": "DocType", "name": "Cutting Source Receipt", "module": "Addsol Erpnext UI", "autoname": "hash", "track_changes": 1,
+ "field_order": ["cutting_plan", "material_request", "source_serial_no", "warehouse", "received_by", "received_at"],
+ "fields": [
+  {"fieldname": "cutting_plan", "fieldtype": "Link", "label": "Cutting Plan", "options": "Cutting Plan", "reqd": 1, "read_only": 1},
+  {"fieldname": "material_request", "fieldtype": "Link", "label": "Material Request", "options": "Material Request", "reqd": 1, "read_only": 1, "unique": 1},
+  {"fieldname": "source_serial_no", "fieldtype": "Link", "label": "Source Serial No", "options": "Serial No", "reqd": 1, "read_only": 1},
+  {"fieldname": "warehouse", "fieldtype": "Link", "label": "Cutting Warehouse", "options": "Warehouse", "reqd": 1, "read_only": 1},
+  {"fieldname": "received_by", "fieldtype": "Link", "label": "Received By", "options": "User", "reqd": 1, "read_only": 1},
+  {"fieldname": "received_at", "fieldtype": "Datetime", "label": "Received At", "reqd": 1, "read_only": 1}
+ ],
+ "permissions": [], "sort_field": "creation", "sort_order": "DESC"
+}

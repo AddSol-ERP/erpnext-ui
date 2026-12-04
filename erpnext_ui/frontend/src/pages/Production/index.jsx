@@ -19,8 +19,9 @@ export default function ProductionDashboard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { setHeader } = useHeader();
-  const { canReadReport, userRoles, hasApp } = useRole();
+  const { canReadReport, userRoles } = useRole();
   const [approvalCount, setApprovalCount] = useState(null);
+  const [cuttingReady, setCuttingReady] = useState(false);
   const [counts, setCounts] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -46,6 +47,13 @@ export default function ProductionDashboard() {
     } catch (e) { setError(e); } finally { setLoading(false); }
   }, []);
   useEffect(() => {
+    let active = true;
+    get("method/erpnext_ui.api.get_cutting_plan_capability")
+      .then((result) => { if (active) setCuttingReady(!!result.message?.available); })
+      .catch(() => { if (active) setCuttingReady(false); });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
     setHeader({ title: t("nav.production"), subtitle: t("production.subtitle"), breadcrumbs: [
       { label: t("common.home"), path: "/" }, { label: t("nav.production") },
     ] });
@@ -60,7 +68,7 @@ export default function ProductionDashboard() {
     {reviewJob && <JobCardPreviewModal show doc={reviewJob} onClose={() => { setReviewJob(null); setStartOpen(true); }} onBack onSuccess={loadData} />}
     <div className="flex flex-wrap justify-end gap-2">
       <Button size="sm" variant="outline" onClick={() => navigate("/production/operation-approvals")}>My approvals{approvalCount !== null ? ` (${approvalCount})` : ""}</Button>
-      {hasApp("addsol_nl_custom") && canReadReport("manufacturing") && <Button size="sm" variant="outline" onClick={() => navigate("/production/Cutting%20Plan")}>{t("production.cuttingPlans")}</Button>}
+      {canReadReport("manufacturing") && <Button size="sm" variant="outline" disabled={!cuttingReady} title={!cuttingReady ? t("production.cuttingPlanUnavailable") : undefined} onClick={() => navigate("/production/Cutting%20Plan")}>{t("production.cuttingPlans")}</Button>}
       {userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role)) && <>
         <Button size="sm" variant="outline" onClick={() => navigate("/production/Operation")}>{t("production.operations")}</Button>
         <Button size="sm" variant="outline" onClick={() => navigate("/production/UI%20Operation%20Approval%20Perspective")}>{t("production.approvalPerspectives")}</Button>

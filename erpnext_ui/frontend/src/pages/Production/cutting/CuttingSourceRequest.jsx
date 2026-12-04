@@ -17,7 +17,7 @@ export default function CuttingSourceRequest({ plan, dirty }) {
     get("resource/Material Request", { fields: JSON.stringify(["name", "status", "docstatus", "per_ordered"]), filters: JSON.stringify([["custom_cutting_plan", "=", plan.name], ["docstatus", "!=", 2]]), order_by: "modified desc", limit_page_length: 1 })
       .then(async (response) => {
         const rows = response.data || [];
-        const receipt = rows.length ? await get("method/addsol_nl_custom.addsol_nl_custom.plates.cutting_request.get_source_receipt", { plan_name: plan.name, request_name: rows[0].name }) : null;
+        const receipt = rows.length ? await get("method/erpnext_ui.cutting_request.get_source_receipt", { plan_name: plan.name, request_name: rows[0].name }) : null;
         if (active) setResult({ plan: plan.name, rows, receipt: receipt?.message || null, error: "" });
       })
       .catch((err) => { if (active) setResult({ plan: plan.name, rows: [], receipt: null, error: err.message || t("production.cuttingRequestLoadFailed") }); });
@@ -26,7 +26,7 @@ export default function CuttingSourceRequest({ plan, dirty }) {
   const request = async () => {
     setBusy(true); setError("");
     try {
-      await post("method/addsol_nl_custom.addsol_nl_custom.plates.cutting_request.request_source", { plan_name: plan.name });
+      await post("method/erpnext_ui.cutting_request.request_source", { plan_name: plan.name });
       setRevision((value) => value + 1);
     } catch (err) { setError(err.message || t("production.cuttingRequestFailed")); }
     finally { setBusy(false); }
@@ -36,7 +36,7 @@ export default function CuttingSourceRequest({ plan, dirty }) {
   const acknowledge = async () => {
     setBusy(true); setError("");
     try {
-      await post("method/addsol_nl_custom.addsol_nl_custom.plates.cutting_request.acknowledge_source", { plan_name: plan.name, request_name: current.name });
+      await post("method/erpnext_ui.cutting_request.acknowledge_source", { plan_name: plan.name, request_name: current.name });
       setRevision((value) => value + 1);
     } catch (err) { setError(err.message || t("production.cuttingReceiptFailed")); }
     finally { setBusy(false); }

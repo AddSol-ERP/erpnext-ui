@@ -50,7 +50,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
   const { t } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();
-  const { userRoles, currentUser, hasApp, canReadReport } = useRole();
+  const { userRoles, currentUser, canReadReport } = useRole();
   const [activeTab, setActiveTab] = useState("work");
   const [loading, setLoading] = useState(false);
   const [fullDoc, setFullDoc] = useState(null);
@@ -59,6 +59,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
   const [approvalHistory, setApprovalHistory] = useState([]);
   const [historyError, setHistoryError] = useState("");
   const [approvalNotes, setApprovalNotes] = useState({});
+  const [cuttingReady, setCuttingReady] = useState(null);
 
   /** Complete is a two-step: the quantity is a measurement, so it is asked
    * for. This replaces the footer in place -- never a second dialog stacked
@@ -86,6 +87,15 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
     }));
     setAttachmentDetails(Object.fromEntries(files));
   };
+
+  useEffect(() => {
+    if (!show) return;
+    let active = true;
+    get("method/erpnext_ui.api.get_cutting_plan_capability")
+      .then((response) => { if (active) setCuttingReady(!!response.message?.available); })
+      .catch(() => { if (active) setCuttingReady(false); });
+    return () => { active = false; };
+  }, [show]);
 
   useEffect(() => {
     if (show && doc) {
@@ -369,9 +379,10 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
             <span>{t("production.cuttingRequired")}: {t(Number(fullDoc.custom_cutting_required) ? "common.yes" : "common.no")}</span>
             {(currentUser === "Administrator" || userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role))) && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <Button type="button" size="sm" variant="outline" disabled={loading} onClick={setCutting}>{t(Number(fullDoc.custom_cutting_required) ? "production.removeCutting" : "production.markCutting")}</Button>}
           </div>}
-          {Number(fullDoc.custom_cutting_required) === 1 && hasApp("addsol_nl_custom") && canReadReport("manufacturing") && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <div className="rounded-md border border-border bg-muted/30 p-3 text-sm">
+          {Number(fullDoc.custom_cutting_required) === 1 && canReadReport("manufacturing") && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <div className="rounded-md border border-border bg-muted/30 p-3 text-sm">
             <p className="mb-2 text-xs text-muted-foreground">{t("production.cuttingPlanHelp")}</p>
-            <Button type="button" size="sm" variant="outline" disabled={loading} onClick={() => { const state = { cuttingJobCard: fullDoc.name, cuttingCompany: fullDoc.company }; close(); navigate("/production/Cutting%20Plan/new", { state }); }}>{t("production.planCutting")}</Button>
+            {cuttingReady === false && <p role="status" className="mb-2 text-xs text-destructive">{t("production.cuttingPlanUnavailable")}</p>}
+            <Button type="button" size="sm" variant="outline" disabled={loading || cuttingReady !== true} onClick={() => { const state = { cuttingJobCard: fullDoc.name, cuttingCompany: fullDoc.company }; close(); navigate("/production/Cutting%20Plan/new", { state }); }}>{t("production.planCutting")}</Button>
           </div>}
 
           {/* COMPLETE — the quantity question, in place of the summary's

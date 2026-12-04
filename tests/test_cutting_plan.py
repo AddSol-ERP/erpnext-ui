@@ -1,0 +1,95 @@
+"""Cutting-plan validation without a running Frappe site."""
+
+import importlib.util
+import sys
+import types
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+
+class Row(dict):
+	__getattr__ = dict.get
+	__setattr__ = dict.__setitem__
+	def set(self, key, value):
+		self[key] = value
+
+
+frappe = types.ModuleType("frappe")
+frappe.throw = lambda message: (_ for _ in ()).throw(ValueError(message))
+frappe.get_doc = Mock()
+frappe._dict = Row
+document = types.ModuleType("frappe.model.document")
+
+
+class Document(Row):
+	def get_doc_before_save(self):
+		return None
+
+
+document.Document = Document
+path = Path(__file__).resolve().parents[1] / "erpnext_ui/addsol_erpnext_ui/doctype/cutting_plan/cutting_plan.py"
+spec = importlib.util.spec_from_file_location("cutting_plan_under_test", path)
+module = importlib.util.module_from_spec(spec)
+with patch.dict(sys.modules, {"frappe": frappe, "frappe.model.document": document}):
+	spec.loader.exec_module(module)
+
+
+class CuttingPlanTests(unittest.TestCase):
+	def setUp(self):
+		self.card = Row(name="JC1", company="C1", custom_cutting_required=1, status="Open", docstatus=0)
+		self.card.check_permission = Mock()
+		company = Row(check_permission=Mock())
+		frappe.get_doc.side_effect = lambda doctype, name: {"Company": company, "Job Card": self.card}[doctype]
+		self.plan = module.CuttingPlan(company="C1", source_serial_no="", job_cards=[Row(job_card="JC1")], pieces=[])
+
+	def test_assigned_pieces_must_reference_selected_job(self):
+		self.plan.pieces = [Row(piece_type="Assigned", job_card="OTHER", shape="Rectangle", length_mm=100, width_mm=50, quantity=1)]
+		with self.assertRaisesRegex(ValueError, "selected job card"):
+			self.plan.validate()
+
+	def test_reusable_offcut_and_assigned_pieces_can_be_planned(self):
+		self.plan.pieces = [Row(piece_type="Assigned", job_card="JC1", shape="Rectangle", length_mm=100, width_mm=50, quantity=2), Row(piece_type="Offcut", job_card="", shape="Circle", diameter_mm=40, quantity=1)]
+		self.plan.validate()
+		self.card.check_permission.assert_called_with("read")
+
+	def test_completed_or_unmarked_card_is_rejected(self):
+		for field, value in (("status", "Completed"), ("custom_cutting_required", 0)):
+			with self.subTest(field=field):
+				old = self.card[field]
+				self.card[field] = value
+				with self.assertRaisesRegex(ValueError, "not eligible"):
+					self.plan.validate()
+				self.card[field] = old
+
+	def test_duplicate_and_cross_company_cards_are_rejected(self):
+		self.plan.job_cards.append(Row(job_card="JC1"))
+		with self.assertRaisesRegex(ValueError, "only once"):
+			self.plan.validate()
+		self.plan.job_cards.pop()
+		self.card.company = "OTHER"
+		with self.assertRaisesRegex(ValueError, "different company"):
+			self.plan.validate()
+
+	def test_estimates_respect_piece_count_and_reject_overage(self):
+		self.plan.source_serial_no = "SERIAL1"
+		self.plan.pieces = [Row(shape="Rectangle", length_mm=100, width_mm=50, quantity=2)]
+		cutting = Mock(OVERAGE_TOLERANCE=0.001)
+		cutting.source_details.return_value = {"pricing_snapshot": {"quantity": 10}, "length_mm": 200, "width_mm": 100, "weight": 20}
+		cutting.fits.return_value = True
+		cutting.compute_piece.return_value = {"pricing_qty": 2, "weight_kg": 3, "value": 5}
+		cutting.pricing_totals.return_value = {"pricing_uom": "Kg", "source_pricing_qty": 10, "planned": 4, "remaining": 6, "overage": 0}
+		package = types.ModuleType("erpnext_ui")
+		package.cutting_estimation = cutting
+		with patch.dict(sys.modules, {package.__name__: package}):
+			self.plan.estimate_pieces()
+			self.assertEqual(self.plan.planned_weight_kg, 6)
+			self.assertEqual(self.plan.pieces[0].estimated_pricing_qty, 2)
+			self.assertEqual(cutting.pricing_totals.call_args.args[1], [4])
+			cutting.pricing_totals.return_value["overage"] = 1
+			with self.assertRaisesRegex(ValueError, "exceed"):
+				self.plan.estimate_pieces()
+
+
+if __name__ == "__main__":
+	unittest.main()

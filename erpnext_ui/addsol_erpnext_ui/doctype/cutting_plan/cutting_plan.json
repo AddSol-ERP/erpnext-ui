@@ -1,0 +1,26 @@
+{
+ "doctype": "DocType", "name": "Cutting Plan", "module": "Addsol Erpnext UI", "autoname": "naming_series:", "track_changes": 1,
+ "field_order": ["naming_series", "company", "source_serial_no", "cutting_warehouse", "source_length_mm", "source_width_mm", "source_weight_kg", "source_measured_pricing_qty", "job_cards", "pieces", "scrap_pricing_qty", "pricing_uom", "source_pricing_qty", "planned_pricing_qty", "remaining_pricing_qty", "planned_weight_kg", "estimate_note", "notes"],
+ "fields": [
+  {"fieldname": "naming_series", "fieldtype": "Select", "label": "Series", "options": "CUT-PLAN-.YYYY.-.#####", "default": "CUT-PLAN-.YYYY.-.#####", "reqd": 1},
+  {"fieldname": "company", "fieldtype": "Link", "label": "Company", "options": "Company", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "source_serial_no", "fieldtype": "Link", "label": "Source Serial No", "options": "Serial No"},
+  {"fieldname": "cutting_warehouse", "fieldtype": "Link", "label": "Cutting Warehouse", "options": "Warehouse", "description": "Destination for the source material requested from Store."},
+  {"fieldname": "source_length_mm", "fieldtype": "Float", "label": "Source Length (mm)", "non_negative": 1, "description": "Leave blank to use the source Item's length when available."},
+  {"fieldname": "source_width_mm", "fieldtype": "Float", "label": "Source Width (mm)", "non_negative": 1, "description": "Leave blank to use the source Item's width when available."},
+  {"fieldname": "source_weight_kg", "fieldtype": "Float", "label": "Source Weight (kg)", "non_negative": 1, "description": "Optional measured weight; if missing, weight estimates require a serial weight."},
+  {"fieldname": "source_measured_pricing_qty", "fieldtype": "Float", "label": "Source Measured Pricing Quantity", "precision": "6", "non_negative": 1, "description": "Required for Direct Entry rules when the serial has no saved snapshot."},
+  {"fieldname": "job_cards", "fieldtype": "Table", "label": "Job Cards", "options": "Cutting Plan Job"},
+  {"fieldname": "pieces", "fieldtype": "Table", "label": "Planned Pieces", "options": "Cutting Plan Piece"},
+  {"fieldname": "scrap_pricing_qty", "fieldtype": "Float", "label": "Estimated Scrap Quantity", "precision": "6", "non_negative": 1, "description": "Enter in the source pricing UOM."},
+  {"fieldname": "pricing_uom", "fieldtype": "Link", "label": "Pricing UOM", "options": "UOM", "read_only": 1},
+  {"fieldname": "source_pricing_qty", "fieldtype": "Float", "label": "Source Quantity in Pricing UOM", "precision": "6", "read_only": 1},
+  {"fieldname": "planned_pricing_qty", "fieldtype": "Float", "label": "Planned Piece Quantity in Pricing UOM", "precision": "6", "read_only": 1},
+  {"fieldname": "remaining_pricing_qty", "fieldtype": "Float", "label": "Unallocated Quantity in Pricing UOM", "precision": "6", "read_only": 1, "description": "Quantity balance only; this does not establish that pieces fit together."},
+  {"fieldname": "planned_weight_kg", "fieldtype": "Float", "label": "Estimated Piece Weight (kg)", "precision": "6", "read_only": 1},
+  {"fieldname": "estimate_note", "fieldtype": "Small Text", "label": "Estimate Status", "read_only": 1, "description": "Without a saved serial snapshot estimates use the current Item pricing rule."},
+  {"fieldname": "notes", "fieldtype": "Small Text", "label": "Notes", "description": "Saving a plan does not reserve material, create items or post stock. Use the session actions to start or stop job-card work."}
+ ],
+ "permissions": [{"role": "Manufacturing User", "read": 1, "write": 1, "create": 1}, {"role": "Manufacturing Manager", "read": 1, "write": 1, "create": 1}],
+ "sort_field": "modified", "sort_order": "DESC"
+}

@@ -1,0 +1,17 @@
+{
+ "doctype": "DocType", "name": "Cutting Plan Piece", "module": "Addsol Erpnext UI", "istable": 1, "editable_grid": 1,
+ "field_order": ["piece_type", "job_card", "shape", "length_mm", "width_mm", "diameter_mm", "quantity", "measured_pricing_qty", "estimated_pricing_qty", "estimated_weight_kg", "estimated_value"],
+ "fields": [
+  {"fieldname": "piece_type", "fieldtype": "Select", "label": "Use", "options": "Assigned\nOffcut", "default": "Assigned", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "job_card", "fieldtype": "Link", "label": "Destination Job Card", "options": "Job Card", "in_list_view": 1},
+  {"fieldname": "shape", "fieldtype": "Select", "label": "Shape", "options": "Rectangle\nCircle", "default": "Rectangle", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "length_mm", "fieldtype": "Float", "label": "Length (mm)", "non_negative": 1, "in_list_view": 1},
+  {"fieldname": "width_mm", "fieldtype": "Float", "label": "Width (mm)", "non_negative": 1, "in_list_view": 1},
+  {"fieldname": "diameter_mm", "fieldtype": "Float", "label": "Diameter (mm)", "non_negative": 1},
+  {"fieldname": "quantity", "fieldtype": "Int", "label": "Pieces", "default": "1", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "measured_pricing_qty", "fieldtype": "Float", "label": "Measured Quantity per Piece", "precision": "6", "description": "Required when the source uses Direct Entry pricing."},
+  {"fieldname": "estimated_pricing_qty", "fieldtype": "Float", "label": "Estimated Quantity per Piece", "precision": "6", "read_only": 1},
+  {"fieldname": "estimated_weight_kg", "fieldtype": "Float", "label": "Estimated Weight per Piece (kg)", "precision": "6", "read_only": 1},
+  {"fieldname": "estimated_value", "fieldtype": "Currency", "label": "Estimated Value per Piece", "read_only": 1}
+ ], "permissions": []
+}

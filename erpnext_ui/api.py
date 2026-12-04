@@ -4471,6 +4471,12 @@ def get_job_card_cutting_capability():
 
 
 @frappe.whitelist(allow_guest=False)
+def get_cutting_plan_capability():
+    """Only expose the feature after its ERP UI DocType ownership is synced."""
+    return {"available": frappe.db.get_value("DocType", "Cutting Plan", "module") == "Addsol Erpnext UI"}
+
+
+@frappe.whitelist(allow_guest=False)
 def get_pending_operation_approvals(scope="mine"):
     from erpnext_ui.operation_approval import pending_approval_queue
 

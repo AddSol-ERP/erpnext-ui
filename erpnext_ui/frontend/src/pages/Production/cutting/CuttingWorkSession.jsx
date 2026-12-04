@@ -12,7 +12,7 @@ export default function CuttingWorkSession({ plan, dirty }) {
   const [notice, setNotice] = useState("");
   useEffect(() => {
     let active = true;
-    get("method/addsol_nl_custom.addsol_nl_custom.plates.cutting_session.current", { plan_name: plan.name })
+    get("method/erpnext_ui.cutting_session.current", { plan_name: plan.name })
       .then((response) => { if (active) setResult({ plan: plan.name, session: response.message || null, error: "" }); })
       .catch((err) => { if (active) setResult({ plan: plan.name, session: null, error: err.message || t("production.cuttingSessionFailed") }); });
     return () => { active = false; };
@@ -20,7 +20,7 @@ export default function CuttingWorkSession({ plan, dirty }) {
   const run = async (action) => {
     setBusy(true); setError(""); setNotice("");
     try {
-      await post(`method/addsol_nl_custom.addsol_nl_custom.plates.cutting_session.${action}`, { plan_name: plan.name });
+      await post(`method/erpnext_ui.cutting_session.${action}`, { plan_name: plan.name });
       setNotice(t(action === "start" ? "production.cuttingSessionStarted" : action === "stop" ? "production.cuttingSessionStopped" : "production.cuttingSessionResolved"));
       setRevision((value) => value + 1);
     } catch (err) { setError(err.message || t("production.cuttingSessionFailed")); }

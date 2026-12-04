@@ -1,0 +1,77 @@
+"""Generic cutting estimates do not require the NL custom app."""
+
+import importlib.util
+import sys
+import types
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+
+class Row(dict):
+	__getattr__ = dict.get
+	__setattr__ = dict.__setitem__
+
+
+frappe = types.ModuleType("frappe")
+frappe.get_doc = Mock()
+frappe.parse_json = Mock()
+utils = types.ModuleType("frappe.utils")
+utils.nowdate = lambda: "2026-12-04"
+utils.nowtime = lambda: "10:00:00"
+pricing = types.ModuleType("erpnext_ui.uom_pricing")
+pricing.get_item_pricing = Mock()
+pricing.calculate_chargeable_quantity = lambda rule, params: params["L"] * params["W"]
+stock = types.ModuleType("erpnext.stock.utils")
+stock.get_incoming_rate = Mock(return_value=200)
+modules = {"frappe": frappe, "frappe.utils": utils, "erpnext_ui.uom_pricing": pricing, "erpnext.stock.utils": stock}
+spec = importlib.util.spec_from_file_location("cutting_estimation_test", Path(__file__).resolve().parents[1] / "erpnext_ui/cutting_estimation.py")
+module = importlib.util.module_from_spec(spec)
+with patch.dict(sys.modules, modules):
+	spec.loader.exec_module(module)
+
+
+class CuttingEstimationTests(unittest.TestCase):
+	def setUp(self):
+		pricing.get_item_pricing.reset_mock()
+		self.serial = Row(name="S1", item_code="ITEM", warehouse="WH", batch_no=None)
+		self.item = Row(name="ITEM")
+		frappe.get_doc.side_effect = lambda dt, name: self.serial if dt == "Serial No" else self.item
+		self.rule = {"formula_mode": "Formula", "params": [{"symbol": "L", "data_source": "custom_length_mm"}, {"symbol": "W", "data_source": "custom_width_mm"}]}
+		pricing.get_item_pricing.return_value = {"enabled": True, "rule": self.rule, "params_by_symbol": {"L": 100, "W": 100}, "pricing_uom": "Kg"}
+		self.plan = Row(source_serial_no="S1", source_length_mm=100, source_width_mm=100, source_weight_kg=10)
+		self.patcher = patch.dict(sys.modules, modules)
+		self.patcher.start()
+		self.addCleanup(self.patcher.stop)
+
+	def test_generic_source_rule_and_piece_estimate(self):
+		details = module.source_details(self.plan)
+		piece = Row(shape="Rectangle", length_mm=50, width_mm=50, diameter_mm=None)
+		estimate = module.compute_piece(piece, details)
+		self.assertEqual(estimate["pricing_qty"], 2500)
+		self.assertEqual(estimate["weight_kg"], 2.5)
+		self.assertEqual(estimate["value"], 50)
+
+	def test_missing_rule_leaves_explicit_unavailable_note(self):
+		pricing.get_item_pricing.return_value = {"enabled": False}
+		self.assertIn("No enabled", module.source_details(self.plan)["note"])
+
+	def test_existing_serial_snapshot_works_without_nl_app(self):
+		self.serial.custom_offcut_pricing_snapshot = "legacy"
+		frappe.parse_json.return_value = {"rule": self.rule, "params_by_symbol": {"L": 100, "W": 100}, "quantity": 10, "pricing_uom": "Kg"}
+		details = module.source_details(self.plan)
+		self.assertEqual(details["pricing_snapshot"]["quantity"], 10)
+		self.assertEqual(details["pricing_snapshot"]["cost_per_uom"], 20)
+		pricing.get_item_pricing.assert_not_called()
+
+	def test_direct_entry_requires_source_and_piece_measurement(self):
+		pricing.get_item_pricing.return_value = {"enabled": True, "rule": {"formula_mode": "Direct Entry"}, "pricing_uom": "Kg"}
+		self.assertIn("Direct Entry", module.source_details(self.plan)["note"])
+		self.plan.source_measured_pricing_qty = 10
+		details = module.source_details(self.plan)
+		with self.assertRaisesRegex(ValueError, "measured"):
+			module.compute_piece(Row(shape="Rectangle", length_mm=50, width_mm=50), details)
+
+
+if __name__ == "__main__":
+	unittest.main()
