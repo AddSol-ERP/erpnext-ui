@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHeader } from "../../../context/HeaderContext";
@@ -13,9 +13,10 @@ import useListPagination from "../../../hooks/useListPagination";
 import { get } from "../../../services/api";
 import { listFilterHandlers } from "../../../lib/filterChips";
 import JobCardPreviewModal from "./JobCardPreviewModal";
+import WorkstationQueue from "./WorkstationQueue";
 
 import ProductionTabs from "../ProductionTabs";
-import { JOB_CARD_TABS } from "../actions";
+import { JOB_CARD_TABS, jobCardActionsFor } from "../actions";
 
 const getStatus = (row, t) => {
   if (row.status === "Completed")
@@ -29,6 +30,7 @@ const getStatus = (row, t) => {
 export default function JobCardsList() {
   const { setHeader } = useHeader();
   const { t } = useTranslation();
+  const { workstation } = useParams();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = ["ongoing", "waiting", "completed"].includes(searchParams.get("tab")) ? searchParams.get("tab") : "all";
@@ -81,10 +83,12 @@ export default function JobCardsList() {
     setLoading(true);
     setError(null);
     try {
+      if (workstation) await get(`resource/Workstation/${encodeURIComponent(workstation)}`);
       const filters = [
         ["docstatus", "!=", 2],
         ["status", "not in", ["Cancelled"]],
       ];
+      if (workstation) filters.push(["workstation", "=", workstation]);
 
       Object.entries(selectedFilters).forEach(([k, v]) => {
         if (v) filters.push([k, "=", v]);
@@ -98,6 +102,8 @@ export default function JobCardsList() {
           "name",
           "work_order",
           "operation",
+          "project",
+          "production_item",
           "status",
           "for_quantity",
           "total_completed_qty",
@@ -152,6 +158,7 @@ export default function JobCardsList() {
     limit_start,
     limit_page_length,
     setTotal,
+    workstation,
   ]);
 
   const loadRef = useRef(loadData);
@@ -159,12 +166,12 @@ export default function JobCardsList() {
 
   useEffect(() => {
     setHeader({
-      title: t("production.jobCards"),
-      subtitle: t("production.jobCardsSubtitle"),
+      title: workstation || t("production.jobCards"),
+      subtitle: workstation ? t("production.workstationJobsHelp") : t("production.jobCardsSubtitle"),
       breadcrumbs: [
         { label: t("common.home"), path: "/" },
         { label: t("nav.production"), path: "/production" },
-        { label: t("production.jobCards") },
+        ...(workstation ? [{ label: t("production.workstationsTitle"), path: "/production/workstations" }, { label: workstation }] : [{ label: t("production.jobCards") }]),
       ],
       actions: [
         {
@@ -176,8 +183,7 @@ export default function JobCardsList() {
     });
 
     return () => setHeader({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [setHeader, t, workstation]);
 
   const handleSearch = useCallback(
     (q) => {
@@ -240,12 +246,12 @@ export default function JobCardsList() {
         ),
       },
       {
-        id: "approvals",
-        header: t("production.operationApprovals"),
-        cell: (row) => <Button type="button" size="sm" variant="outline" onClick={(event) => { event.stopPropagation(); setPreviewDoc(row.raw); setShowPreview(true); }}>{t("production.viewApprovals")}</Button>,
+        id: "actions",
+        header: t("common.actions"),
+        cell: (row) => <Button type="button" size="sm" variant="outline" onClick={(event) => { event.stopPropagation(); setPreviewDoc(row.raw); setShowPreview(true); }}>{workstation && jobCardActionsFor(row.raw.status).includes("start") ? t("production.reviewAndStart") : workstation && jobCardActionsFor(row.raw.status).includes("resume") ? t("production.reviewAndResume") : t("production.viewApprovals")}</Button>,
       },
     ],
-    [t],
+    [t, workstation],
   );
 
   return (
@@ -264,7 +270,7 @@ export default function JobCardsList() {
           setSearchParams(params, { replace: true });
           resetPage();
         }} />}
-        contentMode="auto"
+        contentMode={workstation ? "children" : "auto"}
         loading={loading}
         error={error}
         onRetry={loadData}
@@ -278,6 +284,7 @@ export default function JobCardsList() {
             {...filterUi}
           />
         }
+        children={workstation ? <WorkstationQueue rows={listData} onOpen={(card) => { setPreviewDoc(card); setShowPreview(true); }} /> : undefined}
         cards={
           <div className="card-stack flex flex-col gap-2.5">
             {listData.map((item, idx) => (
@@ -289,7 +296,7 @@ export default function JobCardsList() {
                   setPreviewDoc(doc);
                   setShowPreview(true);
                 }}
-                actions={<Button type="button" size="sm" variant="outline" onClick={(event) => { event.stopPropagation(); setPreviewDoc(item.raw); setShowPreview(true); }}>{t("production.viewApprovals")}</Button>}
+                actions={<Button type="button" size="sm" variant="outline" onClick={(event) => { event.stopPropagation(); setPreviewDoc(item.raw); setShowPreview(true); }}>{workstation && jobCardActionsFor(item.raw.status).includes("start") ? t("production.reviewAndStart") : workstation && jobCardActionsFor(item.raw.status).includes("resume") ? t("production.reviewAndResume") : t("production.viewApprovals")}</Button>}
               />
             ))}
           </div>

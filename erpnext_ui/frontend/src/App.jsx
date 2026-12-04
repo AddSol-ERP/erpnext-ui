@@ -23,6 +23,7 @@ import ProductionDashboard from "./pages/Production";
 import OperationApprovals from "./pages/Production/operation-approvals";
 import QualityDashboard from "./pages/Quality";
 import JobCardsList from "./pages/Production/job-cards";
+import Workstations from "./pages/Production/workstations";
 import WorkOrderList from "./pages/Production/work-order";
 import WorkOrderReviewPage from "./pages/Production/work-order/WorkOrderReviewPage";
 import StoreDashboard from "./pages/Store";
@@ -191,6 +192,8 @@ export default function App() {
           <Route path="/quality/:doctype/:name" element={<GenericFormPage />} />
 
           <Route path="/production/job-cards" element={<JobCardsList />} />
+          <Route path="/production/workstations" element={<Workstations />} />
+          <Route path="/production/workstations/:workstation" element={<JobCardsList />} />
           <Route path="/production/work-order" element={<WorkOrderList />} />
           <Route path="/production/work-order/:name/review" element={<WorkOrderReviewPage />} />
           <Route path="/projects/view/:project/work-order/:name/review" element={<ManufacturingGuard><WorkOrderReviewPage /></ManufacturingGuard>} />

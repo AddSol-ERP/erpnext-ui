@@ -2246,7 +2246,9 @@ def get_indent_queue(company=None):
 			"status",
 			"per_ordered",
 			"owner",
-		],
+			"job_card",
+			"work_order",
+		] + (["custom_store_job_card", "custom_store_work_order"] if frappe.get_meta("Material Request").has_field("custom_store_job_card") and frappe.get_meta("Material Request").has_field("custom_store_work_order") else []),
 		order_by="transaction_date asc, name asc",
 		limit=100,
 	)
@@ -4475,6 +4477,13 @@ def release_operation_job_card(name):
     return release_job_card(name)
 
 
+@frappe.whitelist(allow_guest=False, methods=["POST"])
+def set_job_card_cutting_eligibility(name, enabled):
+    from erpnext_ui.operation_approval import set_cutting_eligibility
+
+    return set_cutting_eligibility(name, enabled)
+
+
 @frappe.whitelist(allow_guest=False)
 def get_project_production_preview(
     project, source, source_name=None, qty=1, source_warehouse=None, fg_warehouse=None, planned_start=None, bom_items=None, request_item=None
@@ -4499,6 +4508,13 @@ def get_project_material_transfer(work_order, qty=None):
     from erpnext_ui.manufacturing import prepare_transfer
 
     return prepare_transfer(work_order, qty)
+
+
+@frappe.whitelist(allow_guest=False, methods=["POST"])
+def create_job_card_material_request(job_card, item_code, qty, source_warehouse, schedule_date):
+    from erpnext_ui.manufacturing import request_job_material
+
+    return request_job_material(job_card, item_code, qty, source_warehouse, schedule_date)
 
 
 @frappe.whitelist(allow_guest=False)

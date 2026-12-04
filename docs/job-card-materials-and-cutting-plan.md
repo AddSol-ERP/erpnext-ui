@@ -1,16 +1,23 @@
-# Job-card materials and cutting: implementation plan
+# Workstation dashboard, job-card materials and cutting: implementation plan
 
 Status: discussion plan; implementation and stock-accounting decisions are pending.
 
+Decisions confirmed: unplanned material is transferred to work in progress before later consumption; Store reviews and submits transfers of assigned cut pieces. Assignment is not itself a stock movement.
+
+Implementation progress: the job-card Materials tab can submit a single stock-item Material Transfer request to the work order's WIP warehouse, using `custom_store_job_card` for traceability; Store fulfills it through the existing indent queue. This is a regular transfer and does not update the work order's BOM manufacturing-transfer totals. It requires the `add_job_card_store_reference` migration and live-site validation. Native BOM manufacturing transfers, tracked-stock selection, receipt acknowledgement, offcut substitution and the cutting workflow remain outstanding.
+
+Cutting eligibility: `add_cutting_eligibility` adds an Operation checkbox and a Job Card snapshot. New cards copy the current operation setting; authorized manufacturing managers can mark or unmark active existing cards through the job-card window. Existing cards are not automatically reclassified. This requires migration and does not yet create a cutting session or affect stock.
+
 ## Goal and agreed workflow
 
-Give operators a material request action directly in the job-card window, for BOM and unplanned materials, and a Production cutting dashboard where one source sheet can produce pieces for several job cards. Store fulfills requests; operators acknowledge receipt. A cut piece assigned to a job is a production piece; an unused reusable piece is an offcut, while scrap is separate.
+Give operators a shared Production workstation dashboard for all operation types and a material request action directly in the job-card window, for BOM and unplanned materials. Cutting is a specialized workflow within that dashboard, where one source sheet can produce pieces for several job cards. Store fulfills requests; operators acknowledge receipt. A cut piece assigned to a job is a production piece; an unused reusable piece is an offcut, while scrap is separate.
 
 Example: cut one sheet into four pieces for job card A, three for job card B, two reusable offcuts and scrap. Each destination can have its own work order and project. The cutting record retains the entire source-to-output history.
 
 ## Existing behavior and constraints
 
 - `erpnext_ui/frontend/src/pages/Production/job-cards/JobCardPreviewModal/index.jsx` is the job-card window. The existing Store indent queue is `pages/Store/indents/index.jsx`; its native Material Request mapper maintains request-line fulfillment.
+- Existing production views already expose job-card workstation assignments and reuse the job-card window across multiple entry points. Inspect native workstation assignment, job actions, scheduling and approvals before designing the shared view; reuse established behavior and preserve those entry points.
 - `erpnext_ui/manufacturing.py` creates planned work orders with transfer against Work Order, and its transfer preparation explicitly rejects Job Card transfer mode. Job cards under the former mode may not have operation-level material rows. Do not assume material transferred at work-order start without verifying the deployed site and actual action.
 - ERPNext's job-card Material Request mapper can retain job-card and job-card-item links when the native data and transfer configuration support them. Validate the deployed ERPNext version and native Stock Entry update and validation behavior, including partial transfers, before choosing the integration. Do not silently change existing work orders' transfer mode.
 - In `addsol_nl_custom`, Plate Offcut currently creates individual rows as offcut stock via Repack and automatically issues a single remainder against one project. This is not the desired multiple-destination model; merely relabeling the current process would preserve wrong behavior.
@@ -31,14 +38,22 @@ Example: cut one sheet into four pieces for job card A, three for job card B, tw
 3. For offcut substitution validate source material compatibility, dimensions, permissions, UOM conversion and availability; record both original and actual item. Verify native alternative-item configuration, stock and manufacturing accounting, including how the original requirement is reduced. Do not automatically create an alternative relationship or bypass ERPNext validation without an approved design.
 4. Record stock movement, acknowledgement, consumption and return as distinct events. Reconcile actual consumption with the site's Manufacture/consumption entries. Returns and cancellations must reverse the correct links and respect downstream use.
 
-## 3. Cutting eligibility and dashboard
+## 3. Shared workstation dashboard
+
+1. Add a Production workstation overview listing accessible workstations, their current work and eligible waiting job cards. Selecting a workstation opens its workspace, with job-card status, operation, work order, project, quantities and relevant instructions. Define how unassigned cards and workstation types are handled after inspecting the site's native configuration.
+2. Let operators open a job card and use the established start, pause, resume and complete actions, time logs, quantity capture, sequence checks and approvals. Reuse existing server-side enforcement and action logic rather than introducing a separate state machine. Changes made from existing job-card or work-order views must be reflected in the workstation workspace.
+3. Make the Materials section and Request Material action from section 1 available from every eligible job card in this workspace, as well as its existing window. Show Store issue and acknowledgement status consistently across entry points.
+4. Display operation-specific tools only where configured and supported. Cutting supplies the shared multi-card session described below; do not assume welding, drilling or other operations can run multiple job cards together, and do not invent their special workflows without requirements. The ordinary single-card workflow remains usable at every supported workstation.
+5. Enforce workstation and job-card access server-side and refresh current state before actions. Decide concurrency, multiple operators, capacity, reassignment and access rules from actual site behavior; make conflicts and failed actions visible. Do not allow a dashboard filter to become the sole authorization check.
+
+## 4. Cutting eligibility and workstation workflow
 
 1. Add an opt-in Cutting required flag on operations copied into newly generated job cards, subject to confirming the appropriate source master and preserving existing job-card snapshots. Provide permission-controlled editing for existing cards. Show unfinished eligible cards with work order, project, operation and status.
-2. Add a Production Cutting dashboard and a cutting-job record. Allow a cutting job to originate independently or from a job card and link multiple eligible cards, including cards from different work orders/projects when company and stock rules permit.
+2. Provide the cutting workspace through the workstation dashboard and a cutting-job record; a discoverable cutting entry point may open that same workspace. Allow a cutting job to originate independently or from a job card and link multiple eligible cards, including cards from different work orders/projects when company and stock rules permit.
 3. The operator requests one source sheet or supported item from Store; Store issues it to the appropriate production warehouse; the operator acknowledges receipt. Capture item, source warehouse, serial/batch, dimensions, actual measurement, company, cost and frozen UOM rule/valuation snapshot. Define a clear route for other stock forms only after validating their tracking and measurement rules.
 4. Before starting, revalidate card status, permissions, required approvals and source receipt. Start only through supported job-card time-log behavior. Handle partial start failures explicitly: display individual outcomes and preserve which logs the cutting session started; do not leave a misleading all-started status. Prevent duplicate active sessions and concurrent allocation of the same source.
 
-## 4. Cutting results and allocations
+## 5. Cutting results and allocations
 
 1. Capture every resulting piece: shape, dimensions, count, calculated per-piece chargeable quantity, estimated physical weight and value, plus required actual measurements. Use the frozen source snapshot and existing item-group/UOM rule; respect formula limitations and validate measurement overrides.
 2. Allocate whole or partial counts of identical pieces to selected job cards; validate that destination job card, work order, project and company agree and that allocations do not exceed output. Permit multiple destinations per cutting job and multiple cutting jobs per destination.
@@ -48,29 +63,31 @@ Example: cut one sheet into four pieces for job card A, three for job card B, tw
 6. Assigned pieces show assigned, transfer pending, transferred and consumed as separate states. Prepare manufacturing transfer when appropriate; Store reviews/submits under the agreed permission model. Return reusable unassigned pieces to Store with an actual stock movement where necessary. Prevent a piece being allocated or issued twice under concurrent actions.
 7. Ending a cutting session stops only the time logs it started. Display individual stop failures and allow recovery. Do not complete every job card automatically: completion follows actual completed quantity, remaining work and approvals.
 
-## 5. Schema, migration and permissions
+## 6. Schema, migration and permissions
 
 - Design cutting header, source, output piece, destination allocation and session/job-card link records with durable native references, status history and audit trail. Choose a new DocType or a compatible extension only after assessing deployment and upgrade requirements; do not rely on a UI-only rename.
 - Preserve historical Plate Offcut documents, existing stock entries, reports, item flags, serials, pricing snapshots, routes and cancellation semantics. Provide an explicit migration or read-only compatibility path; do not reinterpret historical remainder issues as new allocations. Provide a rollback/deployment plan across `erpnext_ui` and `addsol_nl_custom`.
 - Enforce document-level permissions server-side for all source/destination records, warehouse and stock actions. Restrict cross-company links, unauthorized transfer/submit, direct edits to derived stock state, and stale or duplicate actions. Use transactions and locking where availability or posting could race.
 - Update labels, navigation, translations and help. Gate customer-specific cutting features by installed app/capability; keep normal job-card material requests available according to permissions and site support.
 
-## 6. Discovery and decisions before implementation
+## 7. Discovery and decisions before implementation
 
 Verify on a representative target site and installed ERPNext version:
 
 - Exact action and stock entries used for initial work-order transfer; behavior for work-order versus job-card transfer mode, missing operation assignments, unplanned items and partial quantities.
-- The point at which source and cut pieces are consumed, how Manufacture and valuation entries interact with Repack, and the correct account/project cost attribution. Avoid issuing the same material value twice.
-- Whether a selected/assigned offcut reserves stock immediately; who can release it; what happens when it is no longer available. Whether Store review and submission are mandatory for manufacturing transfers.
+- The point at which source and cut pieces are consumed, how Manufacture and valuation entries interact with Repack, and the correct account/project cost attribution. Unplanned material goes to work in progress before later consumption. Avoid issuing the same material value twice.
+- Whether a selected/assigned offcut reserves stock immediately; who can release it; what happens when it is no longer available. Store reviews and submits transfers of assigned cut pieces; confirm the review process for other manufacturing transfers.
 - Which operation master owns the flag, how existing job cards may be marked, and whether cross-project cutting and cross-company allocation are allowed.
 - Where receipt acknowledgement is required; which warehouses represent cutting and work in progress; handling of failed posting, cancellation after downstream use, and historical records.
 - Whether automatic job-card start can satisfy all native sequencing and approval requirements; agree on explicit recovery for partial start or stop.
+- How workstation assignments and types are maintained; whether cards may move between stations, how unassigned cards are handled, and how operator access, multiple operators, workstation capacity and concurrent work are governed. Determine which operations, if any, support multi-card sessions besides cutting.
 
-## 7. Delivery and acceptance
+## 8. Delivery and acceptance
 
 1. Map current workflows and agree stock/accounting and schema decisions with sample transactions. Document supported ERPNext versions and migration.
-2. Implement job-card material request, Store queue integration and status/history first, including BOM, unplanned and offcut selection. It must work independently of the cutting dashboard.
-3. Implement cutting eligibility, dashboard, source request/receipt and multi-card session lifecycle.
-4. Implement output calculations, allocation, item/tracking creation, stock conversion, destination transfers and offcut returns, preserving historical records.
-5. Add end-to-end tests and site validation: BOM and unplanned requests, partial fulfillment, work-order and job-card transfer modes, multiple cards/projects, repeated sizes and tracked pieces, direct-entry/formula UOM, circle dimensions, scrap, source/value balance, substitutions, returns, concurrency, duplicate submissions, permissions, failed start/stop, cancellation and migration.
-6. Verify the resulting Stock Ledger and General Ledger, request outstanding quantities and work-order/job-card progress on a representative ERPNext site. Run repository-required frontend build and relevant backend/frontend checks; document deployment order and manual verification.
+2. Implement job-card material request, Store queue integration and status/history first, including BOM, unplanned and offcut selection. It must work independently of cutting and remain accessible from existing job-card entry points.
+3. Implement the shared workstation overview and workspace, reusing ordinary job-card actions, approvals and materials; verify a non-cutting workstation end to end.
+4. Implement cutting eligibility, workstation-specific tools, source request/receipt and multi-card session lifecycle.
+5. Implement output calculations, allocation, item/tracking creation, stock conversion, destination transfers and offcut returns, preserving historical records.
+6. Add end-to-end tests and site validation: workstation visibility and permissions, ordinary job actions and approvals, reassignment and concurrency; BOM and unplanned requests, partial fulfillment, work-order and job-card transfer modes, multiple cards/projects, repeated sizes and tracked pieces, direct-entry/formula UOM, circle dimensions, scrap, source/value balance, substitutions, returns, duplicate submissions, failed start/stop, cancellation and migration.
+7. Verify the resulting Stock Ledger and General Ledger, request outstanding quantities and work-order/job-card progress on a representative ERPNext site. Run repository-required frontend build and relevant backend/frontend checks; document deployment order and manual verification.

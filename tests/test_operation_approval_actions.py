@@ -21,6 +21,7 @@ frappe.db = Mock()
 frappe.session = Row(user="user@example.com")
 frappe.get_roles = Mock(return_value=[])
 frappe.get_doc = Mock()
+frappe.get_meta = Mock(return_value=Mock(has_field=Mock(return_value=False)))
 utils = types.ModuleType("frappe.utils")
 utils.now_datetime = lambda: "2026-11-27 10:00:00"
 job_module = types.ModuleType("erpnext.manufacturing.doctype.job_card.job_card")
@@ -118,6 +119,36 @@ class ApprovalTests(unittest.TestCase):
         card = actions.ApprovalJobCard(work_order="WO1", operation_id="OP1")
         card.before_insert()
         self.assertEqual(card.custom_approval_rules[0].attachment_required, 1)
+
+    def test_cutting_setting_is_snapshotted_from_operation(self):
+        card = actions.ApprovalJobCard(operation="Cutting")
+        with patch.object(frappe, "get_meta", return_value=Mock(has_field=Mock(return_value=True))), patch.object(frappe.db, "get_value", return_value=1):
+            card.before_insert()
+        self.assertEqual(card.custom_cutting_required, 1)
+
+    def test_cutting_setting_cannot_be_forged_on_existing_card(self):
+        old = Row(docstatus=0, status="Open", custom_cutting_required=0, custom_approval_rules=[], work_order="WO1", operation_id="OP1")
+        card = actions.ApprovalJobCard(old)
+        card._before = old
+        card.flags = Row()
+        card.custom_cutting_required = 1
+        with self.assertRaisesRegex(ValueError, "cutting eligibility"):
+            card.validate()
+
+    def test_cutting_eligibility_requires_manager_and_active_card(self):
+        card = Row(name="JC1", docstatus=0, status="Open", flags=Row())
+        card.save = Mock()
+        frappe.get_doc.return_value = card
+        with patch.object(frappe, "get_meta", return_value=Mock(has_field=Mock(return_value=True))):
+            frappe.get_roles.return_value = []
+            with self.assertRaises(PermissionError):
+                actions.set_cutting_eligibility("JC1", 1)
+            frappe.get_roles.return_value = ["Manufacturing Manager"]
+            self.assertEqual(actions.set_cutting_eligibility("JC1", 1), {"cutting_required": 1})
+            self.assertTrue(card.flags.allow_cutting_change)
+            card.status = "Completed"
+            with self.assertRaisesRegex(ValueError, "completed or cancelled"):
+                actions.set_cutting_eligibility("JC1", 0)
 
     def test_cannot_approve_twice(self):
         frappe.get_doc.return_value.custom_approval_by = "other@example.com"

@@ -4,11 +4,15 @@ import frappe
 from erpnext.manufacturing.doctype.job_card.job_card import JobCard
 from frappe.utils import now_datetime
 
-from erpnext_ui.operation_approval_rules import RULE_FIELDS, AUDIT_FIELDS, assert_allowed, work_recorded
+from erpnext_ui.operation_approval_rules import AUDIT_FIELDS, RULE_FIELDS, assert_allowed, work_recorded
 
 
 class ApprovalJobCard(JobCard):
 	def before_insert(self):
+		# Capture the operation's current setting; changes to the master do not
+		# silently reclassify existing work in progress.
+		if frappe.get_meta("Job Card").has_field("custom_cutting_required") and frappe.get_meta("Operation").has_field("custom_cutting_required"):
+			self.set("custom_cutting_required", int(bool(self.operation and frappe.db.get_value("Operation", self.operation, "custom_cutting_required"))))
 		# Never accept approval state or configuration supplied by the client.
 		self.set("custom_approval_rules", [])
 		for field in (*RULE_FIELDS, *AUDIT_FIELDS):
@@ -34,6 +38,8 @@ class ApprovalJobCard(JobCard):
 		if not old and int(self.docstatus or 0) == 1:
 			assert_allowed(self, "release")
 		if old:
+			if self.get("custom_cutting_required") != old.get("custom_cutting_required") and not getattr(self.flags, "allow_cutting_change", False):
+				frappe.throw("Change cutting eligibility through the job card action.")
 			if any(row.get("approval_point") == "After Work" and row.get("approved_by") for row in old.get("custom_approval_rules") or []):
 				log_fields = ("name", "from_time", "to_time", "completed_qty", "operation", "employee")
 				if [tuple(row.get(field) for field in log_fields) for row in self.get("time_logs") or []] != [tuple(row.get(field) for field in log_fields) for row in old.get("time_logs") or []] or self.get("process_loss_qty") != old.get("process_loss_qty"):
@@ -63,6 +69,27 @@ class ApprovalJobCard(JobCard):
 					assert_allowed(old, "complete")
 					assert_allowed(old, "release")
 		super().validate()
+
+
+def set_cutting_eligibility(name, enabled):
+	"""Allow managers with Job Card write permission to classify active cards."""
+	if not (frappe.session.user == "Administrator" or set(frappe.get_roles()) & {"Manufacturing Manager", "System Manager"}):
+		frappe.throw("Only a manufacturing manager can change cutting eligibility.", frappe.PermissionError)
+	if not frappe.get_meta("Job Card").has_field("custom_cutting_required"):
+		frappe.throw("Cutting settings are unavailable. Migrate the ERP UI app.")
+	if str(enabled) not in ("0", "1"):
+		frappe.throw("Choose a valid cutting eligibility value.")
+	card = frappe.get_doc("Job Card", name)
+	card.check_permission("write")
+	frappe.db.get_value("Job Card", name, "name", for_update=True)
+	card.reload()
+	card.check_permission("write")
+	if int(card.docstatus or 0) == 2 or card.status in ("Completed", "Cancelled"):
+		frappe.throw("Cutting eligibility cannot be changed on a completed or cancelled job card.")
+	card.flags.allow_cutting_change = True
+	card.custom_cutting_required = int(enabled)
+	card.save()
+	return {"cutting_required": card.custom_cutting_required}
 
 
 def record_approval(card, rule, values, remark):

@@ -227,6 +227,8 @@ export default function IndentQueue() {
                       {[
                         request.company,
                         request.material_request_type,
+                        request.job_card || request.custom_store_job_card,
+                        request.work_order || request.custom_store_work_order,
                         request.projects?.length
                           ? request.projects.join(", ")
                           : t("store.scopes.general"),

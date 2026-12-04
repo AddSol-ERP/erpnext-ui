@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, ClipboardList, Cog, Play } from "lucide-react";
+import { ArrowRight, ClipboardList, Cog, Factory, Play } from "lucide-react";
 import { useRole } from "../../context/RoleContext";
 import { useHeader } from "../../context/HeaderContext";
 import DashboardShell from "../../components/dashboard/DashboardShell";
@@ -87,6 +87,13 @@ export default function ProductionDashboard() {
           </div>
         </section>;
       })}
+      <section className="border border-border bg-card p-3">
+        <button type="button" className="flex w-full items-center gap-2.5 text-start" onClick={() => navigate("/production/workstations")}>
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Factory className="size-5" /></span>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{t("production.workstationsTitle")}</span><span className="block text-xs text-muted-foreground">{t("production.workstationsHelp")}</span></span>
+          <ArrowRight className="size-4 text-primary rtl:rotate-180" />
+        </button>
+      </section>
     </div>
     {!loading && !error && <div className="border border-border bg-card px-3 py-2 text-xs text-muted-foreground">{t("production.overviewAnalysis", {
       orders: counts["Work Order"]?.ongoing || 0, jobs: counts["Job Card"]?.ongoing || 0,

@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { JOB_CARD_STATUS_UI, jobCardActionsFor } from "../../actions";
+import JobCardMaterials from "./JobCardMaterials";
 import {
   completeJobCard,
   pauseJobCard,
@@ -237,6 +238,15 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
     } catch (e) { toast.error(e?.message || t("production.actionFailed")); }
     finally { setLoading(false); }
   };
+  const setCutting = async () => {
+    try {
+      setLoading(true);
+      await post("method/erpnext_ui.api.set_job_card_cutting_eligibility", { name: fullDoc.name, enabled: Number(!Number(fullDoc.custom_cutting_required)) });
+      await loadDoc();
+      onSuccess?.();
+    } catch (error) { toast.error(error.message || t("production.actionFailed")); }
+    finally { setLoading(false); }
+  };
 
   /* ===============================
      STATUS BADGE
@@ -315,7 +325,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
         </div>
       ) : (
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList><TabsTrigger value="work">Work {pending.length + (approvalPending ? 1 : 0) > 0 && `(${pending.length + (approvalPending ? 1 : 0)})`}</TabsTrigger><TabsTrigger value="history">{t("production.approvalHistory")} ({history.length})</TabsTrigger></TabsList>
+          <TabsList><TabsTrigger value="work">Work {pending.length + (approvalPending ? 1 : 0) > 0 && `(${pending.length + (approvalPending ? 1 : 0)})`}</TabsTrigger><TabsTrigger value="materials">{t("production.materialsTab")}</TabsTrigger><TabsTrigger value="history">{t("production.approvalHistory")} ({history.length})</TabsTrigger></TabsList>
           <TabsContent value="work" className="flex flex-col gap-3">
           {!!afterWorkRules.length && workRecorded && newRules.some((rule) => !rule.approved_by) && <p role="status" className="text-sm font-semibold text-amber-700">{t("production.awaitingOperationApproval")}</p>}
           {(pending.length > 0 || approvalPending) && <h3 className="text-sm font-semibold">{t("production.operationApprovals")}</h3>}
@@ -353,6 +363,10 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
           <div className="text-xs text-muted-foreground">
             {t("production.workOrder")}: {fullDoc.work_order}
           </div>
+          {fullDoc.custom_cutting_required != null && <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-2 text-sm">
+            <span>{t("production.cuttingRequired")}: {t(Number(fullDoc.custom_cutting_required) ? "common.yes" : "common.no")}</span>
+            {(currentUser === "Administrator" || userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role))) && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <Button type="button" size="sm" variant="outline" disabled={loading} onClick={setCutting}>{t(Number(fullDoc.custom_cutting_required) ? "production.removeCutting" : "production.markCutting")}</Button>}
+          </div>}
 
           {/* COMPLETE — the quantity question, in place of the summary's
               action footer rather than on top of it. */}
@@ -409,6 +423,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
             </div>
           )}
           </TabsContent>
+          <TabsContent value="materials"><JobCardMaterials workOrder={fullDoc.work_order} jobCard={fullDoc.name} /></TabsContent>
           <TabsContent value="history">
           <section className="space-y-2 border-t border-border pt-3" aria-label={t("production.approvalHistory")}>
             <h3 className="text-sm font-semibold">{t("production.approvalHistory")}</h3>

@@ -357,5 +357,56 @@ class ProjectJobStartTests(unittest.TestCase):
 		self.stock.insert.assert_not_called()
 
 
+class JobMaterialRequestTests(unittest.TestCase):
+	def setUp(self):
+		self.card = Doc(name="JC1", work_order="WO1", project="P1", docstatus=0, status="Open")
+		self.order = Doc(name="WO1", project="P1", company="C1", wip_warehouse="WIP", docstatus=1, status="In Process")
+		self.item = Doc(name="RAW", stock_uom="Kg", is_stock_item=1, disabled=0, has_variants=0)
+		self.request = Doc(name="MR1")
+		self.request.insert = Mock()
+		self.request.submit = Mock()
+		frappe.new_doc.return_value = self.request
+		self.meta_patch = patch.object(frappe, "get_meta", create=True, return_value=Mock(has_field=Mock(return_value=True)))
+		self.meta_patch.start()
+		self.addCleanup(self.meta_patch.stop)
+		frappe.has_permission.reset_mock()
+		self.utils_patch = patch.dict(sys.modules, {"frappe.utils": utils})
+		self.utils_patch.start()
+		self.addCleanup(self.utils_patch.stop)
+		utils.getdate = lambda value: value
+		utils.nowdate = lambda: "2026-12-04"
+
+	def run_request(self, qty=2):
+		docs = {"Job Card": self.card, "Work Order": self.order, "Item": self.item}
+		with patch.object(manufacturing, "readable", side_effect=lambda dt, name: docs[dt]), patch.object(manufacturing, "warehouse", side_effect=lambda name, company: name):
+			return manufacturing.request_job_material("JC1", "RAW", qty, "STORE", "2026-12-05")
+
+	def test_request_transfers_to_wip_with_traceable_context(self):
+		self.assertEqual(self.run_request(), {"name": "MR1"})
+		self.assertEqual(self.request.custom_store_job_card, "JC1")
+		self.assertEqual(self.request.custom_store_work_order, "WO1")
+		self.assertEqual(self.request.material_request_type, "Material Transfer")
+		self.assertEqual(self.request["items"][0]["warehouse"], "WIP")
+		self.assertEqual(self.request["items"][0]["project"], "P1")
+		self.assertIsNone(self.request.get("job_card"))
+		self.request.insert.assert_called_once()
+		self.request.submit.assert_called_once()
+
+	def test_invalid_quantity_and_finished_card_do_not_submit(self):
+		for qty in (0, -1, "nan", "inf"):
+			with self.assertRaises(ValueError):
+				self.run_request(qty)
+		self.card.status = "Completed"
+		with self.assertRaises(ValueError):
+			self.run_request()
+		self.request.insert.assert_not_called()
+
+	def test_same_warehouse_is_rejected(self):
+		self.order.wip_warehouse = "STORE"
+		with self.assertRaises(ValueError):
+			self.run_request()
+		self.request.insert.assert_not_called()
+
+
 if __name__ == "__main__":
 	unittest.main()

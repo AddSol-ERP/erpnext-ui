@@ -19,6 +19,57 @@ def warehouse(name, company):
 	return name
 
 
+def request_job_material(job_card, item_code, qty, source_warehouse, schedule_date):
+	"""Request a stock transfer to WIP, retaining job context without changing WO totals."""
+	from frappe.utils import getdate, nowdate
+
+	frappe.has_permission("Material Request", "create", throw=True)
+	frappe.has_permission("Material Request", "submit", throw=True)
+	if not frappe.get_meta("Material Request").has_field("custom_store_job_card"):
+		frappe.throw("The job-card material request field is unavailable. Migrate the ERP UI app.")
+	card = readable("Job Card", job_card)
+	if card.docstatus == 2 or card.status in ("Completed", "Cancelled") or not card.work_order:
+		frappe.throw("Select an active job card with a work order.")
+	order = readable("Work Order", card.work_order)
+	if order.docstatus != 1 or order.status in ("Stopped", "Closed", "Completed", "Cancelled"):
+		frappe.throw("Select an active submitted work order.")
+	item = readable("Item", item_code)
+	if item.disabled or not item.is_stock_item or item.has_variants or not item.stock_uom:
+		frappe.throw("Select an enabled stock item.")
+	try:
+		quantity = float(qty)
+	except (TypeError, ValueError):
+		frappe.throw("Enter a valid quantity.")
+	if not math.isfinite(quantity) or quantity <= 0:
+		frappe.throw("Quantity must be greater than zero.")
+	if not schedule_date or getdate(schedule_date) < getdate(nowdate()):
+		frappe.throw("Select a needed-by date that is today or later.")
+	if not source_warehouse or not order.wip_warehouse:
+		frappe.throw("A source warehouse and work-in-progress warehouse are required.")
+	warehouse(source_warehouse, order.company)
+	warehouse(order.wip_warehouse, order.company)
+	if source_warehouse == order.wip_warehouse:
+		frappe.throw("Source and work-in-progress warehouses must differ.")
+	if card.project and order.project and card.project != order.project:
+		frappe.throw("The job card and work order projects do not match.")
+	request = frappe.new_doc("Material Request")
+	request.material_request_type = "Material Transfer"
+	request.company = order.company
+	request.schedule_date = schedule_date
+	request.custom_store_job_card = card.name
+	if frappe.get_meta("Material Request").has_field("custom_store_work_order"):
+		request.custom_store_work_order = order.name
+	request.append("items", {
+		"item_code": item.name, "qty": quantity, "uom": item.stock_uom,
+		"stock_uom": item.stock_uom, "conversion_factor": 1, "schedule_date": schedule_date,
+		"from_warehouse": source_warehouse, "warehouse": order.wip_warehouse,
+		"project": order.project or card.project,
+	})
+	request.insert()
+	request.submit()
+	return {"name": request.name}
+
+
 def warehouse_defaults(company):
 	"""Offer configured defaults only when they are usable by this user/company."""
 	candidates = {
