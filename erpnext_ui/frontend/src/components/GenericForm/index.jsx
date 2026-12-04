@@ -1,4 +1,6 @@
 import { inspectionFieldVisible } from "../../pages/Projects/bom/visibility";
+import CuttingSourceRequest from "../../pages/Production/cutting/CuttingSourceRequest";
+import CuttingWorkSession from "../../pages/Production/cutting/CuttingWorkSession";
 import ProjectSalesItemPicker from "../../pages/Projects/bom/ProjectSalesItemPicker";
 import ProjectSalesItemSelect from "../../pages/Projects/bom/ProjectSalesItemSelect";
 import { operationsEnabled, routingOperations, routingApprovalRules, operationFieldVisible } from "../../pages/Projects/bom/routing";
@@ -806,6 +808,10 @@ export default function GenericFormPage({ embedded }) {
             if (location.state.manufacturingTransfer[key] !== undefined) initialDoc[key] = location.state.manufacturingTransfer[key];
           });
         }
+        if (isNew && decodedDoctype === "Cutting Plan" && location.state?.cuttingJobCard) {
+          initialDoc.company = location.state.cuttingCompany || null;
+          initialDoc.job_cards = [{ job_card: location.state.cuttingJobCard }];
+        }
         if (isNew && decodedDoctype === "UI BOM Template" && location.state?.manufacturingCompany) {
           initialDoc.company = location.state.manufacturingCompany;
         }
@@ -1554,6 +1560,8 @@ export default function GenericFormPage({ embedded }) {
 
       {decodedDoctype === "BOM" && ratesLoading && <p role="status" className={`mb-3 text-sm text-muted-foreground ${hasCompactTabs ? "px-4 pt-3" : ""}`}>{t("bomCreation.fetchingRates")}</p>}
       {decodedDoctype === "BOM" && ratesError && <p role="alert" className={`mb-3 text-sm text-destructive ${hasCompactTabs ? "px-4 pt-3" : ""}`}>{ratesError}</p>}
+      {decodedDoctype === "Cutting Plan" && !isNew && doc?.name && <CuttingSourceRequest plan={doc} dirty={dirty} />}
+      {decodedDoctype === "Cutting Plan" && !isNew && doc?.name && <CuttingWorkSession plan={doc} dirty={dirty} />}
       {body}
 
     </div>

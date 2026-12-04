@@ -2248,7 +2248,7 @@ def get_indent_queue(company=None):
 			"owner",
 			"job_card",
 			"work_order",
-		] + (["custom_store_job_card", "custom_store_work_order"] if frappe.get_meta("Material Request").has_field("custom_store_job_card") and frappe.get_meta("Material Request").has_field("custom_store_work_order") else []),
+		] + (["custom_store_job_card", "custom_store_work_order"] if frappe.get_meta("Material Request").has_field("custom_store_job_card") and frappe.get_meta("Material Request").has_field("custom_store_work_order") else []) + (["custom_cutting_plan", "custom_cutting_serial", "custom_cutting_batch"] if all(frappe.get_meta("Material Request").has_field(field) for field in ("custom_cutting_plan", "custom_cutting_serial", "custom_cutting_batch")) else []),
 		order_by="transaction_date asc, name asc",
 		limit=100,
 	)
@@ -2320,8 +2320,8 @@ def get_indent_queue(company=None):
 				"stock_uom": row.stock_uom,
 				"warehouse": source or "",
 				"target_warehouse": (row.warehouse or "") if request["material_request_type"] == "Material Transfer" else "",
-				"qc_batch": row.get("custom_qc_batch") or "",
-				"qc_serial": row.get("custom_qc_serial") or "",
+				"qc_batch": row.get("custom_qc_batch") or request.get("custom_cutting_batch") or "",
+				"qc_serial": row.get("custom_qc_serial") or request.get("custom_cutting_serial") or "",
 			}
 		)
 
@@ -4461,6 +4461,13 @@ def get_job_card_approval_history(name):
     from erpnext_ui.operation_approval import approval_history
 
     return approval_history(name)
+
+
+@frappe.whitelist(allow_guest=False)
+def get_job_card_cutting_capability():
+    """Expose only whether cutting eligibility is installed for readable job cards."""
+    frappe.has_permission("Job Card", "read", throw=True)
+    return {"available": bool(frappe.get_meta("Job Card").has_field("custom_cutting_required"))}
 
 
 @frappe.whitelist(allow_guest=False)

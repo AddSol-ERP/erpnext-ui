@@ -19,7 +19,7 @@ export default function ProductionDashboard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { setHeader } = useHeader();
-  const { canReadReport, userRoles } = useRole();
+  const { canReadReport, userRoles, hasApp } = useRole();
   const [approvalCount, setApprovalCount] = useState(null);
   const [counts, setCounts] = useState({});
   const [loading, setLoading] = useState(true);
@@ -60,6 +60,7 @@ export default function ProductionDashboard() {
     {reviewJob && <JobCardPreviewModal show doc={reviewJob} onClose={() => { setReviewJob(null); setStartOpen(true); }} onBack onSuccess={loadData} />}
     <div className="flex flex-wrap justify-end gap-2">
       <Button size="sm" variant="outline" onClick={() => navigate("/production/operation-approvals")}>My approvals{approvalCount !== null ? ` (${approvalCount})` : ""}</Button>
+      {hasApp("addsol_nl_custom") && canReadReport("manufacturing") && <Button size="sm" variant="outline" onClick={() => navigate("/production/Cutting%20Plan")}>{t("production.cuttingPlans")}</Button>}
       {userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role)) && <>
         <Button size="sm" variant="outline" onClick={() => navigate("/production/Operation")}>{t("production.operations")}</Button>
         <Button size="sm" variant="outline" onClick={() => navigate("/production/UI%20Operation%20Approval%20Perspective")}>{t("production.approvalPerspectives")}</Button>

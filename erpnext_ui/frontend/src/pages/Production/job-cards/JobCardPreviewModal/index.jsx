@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Timer } from "lucide-react";
 import { get, post, uploadFile } from "../../../../services/api";
 import { useToast } from "../../../../context/ToastContext";
@@ -47,8 +48,9 @@ const DONE_TOAST_KEY = {
 
 export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, focusRule, onBack }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const toast = useToast();
-  const { userRoles, currentUser } = useRole();
+  const { userRoles, currentUser, hasApp, canReadReport } = useRole();
   const [activeTab, setActiveTab] = useState("work");
   const [loading, setLoading] = useState(false);
   const [fullDoc, setFullDoc] = useState(null);
@@ -366,6 +368,10 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
           {fullDoc.custom_cutting_required != null && <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-2 text-sm">
             <span>{t("production.cuttingRequired")}: {t(Number(fullDoc.custom_cutting_required) ? "common.yes" : "common.no")}</span>
             {(currentUser === "Administrator" || userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role))) && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <Button type="button" size="sm" variant="outline" disabled={loading} onClick={setCutting}>{t(Number(fullDoc.custom_cutting_required) ? "production.removeCutting" : "production.markCutting")}</Button>}
+          </div>}
+          {Number(fullDoc.custom_cutting_required) === 1 && hasApp("addsol_nl_custom") && canReadReport("manufacturing") && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <div className="rounded-md border border-border bg-muted/30 p-3 text-sm">
+            <p className="mb-2 text-xs text-muted-foreground">{t("production.cuttingPlanHelp")}</p>
+            <Button type="button" size="sm" variant="outline" disabled={loading} onClick={() => { const state = { cuttingJobCard: fullDoc.name, cuttingCompany: fullDoc.company }; close(); navigate("/production/Cutting%20Plan/new", { state }); }}>{t("production.planCutting")}</Button>
           </div>}
 
           {/* COMPLETE — the quantity question, in place of the summary's

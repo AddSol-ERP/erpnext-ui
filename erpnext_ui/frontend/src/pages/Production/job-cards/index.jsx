@@ -39,11 +39,22 @@ export default function JobCardsList() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const requestId = useRef(0);
 
   const [previewDoc, setPreviewDoc] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
 
   const [selectedFilters, setSelectedFilters] = useState({});
+  const [cuttingAvailable, setCuttingAvailable] = useState(false);
+
+  useEffect(() => {
+    if (!workstation) return;
+    let active = true;
+    get("method/erpnext_ui.api.get_job_card_cutting_capability")
+      .then((result) => { if (active) setCuttingAvailable(!!result.message?.available); })
+      .catch(() => { if (active) setCuttingAvailable(false); });
+    return () => { active = false; };
+  }, [workstation]);
 
   const {
     page,
@@ -76,10 +87,12 @@ export default function JobCardsList() {
         type: "link",
         doctype: "Operation",
       },
+      ...(workstation && cuttingAvailable ? [{ label: t("production.cuttingRequired"), field: "custom_cutting_required", type: "select", options: [{ value: "1", label: t("common.yes") }, { value: "0", label: t("common.no") }] }] : []),
     ],
   };
 
   const loadData = useCallback(async () => {
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
     try {
@@ -104,6 +117,7 @@ export default function JobCardsList() {
           "operation",
           "project",
           "production_item",
+          ...(workstation && cuttingAvailable ? ["custom_cutting_required"] : []),
           "status",
           "for_quantity",
           "total_completed_qty",
@@ -141,15 +155,17 @@ export default function JobCardsList() {
         })),
       ]);
 
+      if (id !== requestId.current) return;
       setCounts(Object.fromEntries(tabCounts));
       setData(listRes.data || []);
       setTotal(countRes.message || 0);
     } catch (e) {
+      if (id !== requestId.current) return;
       console.error(e);
       setError(e);
       setData([]);
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [
     tab,
@@ -159,6 +175,7 @@ export default function JobCardsList() {
     limit_page_length,
     setTotal,
     workstation,
+    cuttingAvailable,
   ]);
 
   const loadRef = useRef(loadData);
@@ -196,6 +213,7 @@ export default function JobCardsList() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadData();
+    return () => { requestId.current += 1; };
   }, [loadData]);
 
   const listData = useMemo(
