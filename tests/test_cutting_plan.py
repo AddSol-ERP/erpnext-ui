@@ -53,6 +53,19 @@ class CuttingPlanTests(unittest.TestCase):
 		self.plan.validate()
 		self.card.check_permission.assert_called_with("read")
 
+	def test_job_and_piece_context_are_derived_from_authorized_records(self):
+		self.card.work_order = "WO1"
+		self.card.project = "P1"
+		order = Row(company="C1", project="P1", check_permission=Mock())
+		company = Row(check_permission=Mock())
+		frappe.get_doc.side_effect = lambda doctype, name: {"Company": company, "Job Card": self.card, "Work Order": order}[doctype]
+		self.plan.job_cards[0].work_order = "FORGED"
+		self.plan.pieces = [Row(piece_type="Assigned", job_card="JC1", project="OTHER", shape="Rectangle", length_mm=100, width_mm=50, quantity=1)]
+		self.plan.validate()
+		self.assertEqual((self.plan.job_cards[0].work_order, self.plan.job_cards[0].project), ("WO1", "P1"))
+		self.assertEqual((self.plan.pieces[0].work_order, self.plan.pieces[0].project), ("WO1", "P1"))
+		order.check_permission.assert_called_with("read")
+
 	def test_completed_or_unmarked_card_is_rejected(self):
 		for field, value in (("status", "Completed"), ("custom_cutting_required", 0)):
 			with self.subTest(field=field):

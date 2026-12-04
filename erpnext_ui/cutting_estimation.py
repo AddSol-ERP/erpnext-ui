@@ -11,6 +11,32 @@ from erpnext_ui.uom_pricing import calculate_chargeable_quantity, get_item_prici
 OVERAGE_TOLERANCE = 0.001
 
 
+@frappe.whitelist(allow_guest=False)
+def get_cutting_source_details(serial_name):
+	"""Return permitted source dimensions and warehouse context for a plan."""
+	if not (frappe.has_permission("Cutting Plan", "create") or frappe.has_permission("Cutting Plan", "write")):
+		frappe.throw("You do not have permission to create or edit cutting plans.", frappe.PermissionError)
+	serial = frappe.get_doc("Serial No", serial_name)
+	serial.check_permission("read")
+	item = frappe.get_doc("Item", serial.item_code)
+	item.check_permission("read")
+	company = None
+	if serial.warehouse:
+		warehouse = frappe.get_doc("Warehouse", serial.warehouse)
+		warehouse.check_permission("read")
+		company = warehouse.company
+	dimensions = {}
+	if serial.get("custom_offcut_pricing_snapshot"):
+		snapshot = frappe.parse_json(serial.get("custom_offcut_pricing_snapshot"))
+		for parameter in (snapshot.get("rule") or {}).get("params") or []:
+			field = parameter.get("data_source")
+			if field in ("custom_length_mm", "custom_width_mm"):
+				dimensions[field] = (snapshot.get("params_by_symbol") or {}).get(parameter.get("symbol"))
+	return {"item_code": item.name, "item_name": item.item_name, "warehouse": serial.warehouse,
+		"company": company, "length_mm": dimensions.get("custom_length_mm") or item.get("custom_length_mm"),
+		"width_mm": dimensions.get("custom_width_mm") or item.get("custom_width_mm"), "weight_kg": serial.get("custom_weight_kg")}
+
+
 def rounded(value, precision):
 	return float(Decimal(str(value)).quantize(Decimal("1").scaleb(-precision), rounding=ROUND_HALF_UP))
 

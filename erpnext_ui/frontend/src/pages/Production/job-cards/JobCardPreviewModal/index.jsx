@@ -382,7 +382,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
           {Number(fullDoc.custom_cutting_required) === 1 && canReadReport("manufacturing") && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <div className="rounded-md border border-border bg-muted/30 p-3 text-sm">
             <p className="mb-2 text-xs text-muted-foreground">{t("production.cuttingPlanHelp")}</p>
             {cuttingReady === false && <p role="status" className="mb-2 text-xs text-destructive">{t("production.cuttingPlanUnavailable")}</p>}
-            <Button type="button" size="sm" variant="outline" disabled={loading || cuttingReady !== true} onClick={() => { const state = { cuttingJobCard: fullDoc.name, cuttingCompany: fullDoc.company }; close(); navigate("/production/Cutting%20Plan/new", { state }); }}>{t("production.planCutting")}</Button>
+            <Button type="button" size="sm" variant="outline" disabled={loading || cuttingReady !== true} onClick={() => { const state = { cuttingJobCard: fullDoc.name, cuttingCompany: fullDoc.company, cuttingWorkOrder: fullDoc.work_order, cuttingProject: fullDoc.project }; close(); navigate("/production/Cutting%20Plan/new", { state }); }}>{t("production.planCutting")}</Button>
           </div>}
 
           {/* COMPLETE — the quantity question, in place of the summary's

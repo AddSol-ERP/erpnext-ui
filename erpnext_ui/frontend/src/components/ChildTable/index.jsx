@@ -2,7 +2,7 @@ import { AttachmentsPanel } from "../Attachments";
 import AppModal from "../AppModal";
 import { FormField } from "../FormField";
 import UomPricingEstimate from "../UomPricingEstimate";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "../../context/ToastContext";
 import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
@@ -11,6 +11,7 @@ import { formatBomNumber } from "./bomPrecision";
 import FormSelect from "../FormSelect";
 import OperationApprovals from "./OperationApprovals";
 import { get } from "../../services/api";
+import { cancelRowDraft } from "./cancelRowDraft";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -45,11 +46,15 @@ export default function ChildTable({
   operationRules,
   onOperationRulesChange,
   dateRangeFields,
+  allowRowCancel = false,
 }) {
   const { t } = useTranslation();
   const toast = useToast();
   const [data, setData] = useState(value || []);
   const [editingRow, setEditingRow] = useState(null);
+  const dataRef = useRef(value || []);
+  const rowSnapshot = useRef(null);
+  const rowEditVersion = useRef(0);
   const [attachmentRow, setAttachmentRow] = useState(null);
   const [precisionState, setPrecisionState] = useState({ key: "", values: null, error: false });
   const precisionSupported = ["BOM Item", "BOM Operation", "BOM Scrap Item", "BOM Explosion Item"].includes(precisionDoctype);
@@ -90,9 +95,11 @@ export default function ChildTable({
     // the component keeps its own copy so cell edits batch cleanly.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setData(value || []);
+    dataRef.current = value || [];
   }, [value]);
 
   const update = (newData) => {
+    dataRef.current = newData;
     setData(newData);
     onChange && onChange(newData);
   };
@@ -101,6 +108,11 @@ export default function ChildTable({
     const updated = [...data];
     updated[rowIndex] = { ...updated[rowIndex] };
     updated[rowIndex][field] = val;
+    if (allowRowCancel && field === "piece_type" && val === "Offcut") {
+      updated[rowIndex].job_card = "";
+      updated[rowIndex].work_order = "";
+      updated[rowIndex].project = "";
+    }
     if (field === "operation_row" && approvalOperations) {
       const operation = approvalOperations.find((item) => item.name === val);
       if (operation) updated[rowIndex].operation = operation.operation;
@@ -125,6 +137,27 @@ export default function ChildTable({
 
     // ===== fetch_from auto-population in child rows =====
     const changedCol = columns.find((c) => c.field === field);
+    if (allowRowCancel && changedCol?.type === "link" && changedCol.options) {
+      const dependentCols = columns.filter((column) => column.fetchFrom?.startsWith(field + "."));
+      if (dependentCols.length) {
+        dependentCols.forEach((column) => { updated[rowIndex][column.field] = ""; });
+        update(updated);
+        if (!val) return;
+        const version = rowEditVersion.current;
+        try {
+          const response = await get(`resource/${changedCol.options}/${encodeURIComponent(val)}`);
+          if (version !== rowEditVersion.current || dataRef.current[rowIndex]?.[field] !== val) return;
+          const latest = [...dataRef.current];
+          latest[rowIndex] = { ...latest[rowIndex] };
+          dependentCols.forEach((column) => {
+            const sourceKey = column.fetchFrom.split(".").slice(1).join(".");
+            latest[rowIndex][column.field] = response.data?.[sourceKey] ?? "";
+          });
+          update(latest);
+        } catch (error) { console.warn("Child row fetch_from failed:", error); }
+        return;
+      }
+    }
     if (changedCol?.type === "link" && changedCol.options && val) {
       const dependentCols = columns.filter(
         (c) => c.fetchFrom && c.fetchFrom.startsWith(field + ".")
@@ -157,7 +190,22 @@ export default function ChildTable({
       newRow[col.field] = col.default || "";
     });
     update([...data, newRow]);
+    rowEditVersion.current += 1;
+    rowSnapshot.current = { isNew: true };
     setEditingRow(data.length);
+  };
+
+  const editRow = (index) => {
+    rowEditVersion.current += 1;
+    rowSnapshot.current = { isNew: false, value: { ...data[index] } };
+    setEditingRow(index);
+  };
+
+  const cancelRowEditor = () => {
+    rowEditVersion.current += 1;
+    if (!disabled) update(cancelRowDraft(dataRef.current, editingRow, rowSnapshot.current));
+    rowSnapshot.current = null;
+    setEditingRow(null);
   };
 
   const deleteRow = (index) => {
@@ -194,6 +242,8 @@ export default function ChildTable({
       toast.error(t(dateRangeFields.errorKey, { row: editingRow + 1 }));
       return;
     }
+    rowEditVersion.current += 1;
+    rowSnapshot.current = null;
     setEditingRow(null);
   };
 
@@ -265,7 +315,7 @@ export default function ChildTable({
                   {bomAttachments && <TableCell><Button type="button" variant="outline" size="sm" onClick={() => { setEditingRow(null); setAttachmentRow(rowIndex); }}>{t("attachments.open")}</Button></TableCell>}
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">
-                    <Button type="button" variant="ghost" size="icon-sm" onClick={() => setEditingRow(rowIndex)} aria-label={`${rowActionLabel} · ${t("common.row", { n: rowIndex + 1 })}`} title={rowActionLabel}><RowActionIcon /></Button>
+                    <Button type="button" variant="ghost" size="icon-sm" onClick={() => editRow(rowIndex)} aria-label={`${rowActionLabel} · ${t("common.row", { n: rowIndex + 1 })}`} title={rowActionLabel}><RowActionIcon /></Button>
                     {!disabled && (
                       <Button
                         type="button"
@@ -305,12 +355,12 @@ export default function ChildTable({
         <AttachmentsPanel key={`${bomName || "new"}-${data[attachmentRow].name || attachmentRow}`} doctype="BOM"
           docname={bomName && data[attachmentRow].name ? bomName : null} bomItem={data[attachmentRow].name} readOnly={disabled} />
       </AppModal>}
-      {editingRow != null && data[editingRow] && <AppModal show onClose={closeRowEditor} width={onOperationRulesChange ? "xl" : "lg"}
+      {editingRow != null && data[editingRow] && <AppModal show onClose={allowRowCancel ? cancelRowEditor : closeRowEditor} width={onOperationRulesChange ? "xl" : "lg"}
         contentClassName={onOperationRulesChange ? "h-[min(85vh,52rem)]" : undefined}
         bodyClassName={onOperationRulesChange ? "px-0 py-0 md:overflow-hidden" : undefined}
         preventOutsideClose={!!onOperationRulesChange}
         title={`${title} · ${t("common.row", { n: editingRow + 1 })}`}
-        footer={<Button variant="outline" onClick={closeRowEditor}>{t("common.close")}</Button>}>
+        footer={allowRowCancel ? <><Button type="button" variant="outline" onClick={cancelRowEditor}>{t("common.cancel")}</Button><Button type="button" onClick={closeRowEditor}>{t("common.done")}</Button></> : <Button type="button" variant="outline" onClick={closeRowEditor}>{t("common.close")}</Button>}>
         <div className={onOperationRulesChange ? "flex min-h-0 flex-col md:h-full md:flex-row" : undefined}>
         <section className={onOperationRulesChange ? "min-w-0 px-5 py-4 md:w-1/2 md:overflow-y-auto md:overscroll-contain" : undefined}>
         {onOperationRulesChange && <h3 className="mb-3 text-sm font-semibold">{t("production.operationDetails")}</h3>}
@@ -320,7 +370,7 @@ export default function ChildTable({
               disabled={disabled || column.readOnly} onChange={(next) => handleChange(editingRow, column.field, next)} />
             <label htmlFor={`child-row-${column.field}`}>{column.label}{column.required && !disabled && <span className="ms-1 text-destructive">*</span>}</label>
           </div> : <FormField key={column.field} label={column.label} required={column.required && !disabled} className={column.type === "link" && column.options === "Item" ? "sm:col-span-2" : undefined}>
-            {column.field === "operation_row" && approvalOperations ? <FormSelect value={data[editingRow][column.field] || ""} placeholder={t("production.selectOperation")} options={approvalOperations.filter((operation) => operation.name).map((operation, index) => ({ value: operation.name, label: `${index + 1}. ${operation.operation || "—"}` }))} disabled={disabled} onChange={(next) => handleChange(editingRow, column.field, next)} /> : <FieldRenderer type={column.type} value={(disabled || column.readOnly) && precisionSupported && ["Currency", "Float"].includes(column.fieldtype) && precision?.[column.field] != null && data[editingRow][column.field] != null && data[editingRow][column.field] !== "" ? Number(data[editingRow][column.field]).toFixed(precision[column.field]) : data[editingRow][column.field]} options={column.options} filters={column.options === "UI Operation Approval Instruction" ? { enabled: 1, ...(data[editingRow].perspective ? { perspective: data[editingRow].perspective } : {}), ...(data[editingRow].approval_point ? { approval_point: data[editingRow].approval_point } : {}) } : undefined}
+            {column.field === "operation_row" && approvalOperations ? <FormSelect value={data[editingRow][column.field] || ""} placeholder={t("production.selectOperation")} options={approvalOperations.filter((operation) => operation.name).map((operation, index) => ({ value: operation.name, label: `${index + 1}. ${operation.operation || "—"}` }))} disabled={disabled} onChange={(next) => handleChange(editingRow, column.field, next)} /> : <FieldRenderer type={column.type} value={(disabled || column.readOnly) && precisionSupported && ["Currency", "Float"].includes(column.fieldtype) && precision?.[column.field] != null && data[editingRow][column.field] != null && data[editingRow][column.field] !== "" ? Number(data[editingRow][column.field]).toFixed(precision[column.field]) : data[editingRow][column.field]} options={column.options} filters={column.filters || (column.options === "UI Operation Approval Instruction" ? { enabled: 1, ...(data[editingRow].perspective ? { perspective: data[editingRow].perspective } : {}), ...(data[editingRow].approval_point ? { approval_point: data[editingRow].approval_point } : {}) } : undefined)}
               disabled={disabled || column.readOnly} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} attachmentField={column.field} onChange={(next) => handleChange(editingRow, column.field, next)} />}
             {pricingSide && column.field === "custom_chargeable_qty" && <UomPricingEstimate row={data[editingRow]} side={pricingSide} readOnly={disabled || !!data[editingRow].docstatus} />}
           </FormField>)}

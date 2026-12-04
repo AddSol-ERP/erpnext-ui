@@ -31,7 +31,7 @@ class CuttingPlan(Document):
 			if warehouse.company != self.company:
 				frappe.throw("The source warehouse must belong to the plan company.")
 			frappe.get_doc("Item", serial.item_code).check_permission("read")
-		selected = set()
+		selected = {}
 		if not self.job_cards:
 			frappe.throw("Select at least one job card.")
 		for row in self.job_cards:
@@ -43,7 +43,17 @@ class CuttingPlan(Document):
 				frappe.throw(f"Job card {row.job_card} is not eligible for cutting.")
 			if card.company != self.company:
 				frappe.throw(f"Job card {row.job_card} belongs to a different company.")
-			selected.add(row.job_card)
+			order_name = card.get("work_order")
+			project = card.get("project")
+			if order_name:
+				order = frappe.get_doc("Work Order", order_name)
+				order.check_permission("read")
+				if order.company != self.company or (project and order.project and project != order.project):
+					frappe.throw(f"Job card {row.job_card} has inconsistent work order or project details.")
+				project = project or order.project
+			row.work_order = order_name
+			row.project = project
+			selected[row.job_card] = (order_name, project)
 		for row in self.pieces:
 			if row.piece_type not in ("Assigned", "Offcut") or row.shape not in ("Rectangle", "Circle"):
 				frappe.throw("Select a valid piece use and shape.")
@@ -51,6 +61,7 @@ class CuttingPlan(Document):
 				frappe.throw("Each assigned piece must name a selected job card.")
 			if row.piece_type == "Offcut" and row.job_card:
 				frappe.throw("An offcut cannot have a destination job card.")
+			row.work_order, row.project = selected.get(row.job_card, (None, None))
 			if int(row.quantity or 0) <= 0:
 				frappe.throw("The number of pieces must be positive.")
 			dimensions = (row.diameter_mm,) if row.shape == "Circle" else (row.length_mm, row.width_mm)

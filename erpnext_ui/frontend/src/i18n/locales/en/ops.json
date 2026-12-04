@@ -1,5 +1,7 @@
 {
  "production": {
+  "cuttingSourceDetailsFailed": "Could not load the source serial details.",
+  "cuttingCompanyMismatch": "The source warehouse belongs to a different company than the selected job cards.",
   "cuttingPlanUnavailable": "Cutting plans are unavailable. Update and migrate the ERP UI app, then reload.",
   "cuttingSession": "Cutting session",
   "cuttingSessionHelp": "Start the selected job cards after Store's source transfer is acknowledged. Stopping pauses the session's job logs without completing the cards.",

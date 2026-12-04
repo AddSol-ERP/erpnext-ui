@@ -145,6 +145,7 @@ export default function GenericFormPage({ embedded }) {
   const [ratesError, setRatesError] = useState("");
   const [ratesRevision, setRatesRevision] = useState(0);
   const routingRequest = useRef(0);
+  const cuttingSourceRequest = useRef(0);
   useEffect(() => () => { routingRequest.current += 1; }, [doctype, name]);
   const [attachmentsEnabled, setAttachmentsEnabled] = useState(false);
   const [showAttachments, setShowAttachments] = useState(false);
@@ -294,8 +295,10 @@ export default function GenericFormPage({ embedded }) {
   ============================== */
   const handleFieldChange = async (fieldname, value) => {
     if (isReadOnly) return;
+    const sourceRequest = decodedDoctype === "Cutting Plan" && fieldname === "source_serial_no" ? ++cuttingSourceRequest.current : null;
     markDirty();
     setDoc((prev) => ({ ...prev, [fieldname]: value,
+      ...(decodedDoctype === "Cutting Plan" && fieldname === "source_serial_no" && value !== prev.source_serial_no ? { source_length_mm: "", source_width_mm: "", source_weight_kg: "", source_measured_pricing_qty: "" } : {}),
       ...(decodedDoctype === "BOM" && fieldname === "project" && value !== prev.project && (!isNew || Array.isArray(location.state?.planningMaterials)) ? { item: "", uom: "" } : {}),
     }));
     if (errors[fieldname]) {
@@ -304,6 +307,22 @@ export default function GenericFormPage({ embedded }) {
         delete next[fieldname];
         return next;
       });
+    }
+
+    if (decodedDoctype === "Cutting Plan" && fieldname === "source_serial_no" && value) {
+      try {
+        const response = await get("method/erpnext_ui.cutting_estimation.get_cutting_source_details", { serial_name: value });
+        if (sourceRequest !== cuttingSourceRequest.current) return;
+        const details = response.message || {};
+        const selectedJobs = (docRef.current.job_cards || []).some((row) => row.job_card);
+        if (selectedJobs && docRef.current.company && details.company && docRef.current.company !== details.company) toast.error(t("production.cuttingCompanyMismatch"));
+        setDoc((prev) => prev.source_serial_no !== value ? prev : ({ ...prev,
+          company: (prev.job_cards || []).some((row) => row.job_card) ? (prev.company || details.company || "") : (details.company || prev.company || ""),
+          source_length_mm: prev.source_length_mm || details.length_mm || "",
+          source_width_mm: prev.source_width_mm || details.width_mm || "",
+          source_weight_kg: prev.source_weight_kg || details.weight_kg || "",
+        }));
+      } catch (error) { if (sourceRequest === cuttingSourceRequest.current) toast.error(error.message || t("production.cuttingSourceDetailsFailed")); }
     }
 
     if (isBomForm && ["routing", "with_operations"].includes(fieldname)) {
@@ -810,7 +829,13 @@ export default function GenericFormPage({ embedded }) {
         }
         if (isNew && decodedDoctype === "Cutting Plan" && location.state?.cuttingJobCard) {
           initialDoc.company = location.state.cuttingCompany || null;
-          initialDoc.job_cards = [{ job_card: location.state.cuttingJobCard }];
+          initialDoc.job_cards = [{ job_card: location.state.cuttingJobCard, work_order: location.state.cuttingWorkOrder || "", project: location.state.cuttingProject || "" }];
+        }
+        if (isNew && decodedDoctype === "Cutting Plan" && !initialDoc.company) {
+          try {
+            const response = await get("method/erpnext_ui.api.get_session_company");
+            initialDoc.company = response.message || "";
+          } catch (error) { console.warn("Failed to load the session Company:", error); }
         }
         if (isNew && decodedDoctype === "UI BOM Template" && location.state?.manufacturingCompany) {
           initialDoc.company = location.state.manufacturingCompany;
@@ -1145,6 +1170,7 @@ export default function GenericFormPage({ embedded }) {
                 {["BOM", "Work Order"].includes(decodedDoctype) && ["BOM Operation", "Work Order Operation"].includes(cf.options) && !meta?.some((field) => field.fieldname === "custom_approval_rules") && <p role="status" className="mb-2 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-sm">{t("production.approvalFieldsMissing")}</p>}
                 <ChildTable
                   fillHeight={fillTable}
+                  allowRowCancel={decodedDoctype === "Cutting Plan"}
                   inlineBomFields={decodedDoctype === "BOM"}
                   precisionDoctype={decodedDoctype === "BOM" ? cf.options : undefined}
                   title={cf.label}
@@ -1168,7 +1194,7 @@ export default function GenericFormPage({ embedded }) {
                       label: c.label,
                       default: decodedDoctype === "PreDesign Cost" && cf.options === "PreDesign Cost Item" && c.fieldname === "qty"
                         ? "1"
-                        : undefined,
+                        : decodedDoctype === "Cutting Plan" ? c.default : undefined,
                       type:
                         c.fieldtype === "Attach" || c.fieldtype === "Attach Image"
                           ? "attach"
@@ -1188,6 +1214,7 @@ export default function GenericFormPage({ embedded }) {
                                 ? "link"
                                 : "text",
                       options: c.options,
+                      filters: decodedDoctype === "Cutting Plan" && c.fieldname === "job_card" ? (cf.options === "Cutting Plan Piece" ? { name: ["in", (doc.job_cards || []).map((row) => row.job_card).filter(Boolean)] } : { ...(doc.company ? { company: doc.company } : {}), custom_cutting_required: 1, docstatus: ["!=", 2], status: ["not in", ["Completed", "Cancelled"]] }) : undefined,
                       required: c.reqd,
                       readOnly: !!c.read_only,
                       fetchFrom: decodedDoctype === "PreDesign Cost" && cf.options === "PreDesign Cost Item"

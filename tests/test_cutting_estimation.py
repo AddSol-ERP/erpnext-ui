@@ -11,11 +11,18 @@ from unittest.mock import Mock, patch
 class Row(dict):
 	__getattr__ = dict.get
 	__setattr__ = dict.__setitem__
+	def check_permission(self, permission):
+		if self.get("denied"):
+			raise PermissionError(permission)
 
 
 frappe = types.ModuleType("frappe")
+frappe.whitelist = lambda **kwargs: lambda fn: fn
 frappe.get_doc = Mock()
 frappe.parse_json = Mock()
+frappe.has_permission = Mock(return_value=True)
+frappe.PermissionError = PermissionError
+frappe.throw = lambda message, *args: (_ for _ in ()).throw((args[0] if args else ValueError)(message))
 utils = types.ModuleType("frappe.utils")
 utils.nowdate = lambda: "2026-12-04"
 utils.nowtime = lambda: "10:00:00"
@@ -63,6 +70,18 @@ class CuttingEstimationTests(unittest.TestCase):
 		self.assertEqual(details["pricing_snapshot"]["quantity"], 10)
 		self.assertEqual(details["pricing_snapshot"]["cost_per_uom"], 20)
 		pricing.get_item_pricing.assert_not_called()
+
+	def test_source_details_use_permitted_serial_snapshot_and_warehouse(self):
+		self.serial.custom_offcut_pricing_snapshot = "legacy"
+		self.serial.custom_weight_kg = 12
+		frappe.parse_json.return_value = {"rule": self.rule, "params_by_symbol": {"L": 200, "W": 150}}
+		warehouse = Row(company="C1")
+		frappe.get_doc.side_effect = lambda dt, name: {"Serial No": self.serial, "Item": self.item, "Warehouse": warehouse}[dt]
+		details = module.get_cutting_source_details("S1")
+		self.assertEqual((details["company"], details["length_mm"], details["width_mm"], details["weight_kg"]), ("C1", 200, 150, 12))
+		self.serial.denied = True
+		with self.assertRaises(PermissionError):
+			module.get_cutting_source_details("S1")
 
 	def test_direct_entry_requires_source_and_piece_measurement(self):
 		pricing.get_item_pricing.return_value = {"enabled": True, "rule": {"formula_mode": "Direct Entry"}, "pricing_uom": "Kg"}

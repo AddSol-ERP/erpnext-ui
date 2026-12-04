@@ -1,9 +1,11 @@
 {
  "doctype": "DocType", "name": "Cutting Plan Piece", "module": "Addsol Erpnext UI", "istable": 1, "editable_grid": 1,
- "field_order": ["piece_type", "job_card", "shape", "length_mm", "width_mm", "diameter_mm", "quantity", "measured_pricing_qty", "estimated_pricing_qty", "estimated_weight_kg", "estimated_value"],
+ "field_order": ["piece_type", "job_card", "work_order", "project", "shape", "length_mm", "width_mm", "diameter_mm", "quantity", "measured_pricing_qty", "estimated_pricing_qty", "estimated_weight_kg", "estimated_value"],
  "fields": [
   {"fieldname": "piece_type", "fieldtype": "Select", "label": "Use", "options": "Assigned\nOffcut", "default": "Assigned", "reqd": 1, "in_list_view": 1},
   {"fieldname": "job_card", "fieldtype": "Link", "label": "Destination Job Card", "options": "Job Card", "in_list_view": 1},
+  {"fieldname": "work_order", "fieldtype": "Link", "label": "Work Order", "options": "Work Order", "fetch_from": "job_card.work_order", "read_only": 1, "in_list_view": 1},
+  {"fieldname": "project", "fieldtype": "Link", "label": "Project", "options": "Project", "fetch_from": "job_card.project", "read_only": 1, "in_list_view": 1},
   {"fieldname": "shape", "fieldtype": "Select", "label": "Shape", "options": "Rectangle\nCircle", "default": "Rectangle", "reqd": 1, "in_list_view": 1},
   {"fieldname": "length_mm", "fieldtype": "Float", "label": "Length (mm)", "non_negative": 1, "in_list_view": 1},
   {"fieldname": "width_mm", "fieldtype": "Float", "label": "Width (mm)", "non_negative": 1, "in_list_view": 1},
