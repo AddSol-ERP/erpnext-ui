@@ -475,7 +475,7 @@ export function AttachmentsPanel({
  *     closes. Nothing here may submit from a dialog the user opened just to
  *     look at the files.
  */
-export function AttachDialog({ show, onClose, doctype, docname, onSubmit, readOnly = false }) {
+export function AttachDialog({ show, onClose, doctype, docname, onSubmit, confirmLabel, readOnly = false }) {
   const { t } = useTranslation();
   const submitAction = !readOnly && onSubmit;
   return (
@@ -490,7 +490,7 @@ export function AttachDialog({ show, onClose, doctype, docname, onSubmit, readOn
             <Button variant="ghost" onClick={onClose}>
               {t("common.cancel")}
             </Button>
-            <Button onClick={onSubmit}>{t("common.submit")}</Button>
+            <Button onClick={onSubmit}>{confirmLabel || t("common.submit")}</Button>
           </>
         ) : (
           <Button onClick={onClose}>{t("common.done")}</Button>

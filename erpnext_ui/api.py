@@ -2234,7 +2234,7 @@ def get_indent_queue(company=None):
 	if company:
 		filters["company"] = company
 
-	requests = frappe.get_all(
+	requests = frappe.get_list(
 		"Material Request",
 		filters=filters,
 		fields=[
@@ -2250,8 +2250,9 @@ def get_indent_queue(company=None):
 			"work_order",
 		] + (["custom_store_job_card", "custom_store_work_order"] if frappe.get_meta("Material Request").has_field("custom_store_job_card") and frappe.get_meta("Material Request").has_field("custom_store_work_order") else []) + (["custom_cutting_plan", "custom_cutting_serial", "custom_cutting_batch"] if all(frappe.get_meta("Material Request").has_field(field) for field in ("custom_cutting_plan", "custom_cutting_serial", "custom_cutting_batch")) else []),
 		order_by="transaction_date asc, name asc",
-		limit=100,
+		limit_page_length=0,
 	)
+	requests = [row for row in requests if frappe.has_permission("Material Request", "read", doc=row.name)]
 	if not requests:
 		return {"total": 0, "requests": []}
 
@@ -2293,7 +2294,7 @@ def get_indent_queue(company=None):
 
 		requested_qty = flt(row.stock_qty)
 		issued_qty = flt(row.ordered_qty)
-		outstanding = round(max(requested_qty - issued_qty, 0), 3)
+		outstanding = round(max(requested_qty - issued_qty, 0), 6)
 
 		# A fully-issued item is not outstanding work. Dropping it here keeps a
 		# 200-line request from rendering 200 rows the storekeeper cannot act on.
@@ -2336,7 +2337,7 @@ def get_indent_queue(company=None):
 			continue
 		request.setdefault("items", [])
 		request["projects"] = request.get("projects", [])
-		request["outstanding_total"] = round(sum(item["outstanding_qty"] for item in request["items"]), 3)
+		request["outstanding_total"] = round(sum(item["outstanding_qty"] for item in request["items"]), 6)
 		pending.append(request)
 
 	return {"total": len(pending), "requests": pending}

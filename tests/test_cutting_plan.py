@@ -19,10 +19,16 @@ frappe = types.ModuleType("frappe")
 frappe.throw = lambda message: (_ for _ in ()).throw(ValueError(message))
 frappe.get_doc = Mock()
 frappe._dict = Row
+frappe.flags = Row(cutting_plan_attachment_create=True)
+frappe.db = Mock()
+frappe.db.exists.return_value = True
 document = types.ModuleType("frappe.model.document")
 
 
 class Document(Row):
+	def is_new(self):
+		return not bool(self.get("name"))
+
 	def get_doc_before_save(self):
 		return None
 
@@ -37,11 +43,22 @@ with patch.dict(sys.modules, {"frappe": frappe, "frappe.model.document": documen
 
 class CuttingPlanTests(unittest.TestCase):
 	def setUp(self):
+		frappe.flags.cutting_plan_attachment_create = True
+		frappe.db.exists.return_value = True
 		self.card = Row(name="JC1", company="C1", custom_cutting_required=1, status="Open", docstatus=0)
 		self.card.check_permission = Mock()
 		company = Row(check_permission=Mock())
 		frappe.get_doc.side_effect = lambda doctype, name: {"Company": company, "Job Card": self.card}[doctype]
 		self.plan = module.CuttingPlan(company="C1", source_serial_no="", job_cards=[Row(job_card="JC1")], pieces=[])
+
+	def test_attachment_is_required_for_new_and_existing_plans(self):
+		frappe.flags.cutting_plan_attachment_create = False
+		with self.assertRaisesRegex(ValueError, "Attach a document"):
+			self.plan.validate()
+		self.plan.name = "CP1"
+		frappe.db.exists.return_value = False
+		with self.assertRaisesRegex(ValueError, "Attach a document"):
+			self.plan.validate()
 
 	def test_assigned_pieces_must_reference_selected_job(self):
 		self.plan.pieces = [Row(piece_type="Assigned", job_card="OTHER", shape="Rectangle", length_mm=100, width_mm=50, quantity=1)]

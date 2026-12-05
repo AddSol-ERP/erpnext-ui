@@ -262,9 +262,9 @@ export default function StoreDashboard() {
             ]
           : []),
         {
-          label: t("store.mr.allTitle"),
+          label: t("store.giveItems.pendingTitle"),
           variant: "btn-outline-primary",
-          onClick: () => navigate("/store/material-request"),
+          onClick: () => navigate("/store/indents"),
         },
       ],
     });

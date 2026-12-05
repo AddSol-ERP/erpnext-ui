@@ -111,6 +111,9 @@ DOCUMENT_KEY_PATTERN = re.compile(r"^\[([A-Z0-9_]+)\]")
 # as a `[KEY]` marker, so renaming one later orphans the files already uploaded
 # under the old name. The first upload is the cheapest moment to get it right.
 DOCUMENT_ATTACHMENT_CONFIG = {
+    "Cutting Plan": {
+        "CUTTING_DOCUMENT": {"label": "Cutting drawing or supporting document", "extensions": ["pdf", "jpg", "jpeg", "png", "webp", "dwg", "dxf", "step", "stp"], "max_size_mb": 20, "sort_order": 10},
+    },
     "BOM": {
         "BOM_FILE": {"label": "BOM document / drawing", "extensions": ["pdf", "jpg", "jpeg", "png", "webp", "doc", "docx", "xls", "xlsx", "csv", "dwg", "dxf", "step", "stp"], "max_size_mb": 20, "sort_order": 10},
     },
@@ -162,6 +165,8 @@ DEFAULT_DOCUMENT_ATTACHMENT_TYPES = {
 
 def _attachment_policy(doctype):
 	"""Read the admin-managed policy row, failing closed when it is absent."""
+	if doctype == "Cutting Plan":
+		return {"enabled": True, "required_on": ["save"]}
 	if not frappe.db.exists("DocType", "UI Attachment Rule"):
 		return {"enabled": False, "required_on": []}
 	rule = frappe.db.get_value(
@@ -970,6 +975,11 @@ def delete_document_attachment(file_name):
         frappe.throw(_("That file is not a document attachment."))
 
     _require_write(row.attached_to_doctype, row.attached_to_name)
+
+    if row.attached_to_doctype == "Cutting Plan":
+        frappe.db.get_value("Cutting Plan", row.attached_to_name, "name", for_update=True)
+        if frappe.db.count("File", filters={"attached_to_doctype": "Cutting Plan", "attached_to_name": row.attached_to_name, "is_folder": 0}) <= 1:
+            frappe.throw(_("A cutting plan must retain at least one attachment."))
 
     frappe.delete_doc("File", file_name, ignore_permissions=False)
 

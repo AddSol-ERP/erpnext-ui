@@ -8,6 +8,13 @@ from frappe.model.document import Document
 
 class CuttingPlan(Document):
 	def validate(self):
+		if self.is_new():
+			if not frappe.flags.get("cutting_plan_attachment_create"):
+				frappe.throw("Attach a document before saving this cutting plan.")
+		else:
+			frappe.db.get_value("Cutting Plan", self.name, "name", for_update=True)
+			if not frappe.db.exists("File", {"attached_to_doctype": "Cutting Plan", "attached_to_name": self.name, "is_folder": 0}):
+				frappe.throw("Attach a document before saving this cutting plan.")
 		frappe.get_doc("Company", self.company).check_permission("read")
 		old = self.get_doc_before_save()
 		if old and frappe.db.exists("DocType", "Cutting Work Session") and frappe.db.exists("Cutting Work Session", {"cutting_plan": self.name, "status": "In Progress"}):

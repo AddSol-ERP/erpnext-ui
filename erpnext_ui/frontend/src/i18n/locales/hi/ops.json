@@ -1,5 +1,33 @@
 {
  "production": {
+  "workTab": "कार्य",
+  "viewItemRequests_other": "{count} अनुरोध देखें",
+  "viewItemRequests_one": "{count} अनुरोध देखें",
+  "requestsForItem": "{item} के अनुरोध",
+  "showAllRequests": "सभी अनुरोध दिखाएं",
+
+  "jobCardSubmitted": "जॉब कार्ड सफलतापूर्वक अपडेट हुआ।",
+  "materialRequestsTab": "सामग्री अनुरोध",
+  "requestOtherMaterial": "अन्य सामग्री का अनुरोध",
+  "filterMaterials": "आइटम या ऑपरेशन फ़िल्टर करें",
+  "noMatchingMaterials": "कोई मेल खाने वाली सामग्री नहीं।",
+  "noRequestsForItem": "इस आइटम के लिए कोई अनुरोध नहीं।",
+
+  "cuttingPiecesTab": "कटिंग",
+  "cuttingPiecesHelp": "ये टुकड़े इस जॉब कार्ड के लिए नियोजित हैं। इनका उत्पादन या स्थानांतरण होना आवश्यक नहीं है।",
+  "noCuttingPieces": "इस जॉब कार्ड को कोई नियोजित कटिंग टुकड़े नहीं सौंपे गए हैं।",
+  "cuttingPlanned": "नियोजित",
+  "cuttingSourceSerial": "स्रोत सीरियल",
+  "cuttingWarehouse": "कटिंग वेयरहाउस",
+  "cuttingShape": "आकार",
+  "cuttingDimensions": "आयाम",
+  "cuttingPieceCount": "टुकड़े",
+  "cuttingEstimatedWeight": "प्रति टुकड़ा अनुमानित वजन",
+  "cuttingEstimatedQuantity": "प्रति टुकड़ा अनुमानित मात्रा",
+  "cuttingPiecesLoadFailed": "कटिंग टुकड़े लोड नहीं हो सके।",
+
+  "cuttingAttachmentTitle": "कटिंग दस्तावेज़ संलग्न करें",
+  "cuttingAttachmentRequired": "सहेजने से पहले एक ड्राइंग या सहायक दस्तावेज़ आवश्यक है (अधिकतम 20 MB)।",
   "cuttingSourceDetailsFailed": "स्रोत सीरियल का विवरण लोड नहीं हो सका।",
   "cuttingCompanyMismatch": "स्रोत गोदाम की कंपनी चयनित जॉब कार्ड की कंपनी से अलग है।",
   "cuttingPlanUnavailable": "कटिंग योजनाएं उपलब्ध नहीं हैं। ERP UI ऐप अपडेट और माइग्रेट करें, फिर पेज पुनः लोड करें।",

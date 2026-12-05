@@ -35,6 +35,25 @@
       "general": "General indents"
     },
     "giveItems": {
+      "defaultQuantities": "All outstanding items are included by default. Set a quantity to zero to leave it out.",
+      "itemCount": "{count} items",
+      "selectItems": "Select items",
+      "reviewRequest": "Select items · {name}",
+      "filterItems": "Filter items or warehouses",
+      "invalidQuantity": "Enter a quantity between zero and the outstanding quantity for each item.",
+      "noMatchingItems": "No items match this filter.",
+      "itemLabel": "Item",
+      "warehouseLabel": "Warehouse",
+
+      "pendingTitle": "Pending issues and transfers",
+      "queueHelp": "Review submitted requests awaiting stock, then prepare a Stock Entry for issue or transfer.",
+      "searchQueue": "Search request, item, job, project or warehouse",
+      "requestType": "Request type",
+      "customerProvided": "Customer provided",
+      "queueCount": "{count} requests shown",
+      "noMatches": "No pending requests match these filters.",
+      "reviewEntry": "Review stock entry",
+
       "title": "Give Items",
       "description": "Hand over material for indents raised by others",
       "empty": "No indents are waiting for material",

@@ -1,5 +1,33 @@
 {
  "production": {
+  "workTab": "Work",
+  "viewItemRequests_other": "View {count} requests",
+  "viewItemRequests_one": "View {count} request",
+  "requestsForItem": "Requests for {item}",
+  "showAllRequests": "Show all requests",
+
+  "jobCardSubmitted": "Job Card updated successfully.",
+  "materialRequestsTab": "Material requests",
+  "requestOtherMaterial": "Request other material",
+  "filterMaterials": "Filter items or operation",
+  "noMatchingMaterials": "No matching materials.",
+  "noRequestsForItem": "No requests for this item.",
+
+  "cuttingPiecesTab": "Cutting",
+  "cuttingPiecesHelp": "These pieces are planned for this Job Card. They have not necessarily been produced or transferred.",
+  "noCuttingPieces": "No planned cutting pieces assigned to this Job Card.",
+  "cuttingPlanned": "Planned",
+  "cuttingSourceSerial": "Source serial",
+  "cuttingWarehouse": "Cutting warehouse",
+  "cuttingShape": "Shape",
+  "cuttingDimensions": "Dimensions",
+  "cuttingPieceCount": "Pieces",
+  "cuttingEstimatedWeight": "Estimated weight per piece",
+  "cuttingEstimatedQuantity": "Estimated quantity per piece",
+  "cuttingPiecesLoadFailed": "Could not load cutting pieces.",
+
+  "cuttingAttachmentTitle": "Attach a cutting document",
+  "cuttingAttachmentRequired": "A drawing or supporting document is required before saving (up to 20 MB).",
   "cuttingSourceDetailsFailed": "Could not load the source serial details.",
   "cuttingCompanyMismatch": "The source warehouse belongs to a different company than the selected job cards.",
   "cuttingPlanUnavailable": "Cutting plans are unavailable. Update and migrate the ERP UI app, then reload.",

@@ -1,5 +1,33 @@
 {
  "production": {
+  "workTab": "العمل",
+  "viewItemRequests_other": "عرض {count} طلبات",
+  "viewItemRequests_one": "عرض {count} طلب",
+  "requestsForItem": "طلبات {item}",
+  "showAllRequests": "عرض جميع الطلبات",
+
+  "jobCardSubmitted": "تم تحديث بطاقة العمل بنجاح.",
+  "materialRequestsTab": "طلبات المواد",
+  "requestOtherMaterial": "طلب مواد أخرى",
+  "filterMaterials": "تصفية الأصناف أو العملية",
+  "noMatchingMaterials": "لا توجد مواد مطابقة.",
+  "noRequestsForItem": "لا توجد طلبات لهذا الصنف.",
+
+  "cuttingPiecesTab": "القطع",
+  "cuttingPiecesHelp": "هذه القطع مخططة لبطاقة العمل ولا يعني ذلك بالضرورة إنتاجها أو نقلها.",
+  "noCuttingPieces": "لا توجد قطع مخططة لبطاقة العمل هذه.",
+  "cuttingPlanned": "مخطط",
+  "cuttingSourceSerial": "الرقم التسلسلي للمصدر",
+  "cuttingWarehouse": "مستودع القطع",
+  "cuttingShape": "الشكل",
+  "cuttingDimensions": "الأبعاد",
+  "cuttingPieceCount": "القطع",
+  "cuttingEstimatedWeight": "الوزن التقديري لكل قطعة",
+  "cuttingEstimatedQuantity": "الكمية التقديرية لكل قطعة",
+  "cuttingPiecesLoadFailed": "تعذر تحميل القطع.",
+
+  "cuttingAttachmentTitle": "إرفاق مستند القطع",
+  "cuttingAttachmentRequired": "يجب إرفاق رسم أو مستند داعم قبل الحفظ (بحد أقصى 20 ميغابايت).",
   "cuttingSourceDetailsFailed": "تعذر تحميل تفاصيل الرقم التسلسلي المصدر.",
   "cuttingCompanyMismatch": "تنتمي شركة المستودع المصدر إلى شركة مختلفة عن بطاقات العمل المحددة.",
   "cuttingPlanUnavailable": "خطط القطع غير متاحة. حدّث تطبيق ERP UI وشغّل الترحيل، ثم أعد تحميل الصفحة.",

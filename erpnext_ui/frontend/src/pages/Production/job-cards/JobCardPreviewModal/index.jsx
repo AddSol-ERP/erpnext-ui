@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Timer } from "lucide-react";
 import { get, post, uploadFile } from "../../../../services/api";
+import { getWorkflowActions, hasConfiguredWorkflow, submitDocument } from "../../../../lib/docTransition";
 import { useToast } from "../../../../context/ToastContext";
 import { useRole } from "../../../../context/RoleContext";
 import AppModal from "../../../../components/AppModal";
@@ -14,6 +15,9 @@ import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { JOB_CARD_STATUS_UI, jobCardActionsFor } from "../../actions";
 import JobCardMaterials from "./JobCardMaterials";
+import JobMaterialRequests from "./JobMaterialRequests";
+import { useJobMaterialRequests } from "./useJobMaterialRequests";
+import JobCardCutting from "./JobCardCutting";
 import {
   completeJobCard,
   pauseJobCard,
@@ -25,6 +29,8 @@ import {
  * Chrome per action; the label comes from i18n at render time so an
  * admin-authored translation cannot drift from the button that fires it.
  */
+const JOB_TAB_CLASS = "min-h-9 flex-none gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 py-1 text-xs font-medium text-muted-foreground shadow-none after:hidden hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none";
+
 const ACTION_STYLE = {
   start: "",
   pause: "border-amber-500/40 bg-amber-500/10 text-amber-600 hover:bg-amber-500/20",
@@ -52,6 +58,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
   const toast = useToast();
   const { userRoles, currentUser, canReadReport } = useRole();
   const [activeTab, setActiveTab] = useState("work");
+  const [requestItemFilter, setRequestItemFilter] = useState("");
   const [loading, setLoading] = useState(false);
   const [fullDoc, setFullDoc] = useState(null);
   const [approvalFiles, setApprovalFiles] = useState({});
@@ -60,6 +67,8 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
   const [historyError, setHistoryError] = useState("");
   const [approvalNotes, setApprovalNotes] = useState({});
   const [cuttingReady, setCuttingReady] = useState(null);
+  const [jobWorkflow, setJobWorkflow] = useState({ name: "", configured: null, actions: [] });
+  const [materialRequests, refreshMaterialRequests] = useJobMaterialRequests(show ? doc?.name : null);
 
   /** Complete is a two-step: the quantity is a measurement, so it is asked
    * for. This replaces the footer in place -- never a second dialog stacked
@@ -107,6 +116,17 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
   }, [show, doc]);
 
   useEffect(() => {
+    if (!show || !fullDoc?.name || Number(fullDoc.docstatus) !== 0) return;
+    let active = true;
+    (async () => {
+      const configured = await hasConfiguredWorkflow("Job Card");
+      const transitions = configured ? await getWorkflowActions({ doctype: "Job Card", doc: fullDoc }) : { actions: [] };
+      if (active) setJobWorkflow({ name: fullDoc.name, configured, actions: transitions.actions });
+    })();
+    return () => { active = false; };
+  }, [show, fullDoc]);
+
+  useEffect(() => {
     if (show && fullDoc && focusRule && activeTab === "work") {
       document.getElementById(`approval-rule-${focusRule}`)?.scrollIntoView({ block: "center" });
     }
@@ -117,6 +137,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
   const close = () => {
     setCompleting(false);
     setActiveTab("work");
+    setRequestItemFilter("");
     setQty("");
     setApprovalFiles({});
     setApprovalNotes({});
@@ -217,6 +238,9 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
   const logs = fullDoc?.time_logs || [];
   const workRecorded = logs.length > 0 && logs.every((row) => row.to_time) &&
     logs.reduce((total, row) => total + (Number(row.completed_qty) || 0), 0) + (Number(fullDoc?.process_loss_qty) || 0) >= Number(fullDoc?.for_quantity || 0);
+  // ERPNext marks a draft as Completed only after submission; a closed, fully
+  // recorded quantity on a non-paused draft is the completion signal here.
+  const readyToSubmit = workRecorded && Number(fullDoc?.for_quantity) > 0 && !["On Hold", "Cancelled"].includes(fullDoc?.status);
   const blocked = (action) => (approvalPending && (fullDoc.custom_approval_stage === "Before Start" || action === "complete")) ||
     (["start", "resume"].includes(action) && (newRules.some((rule) => !rule.approved_by && rule.approval_point === "Before Start") || (workRecorded && afterWorkRules.length > 0)));
   const approve = async (ruleName) => {
@@ -240,10 +264,11 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
       toast.error(e?.message || t("production.actionFailed"));
     } finally { setLoading(false); }
   };
-  const release = async () => {
+  const release = async (action) => {
     try {
       setLoading(true);
-      await post("method/erpnext_ui.api.release_operation_job_card", { name: doc.name });
+      await submitDocument({ doctype: "Job Card", name: doc.name, doc: fullDoc, action });
+      toast.success(t("production.jobCardSubmitted"));
       await loadDoc();
       onSuccess?.();
       close();
@@ -316,7 +341,8 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
           {loading ? t("production.processing") : t(ACTION_LABEL_KEY[key])}
         </Button>
       ))}
-      {!!afterWorkRules.length && workRecorded && Number(fullDoc?.docstatus) === 0 && <Button disabled={loading || newRules.some((rule) => !rule.approved_by)} onClick={release}>{t("production.releaseOperation")}</Button>}
+      {readyToSubmit && Number(fullDoc?.docstatus) === 0 && jobWorkflow.name === fullDoc.name && jobWorkflow.configured === false && <Button disabled={loading || pending.length > 0 || approvalPending} onClick={() => release()}>{t("common.submit")}</Button>}
+      {readyToSubmit && Number(fullDoc?.docstatus) === 0 && jobWorkflow.name === fullDoc.name && jobWorkflow.configured === true && jobWorkflow.actions.map((transition) => <Button key={`${transition.from}-${transition.action}-${transition.to}`} disabled={loading || pending.length > 0 || approvalPending} onClick={() => release(transition.action)}>{transition.action}</Button>)}
     </div>
   );
 
@@ -327,7 +353,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
       contentClassName="h-[min(85vh,48rem)]"
       headerLeading={onBack && <Button type="button" variant="ghost" size="icon-sm" disabled={loading} onClick={close} aria-label={t("production.backToJobCards")} title={t("production.backToJobCards")}><ArrowLeft className="rtl:rotate-180" /></Button>}
       title={t("production.jobCardTitle", { name: doc?.name })}
-      width="lg"
+      width="xl"
       footer={footer}
     >
       {!fullDoc ? (
@@ -336,12 +362,18 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
           {t("common.loading")}
         </div>
       ) : (
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList><TabsTrigger value="work">Work {pending.length + (approvalPending ? 1 : 0) > 0 && `(${pending.length + (approvalPending ? 1 : 0)})`}</TabsTrigger><TabsTrigger value="materials">{t("production.materialsTab")}</TabsTrigger><TabsTrigger value="history">{t("production.approvalHistory")} ({history.length})</TabsTrigger></TabsList>
-          <TabsContent value="work" className="flex flex-col gap-3">
+        <Tabs value={activeTab} onValueChange={(tab) => { setRequestItemFilter(""); setActiveTab(tab); }} className="w-full gap-0">
+          <TabsList className="h-auto w-full shrink-0 justify-start gap-0 overflow-x-auto rounded-none border-b border-border/60 bg-card p-0">
+            <TabsTrigger className={JOB_TAB_CLASS} value="work">{t("production.workTab")} {pending.length + (approvalPending ? 1 : 0) > 0 && `(${pending.length + (approvalPending ? 1 : 0)})`}</TabsTrigger>
+            <TabsTrigger className={JOB_TAB_CLASS} value="materials">{t("production.materialsTab")}</TabsTrigger>
+            <TabsTrigger className={JOB_TAB_CLASS} value="material-requests">{t("production.materialRequestsTab")}</TabsTrigger>
+            {Number(fullDoc.custom_cutting_required) === 1 && <TabsTrigger className={JOB_TAB_CLASS} value="cutting">{t("production.cuttingPiecesTab")}</TabsTrigger>}
+            <TabsTrigger className={JOB_TAB_CLASS} value="history">{t("production.approvalHistory")} ({history.length})</TabsTrigger>
+          </TabsList>
+          <TabsContent value="work" className="m-0 flex flex-col gap-4 py-4">
           {!!afterWorkRules.length && workRecorded && newRules.some((rule) => !rule.approved_by) && <p role="status" className="text-sm font-semibold text-amber-700">{t("production.awaitingOperationApproval")}</p>}
           {(pending.length > 0 || approvalPending) && <h3 className="text-sm font-semibold">{t("production.operationApprovals")}</h3>}
-          {pending.map((rule) => <div id={`approval-rule-${rule.name}`} key={rule.name} className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+          {pending.map((rule) => <div id={`approval-rule-${rule.name}`} key={rule.name} className="space-y-1 border-s-2 border-amber-500/70 bg-amber-500/5 px-3 py-2 text-sm">
             <p className="font-semibold">{rule.approved_by ? t("production.approvalGranted") : t("production.approvalPending")} · {rule.approval_point} · {rule.perspective}</p>
             <p>{rule.instruction_snapshot || rule.instruction}</p>
             {rule.note && <p>{rule.note}</p>}
@@ -353,7 +385,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
             {rule.approved_by ? <p>{t("production.approvedBy")}: {rule.approved_by} · {rule.approved_at}</p> :
               canApprove(rule.approval_role) && <Button type="button" size="sm" disabled={loading || (rule.approval_point === "After Work" && !workRecorded) || (Number(rule.attachment_required) === 1 && !approvalFiles[rule.name])} onClick={() => approve(rule.name)}>{t("production.approveOperation")}</Button>}
           </div>)}
-          {approvalPending && <div id="approval-rule-legacy" className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+          {approvalPending && <div id="approval-rule-legacy" className="space-y-1 border-s-2 border-amber-500/70 bg-amber-500/5 px-3 py-2 text-sm">
             <p className="font-semibold">{fullDoc.custom_approval_by ? t("production.approvalGranted") : t("production.approvalPending")} · {fullDoc.custom_approval_stage}</p>
             <p>{fullDoc.custom_approval_reason}</p>
             <p>{t("production.approvalRole")}: {fullDoc.custom_approval_role}</p>
@@ -375,11 +407,11 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
           <div className="text-xs text-muted-foreground">
             {t("production.workOrder")}: {fullDoc.work_order}
           </div>
-          {fullDoc.custom_cutting_required != null && <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-2 text-sm">
+          {fullDoc.custom_cutting_required != null && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3 text-sm">
             <span>{t("production.cuttingRequired")}: {t(Number(fullDoc.custom_cutting_required) ? "common.yes" : "common.no")}</span>
             {(currentUser === "Administrator" || userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role))) && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <Button type="button" size="sm" variant="outline" disabled={loading} onClick={setCutting}>{t(Number(fullDoc.custom_cutting_required) ? "production.removeCutting" : "production.markCutting")}</Button>}
           </div>}
-          {Number(fullDoc.custom_cutting_required) === 1 && canReadReport("manufacturing") && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <div className="rounded-md border border-border bg-muted/30 p-3 text-sm">
+          {Number(fullDoc.custom_cutting_required) === 1 && canReadReport("manufacturing") && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <div className="text-sm">
             <p className="mb-2 text-xs text-muted-foreground">{t("production.cuttingPlanHelp")}</p>
             {cuttingReady === false && <p role="status" className="mb-2 text-xs text-destructive">{t("production.cuttingPlanUnavailable")}</p>}
             <Button type="button" size="sm" variant="outline" disabled={loading || cuttingReady !== true} onClick={() => { const state = { cuttingJobCard: fullDoc.name, cuttingCompany: fullDoc.company, cuttingWorkOrder: fullDoc.work_order, cuttingProject: fullDoc.project }; close(); navigate("/production/Cutting%20Plan/new", { state }); }}>{t("production.planCutting")}</Button>
@@ -388,7 +420,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
           {/* COMPLETE — the quantity question, in place of the summary's
               action footer rather than on top of it. */}
           {completing && (
-            <div className="rounded-lg border border-border bg-muted/30 p-3">
+            <div className="space-y-1 border-t border-border/50 pt-3">
               <div className="mb-2 text-xs font-medium text-muted-foreground">
                 {t("production.completeJobFor", { name: fullDoc.name })}
               </div>
@@ -440,12 +472,14 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
             </div>
           )}
           </TabsContent>
-          <TabsContent value="materials"><JobCardMaterials workOrder={fullDoc.work_order} jobCard={fullDoc.name} /></TabsContent>
-          <TabsContent value="history">
-          <section className="space-y-2 border-t border-border pt-3" aria-label={t("production.approvalHistory")}>
+          <TabsContent value="materials" className="m-0 py-4"><JobCardMaterials workOrder={fullDoc.work_order} jobCard={fullDoc.name} requests={materialRequests} onRequestsChanged={refreshMaterialRequests} onViewRequests={(item) => { setRequestItemFilter(item); setActiveTab("material-requests"); }} /></TabsContent>
+          <TabsContent value="material-requests" className="m-0 py-4"><JobMaterialRequests requests={materialRequests} jobCard={fullDoc.name} itemFilter={requestItemFilter} onClearFilter={() => setRequestItemFilter("")} /></TabsContent>
+          {Number(fullDoc.custom_cutting_required) === 1 && <TabsContent value="cutting" className="m-0 py-4"><JobCardCutting jobCard={fullDoc.name} /></TabsContent>}
+          <TabsContent value="history" className="m-0 py-4">
+          <section className="space-y-3" aria-label={t("production.approvalHistory")}>
             <h3 className="text-sm font-semibold">{t("production.approvalHistory")}</h3>
             {historyError && <p role="alert" className="text-xs text-destructive">{t("production.approvalHistoryError")}: {historyError}</p>}
-            {!history.length ? <p className="text-xs text-muted-foreground">No approval transactions recorded yet.</p> : history.map((event) => <div key={event.name} className="rounded border border-border p-2 text-xs">
+            {!history.length ? <p className="text-xs text-muted-foreground">No approval transactions recorded yet.</p> : history.map((event) => <div key={event.name} className="space-y-1 border-b border-border/50 pb-3 text-xs">
               <p className="font-medium">{event.instruction || t("production.approvalGranted")} · {event.approval_point}{event.perspective ? ` · ${event.perspective}` : ""}</p>
               <p>{t("production.approvedBy")}: {event.approved_by} · {event.approved_at} · {event.approval_role}</p>
               {event.remark && <p>{t("production.approvalTransactionNote")}: {event.remark}</p>}

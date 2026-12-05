@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { useHeader } from "../../context/HeaderContext";
 import { useToast } from "../../context/ToastContext";
-import { get, post } from "../../services/api";
+import { get, post, uploadFile } from "../../services/api";
 import {
   deleteDocument,
   getWorkflowActions,
@@ -58,7 +58,8 @@ import {
 import { getFieldRenderer } from "./fieldTypes";
 import { getDoctypeConfig } from "../../config/doctypes";
 import { plainText, shortenText } from "../../lib/displayText";
-import { fetchAttachmentConfig } from "../../lib/attachments";
+import { fetchAttachmentConfig, fetchAttachments } from "../../lib/attachments";
+import CuttingPlanAttachmentDialog from "../../pages/Production/cutting/CuttingPlanAttachmentDialog";
 import { AttachDialog, RequiredAttachmentDialog } from "../Attachments";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
@@ -149,6 +150,8 @@ export default function GenericFormPage({ embedded }) {
   useEffect(() => () => { routingRequest.current += 1; }, [doctype, name]);
   const [attachmentsEnabled, setAttachmentsEnabled] = useState(false);
   const [showAttachments, setShowAttachments] = useState(false);
+  const [showCuttingSave, setShowCuttingSave] = useState(false);
+  const [cuttingSavePending, setCuttingSavePending] = useState(false);
   const [initialAttachment, setInitialAttachment] = useState(null);
   const [errors, setErrors] = useState({});
   const [summary, setSummary] = useState("");
@@ -403,7 +406,7 @@ export default function GenericFormPage({ embedded }) {
      SERVER-SIDE CALCULATION
   ============================== */
   const calculateServerSide = async () => {
-    if (isReadOnly) return;
+    if (isReadOnly || (decodedDoctype === "Cutting Plan" && isNew)) return;
     if (!meta?.some((f) => f.fieldtype === "Table")) return;
 
     try {
@@ -523,25 +526,48 @@ export default function GenericFormPage({ embedded }) {
   /* ===============================
      SAVE / SUBMIT / DELETE
   ============================== */
-  const handleSave = async () => {
+  const handleSave = async (cuttingFile = null) => {
     if (isReadOnly || routingLoading || ratesLoading) return;
     if (!validateAllAndJump()) return;
+    if (decodedDoctype === "Cutting Plan" && isNew && !cuttingFile) {
+      setShowCuttingSave(true);
+      return;
+    }
     setSaving(true);
 
     try {
+      if (decodedDoctype === "Cutting Plan" && !isNew) {
+        const files = await fetchAttachments(decodedDoctype, decodedName);
+        if (!files.length) {
+          setCuttingSavePending(true);
+          setShowAttachments(true);
+          return;
+        }
+      }
       const payload = { ...docRef.current };
       SYSTEM_FIELDS.forEach((f) => delete payload[f]);
       payload.doctype = decodedDoctype;
 
       // One helper decides POST-for-create vs PUT-for-update, so a save can
       // never hit the execute_doc_method route by mistake.
-      const saved = await saveDocument({
-        doctype: decodedDoctype,
-        name: isNew ? undefined : decodedName,
-        doc: payload,
-        initialAttachment,
-      });
+      let saved;
+      if (decodedDoctype === "Cutting Plan" && isNew) {
+        const formData = new FormData();
+        formData.append("doc", JSON.stringify(payload));
+        formData.append("file", cuttingFile);
+        const response = await uploadFile("method/erpnext_ui.cutting_attachment.create_with_attachment", formData);
+        if (!response?.message?.name) throw new Error(t("common.saveFailed"));
+        saved = { data: response.message };
+      } else {
+        saved = await saveDocument({
+          doctype: decodedDoctype,
+          name: isNew ? undefined : decodedName,
+          doc: payload,
+          initialAttachment,
+        });
+      }
 
+      setShowCuttingSave(false);
       setDirty(false);
 
       toast.success(
@@ -947,7 +973,7 @@ export default function GenericFormPage({ embedded }) {
       });
     }
 
-    if (attachmentsEnabled) {
+    if (attachmentsEnabled && !(isNew && decodedDoctype === "Cutting Plan")) {
       actions.push({
         label: t("attachments.open"),
         variant: "btn-outline-primary",
@@ -967,7 +993,7 @@ export default function GenericFormPage({ embedded }) {
         label: saving ? t("common.saving") : t("common.save"),
         variant: "btn-success",
         disabled: saving || loading || routingLoading || ratesLoading,
-        onClick: handleSave,
+        onClick: () => handleSave(),
       });
     }
 
@@ -1570,8 +1596,19 @@ export default function GenericFormPage({ embedded }) {
         doctype={decodedDoctype}
         docname={decodedName}
         readOnly={isReadOnly}
-        onClose={() => setShowAttachments(false)}
+        onClose={() => { setShowAttachments(false); setCuttingSavePending(false); }}
+        onSubmit={cuttingSavePending ? async () => {
+          try {
+            const files = await fetchAttachments(decodedDoctype, decodedName);
+            if (!files.length) { toast.error(t("production.cuttingAttachmentRequired")); return; }
+            setShowAttachments(false);
+            setCuttingSavePending(false);
+            await handleSave();
+          } catch (error) { toast.error(error.message || t("common.saveFailed")); }
+        } : undefined}
+        confirmLabel={t("common.save")}
       />
+      <CuttingPlanAttachmentDialog show={showCuttingSave} onClose={() => setShowCuttingSave(false)} onSave={handleSave} saving={saving} />
 
       <div className={embedded ? "mx-auto flex h-[min(65dvh,46rem)] min-h-0 w-full max-w-[1600px] flex-col overflow-hidden" : hasCompactTabs ? "mx-auto flex h-full min-h-0 w-full max-w-[1600px] flex-col overflow-hidden" : isBomForm ? "mx-auto w-full max-w-[1600px] pt-4" : "mx-auto w-full max-w-[1100px]"}>
       <FormErrorSummary summary={summary} fieldErrors={errors} className={hasCompactTabs ? "mx-3 mb-4 mt-3 sm:mx-4" : "mb-4"} />
@@ -1587,9 +1624,11 @@ export default function GenericFormPage({ embedded }) {
 
       {decodedDoctype === "BOM" && ratesLoading && <p role="status" className={`mb-3 text-sm text-muted-foreground ${hasCompactTabs ? "px-4 pt-3" : ""}`}>{t("bomCreation.fetchingRates")}</p>}
       {decodedDoctype === "BOM" && ratesError && <p role="alert" className={`mb-3 text-sm text-destructive ${hasCompactTabs ? "px-4 pt-3" : ""}`}>{ratesError}</p>}
-      {decodedDoctype === "Cutting Plan" && !isNew && doc?.name && <CuttingSourceRequest plan={doc} dirty={dirty} />}
-      {decodedDoctype === "Cutting Plan" && !isNew && doc?.name && <CuttingWorkSession plan={doc} dirty={dirty} />}
       {body}
+      {decodedDoctype === "Cutting Plan" && !isNew && doc?.name && <div className={hasCompactTabs ? "max-h-[40vh] shrink-0 overflow-y-auto px-3" : ""}>
+        <CuttingSourceRequest plan={doc} dirty={dirty} />
+        <CuttingWorkSession plan={doc} dirty={dirty} />
+      </div>}
 
     </div>
     </>
