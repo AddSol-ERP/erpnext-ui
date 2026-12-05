@@ -2,9 +2,20 @@
 
 import frappe
 from erpnext.manufacturing.doctype.job_card.job_card import JobCard
-from frappe.utils import now_datetime
+from frappe.utils import get_datetime, now_datetime
 
 from erpnext_ui.operation_approval_rules import AUDIT_FIELDS, RULE_FIELDS, assert_allowed, work_recorded
+
+
+def approval_value(field, value):
+	"""Compare persisted and JSON-round-tripped values without weakening checks."""
+	if value is None or value == "":
+		return 0 if field == "attachment_required" else None
+	if field in ("approved_at", "custom_approval_at", "from_time", "to_time"):
+		return get_datetime(value)
+	if field == "attachment_required":
+		return int(value)
+	return value
 
 
 class ApprovalJobCard(JobCard):
@@ -42,13 +53,13 @@ class ApprovalJobCard(JobCard):
 				frappe.throw("Change cutting eligibility through the job card action.")
 			if any(row.get("approval_point") == "After Work" and row.get("approved_by") for row in old.get("custom_approval_rules") or []):
 				log_fields = ("name", "from_time", "to_time", "completed_qty", "operation", "employee")
-				if [tuple(row.get(field) for field in log_fields) for row in self.get("time_logs") or []] != [tuple(row.get(field) for field in log_fields) for row in old.get("time_logs") or []] or self.get("process_loss_qty") != old.get("process_loss_qty"):
+				if [tuple(approval_value(field, row.get(field)) for field in log_fields) for row in self.get("time_logs") or []] != [tuple(approval_value(field, row.get(field)) for field in log_fields) for row in old.get("time_logs") or []] or self.get("process_loss_qty") != old.get("process_loss_qty"):
 					frappe.throw("Work records cannot be changed after an after-work approval.")
 			fields = ("name", "operation", "operation_row", "approval_point", "perspective", "instruction", "instruction_snapshot", "approval_role", "note", "attachment_required", "approval_attachment", "approved_by", "approved_at")
-			if [tuple(row.get(field) for field in fields) for row in self.get("custom_approval_rules") or []] != [tuple(row.get(field) for field in fields) for row in old.get("custom_approval_rules") or []]:
+			if [tuple(approval_value(field, row.get(field)) for field in fields) for row in self.get("custom_approval_rules") or []] != [tuple(approval_value(field, row.get(field)) for field in fields) for row in old.get("custom_approval_rules") or []]:
 				frappe.throw("Job card approval rules cannot be changed directly.")
 			for field in (*RULE_FIELDS, *AUDIT_FIELDS, "work_order", "operation_id"):
-				if self.get(field) != old.get(field):
+				if approval_value(field, self.get(field)) != approval_value(field, old.get(field)):
 					frappe.throw("Job card approval and operation identity cannot be changed directly.")
 			if not old.get(AUDIT_FIELDS[0]) or old.get("custom_approval_rules"):
 				if self.status == "Work In Progress" and self.status != old.status:

@@ -11,6 +11,8 @@ import { StatusBadge } from "../../components/List/StatusBadge";
 import { statusTone } from "../../components/List/statusTones";
 import { Button } from "@/components/ui/button";
 import WorkOrderProgressDrawer from "./WorkOrderProgressDrawer";
+import JobCardProgressDialog from "../Production/job-cards/JobCardProgressDialog";
+import JobCardPreviewModal from "../Production/job-cards/JobCardPreviewModal";
 
 export default function ProjectOverview() {
   const { project } = useParams();
@@ -23,6 +25,8 @@ function Overview({ project }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [progressOrder, setProgressOrder] = useState(null);
+  const [selectedJob, setSelectedJob] = useState(null);
   useEffect(() => {
     let active = true;
     get("method/erpnext_ui.api.get_project_manufacturing", { project })
@@ -89,10 +93,13 @@ function Overview({ project }) {
           { id: "item", header: t("manufacturing.item"), cell: (order) => order.production_item || "—" },
           { id: "status", header: t("common.status"), cell: (order) => <StatusBadge tone={statusTone(order.status)}>{order.status || "—"}</StatusBadge> },
           { id: "progress", header: t("projects.completion"), cell: (order) => t("production.woQty", { produced: order.produced_qty ?? 0, total: order.qty ?? 0 }) },
+          { id: "jobs", header: t("production.jobProgress"), cell: (order) => { const cards = (data.job_cards || []).filter((card) => card.work_order === order.name); const complete = cards.filter((card) => card.status === "Completed").length; return cards.length ? <Button type="button" size="sm" variant="link" className="h-auto p-0" onClick={(event) => { event.stopPropagation(); setProgressOrder(order); }}>{t("production.jobCardsCompleted", { completed: complete, total: cards.length })}</Button> : "—"; } },
           { id: "review", header: t("common.actions"), cell: (order) => Number(order.docstatus) === 1 ? <Button type="button" size="sm" variant="outline" onClick={(event) => { event.stopPropagation(); navigate(`/projects/view/${encodeURIComponent(project)}/work-order/${encodeURIComponent(order.name)}/review`); }}>{t("production.reviewWorkOrder")}</Button> : null },
         ]} />}
       </section>
-      <WorkOrderProgressDrawer order={selectedOrder} jobCards={data.job_cards} onClose={() => setSelectedOrder(null)} onReview={() => navigate(`/projects/view/${encodeURIComponent(project)}/work-order/${encodeURIComponent(selectedOrder.name)}/review`)} />
+      <WorkOrderProgressDrawer order={selectedOrder} jobCards={data.job_cards} onClose={() => setSelectedOrder(null)} onProgress={() => { setProgressOrder(selectedOrder); setSelectedOrder(null); }} onReview={() => navigate(`/projects/view/${encodeURIComponent(project)}/work-order/${encodeURIComponent(selectedOrder.name)}/review`)} />
+      {progressOrder && <JobCardProgressDialog order={progressOrder} onClose={() => setProgressOrder(null)} onJob={(card) => { setProgressOrder(null); setSelectedJob(card); }} />}
+      {selectedJob && <JobCardPreviewModal show doc={selectedJob} onClose={() => setSelectedJob(null)} onSuccess={() => { get("method/erpnext_ui.api.get_project_manufacturing", { project }).then((response) => setData(response.message)).catch((e) => setError(e.message)); }} />}
       <section className="overflow-hidden border border-border/70 bg-card">
         <h3 className="border-b border-border/60 px-4 py-3 text-sm font-semibold">{t("projects.boms")}</h3>
         {!projectBoms.length ? <p className="p-4 text-sm text-muted-foreground">{t("projects.noBoms")}</p> : <DataTable

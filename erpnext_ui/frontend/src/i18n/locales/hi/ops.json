@@ -1,5 +1,10 @@
 {
  "production": {
+  "jobProgressTitle": "जॉब कार्ड प्रगति · {name}",
+  "viewJobProgress": "कार्य प्रगति देखें",
+  "jobProgressHelp": "प्रगति पूर्ण मात्रा पर आधारित है। समयरेखा नियोजित तिथियों की दर्ज कार्य से तुलना करती है।",
+  "jobCardsCompleted": "{completed} / {total} पूर्ण",
+
   "workTab": "कार्य",
   "viewItemRequests_other": "{count} अनुरोध देखें",
   "viewItemRequests_one": "{count} अनुरोध देखें",

@@ -207,8 +207,8 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
       await completeJobCard(doc.name, parsedQty);
       toast.success(t("production.jobCompletedToast"));
       await loadDoc();
-      onSuccess && onSuccess();
-      close();
+      setCompleting(false);
+      onSuccess?.();
     } catch (e) {
       console.error(e);
       toast.error(e?.message || t("production.actionFailed"));
@@ -327,8 +327,8 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
       </Button>
     </div>
   ) : (
-    <div className="flex w-full flex-wrap gap-2">
-      {actions.map((key) => (
+    <div className={`flex w-full flex-wrap gap-2 ${readyToSubmit ? "justify-end" : ""}`}>
+      {!readyToSubmit && actions.map((key) => (
         <Button
           key={key}
           variant={key === "start" || key === "resume" ? "default" : "outline"}

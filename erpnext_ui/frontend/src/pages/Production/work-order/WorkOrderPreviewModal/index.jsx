@@ -14,6 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { saveDocument, submitDocument, getWorkflowActions, hasConfiguredWorkflow, workflowActionLabelKey } from "../../../../lib/docTransition";
 import { JOB_CARD_STATUS_UI, WORK_ORDER_STATUS_UI, workOrderActionsFor } from "../../actions";
 import JobCardPreviewModal from "../../job-cards/JobCardPreviewModal";
+import JobCardProgressDialog from "../../job-cards/JobCardProgressDialog";
 import TrackingPicker from "./TrackingPicker";
 import TransferHistory from "./TransferHistory";
 import {
@@ -79,6 +80,7 @@ export default function WorkOrderPreviewModal({
   const [cards, setCards] = useState([]);
   const [cardsError, setCardsError] = useState("");
   const [selectedCard, setSelectedCard] = useState(null);
+  const [showJobProgress, setShowJobProgress] = useState(false);
   const [transferRevision, setTransferRevision] = useState(0);
 
   const loadDoc = async () => {
@@ -170,6 +172,7 @@ export default function WorkOrderPreviewModal({
 
   if (projectContext && fullDoc.project !== projectContext) return <div className="space-y-2 p-4"><p role="alert" className="text-sm text-destructive">{t("production.workOrderProjectMismatch")}</p><Button size="sm" variant="outline" onClick={onClose}>{t("common.back")}</Button></div>;
 
+  if (showJobProgress && fullDoc) return <JobCardProgressDialog order={fullDoc} onClose={() => setShowJobProgress(false)} onJob={(card) => { setShowJobProgress(false); setSelectedCard(card); }} />;
   if (selectedCard) return <JobCardPreviewModal show doc={selectedCard} onClose={() => { setSelectedCard(null); loadDoc(); }} onSuccess={loadDoc} />;
 
   const statusUi = WORK_ORDER_STATUS_UI[fullDoc.status] || {
@@ -294,7 +297,7 @@ export default function WorkOrderPreviewModal({
       </div>
 
       <section>
-        <div className="mb-2 font-semibold">{t("production.jobCards")} <span className="text-xs font-normal text-muted-foreground">({cards.length})</span></div>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{t("production.jobCards")} <span className="text-xs font-normal text-muted-foreground">({cards.length})</span></span>{cards.length > 0 && <Button type="button" size="sm" variant="outline" onClick={() => setShowJobProgress(true)}>{t("production.viewJobProgress")}</Button>}</div>
         {cardsError ? <p role="alert" className="text-sm text-destructive">{cardsError}</p> : cards.length ? <div className="overflow-x-auto rounded-md border border-border"><table className="w-full text-start text-sm"><thead className="bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-2 py-1.5 text-start">{t("production.operations")}</th><th className="px-2 py-1.5 text-start">{t("common.name")}</th><th className="px-2 py-1.5 text-start">{t("common.status")}</th><th className="px-2 py-1.5 text-end">{t("production.jobProgress")}</th></tr></thead><tbody>{cards.map((card) => {
           const ui = JOB_CARD_STATUS_UI[card.status] || { labelKey: "production.statusUnknown", tone: "open" };
           return <tr key={card.name} className="border-t border-border"><td className="p-2"><button type="button" className="text-start font-medium text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.operation || card.name}</button><span className="block text-xs text-muted-foreground">{card.workstation || "—"}</span></td><td className="p-2"><button type="button" className="text-start text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.name}</button></td><td className="p-2"><StatusBadge tone={ui.tone}>{t(ui.labelKey)}</StatusBadge></td><td className="p-2 text-end tabular-nums">{card.total_completed_qty || 0} / {card.for_quantity || 0}</td></tr>;

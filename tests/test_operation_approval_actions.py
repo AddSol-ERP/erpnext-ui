@@ -1,6 +1,7 @@
 """Approval action authorization and job-card snapshot tests."""
 import importlib.util
 import io
+from datetime import datetime
 import sys
 import types
 import unittest
@@ -24,6 +25,7 @@ frappe.get_doc = Mock()
 frappe.get_meta = Mock(return_value=Mock(has_field=Mock(return_value=False)))
 utils = types.ModuleType("frappe.utils")
 utils.now_datetime = lambda: "2026-11-27 10:00:00"
+utils.get_datetime = lambda value: value if isinstance(value, datetime) else datetime.fromisoformat(value)
 job_module = types.ModuleType("erpnext.manufacturing.doctype.job_card.job_card")
 class NativeJobCard(Row):
     def validate(self): pass
@@ -221,6 +223,20 @@ class ApprovalTests(unittest.TestCase):
             card.validate()
         rule.approved_by = "inspector@example.com"
         card.validate()
+
+    def test_submission_accepts_equivalent_serialized_approval_timestamp(self):
+        old_rule = Row(name="R1", approval_point="After Work", approved_by="inspector", approved_at=datetime(2026, 11, 27, 10, 0), attachment_required=0)
+        old = Row(docstatus=0, status="Work In Progress", custom_approval_rules=[old_rule], time_logs=[Row(name="LOG1", from_time=datetime(2026, 11, 27, 8, 0), to_time=datetime(2026, 11, 27, 9, 0))], work_order="WO1", operation_id="OP1", custom_approval_at=datetime(2026, 11, 27, 9, 0))
+        card = actions.ApprovalJobCard(old)
+        card._before = old
+        card.docstatus = 1
+        card.custom_approval_at = "2026-11-27 09:00:00"
+        card.time_logs = [Row(name="LOG1", from_time="2026-11-27 08:00:00", to_time="2026-11-27 09:00:00")]
+        card.custom_approval_rules = [Row(old_rule, approved_at="2026-11-27 10:00:00", attachment_required="0")]
+        card.validate()
+        card.custom_approval_rules[0].approved_at = "2026-11-27 10:01:00"
+        with self.assertRaisesRegex(ValueError, "cannot be changed directly"):
+            card.validate()
 
     def test_job_card_rejects_forged_approval(self):
         old_rule = Row(name="R1", approval_point="Before Start", approval_role="Manager")

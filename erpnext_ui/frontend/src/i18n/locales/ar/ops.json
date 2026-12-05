@@ -1,5 +1,10 @@
 {
  "production": {
+  "jobProgressTitle": "تقدم بطاقات العمل · {name}",
+  "viewJobProgress": "عرض تقدم العمل",
+  "jobProgressHelp": "يعتمد التقدم على الكمية المكتملة. يقارن المخطط التواريخ المخططة بالعمل المسجل.",
+  "jobCardsCompleted": "اكتمل {completed} / {total}",
+
   "workTab": "العمل",
   "viewItemRequests_other": "عرض {count} طلبات",
   "viewItemRequests_one": "عرض {count} طلب",

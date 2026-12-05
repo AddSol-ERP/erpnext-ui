@@ -4,7 +4,7 @@ import { StatusBadge } from "../../components/List/StatusBadge";
 import { statusTone } from "../../components/List/statusTones";
 import { Button } from "@/components/ui/button";
 
-export default function WorkOrderProgressDrawer({ order, jobCards, onClose, onReview }) {
+export default function WorkOrderProgressDrawer({ order, jobCards, onClose, onReview, onProgress }) {
   const { t } = useTranslation();
   const cards = (jobCards || []).filter((card) => card.work_order === order?.name);
   const qty = Number(order?.qty) || 0;
@@ -20,7 +20,7 @@ export default function WorkOrderProgressDrawer({ order, jobCards, onClose, onRe
       </div>
       <dl className="grid grid-cols-2 gap-3 text-sm"><div><dt className="text-xs text-muted-foreground">{t("manufacturing.plannedStart")}</dt><dd>{order.planned_start_date || "—"}</dd></div><div><dt className="text-xs text-muted-foreground">{t("manufacturing.plannedEnd")}</dt><dd>{order.planned_end_date || "—"}</dd></div></dl>
       <section><h3 className="mb-2 text-sm font-semibold">{t("production.operations")}</h3>{!(order.operations || []).length ? <p className="text-sm text-muted-foreground">{t("manufacturing.noOperations")}</p> : <div className="divide-y divide-border rounded border border-border">{order.operations.map((operation, index) => <div key={operation.name || index} className="space-y-1 p-3 text-sm"><div className="flex items-center justify-between gap-2"><span className="font-medium">{operation.operation || "—"}</span><StatusBadge tone={statusTone(operation.status)}>{operation.status || "—"}</StatusBadge></div><p className="text-xs text-muted-foreground">{t("production.workstation", { name: operation.workstation || "—" })}</p><p className="text-xs text-muted-foreground">{t("manufacturing.operationCompleted", { qty: operation.completed_qty ?? 0 })}</p></div>)}</div>}</section>
-      <section><h3 className="mb-2 text-sm font-semibold">{t("production.jobCards")}</h3>{!cards.length ? <p className="text-sm text-muted-foreground">{t("manufacturing.noVisibleJobCards")}</p> : <div className="divide-y divide-border rounded border border-border">{cards.map((card) => <div key={card.name} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm"><span>{card.name} · {card.operation || "—"}</span><StatusBadge tone={statusTone(card.status)}>{card.status || "—"}</StatusBadge></div>)}</div>}</section>
+      <section><div className="mb-2 flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">{t("production.jobCards")}</h3>{cards.length > 0 && <Button type="button" size="sm" variant="outline" onClick={onProgress}>{t("production.viewJobProgress")}</Button>}</div>{!cards.length ? <p className="text-sm text-muted-foreground">{t("manufacturing.noVisibleJobCards")}</p> : <div className="divide-y divide-border rounded border border-border">{cards.map((card) => <div key={card.name} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm"><span>{card.name} · {card.operation || "—"}</span><StatusBadge tone={statusTone(card.status)}>{card.status || "—"}</StatusBadge></div>)}</div>}</section>
     </div>}
   </RightDrawer>;
 }

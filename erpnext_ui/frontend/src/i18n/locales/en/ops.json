@@ -1,5 +1,10 @@
 {
  "production": {
+  "jobProgressTitle": "Job Card progress · {name}",
+  "viewJobProgress": "View job progress",
+  "jobProgressHelp": "Progress is based on completed quantity. The timeline compares planned dates with recorded work.",
+  "jobCardsCompleted": "{completed} / {total} completed",
+
   "workTab": "Work",
   "viewItemRequests_other": "View {count} requests",
   "viewItemRequests_one": "View {count} request",
