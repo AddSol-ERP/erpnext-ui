@@ -60,6 +60,15 @@ class CuttingPlanTests(unittest.TestCase):
 		with self.assertRaisesRegex(ValueError, "Attach a document"):
 			self.plan.validate()
 
+	def test_piece_count_requires_positive_whole_number(self):
+		self.plan.pieces = [Row(piece_type="Assigned", job_card="JC1", shape="Rectangle", length_mm=100, width_mm=50, quantity="2")]
+		self.plan.validate()
+		self.assertEqual(self.plan.pieces[0].quantity, 2)
+		for value in ("1.5", "invalid", "0", "-1", "NaN", "Infinity", None):
+			with self.subTest(value=value), self.assertRaisesRegex(ValueError, "positive whole number"):
+				self.plan.pieces[0].quantity = value
+				self.plan.validate()
+
 	def test_assigned_pieces_must_reference_selected_job(self):
 		self.plan.pieces = [Row(piece_type="Assigned", job_card="OTHER", shape="Rectangle", length_mm=100, width_mm=50, quantity=1)]
 		with self.assertRaisesRegex(ValueError, "selected job card"):
@@ -103,19 +112,19 @@ class CuttingPlanTests(unittest.TestCase):
 
 	def test_estimates_respect_piece_count_and_reject_overage(self):
 		self.plan.source_serial_no = "SERIAL1"
-		self.plan.pieces = [Row(shape="Rectangle", length_mm=100, width_mm=50, quantity=2)]
+		self.plan.pieces = [Row(shape="Rectangle", length_mm=100, width_mm=50, quantity="2")]
 		cutting = Mock(OVERAGE_TOLERANCE=0.001)
 		cutting.source_details.return_value = {"pricing_snapshot": {"quantity": 10}, "length_mm": 200, "width_mm": 100, "weight": 20}
 		cutting.fits.return_value = True
-		cutting.compute_piece.return_value = {"pricing_qty": 2, "weight_kg": 3, "value": 5}
+		cutting.compute_piece.return_value = {"pricing_qty": 2.5, "weight_kg": 3.25, "value": 5}
 		cutting.pricing_totals.return_value = {"pricing_uom": "Kg", "source_pricing_qty": 10, "planned": 4, "remaining": 6, "overage": 0}
 		package = types.ModuleType("erpnext_ui")
 		package.cutting_estimation = cutting
 		with patch.dict(sys.modules, {package.__name__: package}):
 			self.plan.estimate_pieces()
-			self.assertEqual(self.plan.planned_weight_kg, 6)
-			self.assertEqual(self.plan.pieces[0].estimated_pricing_qty, 2)
-			self.assertEqual(cutting.pricing_totals.call_args.args[1], [4])
+			self.assertEqual(self.plan.planned_weight_kg, 6.5)
+			self.assertEqual(self.plan.pieces[0].estimated_pricing_qty, 2.5)
+			self.assertEqual(cutting.pricing_totals.call_args.args[1], [5.0])
 			cutting.pricing_totals.return_value["overage"] = 1
 			with self.assertRaisesRegex(ValueError, "exceed"):
 				self.plan.estimate_pieces()

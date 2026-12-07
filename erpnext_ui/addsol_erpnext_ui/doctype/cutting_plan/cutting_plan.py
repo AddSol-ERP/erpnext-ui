@@ -6,6 +6,17 @@ import frappe
 from frappe.model.document import Document
 
 
+def piece_count(value):
+	"""Accept form values only when they represent a positive whole piece count."""
+	try:
+		count = float(value)
+	except (TypeError, ValueError, OverflowError):
+		frappe.throw("The number of pieces must be a positive whole number.")
+	if not math.isfinite(count) or count <= 0 or not count.is_integer():
+		frappe.throw("The number of pieces must be a positive whole number.")
+	return int(count)
+
+
 class CuttingPlan(Document):
 	def validate(self):
 		if self.is_new():
@@ -69,8 +80,7 @@ class CuttingPlan(Document):
 			if row.piece_type == "Offcut" and row.job_card:
 				frappe.throw("An offcut cannot have a destination job card.")
 			row.work_order, row.project = selected.get(row.job_card, (None, None))
-			if int(row.quantity or 0) <= 0:
-				frappe.throw("The number of pieces must be positive.")
+			row.quantity = piece_count(row.quantity)
 			dimensions = (row.diameter_mm,) if row.shape == "Circle" else (row.length_mm, row.width_mm)
 			if any(not math.isfinite(float(value or 0)) or float(value or 0) <= 0 for value in dimensions):
 				frappe.throw("Enter positive dimensions for every piece.")
@@ -111,8 +121,9 @@ class CuttingPlan(Document):
 			row.estimated_pricing_qty = estimate["pricing_qty"]
 			row.estimated_weight_kg = estimate["weight_kg"]
 			row.estimated_value = estimate["value"]
-			quantities.append(estimate["pricing_qty"] * row.quantity)
-			weight += (estimate["weight_kg"] or 0) * row.quantity
+			count = piece_count(row.quantity)
+			quantities.append(estimate["pricing_qty"] * count)
+			weight += (estimate["weight_kg"] or 0) * count
 		try:
 			balance = cutting.pricing_totals(snapshot, quantities, self.scrap_pricing_qty)
 		except ValueError as error:
