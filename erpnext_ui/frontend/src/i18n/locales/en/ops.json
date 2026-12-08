@@ -737,6 +737,18 @@
   }
  },
  "projects": {
+  "visibleCount": "{total} visible documents",
+  "receivedQuantity": "Received: {qty}",
+  "projectRequests": "Material Requests",
+  "projectPurchaseOrders": "Purchase Orders",
+  "projectReceipts": "Purchase Receipts",
+  "projectStock": "Stock Movements",
+  "projectTileStats": "{total} visible · {draft} draft · {submitted} submitted",
+  "visibleStatistics": "Statistics show records visible to you.",
+  "newPurchaseRequest": "New purchase request",
+  "newTransferRequest": "New transfer request",
+  "noProjectDocuments": "No project documents found.",
+
   "projectId": "Project ID",
   "title": "Projects",
   "subtitle": "Manage projects, bills of materials and production planning",

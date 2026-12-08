@@ -1,0 +1,68 @@
+"""Project dashboard only exposes permitted parents and matching item rows."""
+import importlib.util
+import sys
+import types
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+class Row(dict):
+    __getattr__ = dict.get
+    __setattr__ = dict.__setitem__
+    def check_permission(self, permission):
+        if self.get("denied"):
+            raise PermissionError()
+
+frappe = types.ModuleType("frappe")
+frappe.whitelist = lambda **kwargs: lambda fn: fn
+frappe.PermissionError = PermissionError
+frappe.throw = lambda message, *args: (_ for _ in ()).throw((args[0] if args else ValueError)(message))
+frappe.has_permission = Mock()
+frappe.get_meta = Mock()
+frappe.get_list = Mock()
+frappe.get_all = Mock()
+frappe.get_doc = Mock()
+frappe.db = Mock()
+spec = importlib.util.spec_from_file_location("project_dashboard_tested", Path(__file__).resolve().parents[1] / "erpnext_ui/project_dashboard.py")
+module = importlib.util.module_from_spec(spec)
+with patch.dict(sys.modules, {"frappe": frappe}):
+    spec.loader.exec_module(module)
+
+class ProjectDashboardTests(unittest.TestCase):
+    def setUp(self):
+        frappe.has_permission.side_effect = lambda dt, action, doc=None: doc != "DENIED"
+        frappe.get_meta.return_value.has_field.side_effect = lambda name: name in ("company", "project")
+        frappe.get_all.return_value = ["MR1", "DENIED"]
+        def get_list(dt, **kwargs):
+            return [] if kwargs.get("pluck") else [Row(name="MR1"), Row(name="DENIED")]
+        frappe.get_list.side_effect = get_list
+        self.document = Row(name="MR1", docstatus=1, status="Pending", material_request_type="Purchase", items=[Row(project="P1", item_code="A", qty=2, uom="Nos"), Row(project="P2", item_code="SECRET", qty=9, uom="Nos")])
+        frappe.get_doc.side_effect = lambda dt, name: self.document
+
+    def test_mixed_project_rows_and_unreadable_parent_are_excluded(self):
+        rows = module._rows("P1", "C1", "requests")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["type"], "Purchase")
+        self.assertEqual([item["item_code"] for item in rows[0]["items"]], ["A"])
+        self.assertEqual(rows[0]["items"][0]["qty"], 2)
+
+    def test_job_context_requires_access_and_matching_project(self):
+        self.document.custom_store_work_order = "WO1"
+        self.document.custom_store_job_card = "JC1"
+        frappe.db.get_value.side_effect = lambda dt, name, field: "P1" if name == "WO1" else "P2"
+        rows = module._rows("P1", "C1", "requests")
+        self.assertEqual(rows[0]["context"], {"work_order": "WO1"})
+        frappe.has_permission.side_effect = lambda dt, action, doc=None: doc not in ("DENIED", "WO1")
+        self.assertEqual(module._rows("P1", "C1", "requests")[0]["context"], {})
+
+    def test_no_doctype_permission_returns_none(self):
+        frappe.has_permission.side_effect = lambda *args, **kwargs: False
+        frappe.get_doc.reset_mock()
+        self.assertIsNone(module._rows("P1", "C1", "requests"))
+        frappe.get_doc.assert_not_called()
+
+    def test_parent_project_only_inherits_for_blank_rows(self):
+        self.document.project = "P1"
+        self.document.items = [Row(project=None, item_code="INHERITED"), Row(project="P2", item_code="OTHER")]
+        rows = module._rows("P1", "C1", "requests")
+        self.assertEqual([item["item_code"] for item in rows[0]["items"]], ["INHERITED"])

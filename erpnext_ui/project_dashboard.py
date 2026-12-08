@@ -1,0 +1,108 @@
+"""Permission-aware project dashboard projections."""
+
+import frappe
+
+KINDS = {
+	"plans": ("Production Plan", None),
+	"orders": ("Work Order", None),
+	"boms": ("BOM", None),
+	"requests": ("Material Request", "Material Request Item"),
+	"purchase_orders": ("Purchase Order", "Purchase Order Item"),
+	"receipts": ("Purchase Receipt", "Purchase Receipt Item"),
+	"stock": ("Stock Entry", "Stock Entry Detail"),
+}
+
+
+def _project(project):
+	doc = frappe.get_doc("Project", project)
+	doc.check_permission("read")
+	return doc
+
+
+def _rows(project, company, kind):
+	doctype, childtype = KINDS[kind]
+	if not frappe.has_permission(doctype, "read"):
+		return None
+	meta = frappe.get_meta(doctype)
+	filters = {"docstatus": ["!=", 2]}
+	if meta.has_field("company"):
+		filters["company"] = company
+	if not childtype:
+		filters["project"] = project
+	else:
+		candidates = set()
+		if frappe.get_meta(childtype).has_field("project"):
+			candidates.update(frappe.get_all(childtype, filters={"project": project, "parenttype": doctype}, pluck="parent", distinct=True, limit_page_length=0))
+		if meta.has_field("project"):
+			candidates.update(frappe.get_list(doctype, filters={**filters, "project": project}, pluck="name", limit_page_length=0))
+		if not candidates:
+			return []
+		filters["name"] = ["in", list(candidates)]
+	parents = frappe.get_list(doctype, filters=filters, fields=["name"], order_by="modified desc", limit_page_length=0)
+	rows = []
+	for parent in parents:
+		if not frappe.has_permission(doctype, "read", doc=parent.name):
+			continue
+		doc = frappe.get_doc(doctype, parent.name)
+		doc.check_permission("read")
+		items = []
+		if childtype:
+			# Child rows may refer to different projects in one document. Explicit
+			# row links win; blank rows inherit the parent project if present.
+			for item in doc.get("items") or []:
+				if (item.get("project") or doc.get("project")) != project:
+					continue
+				items.append({"item_code": item.get("item_code"), "item_name": item.get("item_name"),
+					"qty": item.get("qty"), "uom": item.get("uom") or item.get("stock_uom"),
+					"received_qty": item.get("received_qty"), "ordered_qty": item.get("ordered_qty")})
+			if not items:
+				continue
+		context = {}
+		if kind == "requests":
+			for field, dt, name in (("work_order", "Work Order", doc.get("custom_store_work_order") or doc.get("work_order")),
+				("job_card", "Job Card", doc.get("custom_store_job_card") or doc.get("job_card"))):
+				if name and frappe.has_permission(dt, "read", doc=name) and frappe.db.get_value(dt, name, "project") == project:
+					context[field] = name
+		rows.append({"name": doc.name, "status": doc.get("status"), "docstatus": doc.docstatus, "context": context,
+			"type": doc.get("material_request_type") or doc.get("stock_entry_type") or doc.get("purpose"),
+			"date": doc.get("transaction_date") or doc.get("posting_date") or doc.get("planned_start_date"),
+			"supplier": doc.get("supplier"), "item": doc.get("production_item") or doc.get("item"),
+			"items": items})
+	return rows
+
+
+@frappe.whitelist()
+def dashboard(project):
+	p = _project(project)
+	statistics = {}
+	for kind, (doctype, _) in KINDS.items():
+		# Separate permission per type; an inaccessible type is never counted.
+		if not frappe.has_permission(doctype, "read"):
+			continue
+		rows = _rows(project, p.company, kind)
+		statuses = {}
+		for row in rows:
+			status = "Draft" if int(row["docstatus"] or 0) == 0 else row["status"] or "Submitted"
+			statuses[status] = statuses.get(status, 0) + 1
+		statistics[kind] = {"total": len(rows), "statuses": statuses,
+			"can_create": bool(frappe.has_permission(doctype, "create"))}
+	return {"project": {"name": p.name, "project_name": p.project_name, "company": p.company,
+		"status": p.status, "is_active": p.is_active, "percent_complete": p.percent_complete,
+		"expected_end_date": p.expected_end_date}, "statistics": statistics}
+
+
+@frappe.whitelist()
+def documents(project, kind, search="", status="", request_type="", start=0, limit=20):
+	if kind not in KINDS:
+		frappe.throw("Invalid project document type.")
+	p = _project(project)
+	rows = _rows(project, p.company, kind)
+	if rows is None:
+		frappe.throw("You do not have permission to view these documents.", frappe.PermissionError)
+	term = (search or "").strip().lower()
+	rows = [row for row in rows if (not status or ("Draft" if row["docstatus"] == 0 else row["status"] or "Submitted") == status)
+		and (not request_type or row["type"] == request_type)
+		and (not term or term in " ".join(str(value or "") for value in (row["name"], row["supplier"], row["item"], row["type"], *(item["item_code"] for item in row["items"]))).lower())]
+	start = max(int(start or 0), 0)
+	limit = min(max(int(limit or 20), 1), 100)
+	return {"total": len(rows), "rows": rows[start:start + limit]}

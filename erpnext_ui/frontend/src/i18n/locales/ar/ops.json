@@ -645,6 +645,18 @@
   }
  },
  "projects": {
+  "visibleCount": "{total} مستندات مرئية",
+  "receivedQuantity": "المستلم: {qty}",
+  "projectRequests": "طلبات المواد",
+  "projectPurchaseOrders": "أوامر الشراء",
+  "projectReceipts": "إيصالات الشراء",
+  "projectStock": "حركات المخزون",
+  "projectTileStats": "{total} مرئي · {draft} مسودة · {submitted} مقدم",
+  "visibleStatistics": "تظهر الإحصاءات السجلات المتاحة لك.",
+  "newPurchaseRequest": "طلب شراء جديد",
+  "newTransferRequest": "طلب تحويل جديد",
+  "noProjectDocuments": "لا توجد مستندات للمشروع.",
+
   "projectId": "معرّف المشروع",
   "title": "المشاريع",
   "subtitle": "إدارة المشاريع وقوائم المواد وتخطيط الإنتاج",

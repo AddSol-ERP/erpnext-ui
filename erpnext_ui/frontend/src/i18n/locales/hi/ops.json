@@ -645,6 +645,18 @@
   }
  },
  "projects": {
+  "visibleCount": "{total} दृश्य दस्तावेज़",
+  "receivedQuantity": "प्राप्त: {qty}",
+  "projectRequests": "सामग्री अनुरोध",
+  "projectPurchaseOrders": "खरीद आदेश",
+  "projectReceipts": "खरीद रसीदें",
+  "projectStock": "स्टॉक गतिविधियां",
+  "projectTileStats": "{total} दृश्य · {draft} ड्राफ्ट · {submitted} सबमिट",
+  "visibleStatistics": "आंकड़े आपको दिखाई देने वाले रिकॉर्ड दिखाते हैं।",
+  "newPurchaseRequest": "नया खरीद अनुरोध",
+  "newTransferRequest": "नया स्थानांतरण अनुरोध",
+  "noProjectDocuments": "कोई प्रोजेक्ट दस्तावेज़ नहीं मिला।",
+
   "projectId": "परियोजना आईडी",
   "title": "परियोजनाएँ",
   "subtitle": "परियोजनाएँ, सामग्री सूची और उत्पादन योजना प्रबंधित करें",

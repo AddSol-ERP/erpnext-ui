@@ -1,6 +1,6 @@
 import UomPricingEstimate from "../../../../components/UomPricingEstimate";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ClipboardList, Plus, Table2, Trash2, Info, Lock } from "lucide-react";
 import { get, getMethod } from "../../../../services/api";
@@ -43,6 +43,7 @@ import { ratePerUomLabel } from "../../../../lib/uomPricing";
 export default function MaterialRequestForm() {
   const { name, purpose } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { setHeader } = useHeader();
   const toast = useToast();
   const { t } = useTranslation();
@@ -74,14 +75,14 @@ export default function MaterialRequestForm() {
   const [doc, setDoc] = useState({
     // On edit the server value wins; on create the purpose supplies it.
     material_request_type: cfg?.materialRequestType || "",
-    company: "",
+    company: !isEdit && typeof location.state?.company === "string" ? location.state.company : "",
     customer: "",
     custom_store_work_order: "",
     schedule_date: "",
     // Form-level for the production purpose (see the `project` field in the
     // header). ERPNext still carries `project` on every Material Request Item,
     // so this is copied onto each row on save rather than sent once.
-    project: "",
+    project: !isEdit && typeof location.state?.project === "string" ? location.state.project : "",
     items: [],
     docstatus: 0,
   });
@@ -759,6 +760,7 @@ export default function MaterialRequestForm() {
       }));
 
       autoCompany();
+      if (typeof location.state?.project === "string" && location.state.project) loadProjectItems(location.state.project);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
