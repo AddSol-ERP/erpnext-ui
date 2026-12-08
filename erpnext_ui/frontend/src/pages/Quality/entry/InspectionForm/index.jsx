@@ -40,7 +40,7 @@ import {
 import { questionStates } from "../../../../lib/inspectionPaper";
 import { INSPECTION_TYPES, REFERENCE_TYPES } from "../../../../lib/inspectionTypes";
 import { parseInspectionPrefill } from "../../../../lib/inspectionPrefill";
-import { expandReferenceTrackingRows, pendingReferenceRows, splitSerialNumbers } from "../../../../lib/inspectionTracking";
+import { availableTrackingOptions, expandReferenceTrackingRows, pendingReferenceRows } from "../../../../lib/inspectionTracking";
 import {
   clearInspectionDraft,
   getInspectionDraft,
@@ -247,14 +247,14 @@ export default function InspectionForm() {
 
   const referenceItemRows = useMemo(
     () => referenceItemsState.key === referenceKey
-      ? isEdit
+      ? Number(doc.docstatus) !== 0 || doc.inspection_type !== "Incoming"
         ? referenceItemsState.rows
         : pendingReferenceRows(
           referenceItemsState.rows,
           referenceItemsState.completedRows,
         )
       : EMPTY_REFERENCE_ITEMS,
-    [isEdit, referenceItemsState, referenceKey],
+    [doc.docstatus, doc.inspection_type, referenceItemsState, referenceKey],
   );
   const referenceItemsLoading = Boolean(referenceKey) && referenceItemsState.key !== referenceKey;
   const referenceItemsError = referenceItemsState.key === referenceKey && referenceItemsState.error;
@@ -272,19 +272,13 @@ export default function InspectionForm() {
     () => referenceItemRows.filter((row) => row.item_code === doc.item_code),
     [referenceItemRows, doc.item_code],
   );
-  const availableBatches = useMemo(
-    () => [...new Set([
-      ...selectedReferenceItemRows.map((row) => row.batch_no).filter(Boolean),
-      doc.batch_no,
-    ])].filter(Boolean),
-    [selectedReferenceItemRows, doc.batch_no],
-  );
-  const availableSerials = useMemo(
-    () => [...new Set([
-      ...selectedReferenceItemRows.filter((row) => !doc.batch_no || !row.batch_no || row.batch_no === doc.batch_no).flatMap((row) => splitSerialNumbers(row.serial_no)),
-      doc.item_serial_no,
-    ])].filter(Boolean),
-    [selectedReferenceItemRows, doc.item_serial_no, doc.batch_no],
+  const { batches: availableBatches, serials: availableSerials } = useMemo(
+    () => availableTrackingOptions(selectedReferenceItemRows, {
+      batch: doc.batch_no,
+      serial: doc.item_serial_no,
+      preserveCurrent: Number(doc.docstatus) !== 0 || doc.inspection_type !== "Incoming",
+    }),
+    [selectedReferenceItemRows, doc.batch_no, doc.item_serial_no, doc.docstatus, doc.inspection_type],
   );
 
   // Always points at the newest document. The Save button is registered into
@@ -808,6 +802,9 @@ export default function InspectionForm() {
       t,
     );
     Object.assign(errs, getConfiguredFieldErrors(current, additionalFields, t));
+    if (current.inspection_type === "Incoming" && current.item_serial_no && !referenceItemsLoading && !referenceItemsError && !availableSerials.includes(current.item_serial_no)) {
+      errs.item_serial_no = t("quality.serialNoLongerPending");
+    }
     setFieldErrors(errs);
     if (Object.keys(errs).length) {
       // No banner under the fields: the message is already on the field, and
@@ -895,6 +892,9 @@ export default function InspectionForm() {
       t,
     );
     Object.assign(errs, getConfiguredFieldErrors(current, additionalFields, t));
+    if (current.inspection_type === "Incoming" && current.item_serial_no && !referenceItemsLoading && !referenceItemsError && !availableSerials.includes(current.item_serial_no)) {
+      errs.item_serial_no = t("quality.serialNoLongerPending");
+    }
     setFieldErrors(errs);
     if (Object.keys(errs).length) {
       // No banner under the fields: the message is already on the field, and
@@ -1050,7 +1050,7 @@ export default function InspectionForm() {
 
     return () => setHeader({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEdit, name, doc, dirty, saving, initialAttachment, overallStatus, parameters.length]);
+  }, [isEdit, name, doc, dirty, saving, initialAttachment, overallStatus, parameters.length, availableSerials, referenceItemsLoading, referenceItemsError, additionalFields]);
 
   /* ================= LOAD EFFECT ================= */
   useEffect(() => {
@@ -1279,11 +1279,11 @@ export default function InspectionForm() {
             </FormField>
           ) : null}
 
-          {availableSerials.length ? (
-            <FormField label={t("quality.serialNo")}>
+          {availableSerials.length || doc.item_serial_no ? (
+            <FormField label={t("quality.serialNo")} error={fieldErrors.item_serial_no}>
               <FormSelect
                 value={doc.item_serial_no}
-                onChange={(item_serial_no) => updateDoc({ item_serial_no })}
+                onChange={(item_serial_no) => { updateDoc({ item_serial_no }); setFieldErrors((errors) => ({ ...errors, item_serial_no: "" })); }}
                 disabled={Boolean(doc.docstatus)}
                 placeholder={t("quality.selectSerial")}
                 options={availableSerials.map((serial) => [serial, serial])}

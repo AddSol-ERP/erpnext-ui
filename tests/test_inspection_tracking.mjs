@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { expandReferenceTrackingRows, isReceiptRowInspected, pendingReferenceRows, splitSerialNumbers } from "../erpnext_ui/frontend/src/lib/inspectionTracking.js";
+import { availableTrackingOptions, expandReferenceTrackingRows, isReceiptRowInspected, pendingReferenceRows, splitSerialNumbers } from "../erpnext_ui/frontend/src/lib/inspectionTracking.js";
 
 const serialRow = { item_code: "SHEET", batch_no: "B1", serial_no: ["S1", "S2"] };
 const inspections = [
@@ -26,3 +26,7 @@ console.log("Inspection tracking checks passed");
 const groups = expandReferenceTrackingRows({ item_code: "SHEET", serial_no: "S1,S2" }, [{ item_code: "SHEET", batch_no: "B1", serial_no: "S1" }, { item_code: "SHEET", batch_no: "B2", serial_no: "S2" }]);
 assert.deepEqual(groups.map((row) => [row.batch_no, row.serial_no]), [["B1", ["S1"]], ["B2", ["S2"]]]);
 assert.deepEqual(pendingReferenceRows(groups, [{ item_code: "SHEET", batch_no: "B1", item_serial_no: "S1" }]).map((row) => row.serial_no), [["S2"]]);
+
+const pendingRows = pendingReferenceRows([serialRow], inspections);
+assert.deepEqual(availableTrackingOptions(pendingRows, { batch: "B1", serial: "S1" }).serials, ["S2"]);
+assert.deepEqual(availableTrackingOptions(pendingRows, { batch: "B1", serial: "S1", preserveCurrent: true }).serials, ["S2", "S1"]);

@@ -54,3 +54,10 @@ export function expandReferenceTrackingRows(row, entries = []) {
   if (!groups.size) return [row];
   return [...groups].map(([batch_no, serials]) => ({ ...row, batch_no, serial_no: [...serials] }));
 }
+
+/** Preserve the current value only for read-only or non-incoming inspections. */
+export function availableTrackingOptions(rows, { batch = "", serial = "", preserveCurrent = false } = {}) {
+  const batches = [...new Set([...(rows || []).map((row) => row.batch_no), ...(preserveCurrent ? [batch] : [])].filter(Boolean))];
+  const serials = [...new Set([...(rows || []).filter((row) => !batch || !row.batch_no || row.batch_no === batch).flatMap((row) => splitSerialNumbers(row.serial_no)), ...(preserveCurrent ? [serial] : [])].filter(Boolean))];
+  return { batches, serials };
+}
