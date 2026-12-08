@@ -1,6 +1,7 @@
 """Permission-aware project dashboard projections."""
 
 import frappe
+from frappe.utils import strip_html_tags
 
 KINDS = {
 	"plans": ("Production Plan", None),
@@ -53,10 +54,23 @@ def _rows(project, company, kind):
 				if (item.get("project") or doc.get("project")) != project:
 					continue
 				items.append({"item_code": item.get("item_code"), "item_name": item.get("item_name"),
+					"description": strip_html_tags(item.get("description") or "").strip(),
 					"qty": item.get("qty"), "uom": item.get("uom") or item.get("stock_uom"),
 					"received_qty": item.get("received_qty"), "ordered_qty": item.get("ordered_qty")})
 			if not items:
 				continue
+		if kind == "plans":
+			for item in doc.get("po_items") or []:
+				if item.get("project") and item.get("project") != project:
+					continue
+				items.append({"item_code": item.get("item_code"), "item_name": item.get("item_name"),
+					"description": strip_html_tags(item.get("description") or "").strip(),
+					"qty": item.get("planned_qty"), "uom": item.get("stock_uom")})
+		elif kind in ("orders", "boms"):
+			items.append({"item_code": doc.get("production_item") or doc.get("item"), "item_name": doc.get("item_name"),
+				"description": strip_html_tags(doc.get("description") or "").strip(),
+				"qty": doc.get("qty") if kind == "orders" else doc.get("quantity"),
+				"uom": doc.get("stock_uom") if kind == "orders" else doc.get("uom")})
 		context = {}
 		if kind == "requests":
 			for field, dt, name in (("work_order", "Work Order", doc.get("custom_store_work_order") or doc.get("work_order")),
@@ -102,7 +116,7 @@ def documents(project, kind, search="", status="", request_type="", start=0, lim
 	term = (search or "").strip().lower()
 	rows = [row for row in rows if (not status or ("Draft" if row["docstatus"] == 0 else row["status"] or "Submitted") == status)
 		and (not request_type or row["type"] == request_type)
-		and (not term or term in " ".join(str(value or "") for value in (row["name"], row["supplier"], row["item"], row["type"], *(item["item_code"] for item in row["items"]))).lower())]
+		and (not term or term in " ".join(str(value or "") for value in (row["name"], row["supplier"], row["item"], row["type"], *(value for item in row["items"] for value in (item.get("item_code"), item.get("item_name"), item.get("description"))))).lower())]
 	start = max(int(start or 0), 0)
 	limit = min(max(int(limit or 20), 1), 100)
 	return {"total": len(rows), "rows": rows[start:start + limit]}

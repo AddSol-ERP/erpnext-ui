@@ -23,9 +23,11 @@ frappe.get_list = Mock()
 frappe.get_all = Mock()
 frappe.get_doc = Mock()
 frappe.db = Mock()
+utils = types.ModuleType("frappe.utils")
+utils.strip_html_tags = lambda value: value.replace("<p>", "").replace("</p>", "")
 spec = importlib.util.spec_from_file_location("project_dashboard_tested", Path(__file__).resolve().parents[1] / "erpnext_ui/project_dashboard.py")
 module = importlib.util.module_from_spec(spec)
-with patch.dict(sys.modules, {"frappe": frappe}):
+with patch.dict(sys.modules, {"frappe": frappe, "frappe.utils": utils}):
     spec.loader.exec_module(module)
 
 class ProjectDashboardTests(unittest.TestCase):
@@ -54,6 +56,20 @@ class ProjectDashboardTests(unittest.TestCase):
         self.assertEqual(rows[0]["context"], {"work_order": "WO1"})
         frappe.has_permission.side_effect = lambda dt, action, doc=None: doc not in ("DENIED", "WO1")
         self.assertEqual(module._rows("P1", "C1", "requests")[0]["context"], {})
+
+    def test_production_plan_includes_all_project_finished_items(self):
+        self.document.po_items = [Row(item_code="FG1", description="<p>Panel</p>", planned_qty=3, stock_uom="Nos"), Row(item_code="FG2", project="P1", planned_qty=2), Row(item_code="OTHER", project="P2", planned_qty=1)]
+        rows = module._rows("P1", "C1", "plans")
+        self.assertEqual([item["item_code"] for item in rows[0]["items"]], ["FG1", "FG2"])
+        self.assertEqual(rows[0]["items"][0]["description"], "Panel")
+        self.assertEqual(rows[0]["items"][0]["qty"], 3)
+
+    def test_work_order_and_bom_finished_item_details(self):
+        self.document.update(production_item="FG1", item="FG2", item_name="Panel", description="<p>Steel panel</p>", qty=3, quantity=1, stock_uom="Nos", uom="Nos")
+        self.assertEqual(module._rows("P1", "C1", "orders")[0]["items"][0]["item_name"], "Panel")
+        self.document.production_item = None
+        item = module._rows("P1", "C1", "boms")[0]["items"][0]
+        self.assertEqual((item["item_code"], item["qty"], item["description"]), ("FG2", 1, "Steel panel"))
 
     def test_no_doctype_permission_returns_none(self):
         frappe.has_permission.side_effect = lambda *args, **kwargs: False

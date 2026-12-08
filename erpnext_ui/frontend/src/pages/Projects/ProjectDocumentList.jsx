@@ -5,7 +5,12 @@ import { get } from "../../services/api";
 import { useHeader } from "../../context/HeaderContext";
 import ActionBar from "../../components/ActionBar";
 import ListLayout from "../../components/ListLayout";
+import { ListRow } from "../../components/List/ListRow";
+import DataTable from "../../components/List/DataTable";
 import Pagination from "../../components/Pagination";
+import AppModal from "../../components/AppModal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { StatusBadge } from "../../components/List/StatusBadge";
 import { statusTone } from "../../components/List/statusTones";
 import { projectDocumentKinds, projectDocumentPath } from "./projectDocuments";
@@ -22,6 +27,9 @@ export default function ProjectDocumentList() {
   const [result, setResult] = useState({ rows: [], total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [itemDocument, setItemDocument] = useState(null);
+  const [itemSearch, setItemSearch] = useState("");
+  const [itemPage, setItemPage] = useState(1);
   const requestId = useRef(0);
   const config = projectDocumentKinds[kind];
   const filterConfig = useMemo(() => ({ filters: [
@@ -45,13 +53,34 @@ export default function ProjectDocumentList() {
     setHeader({ title: config ? t(config.label) : t("common.noData"), subtitle: project, breadcrumbs: [{ label: t("projects.title"), path: "/projects" }, { label: project, path: `/projects/view/${encodeURIComponent(project)}` }, { label: config ? t(config.label) : kind }] });
     return () => setHeader({});
   }, [project, kind, config, setHeader, t]);
+  const modalKinds = ["requests", "purchase_orders", "receipts", "stock"];
+  const itemRows = (itemDocument?.items || []).filter((item) => [item.item_code, item.item_name, item.description].filter(Boolean).join(" ").toLowerCase().includes(itemSearch.trim().toLowerCase()));
+  const itemPageSize = 10;
+  const shownItems = itemRows.slice((itemPage - 1) * itemPageSize, itemPage * itemPageSize);
+  const openItems = (row) => { setItemDocument(row); setItemSearch(""); setItemPage(1); };
+  const statusLabel = (row) => row.status || (Number(row.docstatus) === 0 ? t("common.draft") : t("production.statusSubmitted"));
+  const itemSummary = (row) => (row.items || []).map((item) => [item.item_code, item.item_name && item.item_name !== item.item_code ? item.item_name : null, item.qty != null ? `${item.qty} ${item.uom || ""}` : null].filter(Boolean).join(" · ")).join("; ");
+  const rowAction = (row) => modalKinds.includes(kind) && <Button type="button" size="sm" variant="outline" onClick={(event) => { event.stopPropagation(); openItems(row); }} onKeyDown={(event) => event.stopPropagation()}>{t("projects.viewProjectItems", { count: row.items?.length || 0 })}</Button>;
+  const listData = result.rows.map((row) => ({ raw: row, title: row.name, subtitle: [row.date, row.supplier, row.context?.work_order, row.context?.job_card, !modalKinds.includes(kind) ? itemSummary(row) : null].filter(Boolean).join(" · "), statusLabel: statusLabel(row), statusColor: statusTone(row.status) }));
+  const columns = [
+    { id: "name", header: t("common.name"), cell: (entry) => <div className="min-w-0"><span className="block font-medium">{entry.title}</span><span className="block text-xs text-muted-foreground">{[entry.raw.supplier, entry.raw.context?.work_order, entry.raw.context?.job_card].filter(Boolean).join(" · ")}</span></div> },
+    { id: "date", header: t("common.date"), hideBelow: "lg", cell: (entry) => entry.raw.date || "—" },
+    ...(!modalKinds.includes(kind) ? [{ id: "item", header: t("projects.itemDescription"), cell: (entry) => <div className="space-y-1">{entry.raw.items?.map((item, index) => <div key={`${item.item_code || "item"}-${index}`}><span className="font-medium">{item.item_code || "—"}</span>{item.item_name && item.item_name !== item.item_code && ` · ${item.item_name}`}{item.qty != null && ` · ${item.qty} ${item.uom || ""}`}{item.description && item.description !== item.item_name && item.description !== item.item_code && <span className="line-clamp-2 text-muted-foreground">{item.description}</span>}</div>)}</div> }] : []),
+    ...(["requests", "stock"].includes(kind) ? [{ id: "type", header: t("store.giveItems.requestType"), cell: (entry) => entry.raw.type ? <StatusBadge tone="open">{entry.raw.type}</StatusBadge> : "—" }] : []),
+    { id: "status", header: t("common.status"), cell: (entry) => <StatusBadge tone={entry.statusColor}>{entry.statusLabel}</StatusBadge> },
+    ...(modalKinds.includes(kind) ? [{ id: "actions", header: t("common.actions"), cell: (entry) => rowAction(entry.raw) }] : []),
+  ];
   if (!config) return <p>{t("common.noData")}</p>;
-  return <ListLayout loading={loading} error={error} onRetry={load} isEmpty={!result.rows.length} emptyTitle={t("projects.noProjectDocuments")}
+  return <><ListLayout contentMode="auto" loading={loading} error={error} onRetry={load} isEmpty={!result.rows.length} emptyTitle={t("projects.noProjectDocuments")}
     actionBar={<ActionBar onSearch={(value) => { setSearch(value); setPage(1); }} resultCount={result.total} filterConfig={filterConfig} selectedFilters={filters} onApplyFilters={(value) => { setFilters(value); setPage(1); }} onClearFilters={() => { setFilters({}); setPage(1); }} onRemoveFilter={(field) => { setFilters((prev) => { const next = { ...prev }; delete next[field]; return next; }); setPage(1); }} />}
-    pagination={<Pagination currentPage={page} totalPages={Math.max(1, Math.ceil(result.total / 20))} onPageChange={setPage} totalItems={result.total} pageSize={20} />}>
-    <div className="divide-y divide-border/60">{result.rows.map((row) => <button key={row.name} type="button" className="flex w-full flex-wrap items-start gap-3 px-4 py-3 text-start hover:bg-muted/40" onClick={() => navigate(projectDocumentPath(project, kind, row))}>
-      <span className="min-w-0 flex-1"><span className="block font-medium text-primary">{row.name}</span><span className="block text-xs text-muted-foreground">{[row.date, row.supplier, row.item, row.context?.work_order, row.context?.job_card].filter(Boolean).join(" · ")}</span>{row.items?.length > 0 && <span className="mt-1 block text-xs text-muted-foreground">{row.items.map((item) => `${item.item_code || "—"}: ${item.qty ?? "—"} ${item.uom || ""}${kind === "purchase_orders" && item.received_qty != null ? ` (${t("projects.receivedQuantity", { qty: item.received_qty })})` : ""}`).join(" · ")}</span>}</span>
-      {row.type && <StatusBadge tone="open">{row.type}</StatusBadge>}<StatusBadge tone={statusTone(row.status)}>{row.status || (Number(row.docstatus) === 0 ? t("common.draft") : t("production.statusSubmitted"))}</StatusBadge>
-    </button>)}</div>
-  </ListLayout>;
+    pagination={<Pagination currentPage={page} totalPages={Math.max(1, Math.ceil(result.total / 20))} onPageChange={setPage} totalItems={result.total} pageSize={20} />}
+    cards={<div className="card-stack flex flex-col gap-2">{listData.map((entry, index) => <ListRow key={entry.raw.name} item={entry} index={(page - 1) * 20 + index + 1} onClick={(row) => navigate(projectDocumentPath(project, kind, row))} actions={<>{entry.raw.type && <StatusBadge tone="open">{entry.raw.type}</StatusBadge>}{rowAction(entry.raw)}</>} />)}</div>}
+    table={<DataTable columns={columns} data={listData} rowKey={(entry) => entry.raw.name} onRowClick={(entry) => navigate(projectDocumentPath(project, kind, entry.raw))} rowOffset={(page - 1) * 20} loading={loading} />}
+  />
+  <AppModal show={!!itemDocument} onClose={() => setItemDocument(null)} width="xl" title={t("projects.projectItemsTitle", { name: itemDocument?.name || "" })}>
+    <div className="space-y-3"><p className="text-sm text-muted-foreground">{t("projects.projectItemsHelp")}</p><Input value={itemSearch} onChange={(event) => { setItemSearch(event.target.value); setItemPage(1); }} placeholder={t("projects.searchProjectItems")} aria-label={t("projects.searchProjectItems")} />
+      {!itemRows.length ? <p className="py-4 text-sm text-muted-foreground">{t("projects.noMatchingProjectItems")}</p> : <div className="overflow-x-auto"><table className="w-full text-start text-sm"><thead><tr className="border-b border-border/60 text-xs text-muted-foreground"><th className="p-2 text-start">{t("projects.itemCode")}</th><th className="p-2 text-start">{t("projects.itemDescription")}</th><th className="p-2 text-end">{t("projects.itemQuantity")}</th>{kind === "purchase_orders" && <th className="p-2 text-end">{t("projects.receivedLabel")}</th>}</tr></thead><tbody>{shownItems.map((item, index) => <tr key={`${item.item_code || "item"}-${(itemPage - 1) * itemPageSize + index}`} className="border-b border-border/40"><td className="p-2 font-medium">{item.item_code || "—"}</td><td className="p-2"><span>{item.item_name || "—"}</span>{item.description && item.description !== item.item_name && item.description !== item.item_code && <span className="block whitespace-pre-wrap text-xs text-muted-foreground">{item.description}</span>}</td><td className="whitespace-nowrap p-2 text-end">{item.qty ?? "—"} {item.uom || ""}</td>{kind === "purchase_orders" && <td className="p-2 text-end">{item.received_qty ?? "—"} {item.uom || ""}</td>}</tr>)}</tbody></table></div>}
+      {itemRows.length > itemPageSize && <Pagination currentPage={itemPage} totalPages={Math.ceil(itemRows.length / itemPageSize)} onPageChange={setItemPage} totalItems={itemRows.length} pageSize={itemPageSize} />}
+    </div>
+  </AppModal></>;
 }

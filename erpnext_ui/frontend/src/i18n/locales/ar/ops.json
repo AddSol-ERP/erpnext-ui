@@ -645,6 +645,17 @@
   }
  },
  "projects": {
+  "viewProjectItems": "عرض الأصناف ({count})",
+  "projectItemsTitle": "أصناف المشروع · {name}",
+  "projectItemsHelp": "تظهر الأصناف المرتبطة بهذا المشروع فقط.",
+  "searchProjectItems": "البحث برمز الصنف أو اسمه أو وصفه",
+  "noMatchingProjectItems": "لا توجد أصناف مطابقة.",
+  "itemCode": "رمز الصنف",
+  "itemDescription": "اسم الصنف / الوصف",
+  "itemQuantity": "الكمية",
+  "receivedLabel": "المستلم",
+
+  "quickActions": "إجراءات سريعة",
   "visibleCount": "{total} مستندات مرئية",
   "receivedQuantity": "المستلم: {qty}",
   "projectRequests": "طلبات المواد",

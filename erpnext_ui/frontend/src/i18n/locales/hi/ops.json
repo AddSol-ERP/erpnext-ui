@@ -645,6 +645,17 @@
   }
  },
  "projects": {
+  "viewProjectItems": "आइटम देखें ({count})",
+  "projectItemsTitle": "प्रोजेक्ट आइटम · {name}",
+  "projectItemsHelp": "केवल इस प्रोजेक्ट के आइटम दिखाए गए हैं।",
+  "searchProjectItems": "आइटम कोड, नाम या विवरण खोजें",
+  "noMatchingProjectItems": "कोई मेल खाने वाला आइटम नहीं।",
+  "itemCode": "आइटम कोड",
+  "itemDescription": "आइटम नाम / विवरण",
+  "itemQuantity": "मात्रा",
+  "receivedLabel": "प्राप्त",
+
+  "quickActions": "त्वरित कार्रवाइयाँ",
   "visibleCount": "{total} दृश्य दस्तावेज़",
   "receivedQuantity": "प्राप्त: {qty}",
   "projectRequests": "सामग्री अनुरोध",

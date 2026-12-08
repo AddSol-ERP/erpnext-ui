@@ -737,6 +737,17 @@
   }
  },
  "projects": {
+  "viewProjectItems": "View items ({count})",
+  "projectItemsTitle": "Project items · {name}",
+  "projectItemsHelp": "Only items belonging to this project are shown.",
+  "searchProjectItems": "Search item code, name or description",
+  "noMatchingProjectItems": "No matching items.",
+  "itemCode": "Item code",
+  "itemDescription": "Item name / description",
+  "itemQuantity": "Quantity",
+  "receivedLabel": "Received",
+
+  "quickActions": "Quick actions",
   "visibleCount": "{total} visible documents",
   "receivedQuantity": "Received: {qty}",
   "projectRequests": "Material Requests",
