@@ -67,7 +67,7 @@ def _rows(project, company, kind):
 					"description": strip_html_tags(item.get("description") or "").strip(),
 					"qty": item.get("planned_qty"), "uom": item.get("stock_uom")})
 		elif kind in ("orders", "boms"):
-			items.append({"item_code": doc.get("production_item") or doc.get("item"), "item_name": doc.get("item_name"),
+			items.append({"item_code": doc.get("production_item") if kind == "orders" else doc.get("item"), "item_name": doc.get("item_name"),
 				"description": strip_html_tags(doc.get("description") or "").strip(),
 				"qty": doc.get("qty") if kind == "orders" else doc.get("quantity"),
 				"uom": doc.get("stock_uom") if kind == "orders" else doc.get("uom")})
@@ -80,7 +80,7 @@ def _rows(project, company, kind):
 		rows.append({"name": doc.name, "status": doc.get("status"), "docstatus": doc.docstatus, "context": context,
 			"type": doc.get("material_request_type") or doc.get("stock_entry_type") or doc.get("purpose"),
 			"date": doc.get("transaction_date") or doc.get("posting_date") or doc.get("planned_start_date"),
-			"supplier": doc.get("supplier"), "item": doc.get("production_item") or doc.get("item"),
+			"supplier": doc.get("supplier"), "item": doc.get("item") if kind == "boms" else doc.get("production_item") or doc.get("item"),
 			"items": items})
 	return rows
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { TriangleAlert } from "lucide-react";
-import { get } from "../../../../services/api";
+import { get, post } from "../../../../services/api";
 import { useToast } from "../../../../context/ToastContext";
 import AppModal from "../../../../components/AppModal";
 import { StatusBadge } from "../../../../components/List/StatusBadge";
@@ -15,6 +15,7 @@ import { saveDocument, submitDocument, getWorkflowActions, hasConfiguredWorkflow
 import { JOB_CARD_STATUS_UI, WORK_ORDER_STATUS_UI, workOrderActionsFor } from "../../actions";
 import JobCardPreviewModal from "../../job-cards/JobCardPreviewModal";
 import JobCardProgressDialog from "../../job-cards/JobCardProgressDialog";
+import FinishedGoodsDialog from "../../FinishedGoodsDialog";
 import TrackingPicker from "./TrackingPicker";
 import TransferHistory from "./TransferHistory";
 import {
@@ -79,13 +80,17 @@ export default function WorkOrderPreviewModal({
   const [bundleErrors, setBundleErrors] = useState([]);
   const [cards, setCards] = useState([]);
   const [cardsError, setCardsError] = useState("");
+  const [cardsLoaded, setCardsLoaded] = useState(false);
+  const [confirmRelease, setConfirmRelease] = useState(false);
   const [selectedCard, setSelectedCard] = useState(null);
   const [showJobProgress, setShowJobProgress] = useState(false);
+  const [showFinishedGoods, setShowFinishedGoods] = useState(false);
   const [transferRevision, setTransferRevision] = useState(0);
 
   const loadDoc = async () => {
     const res = await get(`resource/Work Order/${encodeURIComponent(doc.name)}`);
     setFullDoc(res.data);
+    setCardsLoaded(false);
     try {
       const allCards = [];
       const pageSize = 100;
@@ -106,6 +111,8 @@ export default function WorkOrderPreviewModal({
     } catch (error) {
       setCards([]);
       setCardsError(error.message || t("production.loadFailed"));
+    } finally {
+      setCardsLoaded(true);
     }
     return res.data;
   };
@@ -115,6 +122,8 @@ export default function WorkOrderPreviewModal({
       // Reset the previous order's transfer before loading the selected order.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setTransferQty(null);
+      setConfirmRelease(false);
+      setCardsLoaded(false);
       setTransferDoc(null);
       setTransferSaved(false);
       setTransferDirty(false);
@@ -172,8 +181,22 @@ export default function WorkOrderPreviewModal({
 
   if (projectContext && fullDoc.project !== projectContext) return <div className="space-y-2 p-4"><p role="alert" className="text-sm text-destructive">{t("production.workOrderProjectMismatch")}</p><Button size="sm" variant="outline" onClick={onClose}>{t("common.back")}</Button></div>;
 
+  if (showFinishedGoods && fullDoc) return <FinishedGoodsDialog show={show} doc={fullDoc} quantity={fullDoc.qty} onClose={() => setShowFinishedGoods(false)} />;
   if (showJobProgress && fullDoc) return <JobCardProgressDialog order={fullDoc} onClose={() => setShowJobProgress(false)} onJob={(card) => { setShowJobProgress(false); setSelectedCard(card); }} />;
   if (selectedCard) return <JobCardPreviewModal show doc={selectedCard} onClose={() => { setSelectedCard(null); loadDoc(); }} onSuccess={loadDoc} />;
+
+  const canRelease = Number(fullDoc.docstatus) === 1 && !["Stopped", "Closed", "Completed", "Cancelled"].includes(fullDoc.status) && !!fullDoc.operations?.length && cardsLoaded && !cardsError && !cards.length;
+  const releaseOrder = async () => {
+    setBusy("release");
+    try {
+      await post("method/erpnext_ui.work_order_scheduling.release_work_order", { name: fullDoc.name });
+      setConfirmRelease(false);
+      await loadDoc();
+      toast.success(t("production.workOrderReleased"));
+      onSuccess?.();
+    } catch (error) { toast.error(error.message || t("production.actionFailed")); }
+    finally { setBusy(null); }
+  };
 
   const statusUi = WORK_ORDER_STATUS_UI[fullDoc.status] || {
     labelKey: "production.statusUnknown",
@@ -293,15 +316,17 @@ export default function WorkOrderPreviewModal({
         })}
       </span>
         <StatusBadge tone={statusUi.tone}>{t(statusUi.labelKey)}</StatusBadge>
+        {fullDoc.production_item && <Button type="button" size="sm" variant="outline" onClick={() => setShowFinishedGoods(true)}>{t("projects.viewFinishedGoods", { count: 1 })}</Button>}
         {fullDoc.project && <ProjectDetails name={fullDoc.project} />}
       </div>
 
       <section>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{t("production.jobCards")} <span className="text-xs font-normal text-muted-foreground">({cards.length})</span></span>{cards.length > 0 && <Button type="button" size="sm" variant="outline" onClick={() => setShowJobProgress(true)}>{t("production.viewJobProgress")}</Button>}</div>
+        {canRelease && <div className="mb-2 flex flex-wrap items-center gap-2">{confirmRelease ? <><span className="text-sm text-muted-foreground">{t("production.confirmReleaseWorkOrder")}</span><Button type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => setConfirmRelease(false)}>{t("common.cancel")}</Button><Button type="button" size="sm" disabled={busy !== null} onClick={releaseOrder}>{t("production.confirmRelease")}</Button></> : <Button type="button" size="sm" disabled={busy !== null} onClick={() => setConfirmRelease(true)}>{t("production.releaseWorkOrder")}</Button>}</div>}
         {cardsError ? <p role="alert" className="text-sm text-destructive">{cardsError}</p> : cards.length ? <div className="overflow-x-auto rounded-md border border-border"><table className="w-full text-start text-sm"><thead className="bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-2 py-1.5 text-start">{t("production.operations")}</th><th className="px-2 py-1.5 text-start">{t("common.name")}</th><th className="px-2 py-1.5 text-start">{t("common.status")}</th><th className="px-2 py-1.5 text-end">{t("production.jobProgress")}</th></tr></thead><tbody>{cards.map((card) => {
           const ui = JOB_CARD_STATUS_UI[card.status] || { labelKey: "production.statusUnknown", tone: "open" };
           return <tr key={card.name} className="border-t border-border"><td className="p-2"><button type="button" className="text-start font-medium text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.operation || card.name}</button><span className="block text-xs text-muted-foreground">{card.workstation || "—"}</span></td><td className="p-2"><button type="button" className="text-start text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.name}</button></td><td className="p-2"><StatusBadge tone={ui.tone}>{t(ui.labelKey)}</StatusBadge></td><td className="p-2 text-end tabular-nums">{card.total_completed_qty || 0} / {card.for_quantity || 0}</td></tr>;
-        })}</tbody></table></div> : <p className="text-sm text-muted-foreground">{Number(fullDoc.docstatus) === 0 ? t("production.jobCardsAfterSubmit") : t("production.noWorkOrderJobCards")}</p>}
+        })}</tbody></table></div> : <p className="text-sm text-muted-foreground">{!cardsLoaded ? t("common.loading") : (Number(fullDoc.docstatus) === 0 || canRelease) ? t("production.jobCardsAfterRelease") : t("production.noWorkOrderJobCards")}</p>}
       </section>
       <TransferHistory workOrder={doc.name} revision={transferRevision} />
         </div>

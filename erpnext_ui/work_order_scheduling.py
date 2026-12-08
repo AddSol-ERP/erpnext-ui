@@ -8,6 +8,13 @@ from frappe.utils import get_datetime
 
 
 class PreferredScheduleWorkOrder(WorkOrder):
+	def create_job_card(self):
+		# Native on_submit calls this method. Explicit release invokes the same
+		# native scheduler after taking a Work Order lock and checking permissions.
+		if self.flags.get("allow_job_card_release"):
+			return super().create_job_card()
+		return None
+
 	def validate(self):
 		super().validate()
 		from erpnext_ui.operation_approval_rules import validate_rules
@@ -56,3 +63,28 @@ class PreferredScheduleWorkOrder(WorkOrder):
 		if preferred_end and row.planned_end_time and get_datetime(row.planned_end_time) > get_datetime(preferred_end):
 			frappe.msgprint(f"Operation {row.operation} is scheduled after its preferred end time.", alert=True)
 		return result
+
+
+@frappe.whitelist(allow_guest=False, methods=["POST"])
+def release_work_order(name):
+	"""Create the order's Job Cards once, in the release request transaction."""
+	order = frappe.get_doc("Work Order", name)
+	order.check_permission("write")
+	frappe.has_permission("Job Card", "create", throw=True)
+	frappe.db.get_value("Work Order", name, "name", for_update=True)
+	order.reload()
+	order.check_permission("write")
+	if int(order.docstatus or 0) != 1 or order.status in ("Stopped", "Closed", "Completed", "Cancelled"):
+		frappe.throw("Release requires an active submitted Work Order.")
+	if not order.operations:
+		frappe.throw("This Work Order has no operations to release.")
+	# Include cancelled and otherwise inaccessible cards so existing cards never
+	# cause a second generation; callers do not learn their names.
+	if frappe.db.exists("Job Card", {"work_order": order.name}):
+		frappe.throw("Job Cards already exist for this Work Order.")
+	order.flags.allow_job_card_release = True
+	try:
+		order.create_job_card()
+	finally:
+		order.flags.allow_job_card_release = False
+	return {"name": order.name}

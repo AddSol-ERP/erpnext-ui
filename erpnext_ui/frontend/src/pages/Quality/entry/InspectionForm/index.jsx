@@ -40,6 +40,7 @@ import {
 import { questionStates } from "../../../../lib/inspectionPaper";
 import { INSPECTION_TYPES, REFERENCE_TYPES } from "../../../../lib/inspectionTypes";
 import { parseInspectionPrefill } from "../../../../lib/inspectionPrefill";
+import { expandReferenceTrackingRows, pendingReferenceRows, splitSerialNumbers } from "../../../../lib/inspectionTracking";
 import {
   clearInspectionDraft,
   getInspectionDraft,
@@ -97,12 +98,6 @@ function getConfiguredFieldErrors(doc, fields, t) {
   return errors;
 }
 
-function splitSerialNumbers(value) {
-  if (Array.isArray(value)) return value.map((serial) => String(serial).trim()).filter(Boolean);
-  if (!value) return [];
-  return String(value).split(/[\n,]/).map((serial) => serial.trim()).filter(Boolean);
-}
-
 function getReferenceItemRows(reference) {
   if (!reference || typeof reference !== "object") return [];
   const rows = Object.values(reference)
@@ -115,37 +110,6 @@ function getReferenceItemRows(reference) {
   return rows;
 }
 
-function filterCompletedReferenceRows(rows, completedRows) {
-  if (!completedRows?.length) return rows;
-  const completedBatches = new Set();
-  const completedSerials = new Set();
-  const completedItemOnly = new Set();
-  completedRows.forEach((row) => {
-    // A serial inspection can also carry its parent batch. Count it as a
-    // serial completion so sibling serials in that batch stay selectable.
-    if (row.item_serial_no) {
-      completedSerials.add(`${row.item_code}\u0000${row.item_serial_no}`);
-    } else if (row.batch_no) {
-      completedBatches.add(`${row.item_code}\u0000${row.batch_no}`);
-    } else if (row.item_code) {
-      completedItemOnly.add(row.item_code);
-    }
-  });
-
-  return rows.flatMap((row) => {
-    const batchKey = row.batch_no ? `${row.item_code}\u0000${row.batch_no}` : "";
-    if (batchKey && completedBatches.has(batchKey)) return [];
-    const serials = splitSerialNumbers(row.serial_no);
-    if (serials.length) {
-      const pendingSerials = serials.filter((serial) =>
-        !completedSerials.has(`${row.item_code}\u0000${serial}`),
-      );
-      return pendingSerials.length ? [{ ...row, serial_no: pendingSerials }] : [];
-    }
-    if (!row.batch_no && completedItemOnly.has(row.item_code)) return [];
-    return [row];
-  });
-}
 
 
 export default function InspectionForm() {
@@ -234,26 +198,20 @@ export default function InspectionForm() {
     get(`resource/${encodeURIComponent(doc.reference_type)}/${encodeURIComponent(doc.reference_name)}`)
       .then(async (response) => {
         const reference = response?.data || {};
-        const rows = getReferenceItemRows(reference);
+        let rows = getReferenceItemRows(reference);
         const bundles = [...new Set(rows.map((row) => row.serial_and_batch_bundle).filter(Boolean))];
         if (bundles.length) {
           const bundleDocs = await Promise.all(bundles.map(async (bundle) => {
-            try {
-              const result = await get(`resource/${encodeURIComponent("Serial and Batch Bundle")}/${encodeURIComponent(bundle)}`);
-              return [bundle, result?.data || {}];
-            } catch {
-              return [bundle, {}];
-            }
+            const result = await get(`resource/${encodeURIComponent("Serial and Batch Bundle")}/${encodeURIComponent(bundle)}`);
+            if (!Array.isArray(result?.data?.entries) || !result.data.entries.length) throw new Error("Tracking data unavailable");
+            return [bundle, result.data];
           }));
           const bundleMap = Object.fromEntries(bundleDocs);
-          for (const row of rows) {
+          rows = rows.flatMap((row) => {
             const bundle = bundleMap[row.serial_and_batch_bundle];
-            if (!bundle) continue;
-            const entries = bundle.entries || bundle.voucher_detail_no || [];
-            const matchingEntries = entries.filter((entry) => !entry.item_code || entry.item_code === row.item_code);
-            row.batch_no = row.batch_no || matchingEntries.find((entry) => entry.batch_no)?.batch_no || "";
-            row.serial_no = row.serial_no || matchingEntries.map((entry) => entry.serial_no).filter(Boolean);
-          }
+            if (bundle && !bundle.entries.some((entry) => !entry.item_code || entry.item_code === row.item_code)) throw new Error("Tracking data does not match the item");
+            return bundle ? expandReferenceTrackingRows(row, bundle.entries) : [row];
+          });
         }
         const completedPayload = await getMethod(
           "method/erpnext_ui.quality_inspection.get_completed_incoming_inspections",
@@ -291,7 +249,7 @@ export default function InspectionForm() {
     () => referenceItemsState.key === referenceKey
       ? isEdit
         ? referenceItemsState.rows
-        : filterCompletedReferenceRows(
+        : pendingReferenceRows(
           referenceItemsState.rows,
           referenceItemsState.completedRows,
         )
@@ -323,10 +281,10 @@ export default function InspectionForm() {
   );
   const availableSerials = useMemo(
     () => [...new Set([
-      ...selectedReferenceItemRows.flatMap((row) => splitSerialNumbers(row.serial_no)),
+      ...selectedReferenceItemRows.filter((row) => !doc.batch_no || !row.batch_no || row.batch_no === doc.batch_no).flatMap((row) => splitSerialNumbers(row.serial_no)),
       doc.item_serial_no,
     ])].filter(Boolean),
-    [selectedReferenceItemRows, doc.item_serial_no],
+    [selectedReferenceItemRows, doc.item_serial_no, doc.batch_no],
   );
 
   // Always points at the newest document. The Save button is registered into
@@ -1313,7 +1271,7 @@ export default function InspectionForm() {
             <FormField label={t("quality.batchNo")}>
               <FormSelect
                 value={doc.batch_no}
-                onChange={(batch_no) => updateDoc({ batch_no })}
+                onChange={(batch_no) => updateDoc({ batch_no, item_serial_no: "" })}
                 disabled={Boolean(doc.docstatus)}
                 placeholder={t("quality.selectBatch")}
                 options={availableBatches.map((batch) => [batch, batch])}

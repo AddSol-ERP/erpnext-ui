@@ -1,5 +1,11 @@
 {
  "production": {
+  "releaseWorkOrder": "إطلاق أمر العمل",
+  "confirmReleaseWorkOrder": "إنشاء بطاقات عمل لأمر العمل هذا؟",
+  "confirmRelease": "تأكيد الإطلاق",
+  "workOrderReleased": "تم إطلاق أمر العمل وإنشاء بطاقات العمل.",
+  "jobCardsAfterRelease": "يمكن إنشاء بطاقات العمل بعد تقديم أمر العمل وإطلاقه.",
+
   "jobProgressTitle": "تقدم بطاقات العمل · {name}",
   "viewJobProgress": "عرض تقدم العمل",
   "jobProgressHelp": "يعتمد التقدم على الكمية المكتملة. يقارن المخطط التواريخ المخططة بالعمل المسجل.",
@@ -645,6 +651,8 @@
   }
  },
  "projects": {
+  "viewFinishedGoods": "عرض المنتجات النهائية ({count})",
+  "finishedGoodsTitle": "المنتجات النهائية · {name}",
   "viewProjectItems": "عرض الأصناف ({count})",
   "projectItemsTitle": "أصناف المشروع · {name}",
   "projectItemsHelp": "تظهر الأصناف المرتبطة بهذا المشروع فقط.",

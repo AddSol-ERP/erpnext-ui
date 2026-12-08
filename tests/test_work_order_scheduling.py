@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 frappe = types.ModuleType("frappe")
+frappe.whitelist = lambda **kwargs: lambda fn: fn
 frappe.throw = Mock(side_effect=lambda message: (_ for _ in ()).throw(ValueError(message)))
 frappe.msgprint = Mock()
 utils = types.ModuleType("frappe.utils")
@@ -22,6 +23,9 @@ class NativeWorkOrder:
 
 	def validate(self):
 		pass
+
+	def create_job_card(self):
+		return "native-created"
 
 	def set_work_order_operations(self):
 		self.operations = [Row(operation="Weld", bom="B1"), Row(operation="Weld", bom="B1")]
@@ -79,6 +83,54 @@ class ScheduleTests(unittest.TestCase):
 		self.row.custom_preferred_start = "2026-11-27 08:00:00"
 		self.order.set_operation_start_end_time(self.row, 0)
 		self.assertEqual(self.row.planned_start_time, datetime(2026, 11, 27, 9))
+
+	def test_job_cards_are_deferred_until_release(self):
+		self.order.flags = Row(allow_job_card_release=False)
+		self.assertIsNone(self.order.create_job_card())
+		self.order.flags.allow_job_card_release = True
+		self.assertEqual(self.order.create_job_card(), "native-created")
+
+	def test_release_checks_existing_cards_and_calls_native_scheduler_once(self):
+		order = Mock(name="order")
+		order.name = "WO1"
+		order.docstatus = 1
+		order.status = "Not Started"
+		order.operations = [Row(operation="Weld")]
+		order.flags = Row()
+		db = Mock()
+		db.exists.return_value = False
+		with patch.object(frappe, "get_doc", Mock(return_value=order), create=True), patch.object(frappe, "has_permission", Mock(), create=True), patch.object(frappe, "db", db, create=True):
+			self.assertEqual(module.release_work_order("WO1"), {"name": "WO1"})
+			order.create_job_card.assert_called_once()
+			self.assertFalse(order.flags.allow_job_card_release)
+			db.get_value.assert_called_once_with("Work Order", "WO1", "name", for_update=True)
+			db.exists.return_value = True
+			with self.assertRaisesRegex(ValueError, "already exist"):
+				module.release_work_order("WO1")
+			order.create_job_card.assert_called_once()
+
+	def test_release_requires_job_card_create_permission(self):
+		order = Mock()
+		order.check_permission = Mock()
+		db = Mock()
+		permission = Mock(side_effect=PermissionError("not allowed"))
+		with patch.object(frappe, "get_doc", Mock(return_value=order), create=True), patch.object(frappe, "has_permission", permission, create=True), patch.object(frappe, "db", db, create=True):
+			with self.assertRaises(PermissionError):
+				module.release_work_order("WO1")
+			db.get_value.assert_not_called()
+			order.create_job_card.assert_not_called()
+
+	def test_release_rejects_draft_stopped_and_no_operations(self):
+		order = Mock(name="order")
+		order.name = "WO1"
+		order.flags = Row()
+		db = Mock()
+		with patch.object(frappe, "get_doc", Mock(return_value=order), create=True), patch.object(frappe, "has_permission", Mock(), create=True), patch.object(frappe, "db", db, create=True):
+			for docstatus, status, operations in [(0, "Not Started", [Row()]), (1, "Stopped", [Row()]), (1, "Not Started", [])]:
+				order.docstatus, order.status, order.operations = docstatus, status, operations
+				with self.subTest(status=status, docstatus=docstatus, operations=operations), self.assertRaises(ValueError):
+					module.release_work_order("WO1")
+			order.create_job_card.assert_not_called()
 
 	def test_invalid_preferred_window_is_rejected(self):
 		self.row.custom_preferred_start = "2026-11-27 11:00:00"

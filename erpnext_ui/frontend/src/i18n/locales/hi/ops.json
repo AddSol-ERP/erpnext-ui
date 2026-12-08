@@ -1,5 +1,11 @@
 {
  "production": {
+  "releaseWorkOrder": "वर्क ऑर्डर जारी करें",
+  "confirmReleaseWorkOrder": "इस वर्क ऑर्डर के लिए जॉब कार्ड बनाएं?",
+  "confirmRelease": "जारी करने की पुष्टि करें",
+  "workOrderReleased": "वर्क ऑर्डर जारी हुआ; जॉब कार्ड बनाए गए।",
+  "jobCardsAfterRelease": "वर्क ऑर्डर सबमिट और जारी करने के बाद जॉब कार्ड बनाए जा सकते हैं।",
+
   "jobProgressTitle": "जॉब कार्ड प्रगति · {name}",
   "viewJobProgress": "कार्य प्रगति देखें",
   "jobProgressHelp": "प्रगति पूर्ण मात्रा पर आधारित है। समयरेखा नियोजित तिथियों की दर्ज कार्य से तुलना करती है।",
@@ -645,6 +651,8 @@
   }
  },
  "projects": {
+  "viewFinishedGoods": "तैयार माल देखें ({count})",
+  "finishedGoodsTitle": "तैयार माल · {name}",
   "viewProjectItems": "आइटम देखें ({count})",
   "projectItemsTitle": "प्रोजेक्ट आइटम · {name}",
   "projectItemsHelp": "केवल इस प्रोजेक्ट के आइटम दिखाए गए हैं।",

@@ -67,9 +67,11 @@ class ProjectDashboardTests(unittest.TestCase):
     def test_work_order_and_bom_finished_item_details(self):
         self.document.update(production_item="FG1", item="FG2", item_name="Panel", description="<p>Steel panel</p>", qty=3, quantity=1, stock_uom="Nos", uom="Nos")
         self.assertEqual(module._rows("P1", "C1", "orders")[0]["items"][0]["item_name"], "Panel")
-        self.document.production_item = None
-        item = module._rows("P1", "C1", "boms")[0]["items"][0]
+        bom_items = module._rows("P1", "C1", "boms")[0]["items"]
+        self.assertEqual(len(bom_items), 1)
+        item = bom_items[0]
         self.assertEqual((item["item_code"], item["qty"], item["description"]), ("FG2", 1, "Steel panel"))
+        self.assertEqual(module._rows("P1", "C1", "boms")[0]["item"], "FG2")
 
     def test_no_doctype_permission_returns_none(self):
         frappe.has_permission.side_effect = lambda *args, **kwargs: False

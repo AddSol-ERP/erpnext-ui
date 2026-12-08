@@ -159,6 +159,7 @@
       "acceptedQty": "الكمية المقبولة",
       "rejectedQty": "الكمية المرفوضة",
       "attemptQualityInspection": "إجراء فحص الجودة",
+      "inspectionStatusUnavailable": "حالة الفحص غير متاحة. أعد التحميل أو تحقق من صلاحية الوصول.",
       "qualityInspectionComplete": "اكتمل فحص الجودة",
       "serialNumbers": "الأرقام التسلسلية ({count} × {uom})",
       "batchNumberLabel": "رقم الدفعة",

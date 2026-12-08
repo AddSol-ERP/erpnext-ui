@@ -159,6 +159,7 @@
       "acceptedQty": "स्वीकृत मात्रा",
       "rejectedQty": "अस्वीकृत मात्रा",
       "attemptQualityInspection": "गुणवत्ता निरीक्षण करें",
+      "inspectionStatusUnavailable": "निरीक्षण स्थिति उपलब्ध नहीं है। पुनः लोड करें या अनुमति जांचें।",
       "qualityInspectionComplete": "गुणवत्ता निरीक्षण पूरा हुआ",
       "serialNumbers": "सीरियल नंबर ({count} × {uom})",
       "batchNumberLabel": "बैच नंबर",

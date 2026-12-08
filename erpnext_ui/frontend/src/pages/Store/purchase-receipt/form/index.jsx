@@ -13,10 +13,11 @@ import {
   Truck,
   QrCode,
 } from "lucide-react";
-import { get, post } from "../../../../services/api";
+import { get, getMethod, post } from "../../../../services/api";
 import ReceiptTaxes from "../components/ReceiptTaxes";
 import { receiptOrderCompatible } from "../../../../lib/receiptOrders";
 import { requiresPurchaseInspection } from "../../../../lib/receiptInspection";
+import { isReceiptRowInspected } from "../../../../lib/inspectionTracking";
 import { receiptChargeable, receiptChargeableVariance } from "../../../../lib/receiptChargeable";
 import { saveDocument, submitDocument } from "../../../../lib/docTransition";
 import {
@@ -125,6 +126,7 @@ const RECEIPT_ITEM_CLIENT_FIELDS = [
   "received_stock_qty",
   "tracking_serials",
   "tracking_batches",
+  "tracking_load_error",
   "supplier_weight_defaulted",
   // UOM based pricing: `custom_rate_per_pricing_uom` MUST be sent, never
   // stripped. The server's `_apply_uom_pricing` reads it as the authoritative
@@ -186,6 +188,7 @@ export default function PurchaseReceiptForm() {
   });
   const [submittedInspections, setSubmittedInspections] = useState([]);
   const [inspectionsLoading, setInspectionsLoading] = useState(true);
+  const [inspectionLoadError, setInspectionLoadError] = useState(false);
 
   /**
    * Outstanding PO lines not yet added to this receipt. Display-only: it never
@@ -543,31 +546,19 @@ export default function PurchaseReceiptForm() {
         rate_from_po: r.rate ?? "",
       }));
       const bundleNames = [...new Set(items.map((row) => row.serial_and_batch_bundle).filter(Boolean))];
-      const inspectionsPromise = get("resource/Quality Inspection", {
-        fields: JSON.stringify([
-          "name",
-          "item_code",
-          "item_serial_no",
-          "batch_no",
-          "docstatus",
-        ]),
-        filters: JSON.stringify([
-          ["reference_type", "=", "Purchase Receipt"],
-          ["reference_name", "=", name],
-          ["docstatus", "=", 1],
-        ]),
-        limit_start: 0,
-        limit_page_length: 500,
-      }).catch(() => ({ data: [] }));
+      const inspectionsPromise = getMethod("method/erpnext_ui.quality_inspection.get_completed_incoming_inspections", {
+        reference_type: "Purchase Receipt", reference_name: name,
+      }).catch(() => null);
       const [bundleResults, inspectionResult] = await Promise.all([
         Promise.all(bundleNames.map(async (bundleName) => {
           try {
             const bundle = await get(
               `resource/${encodeURIComponent("Serial and Batch Bundle")}/${encodeURIComponent(bundleName)}`,
             );
-            return [bundleName, bundle?.data?.entries || []];
+            const entries = bundle?.data?.entries;
+            return [bundleName, Array.isArray(entries) && entries.length ? entries : null];
           } catch {
-            return [bundleName, []];
+            return [bundleName, null];
           }
         })),
         inspectionsPromise,
@@ -584,7 +575,7 @@ export default function PurchaseReceiptForm() {
           row.batch_no,
           ...entries.map((entry) => entry.batch_no),
         ].filter(Boolean))];
-        return { ...row, tracking_serials: trackingSerials, tracking_batches: trackingBatches };
+        return { ...row, tracking_serials: trackingSerials, tracking_batches: trackingBatches, tracking_load_error: !!row.serial_and_batch_bundle && (bundleEntries[row.serial_and_batch_bundle] === null || !entries.length) };
       });
       setDoc({
         ...d,
@@ -592,7 +583,8 @@ export default function PurchaseReceiptForm() {
         items: itemsWithTracking,
         docstatus: d.docstatus,
       });
-      setSubmittedInspections(inspectionResult?.data || []);
+      setSubmittedInspections(inspectionResult?.rows || []);
+      setInspectionLoadError(!inspectionResult);
       setInspectionsLoading(false);
       setSelectedPurchaseOrders(
         [...new Set(itemsWithTracking.map((row) => row.purchase_order).filter(Boolean))],
@@ -611,6 +603,7 @@ export default function PurchaseReceiptForm() {
     } catch {
       setError(t("common.failedToLoad", { name: t("store.receipt.title") }));
       setSubmittedInspections([]);
+      setInspectionLoadError(true);
       setInspectionsLoading(false);
     } finally {
       setLoading(false);
@@ -1260,31 +1253,6 @@ export default function PurchaseReceiptForm() {
       return;
     }
     submitNow();
-  };
-
-  const hasCompletedInspection = (row) => {
-    const inspections = submittedInspections.filter(
-      (inspection) => inspection.item_code === row.item_code,
-    );
-    const serials = row.tracking_serials?.length
-      ? row.tracking_serials
-      : [...new Set(String(row.serial_no || "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean))];
-    if (serials.length) {
-      return serials.every((serial) =>
-        inspections.some((inspection) => inspection.item_serial_no === serial),
-      );
-    }
-
-    const batches = row.tracking_batches?.length
-      ? row.tracking_batches
-      : row.batch_no ? [row.batch_no] : [];
-    if (batches.length) {
-      return batches.every((batch) =>
-        inspections.some((inspection) => inspection.batch_no === batch),
-      );
-    }
-
-    return inspections.length > 0;
   };
 
   const startQualityInspection = (row) => {
@@ -1939,7 +1907,7 @@ export default function PurchaseReceiptForm() {
                     <td className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">{formatMoney(calculated?.amount)}</td>
                     <td className="py-1 text-end align-top"><div className="flex justify-end">
                       {!doc.docstatus ? <><Button type="button" variant="ghost" size="sm" aria-label={t("store.receipt.editLine")} onClick={() => { setEditing(row._rid); if (hasPurchaseOrders && !isEdit) { setActivePurchaseOrder(row.purchase_order || activePurchaseOrder); setPickerOpen(true); } }}><Pencil className="size-3.5" /></Button><Button type="button" variant="ghost" size="sm" aria-label={t("common.delete")} onClick={() => removeRow(row._rid)}><Trash2 className="size-3.5 text-destructive" /></Button></> : null}
-                      {isEdit && !inspectionsLoading && requiresPurchaseInspection(uomInfo[row._rid], row.item_code) ? hasCompletedInspection(row) ? <span className="text-xs text-emerald-700">{t("store.receipt.qualityInspectionComplete")}</span> : <Button type="button" variant="outline" size="sm" onClick={() => startQualityInspection(row)} aria-label={t("store.receipt.attemptQualityInspection", { item: row.item_code })}><ClipboardCheck className="size-3.5" />{t("store.receipt.attemptQualityInspection")}</Button> : null}
+                      {isEdit && !inspectionsLoading && requiresPurchaseInspection(uomInfo[row._rid], row.item_code) ? inspectionLoadError || row.tracking_load_error ? <span role="alert" className="text-xs text-destructive">{t("store.receipt.inspectionStatusUnavailable")}</span> : isReceiptRowInspected(row, submittedInspections) ? <span className="text-xs text-emerald-700">{t("store.receipt.qualityInspectionComplete")}</span> : <Button type="button" variant="outline" size="sm" onClick={() => startQualityInspection(row)} aria-label={t("store.receipt.attemptQualityInspection", { item: row.item_code })}><ClipboardCheck className="size-3.5" />{t("store.receipt.attemptQualityInspection")}</Button> : null}
                     </div></td>
                   </tr>
                 );

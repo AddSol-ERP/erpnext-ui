@@ -159,6 +159,7 @@
       "acceptedQty": "Accepted Qty",
       "rejectedQty": "Rejected Qty",
       "attemptQualityInspection": "Attempt Quality Inspection",
+      "inspectionStatusUnavailable": "Inspection status unavailable. Reload or check access.",
       "qualityInspectionComplete": "Quality inspection complete",
       "serialNumbers": "Serial numbers ({count} × {uom})",
       "batchNumberLabel": "Batch No.",

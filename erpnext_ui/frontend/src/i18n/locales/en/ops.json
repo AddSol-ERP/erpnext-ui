@@ -1,5 +1,11 @@
 {
  "production": {
+  "releaseWorkOrder": "Release work order",
+  "confirmReleaseWorkOrder": "Create Job Cards for this Work Order?",
+  "confirmRelease": "Confirm release",
+  "workOrderReleased": "Work Order released; Job Cards created.",
+  "jobCardsAfterRelease": "Job Cards can be created after submitting and releasing the Work Order.",
+
   "jobProgressTitle": "Job Card progress · {name}",
   "viewJobProgress": "View job progress",
   "jobProgressHelp": "Progress is based on completed quantity. The timeline compares planned dates with recorded work.",
@@ -737,6 +743,8 @@
   }
  },
  "projects": {
+  "viewFinishedGoods": "View finished goods ({count})",
+  "finishedGoodsTitle": "Finished goods · {name}",
   "viewProjectItems": "View items ({count})",
   "projectItemsTitle": "Project items · {name}",
   "projectItemsHelp": "Only items belonging to this project are shown.",
