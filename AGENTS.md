@@ -9,6 +9,34 @@ Read it before making a non-trivial change. This file is the operating contract.
 
 ---
 
+## Responsive layouts and scrolling
+
+- Design pages, components, forms, dialogs, lists, tables and child tables for
+  mobile, tablet and desktop. At each size, keep labels, values, validation
+  messages and primary actions readable and reachable; allow long text to wrap
+  or truncate with access to its full value.
+- Prefer one vertical scrolling surface for each page or dialog. Avoid nested
+  vertical scroll regions, independently scrolling panes and unnecessary
+  fixed heights, especially inside forms, tables and dialogs. A bounded scroll
+  region is acceptable when the interaction requires it (for example, a long
+  picker or a viewport-sized dialog); keep it keyboard accessible and do not
+  hide controls or content.
+- Give modal bodies consistent, comfortable vertical padding between their
+  content and the header and footer on mobile, tablet and desktop. Prefer the
+  shared `AppModal` spacing; when overriding it for a specialized layout,
+  preserve appropriate top and bottom breathing room without stacking
+  excessive padding on nested sections.
+- Do not make phone users scroll horizontally to work with ordinary tables or
+  child tables. Use responsive rows or cards with field labels and the same
+  editing, viewing, attachment and delete actions. Preserve desktop table
+  behavior and data; avoid duplicating editable state between layouts.
+- Check affected layouts at mobile, tablet and desktop widths, including long
+  text, empty and populated data, validation errors and dialog actions. Verify
+  touch targets and keyboard access. Use browser-based checks when practical,
+  and report when visual or interactive verification was not possible.
+
+---
+
 ## 1. Commands
 
 All frontend commands run from `erpnext_ui/frontend/`.

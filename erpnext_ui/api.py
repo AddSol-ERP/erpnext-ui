@@ -4395,11 +4395,18 @@ def get_bom_material_rates(doc):
 
 
 @frappe.whitelist(allow_guest=False)
-def get_project_bom_sales_items(project):
+def get_bom_default_buying_price_list():
+    from erpnext_ui.bom_creation import default_buying_price_list
+
+    return default_buying_price_list()
+
+
+@frappe.whitelist(allow_guest=False)
+def get_project_bom_sales_items(project, include_bom_status=0):
     """List permitted finished products from this project's submitted sales orders."""
     from erpnext_ui.bom_creation import project_sales_order_items
 
-    return project_sales_order_items(project)
+    return project_sales_order_items(project, include_bom_status=str(include_bom_status) == "1")
 
 
 @frappe.whitelist(allow_guest=False)

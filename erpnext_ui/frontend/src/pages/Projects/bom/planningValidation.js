@@ -6,7 +6,7 @@ export function validatePlanningProduct(doc, t) {
 }
 
 export function validatePlanningInspection(doc, t) {
-  return Number(doc.inspection_required) === 1 && !String(doc.quality_inspection_template || "").trim()
+  return Number(doc.inspection_required ?? doc.quality_inspection_required) === 1 && !String(doc.quality_inspection_template || "").trim()
     ? { quality_inspection_template: t("bomPlanning.inspectionTemplateRequired") }
     : {};
 }

@@ -46,7 +46,7 @@ console.log("Projects permission, routes and EN/HI/AR render checks passed");
 
 const manufacturingData = {
   project: { project_name: "Project One", company: "Company One" },
-  boms: [{ name: "BOM-FG-001", docstatus: 1 }],
+  boms: [{ name: "BOM-FG-001", item: "FG-001", docstatus: 1 }],
   sales_orders: [], material_requests: [], job_cards: [],
   plans: [{ name: "PLAN-001", docstatus: 1, status: "Submitted", total_planned_qty: 5 }],
   work_orders: [{ name: "WO-001", docstatus: 1, status: "Not Started", production_item: "FG-001", qty: 5, produced_qty: 0 }],
@@ -55,22 +55,44 @@ const preview = { po_items: [{ item_code: "FG-001", bom_no: "BOM-FG-001", planne
   mr_items: [{ item_code: "RAW-001", required_bom_qty: 10, actual_qty: 2, quantity: 4, uom: "Box", stock_uom: "Kg" }] };
 for (const language of ["en", "hi", "ar"]) {
   await i18n.changeLanguage(language);
-  for (const step of ["setup", "materials", "plans", "orders", "timeline"]) {
+  for (const step of ["plans", "orders", "timeline"]) {
     const html = renderToString(<I18nextProvider i18n={i18n}><PlanningContent step={step} data={manufacturingData} source="BOM" sourceName="BOM-FG-001" qty={5}
       start="2026-11-17T09:00" warehouses={{ source: "Stores", wip: "WIP", fg: "Finished" }} preview={preview} busy={false} /></I18nextProvider>);
     assert(!html.includes("manufacturing."), `${language}/${step}: untranslated planning key`);
     assert(!html.includes("projects."), `${language}/${step}: untranslated project key`);
-    if (step === "materials") {
+    if (step === "plans") {
       for (const text of ["RAW-001", "FG-001", "BOM-FG-001", "Box"]) assert(html.includes(text), `${language}: missing ${text}`);
-      assert(!html.includes("PLAN-001"));
       assert(!html.includes("WO-001"));
     } else assert(!html.includes("RAW-001"), `${step}: materials must not render on another step`);
-    if (step === "plans") { assert(html.includes("PLAN-001")); assert(html.includes(i18n.t("manufacturing.createOrders"))); }
-    if (step === "orders") { assert(html.includes("WO-001")); assert(html.includes(i18n.t("manufacturing.transfer"))); }
-    if (step === "setup") { assert(!html.includes("PLAN-001")); assert(!html.includes("WO-001")); }
+    if (step === "plans") { assert(!html.includes("PLAN-001")); assert(!html.includes(i18n.t("manufacturing.continueOrders"))); assert(html.includes(i18n.t("manufacturing.bom"))); }
+    if (step === "orders") { assert(html.includes("WO-001")); assert(html.includes(i18n.t("production.reviewWorkOrder"))); }
   }
 }
 console.log("Production planning renders one step at a time in EN/HI/AR");
+
+for (const language of ["en", "hi", "ar"]) {
+  await i18n.changeLanguage(language);
+  const renderPlanning = (props) => renderToString(<I18nextProvider i18n={i18n}><PlanningContent step="plans" data={manufacturingData} source="BOM" warehouses={{}} busy={false} {...props} /></I18nextProvider>);
+  const emptyBom = renderPlanning({ bomItems: [{ bom: "", qty: 1 }] });
+  const selectedBom = renderPlanning({ bomItems: [{ bom: "BOM-FG-001", qty: 1 }] });
+  assert(!emptyBom.includes(i18n.t("manufacturing.sourceWarehouse")), `${language}: warehouse fields must wait for a BOM`);
+  assert(selectedBom.includes(i18n.t("manufacturing.sourceWarehouse")), `${language}: selected BOM must show warehouse fields`);
+  const requestWithoutItem = renderPlanning({ source: "Material Request", sourceName: "MR-1", requestItem: "", requestItems: [] });
+  const requestWithItem = renderPlanning({ source: "Material Request", sourceName: "MR-1", requestItem: "ROW-1", requestItems: [{ name: "ROW-1", item_code: "FG-001", pending: 2 }], qty: 1 });
+  assert(!requestWithoutItem.includes(i18n.t("manufacturing.sourceWarehouse")), `${language}: warehouses must wait for a request item`);
+  assert(requestWithItem.includes(i18n.t("manufacturing.sourceWarehouse")), `${language}: selected request item must show warehouse fields`);
+}
+console.log("Planning fields follow the selected source in EN/HI/AR");
+
+for (const language of ["en", "hi", "ar"]) {
+  await i18n.changeLanguage(language);
+  const data = { ...manufacturingData, plans: [{ name: "PLAN-001", docstatus: "1" }], work_orders: [] };
+  const html = renderToString(<I18nextProvider i18n={i18n}><PlanningContent step="orders" data={data} source="BOM" orderPlan="PLAN-001" warehouses={{source: "Stores", wip: "WIP", fg: "Finished"}} busy={false} /></I18nextProvider>);
+  assert(html.includes(i18n.t("manufacturing.createOrders")), `${language}: submitted plan should offer work order creation`);
+  assert(!html.includes(i18n.t("manufacturing.noOrders")), `${language}: creation state should not also show an empty-order message`);
+  assert.equal(html.split("PLAN-001").length - 1, 1, `${language}: selected plan should be shown once`);
+}
+console.log("Work order preparation checks passed in EN/HI/AR");
 
 const bomFields = [
   { fieldname: "production_tab", fieldtype: "Tab Break", label: "Production" },
@@ -105,7 +127,12 @@ for (const language of ["en", "hi", "ar"]) {
   assert(!desktopBody.includes("</td><button"), "Buttons must be inside table cells");
   assert(html.includes("max-h-[min(28rem,55dvh)]"), "The child table scrolls within the viewport");
   assert(html.includes("sticky top-0"), "Column headers stay visible while scrolling");
-  assert(!html.includes("md:hidden"), "The same table is available on mobile");
+  assert(html.includes("md:hidden") && html.includes("hidden md:block"), "Mobile rows and the desktop table have separate responsive layouts");
+  const mobile = html.split("md:hidden")[1].split("hidden md:block")[0];
+  assert(mobile.includes("RAW-001") && mobile.includes("Quantity"), "Mobile rows show item details and column labels");
+  assert(mobile.includes(`aria-label="${i18n.t("common.edit")} ·`), "Mobile rows retain the edit action");
+  const inlineMobile = renderToString(<I18nextProvider i18n={i18n}><ChildTable inlineBomFields title="BOM materials" columns={[{field: "qty", label: "Quantity", type: "number"}]} value={[{qty: 2}]} /></I18nextProvider>).split("md:hidden")[1].split("hidden md:block")[0];
+  assert(inlineMobile.includes('type="number"') && inlineMobile.includes('aria-label="Quantity'), "Mobile rows retain inline quantity editing");
   const readOnly = renderToString(<I18nextProvider i18n={i18n}><ChildTable disabled title="Materials" columns={[{field: "item_code", label: "Material", type: "text"}]} value={[{item_code: "RAW-001"}]} /></I18nextProvider>);
   assert(readOnly.includes(`aria-label="${i18n.t("common.view")} ·`));
   assert(readOnly.includes("lucide-eye"));

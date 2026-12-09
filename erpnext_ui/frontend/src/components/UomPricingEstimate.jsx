@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { get } from "../services/api";
 
 // This display never writes to the row; estimates and entered quantities stay distinct.
-export default function UomPricingEstimate({ row, side = "buying", readOnly = false }) {
+export default function UomPricingEstimate({ row, side = "buying", readOnly = false, fixedMoneyDecimals = false }) {
   const { t } = useTranslation();
   const [result, setResult] = useState(null);
   const item = row?.item_code;
@@ -43,8 +43,8 @@ export default function UomPricingEstimate({ row, side = "buying", readOnly = fa
   const actualAmount = enteredQty > 0 && rate !== "" && rate != null && Number.isFinite(Number(rate)) ? enteredQty * Number(rate) : null;
   return <div className="space-y-1 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs" aria-live="polite">
     <div>{t("store.form.estimatedChargeableQty", { uom: estimate.pricing_uom })}: <strong className="tabular-nums">{baseline ?? t("store.form.noFormulaEstimate")}</strong></div>
-    {amount != null && <div>{t("store.form.estimatedPricingAmount")}: <strong className="tabular-nums">{Number(amount).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div>}
-    {actualAmount != null && <div>{t("store.form.chargeablePricingAmount")}: <strong className="tabular-nums">{actualAmount.toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div>}
+    {amount != null && <div>{t("store.form.estimatedPricingAmount")}: <strong className="tabular-nums">{Number(amount).toLocaleString(undefined, { minimumFractionDigits: fixedMoneyDecimals ? 2 : 0, maximumFractionDigits: 2 })}</strong></div>}
+    {actualAmount != null && <div>{t("store.form.chargeablePricingAmount")}: <strong className="tabular-nums">{actualAmount.toLocaleString(undefined, { minimumFractionDigits: fixedMoneyDecimals ? 2 : 0, maximumFractionDigits: 2 })}</strong></div>}
     <p className="text-muted-foreground">{t("store.form.estimateFromItem")}</p>
   </div>;
 }

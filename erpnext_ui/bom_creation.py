@@ -3,6 +3,17 @@
 import frappe
 
 
+def default_buying_price_list():
+	"""Return the configured buying price list only when the user can read it."""
+	frappe.has_permission("BOM", "create", throw=True)
+	name = frappe.db.get_single_value("Buying Settings", "buying_price_list")
+	if not name:
+		return ""
+	price_list = frappe.get_doc("Price List", name)
+	price_list.check_permission("read")
+	return name if price_list.get("enabled") and price_list.get("buying") else ""
+
+
 def project_company_currency(project, company):
 	"""Resolve the project company's currency for a new or incomplete planning BOM."""
 	project_doc = frappe.get_doc("Project", project)
@@ -92,12 +103,20 @@ TABLE_FIELDS = {
 }
 
 
-def project_sales_order_items(project):
+def project_sales_order_items(project, include_bom_status=False):
 	"""Read project order items through parent and item permissions."""
 	project_doc = frappe.get_doc("Project", project)
 	project_doc.check_permission("read")
 	frappe.has_permission("BOM", "read", throw=True)
 	frappe.has_permission("Sales Order", "read", throw=True)
+	bom_items = set()
+	if include_bom_status:
+		bom_items = set(frappe.get_list(
+			"BOM",
+			filters={"project": project, "company": project_doc.company, "docstatus": ["in", [0, 1]]},
+			pluck="item",
+			limit_page_length=0,
+		))
 	result = []
 	for order in frappe.get_list(
 		"Sales Order",
@@ -135,6 +154,7 @@ def project_sales_order_items(project):
 					"conversion_factor": row.get("conversion_factor"),
 					"stock_qty": row.get("stock_qty") if row.get("stock_qty") is not None else (row.qty or 0) * (row.get("conversion_factor") or 1),
 					"stock_uom": item.stock_uom,
+					**({"has_existing_bom": item.name in bom_items} if include_bom_status else {}),
 				}
 			)
 	return result

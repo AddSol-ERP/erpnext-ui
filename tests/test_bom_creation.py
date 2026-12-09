@@ -81,6 +81,20 @@ class BomCreationTests(unittest.TestCase):
 		with self.assertRaises(ValueError):
 			self.module.project_company_currency("PROJECT", "ACME")
 
+	def test_buying_price_list_default_requires_permission_and_active_buying_list(self):
+		self.frappe.db = types.SimpleNamespace(get_single_value=Mock(return_value="BUYING"))
+		price_list = Doc(enabled=1, buying=1)
+		self.frappe.get_doc.return_value = price_list
+		self.frappe.get_doc.side_effect = None
+		self.assertEqual(self.module.default_buying_price_list(), "BUYING")
+		self.frappe.has_permission.assert_called_with("BOM", "create", throw=True)
+		price_list.buying = 0
+		self.assertEqual(self.module.default_buying_price_list(), "")
+		price_list.buying = 1
+		price_list.denied = True
+		with self.assertRaises(PermissionError):
+			self.module.default_buying_price_list()
+
 	def test_template_rows_do_not_keep_source_identities(self):
 		self.source.uom = "Box"
 		self.source.currency = "USD"
@@ -166,3 +180,20 @@ class BomCreationTests(unittest.TestCase):
 		order.denied = True
 		with self.assertRaises(PermissionError):
 			self.module.project_sales_order_items("PROJECT")
+
+	def test_sales_items_mark_project_draft_and_submitted_boms(self):
+		order = Doc(name="SO-1", items=[
+			Doc(name="ROW-1", item_code="FG-1", qty=1, uom="Nos"),
+			Doc(name="ROW-2", item_code="FG-2", qty=1, uom="Nos"),
+		])
+		items = {name: Doc(name=name, item_name=name, stock_uom="Nos", is_stock_item=1) for name in ("FG-1", "FG-2")}
+		for item in items.values():
+			item.has_permission = Mock(return_value=True)
+		self.frappe.get_list = Mock(side_effect=lambda dt, **kwargs: ["FG-1"] if dt == "BOM" else [Doc(name="SO-1")])
+		self.frappe.get_doc.side_effect = lambda dt, name: self.project if dt == "Project" else order if dt == "Sales Order" else items[name]
+		rows = self.module.project_sales_order_items("PROJECT", include_bom_status=True)
+		self.assertEqual([(row["item_code"], row["has_existing_bom"]) for row in rows], [("FG-1", True), ("FG-2", False)])
+		bom_query = self.frappe.get_list.call_args_list[0]
+		self.assertEqual(bom_query.args[0], "BOM")
+		self.assertEqual(bom_query.kwargs["filters"], {"project": "PROJECT", "company": "ACME", "docstatus": ["in", [0, 1]]})
+		self.assertEqual(bom_query.kwargs["pluck"], "item")

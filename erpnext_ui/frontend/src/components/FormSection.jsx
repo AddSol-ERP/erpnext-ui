@@ -17,6 +17,8 @@ export default function FormSection({
   icon: Icon,
   children,
   className,
+  headerClassName,
+  actionClassName,
   contentClassName,
   collapsible = false,
   defaultOpen = true,
@@ -62,13 +64,14 @@ export default function FormSection({
                   isOpen && "border-b border-border/60 bg-muted/40",
                 )
               : "mb-2",
+            headerClassName,
           )}
         >
           <div
             className={cn(
-              "min-w-0",
+              "flex min-w-0 items-center gap-2",
               collapsible &&
-                "flex cursor-pointer items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset",
+                "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset",
             )}
             onClick={collapsible ? toggle : undefined}
             onKeyDown={
@@ -123,7 +126,7 @@ export default function FormSection({
             )}
           </div>
           {action && (
-            <div className="flex shrink-0 items-center gap-2">{action}</div>
+            <div className={cn("flex max-w-full shrink-0 items-center gap-2", actionClassName)}>{action}</div>
           )}
         </div>
       )}
