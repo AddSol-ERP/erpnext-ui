@@ -612,6 +612,8 @@
   "goBack": "वापस जाएँ"
  },
  "manufacturing": {
+  "planningMode": "विनिर्माण योजना मोड",
+  "bomBasedMode": "BOM आधारित",
   "steps": {
    "setup": "सेटअप",
    "materials": "सामग्री समीक्षा",

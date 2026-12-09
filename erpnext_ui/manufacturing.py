@@ -87,10 +87,21 @@ def warehouse_defaults(company):
 	return defaults
 
 
+def planning_mode(company):
+	"""Expose only the mode, after project access is checked by the caller."""
+	mode = frappe.db.get_value("UI Manufacturing Planning Settings", {"company": company}, "planning_mode")
+	if not mode:
+		return "BOM-based"
+	if mode != "BOM-based":
+		frappe.throw("The configured manufacturing planning mode is not available yet.")
+	return mode
+
+
 def workspace(project):
 	"""Read only permission-filtered parents; child rows never bypass their parent."""
 	p = readable("Project", project)
-	result = {"project": p.as_dict(), "warehouse_defaults": warehouse_defaults(p.company)}
+	result = {"project": p.as_dict(), "warehouse_defaults": warehouse_defaults(p.company),
+		"planning_mode": planning_mode(p.company)}
 	for key, dt, filters in (
 		("boms", "BOM", {"project": project, "company": p.company, "is_active": 1, "docstatus": 1}),
 		("draft_boms", "BOM", {"project": project, "company": p.company, "docstatus": 0}),

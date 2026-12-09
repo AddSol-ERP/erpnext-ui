@@ -612,6 +612,8 @@
   "goBack": "ارجع"
  },
  "manufacturing": {
+  "planningMode": "وضع تخطيط التصنيع",
+  "bomBasedMode": "يعتمد على قائمة المواد",
   "steps": {
    "setup": "الإعداد",
    "materials": "مراجعة المواد",

@@ -72,6 +72,7 @@ class ManufacturingTests(unittest.TestCase):
 		frappe.new_doc.return_value = self.plan
 		frappe.get_list.return_value = []
 		frappe.db.exists.return_value = False
+		frappe.db.get_value.return_value = None
 		mapper.make_stock_entry.reset_mock()
 		self.modules = patch.dict(sys.modules, modules)
 		self.modules.start()
@@ -113,6 +114,20 @@ class ManufacturingTests(unittest.TestCase):
 		result = manufacturing.workspace("P1")
 		self.assertEqual([row["name"] for row in result["work_orders"]], ["WO1"])
 		self.assertEqual([row["name"] for row in result["all_work_orders"]], ["WO1", "WO2"])
+
+	def test_planning_mode_defaults_to_bom_without_a_company_setting(self):
+		self.assertEqual(manufacturing.planning_mode("C1"), "BOM-based")
+		frappe.db.get_value.assert_called_with("UI Manufacturing Planning Settings", {"company": "C1"}, "planning_mode")
+
+	def test_unavailable_mode_cannot_silently_use_bom_workflow(self):
+		frappe.db.get_value.return_value = "Direct planning"
+		with self.assertRaisesRegex(ValueError, "not available"):
+			manufacturing.planning_mode("C1")
+
+	def test_workspace_returns_mode_for_the_project_company(self):
+		with patch.object(manufacturing, "planning_mode", return_value="BOM-based") as mode:
+			self.assertEqual(manufacturing.workspace("P1")["planning_mode"], "BOM-based")
+			mode.assert_called_once_with("C1")
 
 	def test_multiple_boms_are_rejected(self):
 		with patch.object(frappe, "parse_json", lambda value: value, create=True):

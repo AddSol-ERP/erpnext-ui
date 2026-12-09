@@ -1,0 +1,22 @@
+{
+ "doctype": "DocType",
+ "name": "UI Manufacturing Planning Settings",
+ "module": "Addsol Erpnext UI",
+ "custom": 0,
+ "autoname": "field:company",
+ "title_field": "company",
+ "track_changes": 1,
+ "field_order": ["company", "planning_mode", "placeholder_item", "placeholder_uom", "routing"],
+ "fields": [
+  {"fieldname": "company", "fieldtype": "Link", "label": "Company", "options": "Company", "reqd": 1, "unique": 1},
+  {"fieldname": "planning_mode", "fieldtype": "Select", "label": "Manufacturing Planning Mode", "options": "BOM-based\nDirect planning", "default": "BOM-based", "read_only": 1, "description": "Direct planning is not yet available; existing BOM-based planning remains active."},
+  {"fieldname": "placeholder_item", "fieldtype": "Link", "label": "Direct Planning Placeholder Item", "options": "Item", "hidden": 1},
+  {"fieldname": "placeholder_uom", "fieldtype": "Link", "label": "Direct Planning Placeholder UOM", "options": "UOM", "hidden": 1},
+  {"fieldname": "routing", "fieldtype": "Link", "label": "Direct Planning Routing", "options": "Routing", "hidden": 1}
+ ],
+ "permissions": [
+  {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

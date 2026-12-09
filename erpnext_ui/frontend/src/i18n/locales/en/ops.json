@@ -668,6 +668,8 @@
   "projectDetails": "Project details",
   "createBom": "Create BOM",
   "plan": "Plan production",
+  "planningMode": "Manufacturing planning mode",
+  "bomBasedMode": "BOM-based",
   "source": "Plan from",
   "chooseSource": "Choose how to start",
   "productsToMake": "Products to manufacture",

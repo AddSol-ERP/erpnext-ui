@@ -32,6 +32,7 @@ export default function PlanningContent({ step = "plans", data, source, sourceNa
   const visibleOrders = orderPlan ? data.work_orders.filter((order) => order.production_plan === orderPlan) : data.work_orders;
   return <>
     {step === "plans" && <PlanningSection title={t("manufacturing.plan")} description={t("manufacturing.materialHelp")} icon={CalendarRange}>
+      {data.planning_mode === "BOM-based" && <p className="mb-3 text-xs text-muted-foreground">{t("manufacturing.planningMode")}: <span className="font-medium text-foreground">{t("manufacturing.bomBasedMode")}</span></p>}
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         {field("source", <FormSelect id="source" value={source} disabled={busy} onChange={onSource} placeholder={t("manufacturing.chooseSource")} options={["BOM", "Material Request"].map((value) => ({ value, label: t(`manufacturing.sources.${value}`) }))} />)}
         {source === "BOM" && <FormField label={t("manufacturing.bom")} required><FormSelect value={bomItems[0]?.bom || ""} disabled={busy} placeholder={t("manufacturing.select")} options={options.map((bom) => ({ value: bom.name, label: `${bom.item || "—"} · ${bom.name}` }))} onChange={(value) => onBomItems([{ ...bomItems[0], bom: value }])} /></FormField>}
