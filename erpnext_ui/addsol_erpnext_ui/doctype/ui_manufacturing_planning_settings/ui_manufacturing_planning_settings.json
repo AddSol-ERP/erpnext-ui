@@ -9,7 +9,7 @@
  "field_order": ["company", "planning_mode", "placeholder_item", "placeholder_uom", "routing"],
  "fields": [
   {"fieldname": "company", "fieldtype": "Link", "label": "Company", "options": "Company", "reqd": 1, "unique": 1},
-  {"fieldname": "planning_mode", "fieldtype": "Select", "label": "Manufacturing Planning Mode", "options": "BOM-based\nDirect planning", "default": "BOM-based", "reqd": 1, "description": "Direct planning can be configured, but creating new plans in this mode is not yet available."},
+  {"fieldname": "planning_mode", "fieldtype": "Select", "label": "Manufacturing Planning Mode", "options": "BOM-based\nDirect planning", "default": "BOM-based", "reqd": 1},
   {"fieldname": "placeholder_item", "fieldtype": "Link", "label": "Direct Planning Placeholder Item", "options": "Item", "depends_on": "eval:doc.planning_mode=='Direct planning'", "mandatory_depends_on": "eval:doc.planning_mode=='Direct planning'"},
   {"fieldname": "placeholder_uom", "fieldtype": "Link", "label": "Direct Planning Placeholder UOM", "options": "UOM", "depends_on": "eval:doc.planning_mode=='Direct planning'", "mandatory_depends_on": "eval:doc.planning_mode=='Direct planning'"},
   {"fieldname": "routing", "fieldtype": "Link", "label": "Direct Planning Routing", "options": "Routing", "depends_on": "eval:doc.planning_mode=='Direct planning'"}

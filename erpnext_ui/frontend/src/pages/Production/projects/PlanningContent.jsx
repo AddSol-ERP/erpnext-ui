@@ -19,7 +19,7 @@ function PlanningSection(props) {
 export default function PlanningContent({ step = "plans", data, source, sourceName, start, warehouses, preview, busy,
   onSource, onSourceName, onStart, onWarehouse, onCreateBom, onCreateOrders, onOrder, onJob,
   onResumeBom, onResumeWorkOrder, orderPlan, onAllOrders, bomItems = [], onBomItems,
-  qty, onQty, requestItems = [], requestItem, onRequestItem, requestLoading }) {
+  qty, onQty, requestItems = [], requestItem, onRequestItem, requestLoading, pendingItems = [], salesLine, onSalesLine }) {
   const { t } = useTranslation();
   const [editingWarehouses, setEditingWarehouses] = useState(false);
   const options = source === "BOM" ? data.boms.filter((bom) => bom.docstatus === 1) : data.material_requests;
@@ -36,6 +36,7 @@ export default function PlanningContent({ step = "plans", data, source, sourceNa
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         {field("source", <FormSelect id="source" value={source} disabled={busy} onChange={onSource} placeholder={t("manufacturing.chooseSource")} options={["BOM", "Material Request"].map((value) => ({ value, label: t(`manufacturing.sources.${value}`) }))} />)}
         {source === "BOM" && <FormField label={t("manufacturing.bom")} required><FormSelect value={bomItems[0]?.bom || ""} disabled={busy} placeholder={t("manufacturing.select")} options={options.map((bom) => ({ value: bom.name, label: `${bom.item || "—"} · ${bom.name}` }))} onChange={(value) => onBomItems([{ ...bomItems[0], bom: value }])} /></FormField>}
+        {source === "BOM" && bomItems[0]?.bom && <FormField label={t("manufacturing.pendingSalesItem")} required><FormSelect value={salesLine || ""} disabled={busy} placeholder={t("manufacturing.select")} options={pendingItems.map((row) => ({ value: row.row, label: `${row.sales_order} · ${row.item_code} · ${row.pending_qty} ${row.stock_uom || ""}` }))} onChange={onSalesLine} />{salesLine && <p className="text-xs text-muted-foreground">{t("manufacturing.pendingProductionQuantity", { qty: pendingItems.find((row) => row.row === salesLine)?.pending_qty, uom: pendingItems.find((row) => row.row === salesLine)?.stock_uom })}</p>}</FormField>}
         {source === "Material Request" && field("sourceDocument", <FormSelect id="sourceDocument" value={sourceName} disabled={busy} onChange={onSourceName} placeholder={t("manufacturing.select")} options={options.map((row) => row.name)} />)}
         {source === "Material Request" && sourceName && <FormField label={t("manufacturing.productionItem")} required><FormSelect value={requestItem || ""} disabled={busy || requestLoading} placeholder={t("manufacturing.select")} options={requestItems.map((row) => ({ value: row.name, label: `${row.item_code} · ${row.item_name || row.item_code} · ${row.pending} ${row.stock_uom || ""}` }))} onChange={onRequestItem} />{!requestLoading && !requestItems.length && <p className="text-xs text-muted-foreground">{t("manufacturing.noRequestItems")}</p>}</FormField>}
         {source === "BOM" && bomItems[0]?.bom && <FormField label={t("manufacturing.qty")} required><Input type="number" min="0.001" step="any" value={bomItems[0]?.qty ?? 1} disabled={busy} onChange={(event) => onBomItems([{ ...bomItems[0], qty: event.target.value }])} /></FormField>}

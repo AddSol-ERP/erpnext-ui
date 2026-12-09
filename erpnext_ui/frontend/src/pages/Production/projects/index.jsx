@@ -12,6 +12,7 @@ import FormSelect from "../../../components/FormSelect";
 import GenericFormPage from "../../../components/GenericForm";
 import { Button } from "@/components/ui/button";
 import PlanningContent from "./PlanningContent";
+import DirectPlanningForm from "./DirectPlanningForm";
 import { mergeWarehouseDefaults } from "./bomDraft";
 import JobCardPreviewModal from "../job-cards/JobCardPreviewModal";
 
@@ -59,7 +60,19 @@ function Workspace({ project }) {
     return () => { active = false; };
   }, [source, sourceName, project]);
   const [bomItems, setBomItems] = useState([{ bom: "", qty: 1 }]);
-  const validBomItems = bomItems.length === 1 && bomItems.every((row) => row.bom && Number.isFinite(Number(row.qty)) && Number(row.qty) > 0);
+  const [pendingItems, setPendingItems] = useState([]);
+  const [salesLine, setSalesLine] = useState("");
+  const selectedSalesLine = pendingItems.find((row) => row.row === salesLine);
+  const selectedBom = data?.boms?.find((row) => row.name === bomItems[0]?.bom);
+  const validBomItems = bomItems.length === 1 && bomItems.every((row) => row.bom && Number.isFinite(Number(row.qty)) && Number(row.qty) > 0) && !!selectedSalesLine && selectedSalesLine.item_code === selectedBom?.item && Number(bomItems[0].qty) <= Number(selectedSalesLine.pending_qty);
+  useEffect(() => {
+    if (!project || data?.planning_mode !== "BOM-based") return;
+    let active = true;
+    get("method/erpnext_ui.api.get_project_pending_production_items", { project })
+      .then((res) => { if (active) setPendingItems(res.message || []); })
+      .catch((e) => { if (active) setError(e.message); });
+    return () => { active = false; };
+  }, [project, data?.planning_mode]);
   const [start, setStart] = useState("");
   const [warehouses, setWarehouses] = useState({ source: "", wip: "", fg: "" });
   const [preview, setPreview] = useState(null);
@@ -126,9 +139,13 @@ function Workspace({ project }) {
       if (!Array.isArray(rows) || rows.length !== bomItems.length || bomItems.some((item) => !rows.some((row) => row.bom_no === item.bom && Number(row.planned_qty) === Number(item.qty)))) {
         throw new Error(t("manufacturing.previewBomMismatch"));
       }
+      if (!selectedSalesLine || selectedSalesLine.item_code !== selectedBom?.item || Number(bomItems[0].qty) > Number(selectedSalesLine.pending_qty)) throw new Error(t("manufacturing.planInputsChanged"));
+      res.message.sales_orders = [{ sales_order: selectedSalesLine.sales_order }];
+      res.message.po_items[0].sales_order = selectedSalesLine.sales_order;
+      res.message.po_items[0].sales_order_item = selectedSalesLine.row;
     }
     return res.message;
-  }, [project, source, sourceName, requestItem, qty, bomItems, warehouses, start, t]);
+  }, [project, source, sourceName, requestItem, qty, bomItems, warehouses, start, t, selectedSalesLine, selectedBom]);
   const previewPlan = useCallback(() => run(async () => {
     const plan = await buildPlan();
     setPreview(plan);
@@ -183,12 +200,13 @@ function Workspace({ project }) {
         header: <span className="text-xs text-muted-foreground">{selectedPlan}</span>,
         onSaved: () => run(async () => { await load(); setPlanRevision((value) => value + 1); }),
         onSubmitted: () => run(async () => { await load(); setPlanRevision((value) => value + 1); }),
-      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : step === "plans" && data.planning_mode === "Direct planning" ? <p role="status" className="p-2 text-sm text-muted-foreground">{t("manufacturing.directPlanningUnavailable")}</p> : <PlanningContent step={step} data={data} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy}
+      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : step === "plans" && data.planning_mode === "Direct planning" ? <DirectPlanningForm project={project} data={data} onCreated={async (name) => { await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", name); next.delete("work_order"); return next; }); }} /> : <PlanningContent step={step} data={data} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy}
       onSource={(value) => { invalidate(); setSource(value); setSourceName(""); setRequestItem(""); setRequestItems([]); setRequestLoading(false); setQty(1); }}
       onSourceName={(value) => { invalidate(); setSourceName(value); setRequestItem(""); setRequestItems([]); setRequestLoading(!!value); }}
       requestItems={requestItems} requestItem={requestItem} requestLoading={requestLoading}
       onRequestItem={(value) => { invalidate(); setRequestItem(value); setQty(requestItems.find((row) => row.name === value)?.pending || ""); }}
-      bomItems={bomItems} onBomItems={(rows) => { invalidate(); setBomItems(rows); }}
+      bomItems={bomItems} onBomItems={(rows) => { invalidate(); setBomItems(rows); setSalesLine(""); }}
+      pendingItems={pendingItems.filter((row) => row.item_code === selectedBom?.item)} salesLine={salesLine} onSalesLine={(value) => { invalidate(); setSalesLine(value); }}
       onQty={(value) => { invalidate(); setQty(value); }}
       onStart={(value) => { invalidate(); setStart(value); }}
       onWarehouse={(key, value) => { invalidate(); setWarehouses((old) => ({ ...old, [key]: value })); }}
@@ -198,7 +216,7 @@ function Workspace({ project }) {
       onCreateBom={() => navigate(`/projects/view/${encodeURIComponent(project)}/bom/create`)} onCreateOrders={createOrders} onOrder={openWorkOrderReview} onJob={setJob} />
       }
       </div>
-      {!selectedPlan && !selectedWorkOrder && <div className="flex items-center justify-between gap-2 border-t border-border/60 px-3 py-2">
+      {!selectedPlan && !selectedWorkOrder && !(step === "plans" && data.planning_mode === "Direct planning") && <div className="flex items-center justify-between gap-2 border-t border-border/60 px-3 py-2">
         <Button size="sm" variant="outline" disabled={busy || stepIndex === 0} onClick={() => selectStep(STEP_KEYS[stepIndex - 1])}><ArrowLeft className="rtl:rotate-180" />{t("common.back")}</Button>
         <span className="text-xs tabular-nums text-muted-foreground">{t("common.stepOf", { current: stepIndex + 1, total: STEP_KEYS.length })}</span>
         <div className="flex flex-wrap justify-end gap-2">

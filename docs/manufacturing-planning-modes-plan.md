@@ -1,6 +1,8 @@
 # Manufacturing planning modes: implementation plan
 
-Status: implementation started. A separate company-scoped settings DocType allows direct-mode configuration, but creating new direct-mode plans is unavailable until the generated-BOM and accounting workflow is verified. No site migration has been run.
+Status: direct-plan creation is implemented with a company-scoped settings DocType and generated placeholder BOM. No site migration or live end-to-end stock and accounting verification has been performed. Direct-mode material consumption, valuation, cancellation and production execution require validation before operational rollout.
+
+The creation endpoint in `erpnext_ui/direct_planning.py` checks the placeholder after insert and submit and fails the request if ERPNext changes its rate or manufacturing inclusion. The request uses an idempotency record. These checks do not prove correct stock or accounting behavior.
 
 ## Compatibility investigation
 

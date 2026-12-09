@@ -4418,6 +4418,20 @@ def get_project_bom_sales_items(project, include_bom_status=0):
 
 
 @frappe.whitelist(allow_guest=False)
+def get_project_pending_production_items(project):
+    from erpnext_ui.bom_creation import project_sales_order_items
+    from erpnext_ui.production_pending import pending_quantity, planned_quantity
+
+    result = []
+    for item in project_sales_order_items(project):
+        line = frappe.get_doc("Sales Order Item", item["row"])
+        item["pending_qty"] = pending_quantity(line, planned_quantity(line.name))
+        if item["pending_qty"] > 0:
+            result.append(item)
+    return result
+
+
+@frappe.whitelist(allow_guest=False)
 def get_project_bom_currency(project, company):
     from erpnext_ui.bom_creation import project_company_currency
 
