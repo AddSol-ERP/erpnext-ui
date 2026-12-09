@@ -183,7 +183,7 @@ function Workspace({ project }) {
         header: <span className="text-xs text-muted-foreground">{selectedPlan}</span>,
         onSaved: () => run(async () => { await load(); setPlanRevision((value) => value + 1); }),
         onSubmitted: () => run(async () => { await load(); setPlanRevision((value) => value + 1); }),
-      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : <PlanningContent step={step} data={data} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy}
+      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : step === "plans" && data.planning_mode === "Direct planning" ? <p role="status" className="p-2 text-sm text-muted-foreground">{t("manufacturing.directPlanningUnavailable")}</p> : <PlanningContent step={step} data={data} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy}
       onSource={(value) => { invalidate(); setSource(value); setSourceName(""); setRequestItem(""); setRequestItems([]); setRequestLoading(false); setQty(1); }}
       onSourceName={(value) => { invalidate(); setSourceName(value); setRequestItem(""); setRequestItems([]); setRequestLoading(!!value); }}
       requestItems={requestItems} requestItem={requestItem} requestLoading={requestLoading}
@@ -202,7 +202,7 @@ function Workspace({ project }) {
         <Button size="sm" variant="outline" disabled={busy || stepIndex === 0} onClick={() => selectStep(STEP_KEYS[stepIndex - 1])}><ArrowLeft className="rtl:rotate-180" />{t("common.back")}</Button>
         <span className="text-xs tabular-nums text-muted-foreground">{t("common.stepOf", { current: stepIndex + 1, total: STEP_KEYS.length })}</span>
         <div className="flex flex-wrap justify-end gap-2">
-          {step === "plans" && <Button size="sm" disabled={busy || (!(source === "BOM" ? validBomItems : sourceName && validRequestItem) || !start || !warehouses.source || !warehouses.fg)} onClick={() => source === "BOM" || preview ? savePlan() : previewPlan()}>{t(source === "BOM" || preview ? "common.save" : "manufacturing.preview")}{source === "BOM" || preview ? <Save /> : <Search />}</Button>}
+          {step === "plans" && <Button size="sm" disabled={busy || data.planning_mode !== "BOM-based" || (!(source === "BOM" ? validBomItems : sourceName && validRequestItem) || !start || !warehouses.source || !warehouses.fg)} onClick={() => source === "BOM" || preview ? savePlan() : previewPlan()}>{t(source === "BOM" || preview ? "common.save" : "manufacturing.preview")}{source === "BOM" || preview ? <Save /> : <Search />}</Button>}
           {step !== "plans" && <Button size="sm" variant="outline" disabled={busy || stepIndex === STEP_KEYS.length - 1} onClick={() => selectStep(STEP_KEYS[stepIndex + 1])}>{t("common.next")}<ArrowRight className="rtl:rotate-180" /></Button>}
         </div>
       </div>}

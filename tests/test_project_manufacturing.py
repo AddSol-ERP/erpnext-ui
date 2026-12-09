@@ -119,10 +119,14 @@ class ManufacturingTests(unittest.TestCase):
 		self.assertEqual(manufacturing.planning_mode("C1"), "BOM-based")
 		frappe.db.get_value.assert_called_with("UI Manufacturing Planning Settings", {"company": "C1"}, "planning_mode")
 
-	def test_unavailable_mode_cannot_silently_use_bom_workflow(self):
+	def test_direct_mode_cannot_silently_use_bom_workflow(self):
 		frappe.db.get_value.return_value = "Direct planning"
 		with self.assertRaisesRegex(ValueError, "not available"):
-			manufacturing.planning_mode("C1")
+			self.preview()
+
+	def test_direct_mode_is_returned_to_workspace(self):
+		frappe.db.get_value.return_value = "Direct planning"
+		self.assertEqual(manufacturing.planning_mode("C1"), "Direct planning")
 
 	def test_workspace_returns_mode_for_the_project_company(self):
 		with patch.object(manufacturing, "planning_mode", return_value="BOM-based") as mode:

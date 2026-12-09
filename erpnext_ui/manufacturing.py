@@ -92,8 +92,8 @@ def planning_mode(company):
 	mode = frappe.db.get_value("UI Manufacturing Planning Settings", {"company": company}, "planning_mode")
 	if not mode:
 		return "BOM-based"
-	if mode != "BOM-based":
-		frappe.throw("The configured manufacturing planning mode is not available yet.")
+	if mode not in ("BOM-based", "Direct planning"):
+		frappe.throw("Invalid manufacturing planning mode configured for this company.")
 	return mode
 
 
@@ -143,6 +143,8 @@ def prepare_plan(project, source, source_name, qty, source_warehouse, fg_warehou
 	from erpnext.manufacturing.doctype.production_plan.production_plan import get_items_for_material_requests
 
 	p = readable("Project", project)
+	if planning_mode(p.company) != "BOM-based":
+		frappe.throw("Creating production plans in Direct planning mode is not available yet.")
 	frappe.has_permission("Production Plan", "create", throw=True)
 	frappe.has_permission("BOM", "read", throw=True)
 	warehouse(source_warehouse, p.company)

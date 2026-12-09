@@ -1,6 +1,6 @@
 # Manufacturing planning modes: implementation plan
 
-Status: implementation started. A separate company-scoped settings DocType is prepared, but the mode is read-only and direct-planning defaults are hidden until the generated-BOM and accounting workflow is verified. No site migration has been run.
+Status: implementation started. A separate company-scoped settings DocType allows direct-mode configuration, but creating new direct-mode plans is unavailable until the generated-BOM and accounting workflow is verified. No site migration has been run.
 
 ## Compatibility investigation
 

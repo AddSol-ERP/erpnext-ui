@@ -670,6 +670,7 @@
   "plan": "Plan production",
   "planningMode": "Manufacturing planning mode",
   "bomBasedMode": "BOM-based",
+  "directPlanningUnavailable": "Direct planning is configured for this company, but creating new plans in this mode is not available yet. Existing plans and work orders remain accessible.",
   "source": "Plan from",
   "chooseSource": "Choose how to start",
   "productsToMake": "Products to manufacture",
