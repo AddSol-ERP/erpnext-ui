@@ -577,7 +577,7 @@ Variance` live in `addsol_nl_custom` and are rendered inside the SPA's **Store**
 module under `/store/reports/*` (the old `/reports/*` links redirect). The four
 Sales Costing reports (`PreDesign Cost Variance`, its Summary, `Operation Cost
 and Schedule`, and its Summary) are shipped in `erpnext_ui` under the
-`Addsol Sales Costing` module and are rendered under Sales > Cost and Schedule.
+`Addsol Sales Costing` module and are rendered under Projects > Planning.
 `SPA_CUSTOM_REPORTS` (`api.py`) maps a key to `(report name, owning app)`, and
 `get_custom_report_data(report_key, filters)` runs it. Only the NL reports remain
 optional and are checked server-side before they are offered.

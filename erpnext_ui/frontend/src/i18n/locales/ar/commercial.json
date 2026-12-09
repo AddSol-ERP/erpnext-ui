@@ -30,7 +30,7 @@
 			"salesOrder": { "title": "أمر بيع", "description": "إدارة أوامر البيع" },
 			"salesInvoice": { "title": "فاتورة مبيعات", "description": "إنشاء فواتير المبيعات" },
 			"item": { "title": "صنف", "description": "إدارة المنتجات والخدمات" },
-			"costAndSchedule": { "title": "التكلفة والجدول الزمني", "description": "إدارة التقديرات وجداول العمليات والموارد وتقارير التكلفة" }
+			"costAndSchedule": { "title": "التخطيط", "description": "إدارة التقديرات وجداول العمليات والموارد وتقارير التكلفة" }
 		},
 		"costAndSchedule": {
 			"title": "التكلفة والجدول الزمني", "documents": "التقديرات والخطط", "masters": "البيانات الأساسية", "reports": "التقارير", "help": "الأدوات والمساعدة",

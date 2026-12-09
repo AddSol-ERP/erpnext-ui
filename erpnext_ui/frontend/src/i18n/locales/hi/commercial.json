@@ -30,7 +30,7 @@
 			"salesOrder": { "title": "सेल्स ऑर्डर", "description": "सेल्स ऑर्डर प्रबंधित करें" },
 			"salesInvoice": { "title": "सेल्स इनवॉइस", "description": "सेल्स इनवॉइस बनाएँ" },
 			"item": { "title": "आइटम", "description": "उत्पाद और सेवाएँ प्रबंधित करें" },
-			"costAndSchedule": { "title": "लागत और समय-सारणी", "description": "अनुमान, ऑपरेशन समय-सारणी, संसाधन और लागत रिपोर्ट प्रबंधित करें" }
+			"costAndSchedule": { "title": "योजना", "description": "अनुमान, ऑपरेशन समय-सारणी, संसाधन और लागत रिपोर्ट प्रबंधित करें" }
 		},
 		"costAndSchedule": {
 			"title": "लागत और समय-सारणी", "documents": "अनुमान और योजनाएँ", "masters": "मास्टर", "reports": "रिपोर्ट", "help": "उपकरण और सहायता",

@@ -30,10 +30,10 @@
 			"salesOrder": { "title": "Sales Order", "description": "Manage sales orders" },
 			"salesInvoice": { "title": "Sales Invoice", "description": "Create sales invoices" },
 			"item": { "title": "Item", "description": "Manage products & services" },
-			"costAndSchedule": { "title": "Cost and Schedule", "description": "Manage estimates, operation schedules, resources, and cost reports" }
+			"costAndSchedule": { "title": "Planning", "description": "Manage estimates, operation schedules, resources, and cost reports" }
 		},
 		"costAndSchedule": {
-			"title": "Cost and Schedule", "documents": "Estimates and Plans", "masters": "Masters", "reports": "Reports", "help": "Tools and Help",
+			"title": "Planning", "documents": "Estimates and Plans", "masters": "Masters", "reports": "Reports", "help": "Tools and Help",
 			"totalCost": "Total Cost",
 			"ratingDescription": "Rating Description",
 			"formTabs": { "header": "Header", "details": "Details" },

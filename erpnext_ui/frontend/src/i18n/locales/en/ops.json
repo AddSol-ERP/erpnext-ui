@@ -647,6 +647,8 @@
   "projectId": "Project ID",
   "title": "Projects",
   "subtitle": "Manage projects, bills of materials and production planning",
+  "planningHubTitle": "Planning",
+  "planningHubSubtitle": "Manage estimates, operation schedules, resources, and cost reports",
   "active": "Active",
   "inactive": "Inactive",
   "activity": "Project activity",

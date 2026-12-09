@@ -149,7 +149,7 @@ const SALES_PREDESIGN_COST_VARIANCE = {
   ],
   emptyTitleKey: "sales.costAndSchedule.selectFiltersTitle",
   emptyDescriptionKey: "sales.costAndSchedule.selectFiltersHint",
-  breadcrumb: { labelKey: "sales.costAndSchedule.title", path: "/sales/cost-and-schedule" },
+  breadcrumb: { labelKey: "projects.planningHubTitle", path: "/projects/planning" },
 };
 
 const SALES_PREDESIGN_COST_VARIANCE_SUMMARY = {
@@ -165,7 +165,7 @@ const SALES_PREDESIGN_COST_VARIANCE_SUMMARY = {
   ],
   emptyTitleKey: "sales.costAndSchedule.selectFiltersTitle",
   emptyDescriptionKey: "sales.costAndSchedule.selectFiltersHint",
-  breadcrumb: { labelKey: "sales.costAndSchedule.title", path: "/sales/cost-and-schedule" },
+  breadcrumb: { labelKey: "projects.planningHubTitle", path: "/projects/planning" },
 };
 
 const SALES_OPERATION_COST_SCHEDULE = {
@@ -181,7 +181,7 @@ const SALES_OPERATION_COST_SCHEDULE = {
   ],
   emptyTitleKey: "sales.costAndSchedule.selectFiltersTitle",
   emptyDescriptionKey: "sales.costAndSchedule.selectOperationScopeHint",
-  breadcrumb: { labelKey: "sales.costAndSchedule.title", path: "/sales/cost-and-schedule" },
+  breadcrumb: { labelKey: "projects.planningHubTitle", path: "/projects/planning" },
 };
 
 const SALES_OPERATION_COST_SCHEDULE_SUMMARY = {
@@ -196,7 +196,7 @@ const SALES_OPERATION_COST_SCHEDULE_SUMMARY = {
   ],
   emptyTitleKey: "sales.costAndSchedule.selectFiltersTitle",
   emptyDescriptionKey: "sales.costAndSchedule.selectFiltersHint",
-  breadcrumb: { labelKey: "sales.costAndSchedule.title", path: "/sales/cost-and-schedule" },
+  breadcrumb: { labelKey: "projects.planningHubTitle", path: "/projects/planning" },
 };
 
 export const REPORT_PAGES = {

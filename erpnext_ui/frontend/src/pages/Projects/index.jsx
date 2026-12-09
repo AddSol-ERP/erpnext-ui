@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Plus, RefreshCcw, Search } from "lucide-react";
+import { CalendarClock, Plus, RefreshCcw, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useHeader } from "../../context/HeaderContext";
@@ -55,6 +55,7 @@ export default function Projects() {
     setHeader({ title: t("projects.title"), subtitle: t("projects.subtitle"), breadcrumbs: [
       { label: t("common.home"), path: "/" }, { label: t("projects.title") },
     ], actions: [
+      { label: t("projects.planningHubTitle"), icon: CalendarClock, variant: "btn-outline-secondary", onClick: () => navigate("/projects/planning") },
       { label: t("manufacturing.newProject"), icon: Plus, variant: "btn-primary", onClick: () => navigate("/projects/Project/new") },
       { label: t("common.refresh"), icon: RefreshCcw, variant: "btn-outline-secondary", disabled: loading, onClick: () => setRefresh((value) => value + 1) },
     ] });

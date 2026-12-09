@@ -75,7 +75,7 @@ export default function CostAndSchedule() {
   }));
   const reports = REPORTS.filter(({ reportKey }) => canReadReport(reportKey)).map((item) => ({
     ...item,
-    route: `/sales/cost-and-schedule/reports/${item.reportKey}`,
+    route: `/projects/planning/reports/${item.reportKey}`,
     titleKey: `sales.costAndSchedule.tiles.${item.key}.title`,
     descriptionKey: `sales.costAndSchedule.tiles.${item.key}.description`,
   }));
@@ -87,12 +87,12 @@ export default function CostAndSchedule() {
 
   useEffect(() => {
     setHeader({
-      title: t("sales.tiles.costAndSchedule.title"),
-      subtitle: t("sales.tiles.costAndSchedule.description"),
+      title: t("projects.planningHubTitle"),
+      subtitle: t("projects.planningHubSubtitle"),
       breadcrumbs: [
         { label: t("common.home"), path: "/" },
-        { label: t("sales.header.title"), path: "/sales" },
-        { label: t("sales.tiles.costAndSchedule.title") },
+        { label: t("projects.title"), path: "/projects" },
+        { label: t("projects.planningHubTitle") },
       ],
     });
     return () => setHeader({});

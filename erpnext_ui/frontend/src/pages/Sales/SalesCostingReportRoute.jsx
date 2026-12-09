@@ -14,7 +14,7 @@ const REPORT_KEYS = new Set([
 export default function SalesCostingReportRoute() {
   const { reportKey } = useParams();
 
-  if (!REPORT_KEYS.has(reportKey)) return <Navigate to="/sales/cost-and-schedule" replace />;
+  if (!REPORT_KEYS.has(reportKey)) return <Navigate to="/projects/planning" replace />;
 
   return (
     <RequireReportAccess reportKey={reportKey}>

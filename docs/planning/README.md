@@ -8,5 +8,5 @@ and schedule planning functionality now shipped directly by `erpnext_ui`.
 - [Moving sites off addsol_planning](CUTOVER.md)
 
 The Frappe module remains **Addsol Sales Costing** so existing DocType and report
-names stay stable. The SPA includes Sales > Cost and Schedule; the Planning
+names stay stable. The SPA includes Projects > Planning; the Planning
 workspace, native forms, and Script Reports remain available in Desk.

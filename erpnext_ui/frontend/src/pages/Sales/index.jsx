@@ -10,7 +10,6 @@ import {
   ShoppingCart,
   ReceiptText,
   Package,
-  CalendarClock,
 } from "lucide-react";
 import DashboardShell from "../../components/dashboard/DashboardShell";
 import ModuleGrid from "../../components/dashboard/ModuleGrid";
@@ -58,11 +57,6 @@ const MODULE_DEFS = [
     icon: Package,
     route: "/sales/Item",
     createRoute: "/sales/Item/new",
-  },
-  {
-    key: "costAndSchedule",
-    icon: CalendarClock,
-    route: "/sales/cost-and-schedule",
   },
 ];
 

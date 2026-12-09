@@ -13,7 +13,7 @@ been deployed and migrated on every site that has it installed.
 3. Confirm `Module Def` named **Addsol Sales Costing** has `app_name = erpnext_ui`.
    Confirm that PreDesign Cost, Operation Schedule Plan, the Cost Head and
    Operation Head masters, the Planning workspace, and all six Script Reports
-   load from `erpnext_ui`. Review the SPA's Sales > Cost and Schedule area too.
+   load from `erpnext_ui`. Review the SPA's Projects > Planning area too.
 4. If `addsol_devoltrans_custom` is installed, update its optional conversion
    callback import from either legacy path (`addsol_planning.events.predesign_cost`
    or `addsol_sales_costing.events.predesign_cost`) to

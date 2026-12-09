@@ -112,6 +112,8 @@ export default function App() {
           <Route path="/production" element={<ProductionDashboard />} />
           <Route path="/production/operation-approvals" element={<OperationApprovals />} />
           <Route path="/projects" element={<ManufacturingGuard><Projects /></ManufacturingGuard>} />
+          <Route path="/projects/planning" element={<ManufacturingGuard><CostAndSchedule /></ManufacturingGuard>} />
+          <Route path="/projects/planning/reports/:reportKey" element={<ManufacturingGuard><SalesCostingReportRoute /></ManufacturingGuard>} />
           <Route path="/projects/view/:project" element={<ManufacturingGuard><ProjectOverview /></ManufacturingGuard>} />
           <Route path="/projects/view/:project/bom/create" element={<ManufacturingGuard><BomCreation /></ManufacturingGuard>} />
           <Route path="/projects/view/:project/manufacturing" element={<ManufacturingGuard><ProjectManufacturing /></ManufacturingGuard>} />
@@ -491,7 +493,7 @@ export default function App() {
               SALES HUB
           ================================ */}
           <Route path="/sales" element={<SalesDashboard />} />
-          <Route path="/sales/cost-and-schedule" element={<CostAndSchedule />} />
+          <Route path="/sales/cost-and-schedule" element={<Navigate to="/projects/planning" replace />} />
           <Route path="/sales/cost-and-schedule/reports/:reportKey" element={<SalesCostingReportRoute />} />
           <Route path="/sales/:doctype" element={<GenericListPage />} />
           <Route path="/sales/:doctype/new" element={<GenericFormPage />} />
