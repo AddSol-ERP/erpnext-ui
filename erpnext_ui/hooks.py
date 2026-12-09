@@ -329,6 +329,7 @@ doc_events = {
         "on_trash": "erpnext_ui.planning_events.predesign_cost.clear_predesign_link",
     },
     "BOM": {
+        "before_validate": "erpnext_ui.direct_planning.normalize_generated_placeholder",
         "validate": [
             "erpnext_ui.planning_events.predesign_cost.enforce_cost_head_on_purchase",
             "erpnext_ui.planning_events.operations.sync_bom_operation_heads",

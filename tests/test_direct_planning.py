@@ -33,7 +33,7 @@ class DirectPlanningTest(unittest.TestCase):
 		frappe.db = types.SimpleNamespace(get_value=Mock(return_value="SETTINGS"))
 		frappe.has_permission = Mock()
 		frappe.get_cached_value = Mock(return_value="INR")
-		self.bom = Doc()
+		self.bom = Doc(flags=Doc())
 		frappe.new_doc = Mock(return_value=self.bom)
 		self.settings = Doc(company="C1", planning_mode="Direct planning", placeholder_item="SERVICE", placeholder_uom="Nos", routing=None)
 		self.item = Doc(name="FG", stock_uom="Nos", is_stock_item=1)
@@ -83,6 +83,26 @@ class DirectPlanningTest(unittest.TestCase):
 		with self.assertRaisesRegex(ValueError, "only the configured"):
 			self.module.validate_placeholder(bom, "SERVICE")
 
+	def test_generated_placeholder_restores_non_stock_settings_after_item_fetch(self):
+		bom = self.module.prepare_bom("P1", "FG")
+		bom.flags.direct_planning_placeholder = "SERVICE"
+		bom["items"][0].update({"include_item_in_manufacturing": 1, "do_not_explode": 0, "bom_no": "CHILD"})
+		self.module.normalize_generated_placeholder(bom)
+		self.module.validate_placeholder(bom, "SERVICE")
+		self.assertEqual(bom["items"][0]["do_not_explode"], 1)
+		self.assertIsNone(bom["items"][0]["bom_no"])
+
+	def test_regular_bom_is_not_changed_by_placeholder_hook(self):
+		bom = self.module.prepare_bom("P1", "FG")
+		bom["items"][0]["include_item_in_manufacturing"] = 1
+		self.module.normalize_generated_placeholder(bom)
+		self.assertEqual(bom["items"][0]["include_item_in_manufacturing"], 1)
+
+	def test_placeholder_guard_accepts_string_zero_from_frappe(self):
+		bom = self.module.prepare_bom("P1", "FG")
+		bom["items"][0]["include_item_in_manufacturing"] = "0"
+		self.module.validate_placeholder(bom, "SERVICE")
+
 	def test_plan_draft_preserves_user_quantity_and_checks_warehouses(self):
 		bom = self.module.prepare_bom("P1", "FG")
 		bom.update({"name": "B1", "docstatus": 1})
@@ -120,6 +140,21 @@ class DirectPlanningTest(unittest.TestCase):
 		bom.submit.assert_called_once()
 		self.assertEqual(validate.call_count, 2)
 		prepare.assert_called_once_with("P1", "B1", 5, "RAW", "FINISHED", "2026-12-12")
+		plan.insert.assert_called_once()
+
+	def test_create_documents_handles_item_fetch_on_insert_and_submit(self):
+		bom = self.module.prepare_bom("P1", "FG")
+		bom.name = "B1"
+		def validate_after_fetch():
+			bom["items"][0]["include_item_in_manufacturing"] = 1
+			self.module.normalize_generated_placeholder(bom)
+		bom.insert = Mock(side_effect=validate_after_fetch)
+		bom.submit = Mock(side_effect=validate_after_fetch)
+		plan = Doc(insert=Mock())
+		with patch.object(self.module, "prepare_bom", return_value=bom), patch.object(self.module, "prepare_plan", return_value=plan):
+			self.module.create_documents("P1", "FG", 5, "RAW", "FG-WH", "2026-12-12")
+		self.assertEqual(bom["items"][0]["include_item_in_manufacturing"], 0)
+		self.assertIsNone(bom.flags.get("direct_planning_placeholder"))
 		plan.insert.assert_called_once()
 
 	def test_create_documents_fails_if_validation_changes_placeholder_rate(self):

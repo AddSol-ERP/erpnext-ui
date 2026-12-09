@@ -75,8 +75,19 @@ def validate_placeholder(bom, expected_item):
 			frappe.throw("The generated BOM placeholder has an invalid cost.")
 		if not math.isfinite(value) or value != 0:
 			frappe.throw("The generated BOM placeholder must have zero cost after validation.")
-	if row.get("include_item_in_manufacturing") or row.get("bom_no"):
+	if row.get("include_item_in_manufacturing") not in (None, 0, "0", "") or row.get("bom_no"):
 		frappe.throw("The generated BOM placeholder cannot be transferred or use a child BOM.")
+
+
+def normalize_generated_placeholder(bom, method=None):
+	"""Keep Frappe's item fetch from marking the temporary placeholder for issue."""
+	expected_item = bom.flags.get("direct_planning_placeholder")
+	if not expected_item:
+		return
+	items = bom.get("items") or []
+	if len(items) != 1 or items[0].get("item_code") != expected_item:
+		frappe.throw("The generated BOM must contain only the configured placeholder item.")
+	items[0].update({"include_item_in_manufacturing": 0, "do_not_explode": 1, "bom_no": None})
 
 
 def prepare_plan(project, bom_name, quantity, source_warehouse, fg_warehouse, planned_start):
@@ -164,10 +175,14 @@ def create_documents(project, production_item, quantity, source_warehouse, fg_wa
 	frappe.has_permission("BOM", "submit", throw=True)
 	bom = prepare_bom(project, production_item)
 	expected_item = bom.get("items")[0].get("item_code")
-	bom.insert()
-	validate_placeholder(bom, expected_item)
-	bom.submit()
-	validate_placeholder(bom, expected_item)
+	bom.flags.direct_planning_placeholder = expected_item
+	try:
+		bom.insert()
+		validate_placeholder(bom, expected_item)
+		bom.submit()
+		validate_placeholder(bom, expected_item)
+	finally:
+		bom.flags.pop("direct_planning_placeholder", None)
 	plan = prepare_plan(project, bom.name, quantity, source_warehouse, fg_warehouse, planned_start)
 	if sales_order and sales_order_item:
 		plan.append("sales_orders", {"sales_order": sales_order})

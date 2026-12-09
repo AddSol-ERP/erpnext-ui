@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import FormStepper from "../../../components/FormStepper";
 import FormSelect from "../../../components/FormSelect";
 import GenericFormPage from "../../../components/GenericForm";
+import AppModal from "../../../components/AppModal";
 import { Button } from "@/components/ui/button";
 import PlanningContent from "./PlanningContent";
 import DirectPlanningForm from "./DirectPlanningForm";
@@ -78,6 +79,7 @@ function Workspace({ project }) {
   const [warehouses, setWarehouses] = useState({ source: "", wip: "", fg: "" });
   const [preview, setPreview] = useState(null);
   const [draftReview, setDraftReview] = useState(null);
+  const [reviewDirty, setReviewDirty] = useState(false);
   const [job, setJob] = useState(null);
   const [planDirty, setPlanDirty] = useState(false);
   const [planRevision, setPlanRevision] = useState(0);
@@ -188,7 +190,7 @@ function Workspace({ project }) {
   return <DashboardShell>
     {error && <div role="alert" className="border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</div>}
     {!data && !error && <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><Spinner />{t("common.loading")}</div>}
-    {data && <div hidden={Boolean(draftReview)} className="border border-border/70 bg-card shadow-sm">
+    {data && <div className="border border-border/70 bg-card shadow-sm">
       <FormStepper steps={STEP_KEYS.map((key) => ({ id: key, label: t(`manufacturing.steps.${key}`) }))} current={stepIndex} maxReached={step === "plans" && !selectedPlan ? 0 : selectedPlan && Number(data.plans.find((plan) => plan.name === selectedPlan)?.docstatus) !== 1 ? stepIndex : STEP_KEYS.length - 1}
         className="px-2 pt-2 sm:px-3 [&_button]:gap-1 [&_button]:pb-1.5 [&_button>span:first-child>span]:size-7"
         onSelect={busy || planDirty ? undefined : (index) => selectStep(STEP_KEYS[index])} />
@@ -233,9 +235,11 @@ function Workspace({ project }) {
       </div>}
     </div>}
     {job && <JobCardPreviewModal show doc={job} onClose={() => setJob(null)} onSuccess={() => run(load)} />}
-    {draftReview && <div className="border border-border/70 bg-card"><GenericFormPage key={draftReview.doc.po_items?.[0]?.sales_order_item || "plan-preview"} embedded={{ doctype: "Production Plan", name: "new", initialDoc: draftReview.doc,
-        initialPlanDialog: draftReview.detail, saveDraft: draftReview.saveDraft, onClose: () => setDraftReview(null),
-        onSaved: async (saved) => { setDraftReview(null); await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", saved.name); next.delete("detail"); return next; }); },
-      }} /></div>}
+    <AppModal show={Boolean(draftReview)} onClose={() => { if (!reviewDirty || window.confirm(t("common.unsavedChangesClose"))) { setReviewDirty(false); setDraftReview(null); } }} title={t("manufacturing.plan")} width="full" bodyClassName="overflow-hidden px-3 py-4" preventOutsideClose>
+      {draftReview && <GenericFormPage key={draftReview.doc.po_items?.[0]?.sales_order_item || "plan-preview"} embedded={{ doctype: "Production Plan", name: "new", initialDoc: draftReview.doc,
+        initialPlanDialog: draftReview.detail, saveDraft: draftReview.saveDraft, onDirtyChange: setReviewDirty, onClose: () => { setReviewDirty(false); setDraftReview(null); },
+        onSaved: async (saved) => { setReviewDirty(false); setDraftReview(null); await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", saved.name); next.delete("detail"); return next; }); },
+      }} />}
+    </AppModal>
   </DashboardShell>;
 }
