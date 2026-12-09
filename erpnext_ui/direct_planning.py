@@ -123,7 +123,38 @@ def prepare_plan(project, bom_name, quantity, source_warehouse, fg_warehouse, pl
 	return plan
 
 
-def create_documents(project, production_item, quantity, source_warehouse, fg_warehouse, planned_start, sales_order=None, sales_order_item=None):
+PLAN_OPTION_FIELDS = ("include_non_stock_items", "include_subcontracted_items", "consider_minimum_order_qty",
+	"include_safety_stock", "ignore_existing_ordered_qty", "combine_sub_items", "sub_assembly_warehouse",
+	"skip_available_sub_assembly_item", "for_warehouse", "posting_date", "naming_series", "combine_items")
+PLAN_OPTION_TABLES = {
+	"mr_items": ("item_code", "item_name", "warehouse", "material_request_type", "quantity", "projected_qty",
+		"actual_qty", "min_order_qty", "sales_order", "main_item_code", "requested_qty", "description", "uom",
+		"from_warehouse", "safety_stock", "ordered_qty", "reserved_qty_for_production", "required_bom_qty",
+		"conversion_factor", "schedule_date"),
+	"sub_assembly_items": ("item_name", "qty", "bom_no", "production_plan_item", "parent_item_code", "bom_level",
+		"uom", "stock_uom", "description", "production_item", "fg_warehouse", "type_of_manufacturing",
+		"supplier", "schedule_date", "sales_order", "sales_order_item"),
+}
+
+
+def creation_options(payload):
+	"""Keep only editable planning options, never source, company or BOM fields."""
+	if not payload:
+		return {}
+	if isinstance(payload, str):
+		payload = frappe.parse_json(payload)
+	if not isinstance(payload, dict):
+		frappe.throw("Invalid production planning options.")
+	options = {field: payload[field] for field in PLAN_OPTION_FIELDS if field in payload}
+	for field, columns in PLAN_OPTION_TABLES.items():
+		if field in payload:
+			if not isinstance(payload[field], list) or any(not isinstance(row, dict) for row in payload[field]):
+				frappe.throw("Invalid production planning items.")
+			options[field] = [{key: row[key] for key in columns if key in row} for row in payload[field]]
+	return options
+
+
+def create_documents(project, production_item, quantity, source_warehouse, fg_warehouse, planned_start, sales_order=None, sales_order_item=None, options=None):
 	"""Create a BOM and plan in the caller's request transaction.
 
 	The caller must authorize the source line and handle idempotency. A failure
@@ -142,12 +173,19 @@ def create_documents(project, production_item, quantity, source_warehouse, fg_wa
 		plan.append("sales_orders", {"sales_order": sales_order})
 		plan.po_items[0].sales_order = sales_order
 		plan.po_items[0].sales_order_item = sales_order_item
+	for field, value in (options or {}).items():
+		if field in PLAN_OPTION_TABLES:
+			plan.set(field, [])
+			for row in value:
+				plan.append(field, row)
+		else:
+			plan.set(field, value)
 	plan.insert()
 	return plan
 
 
 @frappe.whitelist(allow_guest=False, methods=["POST"])
-def create_direct_plan(project, sales_order, sales_order_item, quantity, source_warehouse, fg_warehouse, planned_start, request_key):
+def create_direct_plan(project, sales_order, sales_order_item, quantity, source_warehouse, fg_warehouse, planned_start, request_key, plan_options=None):
 	"""Create one plan per request key, using a project lock to serialize retries."""
 	from erpnext_ui.manufacturing import warehouse
 
@@ -165,8 +203,11 @@ def create_direct_plan(project, sales_order, sales_order_item, quantity, source_
 	frappe.has_permission("BOM", "submit", throw=True)
 	# This lock also serializes a retry arriving before the first request commits.
 	frappe.db.get_value("Project", project_doc.name, "name", for_update=True)
+	options = creation_options(plan_options)
 	payload = [project, sales_order, sales_order_item, qty, source_warehouse, fg_warehouse, planned_start]
-	digest = hashlib.sha256(json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+	if options:
+		payload.append(options)
+	digest = hashlib.sha256(json.dumps(payload, separators=(",", ":"), ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 	if frappe.db.exists("UI Direct Planning Request", key):
 		previous = frappe.get_doc("UI Direct Planning Request", key)
 		if previous.requested_by != frappe.session.user or previous.project != project or previous.payload_hash != digest:
@@ -188,7 +229,28 @@ def create_direct_plan(project, sales_order, sales_order_item, quantity, source_
 		frappe.throw("Enter a planned start date.")
 	warehouse(source_warehouse, project_doc.company)
 	warehouse(fg_warehouse, project_doc.company)
-	plan = create_documents(project, row.item_code, qty, source_warehouse, fg_warehouse, planned_start, order.name, row.name)
+	if options.get("sub_assembly_warehouse"):
+		warehouse(options["sub_assembly_warehouse"], project_doc.company)
+	if options.get("for_warehouse"):
+		warehouse(options["for_warehouse"], project_doc.company)
+	for field in PLAN_OPTION_TABLES:
+		for option_row in options.get(field, []):
+			item_code = option_row.get("item_code") or option_row.get("production_item")
+			if item_code:
+				frappe.get_doc("Item", item_code).check_permission("read")
+			for warehouse_field in ("warehouse", "from_warehouse", "fg_warehouse"):
+				if option_row.get(warehouse_field):
+					warehouse(option_row[warehouse_field], project_doc.company)
+			if option_row.get("sales_order") and option_row["sales_order"] != order.name:
+				frappe.throw("Planning items must belong to the selected sales order.")
+			if option_row.get("sales_order_item") and option_row["sales_order_item"] != row.name:
+				frappe.throw("Planning items must belong to the selected sales order line.")
+			if option_row.get("bom_no"):
+				child_bom = frappe.get_doc("BOM", option_row["bom_no"])
+				child_bom.check_permission("read")
+				if child_bom.company != project_doc.company:
+					frappe.throw("The subassembly BOM must belong to the project company.")
+	plan = create_documents(project, row.item_code, qty, source_warehouse, fg_warehouse, planned_start, order.name, row.name, options)
 	# Internal idempotency record: permissions on the project, source, BOM and plan
 	# are checked above; this bookkeeping DocType is not writable by clients.
 	frappe.get_doc({"doctype": "UI Direct Planning Request", "request_key": key, "project": project,

@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 
 // Present the populated plan in one view while the document controller retains
 // validation, permissions, workflow transitions and all existing field values.
-export default function ProductionPlanForm({ tabs, doc, errors, renderSection, renderMetadata, actions, header, onNext, dirty, saving, t }) {
-  const [dialog, setDialog] = useState(null);
+export default function ProductionPlanForm({ tabs, doc, errors, renderSection, renderMetadata, actions, header, onNext, dirty, saving, t, initialDialog, restrictCreationOptions }) {
+  const [dialog, setDialog] = useState(initialDialog === "materialOptions" ? "materials" : ["subassemblies", "additional"].includes(initialDialog) ? initialDialog : null);
   const fields = tabs.flatMap((tab) => tab.sections.flatMap((section) => section.fields));
   const productNames = ["po_items"];
   const materialNames = ["for_warehouse", "include_non_stock_items", "include_subcontracted_items", "consider_minimum_order_qty", "include_safety_stock", "ignore_existing_ordered_qty", "get_items_for_mr", "transfer_materials"];
@@ -17,7 +17,7 @@ export default function ProductionPlanForm({ tabs, doc, errors, renderSection, r
   const groups = [
     { id: "materials", label: t("productionPlanForm.materialOptions"), fields: fieldsFor(materialNames) },
     { id: "subassemblies", label: t("productionPlanForm.subassemblies"), fields: fieldsFor(subassemblyNames), count: (doc.sub_assembly_items || []).length },
-    { id: "additional", label: t("productionPlanForm.additional"), fields: fields.filter((field) => field.fieldname && !used.has(field.fieldname)) },
+    { id: "additional", label: t("productionPlanForm.additional"), fields: fields.filter((field) => field.fieldname && !used.has(field.fieldname) && (!restrictCreationOptions || ["posting_date", "naming_series", "combine_items"].includes(field.fieldname))) },
   ];
   const selected = groups.find((group) => group.id === dialog);
   const detailActions = <div className="flex max-w-full flex-wrap justify-center gap-2 md:justify-end">{groups.filter((group) => group.fields.length || group.id === "additional").map((group) => <Button key={group.id} type="button" variant="outline" size="sm" onClick={() => setDialog(group.id)}>{group.label}{group.count != null && <span className="text-muted-foreground">({group.count})</span>}{group.fields.some((field) => errors[field.fieldname]) && <span className="text-destructive"> • {t("bomReview.needsAttention")}</span>}</Button>)}</div>;

@@ -21,6 +21,9 @@ class Doc(dict):
 	def append(self, field, value):
 		self.setdefault(field, []).append(value)
 
+	def set(self, field, value):
+		self[field] = value
+
 
 class DirectPlanningTest(unittest.TestCase):
 	def setUp(self):
@@ -129,6 +132,19 @@ class DirectPlanningTest(unittest.TestCase):
 				self.module.create_documents("P1", "FG", 5, "RAW", "FINISHED", "2026-12-12")
 		bom.submit.assert_not_called()
 
+	def test_create_documents_persists_selected_material_options(self):
+		bom = self.module.prepare_bom("P1", "FG")
+		bom.name = "B1"
+		bom.insert = Mock()
+		bom.submit = Mock()
+		plan = Doc(insert=Mock())
+		options = {"include_safety_stock": 1, "mr_items": [{"item_code": "RAW", "quantity": 2}]}
+		with patch.object(self.module, "prepare_bom", return_value=bom), patch.object(self.module, "prepare_plan", return_value=plan):
+			self.module.create_documents("P1", "FG", 5, "RAW", "FG-WH", "2026-12-12", options=options)
+		self.assertEqual(plan["include_safety_stock"], 1)
+		self.assertEqual(plan["mr_items"], [{"item_code": "RAW", "quantity": 2}])
+		plan.insert.assert_called_once()
+
 	def test_create_endpoint_retries_return_existing_plan(self):
 		key = "84b84cc4-f37b-494e-95e1-35d2e101ad23"
 		payload = ["P1", "SO1", "ROW1", 5.0, "RAW", "FG-WH", "2026-12-12"]
@@ -169,8 +185,13 @@ class DirectPlanningTest(unittest.TestCase):
 		with patch.dict(sys.modules, {"erpnext_ui.manufacturing": manufacturing}), patch.object(self.module, "create_documents", return_value=plan) as create:
 			result = self.module.create_direct_plan("P1", "SO1", "ROW1", 5, "RAW", "FG-WH", "2026-12-12", "84b84cc4-f37b-494e-95e1-35d2e101ad23")
 		self.assertEqual(result, {"name": "PLAN1"})
-		create.assert_called_once_with("P1", "FG", 5.0, "RAW", "FG-WH", "2026-12-12", "SO1", "ROW1")
+		create.assert_called_once_with("P1", "FG", 5.0, "RAW", "FG-WH", "2026-12-12", "SO1", "ROW1", {})
 		record.insert.assert_called_once_with(ignore_permissions=True)
+
+	def test_creation_options_strip_source_and_system_fields(self):
+		options = self.module.creation_options({"company": "OTHER", "include_safety_stock": 1,
+			"mr_items": [{"item_code": "RAW", "quantity": 2, "owner": "other"}]})
+		self.assertEqual(options, {"include_safety_stock": 1, "mr_items": [{"item_code": "RAW", "quantity": 2}]})
 
 
 if __name__ == "__main__":

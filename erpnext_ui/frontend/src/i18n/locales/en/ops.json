@@ -669,6 +669,7 @@
   "createBom": "Create BOM",
   "plan": "Plan production",
   "planningMode": "Manufacturing planning mode",
+  "creationDetailsDraftHelp": "To review material requirements or planning options, complete the fields below. The selected action will first create a draft plan.",
   "bomBasedMode": "BOM-based",
   "directPlanningHelp": "Choose a finished item and quantity. The system will create a BOM from this company's direct planning settings; request actual materials separately.",
   "directPlanningCostReview": "Verify actual material consumption and finished-goods valuation for this workflow before production use.",

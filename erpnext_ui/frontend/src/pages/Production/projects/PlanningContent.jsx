@@ -4,7 +4,8 @@ import { CalendarRange, Factory, GanttChart, Package } from "lucide-react";
 import FormSection from "../../../components/FormSection";
 import { FormField } from "../../../components/FormField";
 import FormSelect from "../../../components/FormSelect";
-import LinkField from "../../../components/LinkField";
+import PlanningWarehouseFields from "./PlanningWarehouseFields";
+import PlanCreationActions from "./PlanCreationActions";
 import DataTable from "../../../components/List/DataTable";
 import { StatusBadge } from "../../../components/List/StatusBadge";
 import { statusTone } from "../../../components/List/statusTones";
@@ -19,11 +20,10 @@ function PlanningSection(props) {
 export default function PlanningContent({ step = "plans", data, source, sourceName, start, warehouses, preview, busy,
   onSource, onSourceName, onStart, onWarehouse, onCreateBom, onCreateOrders, onOrder, onJob,
   onResumeBom, onResumeWorkOrder, orderPlan, onAllOrders, bomItems = [], onBomItems,
-  qty, onQty, requestItems = [], requestItem, onRequestItem, requestLoading, pendingItems = [], salesLine, onSalesLine }) {
+  qty, onQty, requestItems = [], requestItem, onRequestItem, requestLoading, pendingItems = [], salesLine, onSalesLine, canCreatePlan, onCreateDetails }) {
   const { t } = useTranslation();
   const [editingWarehouses, setEditingWarehouses] = useState(false);
   const options = source === "BOM" ? data.boms.filter((bom) => bom.docstatus === 1) : data.material_requests;
-  const warehouseOptions = { company: data.project.company, is_group: 0, disabled: 0 };
   const field = (key, children, required = true) => <FormField name={key} label={t(`manufacturing.${key}`)} required={required}>{children}</FormField>;
   const text = (value) => <span className="text-xs text-muted-foreground">{value ?? "—"}</span>;
   const number = (value) => <span className="text-xs tabular-nums">{value ?? "—"}</span>;
@@ -31,7 +31,7 @@ export default function PlanningContent({ step = "plans", data, source, sourceNa
   const orderPlans = orderPlan ? data.plans.filter((plan) => plan.name === orderPlan) : data.plans;
   const visibleOrders = orderPlan ? data.work_orders.filter((order) => order.production_plan === orderPlan) : data.work_orders;
   return <>
-    {step === "plans" && <PlanningSection title={t("manufacturing.plan")} description={t("manufacturing.materialHelp")} icon={CalendarRange}>
+    {step === "plans" && <PlanningSection title={t("manufacturing.plan")} description={t("manufacturing.materialHelp")} icon={CalendarRange} action={<PlanCreationActions disabled={!canCreatePlan} onOpen={onCreateDetails} />} actionClassName="w-full justify-center md:w-auto md:justify-end" headerClassName="border-b border-border pb-2">
       {data.planning_mode === "BOM-based" && <p className="mb-3 text-xs text-muted-foreground">{t("manufacturing.planningMode")}: <span className="font-medium text-foreground">{t("manufacturing.bomBasedMode")}</span></p>}
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         {field("source", <FormSelect id="source" value={source} disabled={busy} onChange={onSource} placeholder={t("manufacturing.chooseSource")} options={["BOM", "Material Request"].map((value) => ({ value, label: t(`manufacturing.sources.${value}`) }))} />)}
@@ -47,7 +47,7 @@ export default function PlanningContent({ step = "plans", data, source, sourceNa
       </div>}
       {((source === "BOM" && bomItems[0]?.bom) || (source === "Material Request" && sourceName && requestItem)) && <div className="mt-4 grid gap-x-4 gap-y-3 border-t border-border/60 pt-4 sm:grid-cols-2 xl:grid-cols-3">
         {field("start", <Input id="start" type="datetime-local" value={start} disabled={busy} onChange={(event) => onStart(event.target.value)} />)}
-        {["source", "wip", "fg"].map((key) => <div key={key}>{field(`${key}Warehouse`, <LinkField doctype="Warehouse" filters={warehouseOptions} value={warehouses[key]} disabled={busy} onChange={(value) => onWarehouse(key, value)} />, key !== "wip")}</div>)}
+        <PlanningWarehouseFields company={data.project.company} warehouses={warehouses} onChange={onWarehouse} disabled={busy} />
       </div>}
     </PlanningSection>}
     {step === "plans" && preview && <details open className="border border-border/60 p-3"><summary className="cursor-pointer text-sm font-semibold">{t("manufacturing.requirementsSummary")}</summary><div className="mt-3 space-y-3">
@@ -72,7 +72,7 @@ export default function PlanningContent({ step = "plans", data, source, sourceNa
       {orderPlan && !orderPlans.length && <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p>}
       {orderPlans.some((plan) => Number(plan.docstatus) === 1 && !data.work_orders.some((wo) => wo.production_plan === plan.name)) && <div className="space-y-3">
         <p className="text-sm text-muted-foreground">{t("manufacturing.orderWarehouseHelp")}</p>
-        {editingWarehouses || !warehouses.source || !warehouses.wip || !warehouses.fg ? <div className="grid gap-3 sm:grid-cols-3">{["source", "wip", "fg"].map((key) => <div key={key}>{field(`${key}Warehouse`, <LinkField doctype="Warehouse" filters={warehouseOptions} value={warehouses[key]} disabled={busy} onChange={(value) => onWarehouse(key, value)} />)}</div>)}</div> : <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">{["source", "wip", "fg"].map((key) => <span key={key}><strong>{t(`manufacturing.${key}Warehouse`)}:</strong> {warehouses[key]}</span>)}<Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setEditingWarehouses(true)}>{t("common.edit")}</Button></div>}
+        {editingWarehouses || !warehouses.source || !warehouses.wip || !warehouses.fg ? <div className="grid gap-3 sm:grid-cols-3"><PlanningWarehouseFields company={data.project.company} warehouses={warehouses} onChange={onWarehouse} disabled={busy} requireWip /></div> : <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">{["source", "wip", "fg"].map((key) => <span key={key}><strong>{t(`manufacturing.${key}Warehouse`)}:</strong> {warehouses[key]}</span>)}<Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setEditingWarehouses(true)}>{t("common.edit")}</Button></div>}
         {orderPlans.filter((plan) => Number(plan.docstatus) === 1 && !data.work_orders.some((wo) => wo.production_plan === plan.name)).map((plan) => <div key={plan.name} className="flex flex-wrap items-center gap-2">{!orderPlan && <span className="text-sm font-medium">{plan.name}</span>}{createAction(plan)}</div>)}
       </div>}
       {visibleOrders.length > 0 && <div className="divide-y divide-border">{visibleOrders.map((wo) => <button key={wo.name} type="button" disabled={busy} className="flex w-full min-w-0 flex-wrap items-center justify-between gap-3 px-2 py-3 text-start hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50" onClick={() => Number(wo.docstatus) === 0 ? onResumeWorkOrder(wo.name, wo.production_plan) : onOrder(wo)}>

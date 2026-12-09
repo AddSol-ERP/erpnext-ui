@@ -221,7 +221,7 @@ export default function GenericFormPage({ embedded }) {
 
   const isEmbedded = Boolean(embedded);
   const isEmbeddedBom = isEmbedded && decodedDoctype === "BOM";
-  const isProjectPlan = hub === "projects" && decodedDoctype === "Production Plan" && !isNew;
+  const isProjectPlan = hub === "projects" && decodedDoctype === "Production Plan" && (!isNew || Boolean(embedded?.initialDoc));
   const tabsTree = useMemo(() => {
     if (!meta) return [];
     const tree = isProjectPlan
@@ -605,6 +605,8 @@ export default function GenericFormPage({ embedded }) {
         const response = await uploadFile("method/erpnext_ui.cutting_attachment.create_with_attachment", formData);
         if (!response?.message?.name) throw new Error(t("common.saveFailed"));
         saved = { data: response.message };
+      } else if (isNew && embedded?.saveDraft) {
+        saved = { data: await embedded.saveDraft(payload) };
       } else {
         saved = await saveDocument({
           doctype: decodedDoctype,
@@ -887,6 +889,10 @@ export default function GenericFormPage({ embedded }) {
           });
           initialDoc.name = docData.name;
           initialDoc.docstatus = docData.docstatus;
+        }
+
+        if (isNew && embedded?.initialDoc) {
+          Object.assign(initialDoc, embedded.initialDoc);
         }
 
         if (isNew && decodedDoctype === "Purchase Order" && location.state?.projectContext) {
@@ -1575,7 +1581,7 @@ export default function GenericFormPage({ embedded }) {
   } else if (isWorkOrderForm) {
     body = <WorkOrderForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} embedded={isEmbedded} header={embedded?.header} childMeta={childMeta} t={t} />;
   } else if (isEmbedded && isProjectPlan) {
-    body = <ProductionPlanForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} header={embedded.header} onNext={embedded.onNext} dirty={dirty} saving={saving} t={t} />;
+    body = <ProductionPlanForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} header={embedded.header} onNext={embedded.onNext} dirty={dirty} saving={saving} t={t} initialDialog={embedded.initialPlanDialog} restrictCreationOptions={isNew && Boolean(embedded.saveDraft)} />;
   } else if (layoutMode === "stepper") {
     body = renderTabsTree([{ id: "form-steps", label: t("common.details"), sections: [] }], true);
   } else {

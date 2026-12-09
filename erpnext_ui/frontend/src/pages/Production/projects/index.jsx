@@ -35,6 +35,7 @@ function Workspace({ project }) {
     const next = new URLSearchParams(previous);
     next.set("step", value);
     next.delete("bom");
+    next.delete("detail");
     return next;
   }), [setParams]);
   const [data, setData] = useState(null);
@@ -76,6 +77,7 @@ function Workspace({ project }) {
   const [start, setStart] = useState("");
   const [warehouses, setWarehouses] = useState({ source: "", wip: "", fg: "" });
   const [preview, setPreview] = useState(null);
+  const [draftReview, setDraftReview] = useState(null);
   const [job, setJob] = useState(null);
   const [planDirty, setPlanDirty] = useState(false);
   const [planRevision, setPlanRevision] = useState(0);
@@ -90,7 +92,7 @@ function Workspace({ project }) {
   const resumeOrders = (name) => setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "orders"); next.set("plan", name); next.delete("work_order"); return next; });
   const resumeWorkOrder = (name, plan) => setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "orders"); next.set("work_order", name); if (plan) next.set("plan", plan); else next.delete("plan"); return next; });
   const closeWorkOrder = () => setParams((previous) => { const next = new URLSearchParams(previous); next.delete("work_order"); return next; });
-  const closePlan = () => setParams((previous) => { const next = new URLSearchParams(previous); next.delete("plan"); return next; });
+  const closePlan = () => setParams((previous) => { const next = new URLSearchParams(previous); next.delete("plan"); next.delete("detail"); return next; });
   const revision = useRef(0);
   const warehousePlan = useRef(null);
   useEffect(() => {
@@ -151,13 +153,17 @@ function Workspace({ project }) {
     setPreview(plan);
     setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.delete("plan"); next.delete("work_order"); return next; });
   }), [run, buildPlan, setParams]);
-  const savePlan = useCallback(() => run(async () => {
+  const reviewPlan = useCallback((detail) => run(async () => {
+    const doc = preview || await buildPlan();
+    setDraftReview({ doc, detail });
+  }), [run, preview, buildPlan]);
+  const savePlan = useCallback((detail = null) => run(async () => {
     const plan = preview || await buildPlan();
     const res = await saveDocument({ doctype: "Production Plan", doc: plan });
     if (!res.data?.name) throw new Error(t("manufacturing.planSaveMissingName"));
     setData((current) => current ? { ...current, plans: [res.data, ...current.plans.filter((plan) => plan.name !== res.data.name)] } : current);
     setPreview(null);
-    setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", res.data.name); next.delete("work_order"); return next; });
+    setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", res.data.name); next.delete("work_order"); if (detail) next.set("detail", detail); else next.delete("detail"); return next; });
     await load();
   }), [run, preview, buildPlan, load, setParams, t]);
   useEffect(() => {
@@ -182,7 +188,7 @@ function Workspace({ project }) {
   return <DashboardShell>
     {error && <div role="alert" className="border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</div>}
     {!data && !error && <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><Spinner />{t("common.loading")}</div>}
-    {data && <div className="border border-border/70 bg-card shadow-sm">
+    {data && <div hidden={Boolean(draftReview)} className="border border-border/70 bg-card shadow-sm">
       <FormStepper steps={STEP_KEYS.map((key) => ({ id: key, label: t(`manufacturing.steps.${key}`) }))} current={stepIndex} maxReached={step === "plans" && !selectedPlan ? 0 : selectedPlan && Number(data.plans.find((plan) => plan.name === selectedPlan)?.docstatus) !== 1 ? stepIndex : STEP_KEYS.length - 1}
         className="px-2 pt-2 sm:px-3 [&_button]:gap-1 [&_button]:pb-1.5 [&_button>span:first-child>span]:size-7"
         onSelect={busy || planDirty ? undefined : (index) => selectStep(STEP_KEYS[index])} />
@@ -196,17 +202,18 @@ function Workspace({ project }) {
           if (Number(response.data.docstatus) === 1) selectStep("timeline");
           else setWorkOrderRevision((value) => value + 1);
         }),
-      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.orderUnavailable")}</p> : step === "plans" && selectedPlan ? canResumePlan ? <><GenericFormPage key={`plan-${selectedPlan}-${planRevision}`} embedded={{ doctype: "Production Plan", name: selectedPlan, onDirtyChange: setPlanDirty, onClose: closePlan, onNext: () => selectStep("orders"),
+      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.orderUnavailable")}</p> : step === "plans" && selectedPlan ? canResumePlan ? <><GenericFormPage key={`plan-${selectedPlan}-${planRevision}`} embedded={{ doctype: "Production Plan", name: selectedPlan, onDirtyChange: setPlanDirty, onClose: closePlan, onNext: () => selectStep("orders"), initialPlanDialog: params.get("detail"),
         header: <span className="text-xs text-muted-foreground">{selectedPlan}</span>,
-        onSaved: () => run(async () => { await load(); setPlanRevision((value) => value + 1); }),
-        onSubmitted: () => run(async () => { await load(); setPlanRevision((value) => value + 1); }),
-      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : step === "plans" && data.planning_mode === "Direct planning" ? <DirectPlanningForm project={project} data={data} onCreated={async (name) => { await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", name); next.delete("work_order"); return next; }); }} /> : <PlanningContent step={step} data={data} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy}
+        onSaved: () => run(async () => { await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.delete("detail"); return next; }); setPlanRevision((value) => value + 1); }),
+        onSubmitted: () => run(async () => { await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.delete("detail"); return next; }); setPlanRevision((value) => value + 1); }),
+      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : step === "plans" && data.planning_mode === "Direct planning" ? <DirectPlanningForm project={project} data={data} warehouses={warehouses} onWarehouse={(key, value) => setWarehouses((old) => ({ ...old, [key]: value }))} onReview={setDraftReview} onCreated={async (name, detail) => { await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", name); next.delete("work_order"); if (detail) next.set("detail", detail); else next.delete("detail"); return next; }); }} /> : <PlanningContent step={step} data={data} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy}
       onSource={(value) => { invalidate(); setSource(value); setSourceName(""); setRequestItem(""); setRequestItems([]); setRequestLoading(false); setQty(1); }}
       onSourceName={(value) => { invalidate(); setSourceName(value); setRequestItem(""); setRequestItems([]); setRequestLoading(!!value); }}
       requestItems={requestItems} requestItem={requestItem} requestLoading={requestLoading}
       onRequestItem={(value) => { invalidate(); setRequestItem(value); setQty(requestItems.find((row) => row.name === value)?.pending || ""); }}
-      bomItems={bomItems} onBomItems={(rows) => { invalidate(); setBomItems(rows); setSalesLine(""); }}
-      pendingItems={pendingItems.filter((row) => row.item_code === selectedBom?.item)} salesLine={salesLine} onSalesLine={(value) => { invalidate(); setSalesLine(value); }}
+      bomItems={bomItems} onBomItems={(rows) => { invalidate(); setBomItems(rows); if (rows[0]?.bom !== bomItems[0]?.bom) setSalesLine(""); }}
+      pendingItems={pendingItems.filter((row) => row.item_code === selectedBom?.item)} salesLine={salesLine} onSalesLine={(value) => { invalidate(); setSalesLine(value); setBomItems((rows) => rows.map((row) => ({ ...row, qty: pendingItems.find((item) => item.row === value)?.pending_qty ?? "" }))); }}
+      canCreatePlan={!busy && (source === "BOM" ? validBomItems : !!sourceName && validRequestItem) && !!start && !!warehouses.source && !!warehouses.fg} onCreateDetails={reviewPlan}
       onQty={(value) => { invalidate(); setQty(value); }}
       onStart={(value) => { invalidate(); setStart(value); }}
       onWarehouse={(key, value) => { invalidate(); setWarehouses((old) => ({ ...old, [key]: value })); }}
@@ -226,5 +233,9 @@ function Workspace({ project }) {
       </div>}
     </div>}
     {job && <JobCardPreviewModal show doc={job} onClose={() => setJob(null)} onSuccess={() => run(load)} />}
+    {draftReview && <div className="border border-border/70 bg-card"><GenericFormPage key={draftReview.doc.po_items?.[0]?.sales_order_item || "plan-preview"} embedded={{ doctype: "Production Plan", name: "new", initialDoc: draftReview.doc,
+        initialPlanDialog: draftReview.detail, saveDraft: draftReview.saveDraft, onClose: () => setDraftReview(null),
+        onSaved: async (saved) => { setDraftReview(null); await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", saved.name); next.delete("detail"); return next; }); },
+      }} /></div>}
   </DashboardShell>;
 }
