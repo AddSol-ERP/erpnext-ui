@@ -48,3 +48,14 @@ erpnext_ui.patches.v1_0.add_operation_approval
 erpnext_ui.patches.v1_0.seed_operation_approval_catalogue
 erpnext_ui.patches.v1_0.add_operation_approval_rules_table
 erpnext_ui.patches.v1_0.show_operation_approval_sections
+
+# Planning features moved from addsol_planning. Keep the original module and
+# DocType names so Frappe syncs the same records under erpnext_ui.
+erpnext_ui.patches.planning.transfer_module_ownership
+erpnext_ui.patches.planning.predesign_seed_cost_heads
+erpnext_ui.patches.planning.predesign_backfill_links
+erpnext_ui.patches.planning.set_costing_module_ownership
+erpnext_ui.patches.planning.seed_operation_heads
+erpnext_ui.patches.planning.rework_operation_schedule
+erpnext_ui.patches.planning.fix_extracted_report_modules
+erpnext_ui.patches.planning.hide_legacy_operation_head_list_columns

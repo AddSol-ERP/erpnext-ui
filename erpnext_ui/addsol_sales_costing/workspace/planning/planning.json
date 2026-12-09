@@ -1,0 +1,196 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"sc_header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Planning</b></span>\",\"col\":12}},{\"id\":\"sc_estimates\",\"type\":\"card\",\"data\":{\"card_name\":\"PreDesign Costing\",\"col\":6}},{\"id\":\"sc_schedule\",\"type\":\"card\",\"data\":{\"card_name\":\"Operation Planning\",\"col\":6}},{\"id\":\"sc_help\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports and Help\",\"col\":6}}]",
+ "custom_blocks": [],
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "money-coins",
+ "is_hidden": 0,
+ "label": "Planning",
+ "links": [
+  {
+   "hidden": 0,
+   "icon": "list",
+   "is_query_report": 0,
+   "label": "PreDesign Costing",
+   "link_count": 5,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "PreDesign Cost",
+   "link_to": "PreDesign Cost",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "PreDesign Cost Settings",
+   "link_to": "PreDesign Cost Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Cost Head",
+   "link_to": "Cost Head",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "PreDesign Cost Variance",
+   "link_to": "PreDesign Cost Variance",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "PreDesign Cost Variance Summary",
+   "link_to": "PreDesign Cost Variance Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "icon": "calendar",
+   "is_query_report": 0,
+   "label": "Operation Planning",
+   "link_count": 6,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Operation Schedule Plan",
+   "link_to": "Operation Schedule Plan",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Operation Head",
+   "link_to": "Operation Head",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Resource Type",
+   "link_to": "Resource Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Outsourced Team",
+   "link_to": "Outsourced Team",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Operation Cost and Schedule",
+   "link_to": "Operation Cost and Schedule",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Operation Cost Schedule Summary",
+   "link_to": "Operation Cost Schedule Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "icon": "help",
+   "is_query_report": 0,
+   "label": "Reports and Help",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Items Without Cost Head",
+   "link_to": "Items Without Cost Head",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Operation Head Backfill",
+   "link_to": "Operation Head Backfill",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Planning User Manual",
+   "link_to": "sales-costing-user-manual",
+   "link_type": "Page",
+   "onboard": 1,
+   "type": "Link"
+  }
+ ],
+ "module": "Addsol Sales Costing",
+ "name": "Planning",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "Selling",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 35,
+ "shortcuts": [
+  {
+   "label": "PreDesign Cost",
+   "link_to": "PreDesign Cost",
+   "type": "DocType"
+  },
+  {
+   "label": "Operation Schedule Plan",
+   "link_to": "Operation Schedule Plan",
+   "type": "DocType"
+  },
+  {
+   "label": "Planning User Manual",
+   "link_to": "sales-costing-user-manual",
+   "type": "Page"
+  }
+ ],
+ "title": "Planning"
+}

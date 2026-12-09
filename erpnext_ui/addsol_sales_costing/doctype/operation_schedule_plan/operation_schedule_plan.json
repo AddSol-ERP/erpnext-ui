@@ -1,0 +1,39 @@
+{
+ "autoname": "naming_series:",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["naming_series", "planning_context", "customer", "project", "context_column_break", "company", "work_order", "commercial_references", "quotation", "references_column_break", "sales_order", "predesign_cost", "schedule_section", "schedule_items", "plan_resources_section", "plan_resource_assignments", "resources_section", "resource_assignments", "amendment_section", "amended_from"],
+ "fields": [
+  {"default": "OSP-.YYYY.-.#####", "fieldname": "naming_series", "fieldtype": "Select", "label": "Naming Series", "options": "OSP-.YYYY.-.#####", "reqd": 1},
+  {"collapsible": 1, "fieldname": "planning_context", "fieldtype": "Section Break", "label": "Planning Context"},
+  {"fieldname": "customer", "fieldtype": "Link", "label": "Customer", "options": "Customer"},
+  {"fieldname": "project", "fieldtype": "Link", "label": "Project", "options": "Project", "in_list_view": 1},
+  {"fieldname": "context_column_break", "fieldtype": "Column Break"},
+  {"fieldname": "company", "fieldtype": "Link", "label": "Company", "options": "Company", "reqd": 1},
+  {"fieldname": "work_order", "fieldtype": "Link", "label": "Work Order", "options": "Work Order", "description": "Optional manufacturing order associated with this planning document."},
+  {"collapsible": 1, "fieldname": "commercial_references", "fieldtype": "Section Break", "label": "Related Documents"},
+  {"fieldname": "quotation", "fieldtype": "Link", "label": "Quotation", "options": "Quotation"},
+  {"fieldname": "references_column_break", "fieldtype": "Column Break"},
+  {"fieldname": "sales_order", "fieldtype": "Link", "label": "Sales Order", "options": "Sales Order"},
+  {"fieldname": "predesign_cost", "fieldtype": "Link", "label": "PreDesign Cost", "options": "PreDesign Cost"},
+  {"collapsible": 1, "fieldname": "schedule_section", "fieldtype": "Section Break", "label": "Operation Schedule"},
+  {"fieldname": "schedule_items", "fieldtype": "Table", "label": "Operation Schedule", "options": "Operation Schedule Plan Item", "reqd": 1},
+  {"collapsible": 1, "fieldname": "plan_resources_section", "fieldtype": "Section Break", "label": "Plan-Level Resource Assignments"},
+  {"fieldname": "plan_resource_assignments", "fieldtype": "Table", "label": "Plan-Level Resource Assignments", "options": "Plan-Level Resource Assignment"},
+  {"collapsible": 1, "fieldname": "resources_section", "fieldtype": "Section Break", "label": "Operation-Level Resource Assignments"},
+  {"fieldname": "resource_assignments", "fieldtype": "Table", "label": "Resource Assignments", "options": "Operation Schedule Plan Resource"},
+  {"collapsible": 1, "fieldname": "amendment_section", "fieldtype": "Section Break", "label": "Amendment"},
+  {"fieldname": "amended_from", "fieldtype": "Link", "label": "Amended From", "options": "Operation Schedule Plan", "read_only": 1, "no_copy": 1}
+ ],
+ "is_submittable": 1,
+ "module": "Addsol Sales Costing",
+ "name": "Operation Schedule Plan",
+ "naming_rule": "By \"Naming Series\" field",
+ "permissions": [
+  {"amend": 1, "cancel": 1, "create": 1, "delete": 1, "read": 1, "report": 1, "role": "Sales Manager", "submit": 1, "write": 1},
+  {"amend": 1, "cancel": 1, "create": 1, "delete": 1, "read": 1, "report": 1, "role": "System Manager", "submit": 1, "write": 1},
+  {"read": 1, "report": 1, "role": "Projects Manager"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

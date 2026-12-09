@@ -1,0 +1,23 @@
+{
+ "autoname": "field:resource_type_name",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["resource_type_name", "resource_source", "assignment_scope", "is_active", "allow_multiple_resources", "default_capacity_unit"],
+ "fields": [
+  {"fieldname": "resource_type_name", "fieldtype": "Data", "label": "Resource Type Name", "reqd": 1, "unique": 1, "in_list_view": 1},
+  {"fieldname": "resource_source", "fieldtype": "Select", "label": "Resource Source", "options": "Employee\nWorkstation\nOutsourced Team", "reqd": 1, "in_list_view": 1},
+  {"default": "Operation-Level", "fieldname": "assignment_scope", "fieldtype": "Select", "label": "Assignment Scope", "options": "Operation-Level\nPlan-Level\nBoth", "reqd": 1, "in_list_view": 1},
+  {"default": "1", "fieldname": "is_active", "fieldtype": "Check", "label": "Is Active", "in_list_view": 1},
+  {"default": "0", "fieldname": "allow_multiple_resources", "fieldtype": "Check", "label": "Allow Multiple Resources"},
+  {"fieldname": "default_capacity_unit", "fieldtype": "Link", "label": "Default Capacity Unit", "options": "UOM"}
+ ],
+ "module": "Addsol Sales Costing",
+ "name": "Resource Type",
+ "permissions": [
+  {"create": 1, "read": 1, "write": 1, "delete": 1, "role": "System Manager"},
+  {"create": 1, "read": 1, "write": 1, "role": "Sales Manager"},
+  {"create": 1, "read": 1, "write": 1, "role": "Projects Manager"}
+ ],
+ "sort_field": "resource_type_name",
+ "sort_order": "ASC"
+}

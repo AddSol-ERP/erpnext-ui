@@ -30,7 +30,7 @@ export default function CostAndSchedule() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { setHeader } = useHeader();
-  const { hasApp, canReadReport } = useRole();
+  const { canReadReport } = useRole();
   const handleTileClick = createTileNav(navigate);
   const documents = DOCUMENTS.map((item) => ({
     ...item,
@@ -62,8 +62,6 @@ export default function CostAndSchedule() {
     return () => setHeader({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  if (!hasApp("addsol_sales_costing")) return null;
 
   return (
     <DashboardShell>

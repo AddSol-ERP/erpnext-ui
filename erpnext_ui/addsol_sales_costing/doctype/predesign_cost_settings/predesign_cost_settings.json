@@ -1,0 +1,70 @@
+{
+ "creation": "2026-11-09 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enforce_cost_head_on_purchase",
+  "default_cost_head",
+  "require_predesign_cost_on_quotation",
+  "allow_duplicate_cost_heads"
+ ],
+ "fields": [
+  {
+   "default": "0",
+   "fieldname": "enforce_cost_head_on_purchase",
+   "fieldtype": "Check",
+   "label": "Enforce Cost Head On Purchase",
+   "description": "Block submit of Material Request, Purchase Order and BOM when an item has no Cost Head."
+  },
+  {
+   "fieldname": "default_cost_head",
+   "fieldtype": "Link",
+   "label": "Default Cost Head",
+   "options": "Cost Head"
+  },
+  {
+   "default": "0",
+   "fieldname": "require_predesign_cost_on_quotation",
+   "fieldtype": "Check",
+   "label": "Require PreDesign Cost On Quotation",
+   "description": "Block Quotation submit when no PreDesign Cost is linked."
+  },
+  {
+   "default": "0",
+   "fieldname": "allow_duplicate_cost_heads",
+   "fieldtype": "Check",
+   "label": "Allow Duplicate Cost Heads",
+   "description": "Allow the same Cost Head on more than one row of a PreDesign Cost."
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Addsol Sales Costing",
+ "name": "PreDesign Cost Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "read": 1,
+   "role": "Purchase Manager"
+  },
+  {
+   "read": 1,
+   "role": "Accounts Manager"
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

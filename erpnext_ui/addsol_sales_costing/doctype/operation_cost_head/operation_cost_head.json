@@ -1,0 +1,69 @@
+{
+ "autoname": "field:operation_cost_head_name",
+ "creation": "2026-11-27 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "operation_cost_head_name",
+  "parent_operation_cost_head",
+  "sort_order",
+  "column_break_1",
+  "is_group",
+  "disabled"
+ ],
+ "fields": [
+  {
+   "fieldname": "operation_cost_head_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Operation Cost Head",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "parent_operation_cost_head",
+   "fieldtype": "Link",
+   "label": "Parent Operation Cost Head",
+   "options": "Operation Cost Head"
+  },
+  {
+   "default": "0",
+   "fieldname": "sort_order",
+   "fieldtype": "Int",
+   "label": "Sort Order"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "label": "Is Group"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-27 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Addsol Sales Costing",
+ "name": "Operation Cost Head",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {"read": 1, "report": 1, "role": "Sales Manager"},
+  {"read": 1, "report": 1, "role": "Purchase Manager"},
+  {"read": 1, "report": 1, "role": "Accounts Manager"},
+  {"read": 1, "report": 1, "role": "System Manager"},
+  {"read": 1, "report": 1, "role": "Projects Manager"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

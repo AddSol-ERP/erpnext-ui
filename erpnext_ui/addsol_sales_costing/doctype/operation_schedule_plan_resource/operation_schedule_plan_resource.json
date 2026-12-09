@@ -1,0 +1,20 @@
+{
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": ["operation_head", "resource_type", "resource_source", "employee", "workstation", "outsourced_team", "planned_capacity", "capacity_unit"],
+ "fields": [
+  {"fieldname": "operation_head", "fieldtype": "Link", "label": "Operation Head", "options": "Operation Head", "reqd": 1, "in_list_view": 1, "columns": 2},
+  {"fieldname": "resource_type", "fieldtype": "Link", "label": "Resource Type", "options": "Resource Type", "reqd": 1, "in_list_view": 1, "columns": 2},
+  {"fieldname": "resource_source", "fieldtype": "Data", "label": "Resource Source", "read_only": 1},
+  {"columns": 2, "depends_on": "eval:doc.resource_source == 'Employee'", "fieldname": "employee", "fieldtype": "Link", "label": "Employee", "options": "Employee", "in_list_view": 1},
+  {"columns": 2, "depends_on": "eval:doc.resource_source == 'Workstation'", "fieldname": "workstation", "fieldtype": "Link", "label": "Workstation", "options": "Workstation", "in_list_view": 1},
+  {"columns": 2, "depends_on": "eval:doc.resource_source == 'Outsourced Team'", "fieldname": "outsourced_team", "fieldtype": "Link", "label": "Outsourced Team", "options": "Outsourced Team", "in_list_view": 1},
+  {"fieldname": "planned_capacity", "fieldtype": "Float", "label": "Planned Capacity"},
+  {"fieldname": "capacity_unit", "fieldtype": "Link", "label": "Capacity Unit", "options": "UOM"}
+ ],
+ "istable": 1,
+ "module": "Addsol Sales Costing",
+ "name": "Operation Schedule Plan Resource",
+ "permissions": []
+}

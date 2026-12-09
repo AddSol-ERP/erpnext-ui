@@ -1,11 +1,14 @@
 # AGENTS.md — Working on `erpnext-ui`
 
-Frappe v15 app (`erpnext_ui`) that ships a **React 19 SPA in place of ERPNext
-desk**. There are **no custom DocTypes** — this is a shell over stock
-ERPNext/HRMS doctypes, plus a seeded Workflow set and one print format.
+Frappe v15 app (`erpnext_ui`) that ships a **React 19 SPA alongside Frappe
+Desk**. It is a shell over stock ERPNext/HRMS doctypes, plus the Planning
+module’s costing and schedule DocTypes, other UI-owned DocTypes, seeded
+Workflows, and print formats.
 
 **Architecture, business rules and endpoint contracts → `MEMORY.md` (repo root).**
 Read it before making a non-trivial change. This file is the operating contract.
+For Planning behavior and the app cutover sequence, read `docs/planning/README.md`
+and its linked specifications before changing costing or schedule logic.
 
 ---
 
