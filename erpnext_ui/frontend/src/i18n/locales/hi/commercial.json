@@ -30,10 +30,10 @@
 			"salesOrder": { "title": "सेल्स ऑर्डर", "description": "सेल्स ऑर्डर प्रबंधित करें" },
 			"salesInvoice": { "title": "सेल्स इनवॉइस", "description": "सेल्स इनवॉइस बनाएँ" },
 			"item": { "title": "आइटम", "description": "उत्पाद और सेवाएँ प्रबंधित करें" },
-			"costAndSchedule": { "title": "लागत और समय-सारणी", "description": "बिक्री-पूर्व और विनिर्माण-पूर्व अनुमान की योजना बनाएँ" }
+			"costAndSchedule": { "title": "लागत और समय-सारणी", "description": "अनुमान, ऑपरेशन समय-सारणी, संसाधन और लागत रिपोर्ट प्रबंधित करें" }
 		},
 		"costAndSchedule": {
-			"title": "लागत और समय-सारणी", "documents": "अनुमान और योजनाएँ", "masters": "मास्टर", "reports": "रिपोर्ट",
+			"title": "लागत और समय-सारणी", "documents": "अनुमान और योजनाएँ", "masters": "मास्टर", "reports": "रिपोर्ट", "help": "उपकरण और सहायता",
 			"totalCost": "कुल लागत",
 			"ratingDescription": "रेटिंग विवरण",
 			"formTabs": { "header": "शीर्षलेख", "details": "विवरण" },
@@ -43,10 +43,16 @@
 				"operationSchedulePlan": { "title": "ऑपरेशन समय-सारणी योजना", "description": "ऑपरेशन हेड के अनुसार तारीखों की योजना बनाएँ" },
 				"costHead": { "title": "लागत हेड", "description": "सामग्री और सेवा लागत को समूहित करें" },
 				"operationHead": { "title": "ऑपरेशन हेड", "description": "निर्माण ऑपरेशन को समूहित करें" },
+				"resourceType": { "title": "संसाधन प्रकार", "description": "संसाधन स्रोत और असाइनमेंट दायरा सेट करें" },
+				"outsourcedTeam": { "title": "आउटसोर्स्ड टीम", "description": "आपूर्तिकर्ता से जुड़ी टीम और डिफ़ॉल्ट क्षमता प्रबंधित करें" },
+				"predesignCostSettings": { "title": "प्रारंभिक लागत सेटिंग्स", "description": "लागत हेड नियंत्रण और अनुमान नियम सेट करें" },
 				"predesignCostVariance": { "title": "प्रारंभिक लागत अंतर", "description": "परियोजना के अनुसार अनुमान, BOM, खरीद प्रतिबद्धता और इनवॉइस की तुलना करें" },
 				"predesignCostVarianceSummary": { "title": "प्रारंभिक लागत अंतर सारांश", "description": "सेल्स ऑर्डर के अनुसार लागत स्तरों की तुलना करें" },
 				"operationCostSchedule": { "title": "ऑपरेशन लागत और समय-सारणी", "description": "योजना और वास्तविक ऑपरेशन प्रयास, लागत और तारीखों की तुलना करें" },
-				"operationCostScheduleSummary": { "title": "ऑपरेशन लागत समय-सारणी सारांश", "description": "परियोजना के अनुसार ऑपरेशन समय-सारणी और लागत देखें" }
+				"operationCostScheduleSummary": { "title": "ऑपरेशन लागत समय-सारणी सारांश", "description": "परियोजना के अनुसार ऑपरेशन समय-सारणी और लागत देखें" },
+				"itemsWithoutCostHead": { "title": "लागत हेड के बिना आइटम", "description": "लागत हेड की कमी खोजें और उन्हें सामूहिक रूप से निर्धारित करें" },
+				"operationHeadBackfill": { "title": "ऑपरेशन हेड बैकफ़िल", "description": "खाली मैपिंग का पूर्वावलोकन करें और सुरक्षित बैकफ़िल लागू करें" },
+				"planningUserManual": { "title": "योजना उपयोगकर्ता पुस्तिका", "description": "अनुमान, संसाधन और समय-सारणी के लिए मार्गदर्शन पढ़ें" }
 			},
 			"reportTitles": { "predesignCostVariance": "प्रारंभिक लागत अंतर", "predesignCostVarianceSummary": "प्रारंभिक लागत अंतर सारांश", "operationCostSchedule": "ऑपरेशन लागत और समय-सारणी", "operationCostScheduleSummary": "ऑपरेशन लागत समय-सारणी सारांश" },
 			"reportDescriptions": { "predesignCostVariance": "स्वीकृत अनुमान की BOM अनुमान, खरीद आदेश और इनवॉइस से तुलना करें।", "predesignCostVarianceSummary": "सेल्स ऑर्डर के अनुसार चार परियोजना लागत स्तरों की तुलना करें।", "operationCostSchedule": "परियोजना या कार्य आदेश के अनुसार ऑपरेशन लागत और समय-सारणी देखें।", "operationCostScheduleSummary": "परियोजना के अनुसार नियोजित और वास्तविक तारीखें तथा प्रयास देखें।" },

@@ -74,6 +74,8 @@ SPA_CUSTOM_REPORTS = {
         "Operation Cost Schedule Summary",
         "erpnext_ui",
     ),
+    "sales-items-without-cost-head": ("Items Without Cost Head", "erpnext_ui"),
+    "sales-operation-head-backfill": ("Operation Head Backfill", "erpnext_ui"),
 }
 
 # These reports declare filters in their Script Report JavaScript rather than
@@ -104,6 +106,11 @@ SPA_CUSTOM_REPORT_FILTERS = {
         ("company", "Company", "Link", "Company", 1),
         ("project", "Project", "Link", "Project", 0),
         ("operation_head", "Operation Head", "Link", "Operation Head", 0),
+    ),
+    "sales-items-without-cost-head": (
+        ("item_group", "Item Group", "Link", "Item Group", 0),
+        ("item_code", "Item Code Contains", "Data", "", 0),
+        ("include_disabled", "Include Disabled Items", "Check", "", 0),
     ),
 }
 

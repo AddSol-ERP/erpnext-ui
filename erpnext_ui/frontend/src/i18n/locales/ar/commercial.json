@@ -30,10 +30,10 @@
 			"salesOrder": { "title": "أمر بيع", "description": "إدارة أوامر البيع" },
 			"salesInvoice": { "title": "فاتورة مبيعات", "description": "إنشاء فواتير المبيعات" },
 			"item": { "title": "صنف", "description": "إدارة المنتجات والخدمات" },
-			"costAndSchedule": { "title": "التكلفة والجدول الزمني", "description": "تخطيط تقديرات ما قبل البيع وما قبل التصنيع" }
+			"costAndSchedule": { "title": "التكلفة والجدول الزمني", "description": "إدارة التقديرات وجداول العمليات والموارد وتقارير التكلفة" }
 		},
 		"costAndSchedule": {
-			"title": "التكلفة والجدول الزمني", "documents": "التقديرات والخطط", "masters": "البيانات الأساسية", "reports": "التقارير",
+			"title": "التكلفة والجدول الزمني", "documents": "التقديرات والخطط", "masters": "البيانات الأساسية", "reports": "التقارير", "help": "الأدوات والمساعدة",
 			"totalCost": "إجمالي التكلفة",
 			"ratingDescription": "وصف التصنيف",
 			"formTabs": { "header": "الرأس", "details": "التفاصيل" },
@@ -43,10 +43,16 @@
 				"operationSchedulePlan": { "title": "خطة جدول العمليات", "description": "تخطيط تواريخ العمليات حسب مجموعة العمليات" },
 				"costHead": { "title": "مجموعة التكلفة", "description": "تجميع تكاليف المواد والخدمات" },
 				"operationHead": { "title": "مجموعة العمليات", "description": "تجميع عمليات التصنيع" },
+				"resourceType": { "title": "نوع المورد", "description": "إعداد مصادر الموارد ونطاق الإسناد" },
+				"outsourcedTeam": { "title": "فريق خارجي", "description": "إدارة الفرق المرتبطة بالموردين والسعة الافتراضية" },
+				"predesignCostSettings": { "title": "إعدادات تكلفة ما قبل التصميم", "description": "إعداد فرض مجموعة التكلفة وقواعد التقدير" },
 				"predesignCostVariance": { "title": "انحراف تكلفة ما قبل التصميم", "description": "مقارنة التقدير وBOM والتزامات الشراء والفواتير حسب المشروع" },
 				"predesignCostVarianceSummary": { "title": "ملخص انحراف تكلفة ما قبل التصميم", "description": "مقارنة طبقات التكلفة عبر أوامر البيع" },
 				"operationCostSchedule": { "title": "تكلفة وجدول العمليات", "description": "مقارنة الجهد والتكلفة والتواريخ المخططة والفعلية" },
-				"operationCostScheduleSummary": { "title": "ملخص تكلفة وجدول العمليات", "description": "مراجعة حالة تكلفة وجدول العمليات حسب المشروع" }
+				"operationCostScheduleSummary": { "title": "ملخص تكلفة وجدول العمليات", "description": "مراجعة حالة تكلفة وجدول العمليات حسب المشروع" },
+				"itemsWithoutCostHead": { "title": "أصناف بلا مجموعة تكلفة", "description": "اعثر على مجموعات التكلفة الناقصة وعيّنها دفعة واحدة" },
+				"operationHeadBackfill": { "title": "استكمال مجموعة العمليات", "description": "عاين التعيينات الفارغة وطبّق الاستكمال الآمن" },
+				"planningUserManual": { "title": "دليل المستخدم للتخطيط", "description": "إرشادات للتقديرات والموارد والجداول" }
 			},
 			"reportTitles": { "predesignCostVariance": "انحراف تكلفة ما قبل التصميم", "predesignCostVarianceSummary": "ملخص انحراف تكلفة ما قبل التصميم", "operationCostSchedule": "تكلفة وجدول العمليات", "operationCostScheduleSummary": "ملخص تكلفة وجدول العمليات" },
 			"reportDescriptions": { "predesignCostVariance": "قارن التقدير المعتمد بتقديرات BOM وأوامر الشراء والفواتير.", "predesignCostVarianceSummary": "قارن طبقات تكلفة المشروع الأربع عبر أوامر البيع.", "operationCostSchedule": "راجع أداء تكلفة وجدول العمليات حسب المشروع أو أمر العمل.", "operationCostScheduleSummary": "راجع تواريخ وجهد العمليات المخطط والفعلي حسب المشروع." },

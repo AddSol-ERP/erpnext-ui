@@ -306,6 +306,25 @@ export const DOCTYPE_CONFIG = {
     searchFields: ["operation_head_name", "parent_operation_head"],
     readOnlyFields: ["operation_head_name"],
   },
+  "Resource Type": {
+    list: {
+      titleField: "resource_type_name",
+      subtitleField: "resource_source",
+      metaField: "assignment_scope",
+      statusField: "is_active",
+    },
+    searchFields: ["resource_type_name", "resource_source"],
+    readOnlyFields: ["resource_type_name"],
+  },
+  "Outsourced Team": {
+    list: {
+      titleField: "team_name",
+      subtitleField: "supplier",
+      metaField: "capacity_unit",
+      statusField: "is_active",
+    },
+    searchFields: ["team_name", "supplier"],
+  },
 
   // ============================
   // PURCHASE MODULE
