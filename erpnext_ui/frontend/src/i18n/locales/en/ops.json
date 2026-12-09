@@ -1,5 +1,16 @@
 {
  "production": {
+  "relatedTransferUnavailable": "Job Card transfers are unavailable or you do not have access.",
+  "jobCardTransfer": "Job Card request",
+  "manufactureTransfer": "Manufacture transfer",
+
+  "transferredMaterials": "Transferred materials",
+  "transferMaterialAction": "Transfer material",
+  "transferMaterialHistoryHelp": "Shows manufacture transfers and linked Job Card requests. Drafts and returns are labelled. Combined printing covers manufacture transfers.",
+  "searchTransferredMaterials": "Search item, warehouse or Stock Entry",
+  "noMatchingTransferredMaterials": "No matching transfer lines.",
+  "transferWarehouses": "From → To",
+
   "releaseWorkOrder": "Release work order",
   "confirmReleaseWorkOrder": "Create Job Cards for this Work Order?",
   "confirmRelease": "Confirm release",
@@ -744,6 +755,16 @@
   }
  },
  "projects": {
+  "createPermissionDenied": "You do not have permission to create this document.",
+  "newProductionPlan": "New production plan",
+  "planCreateDenied": "You do not have permission to create Production Plans.",
+  "planCreateUnavailable": "Creation permissions could not be confirmed. Reload the page.",
+
+  "newMaterialRequest": "New material request",
+  "newPurchaseOrder": "New purchase order",
+  "newPurchaseReceipt": "New purchase receipt",
+  "newStockMovement": "New stock movement",
+
   "viewFinishedGoods": "View finished goods ({count})",
   "finishedGoodsTitle": "Finished goods · {name}",
   "viewProjectItems": "View items ({count})",

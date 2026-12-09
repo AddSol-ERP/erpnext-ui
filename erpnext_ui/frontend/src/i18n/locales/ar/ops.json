@@ -1,5 +1,16 @@
 {
  "production": {
+  "relatedTransferUnavailable": "تحويلات بطاقة العمل غير متاحة أو ليس لديك صلاحية الوصول.",
+  "jobCardTransfer": "طلب بطاقة العمل",
+  "manufactureTransfer": "تحويل التصنيع",
+
+  "transferredMaterials": "المواد المنقولة",
+  "transferMaterialAction": "نقل المواد",
+  "transferMaterialHistoryHelp": "يعرض تحويلات التصنيع وطلبات بطاقات العمل المرتبطة. تُميز المسودات والمرتجعات، وتشمل الطباعة المجمعة تحويلات التصنيع.",
+  "searchTransferredMaterials": "البحث عن صنف أو مستودع أو قيد مخزون",
+  "noMatchingTransferredMaterials": "لا توجد بنود تحويل مطابقة.",
+  "transferWarehouses": "من → إلى",
+
   "releaseWorkOrder": "إطلاق أمر العمل",
   "confirmReleaseWorkOrder": "إنشاء بطاقات عمل لأمر العمل هذا؟",
   "confirmRelease": "تأكيد الإطلاق",
@@ -652,6 +663,16 @@
   }
  },
  "projects": {
+  "createPermissionDenied": "ليس لديك صلاحية إنشاء هذا المستند.",
+  "newProductionPlan": "خطة إنتاج جديدة",
+  "planCreateDenied": "ليس لديك صلاحية إنشاء خطط الإنتاج.",
+  "planCreateUnavailable": "تعذر التحقق من صلاحيات الإنشاء. أعد تحميل الصفحة.",
+
+  "newMaterialRequest": "طلب مواد جديد",
+  "newPurchaseOrder": "أمر شراء جديد",
+  "newPurchaseReceipt": "إيصال شراء جديد",
+  "newStockMovement": "حركة مخزون جديدة",
+
   "viewFinishedGoods": "عرض المنتجات النهائية ({count})",
   "finishedGoodsTitle": "المنتجات النهائية · {name}",
   "viewProjectItems": "عرض الأصناف ({count})",

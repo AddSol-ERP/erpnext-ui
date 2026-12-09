@@ -1,6 +1,7 @@
 import DirectIssueItems from "./components/DirectIssueItems";
 import ItemQrScanner from "../ItemQrScanner";
 import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronUp, ChevronDown, PackageOpen } from "lucide-react";
 import ItemList from "./components/ItemList";
@@ -33,7 +34,8 @@ const ENTRY_TYPE_LABEL_KEYS = {
 };
 
 export default function StockEntryPage({ directIssue = false }) {
-  const stock = useStockEntry({ directIssue });
+  const location = useLocation();
+  const stock = useStockEntry({ directIssue, initialProject: location.state?.projectContext?.project });
   const [initialAttachment, setInitialAttachment] = useState(null);
   const [showInitialAttachment, setShowInitialAttachment] = useState(false);
   const { setHeader } = useHeader();

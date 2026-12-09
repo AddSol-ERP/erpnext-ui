@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ClipboardList,
@@ -163,6 +163,7 @@ export default function PurchaseReceiptForm() {
   const { name } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { setHeader } = useHeader();
   const { t } = useTranslation();
 
@@ -178,7 +179,8 @@ export default function PurchaseReceiptForm() {
 
   const [doc, setDoc] = useState({
     supplier: "",
-    company: "",
+    company: !isEdit ? location.state?.projectContext?.company || "" : "",
+    project: !isEdit ? location.state?.projectContext?.project || "" : "",
     posting_date: todayISO(),
     set_warehouse: "",
     currency: "",
@@ -631,7 +633,7 @@ export default function PurchaseReceiptForm() {
           _rid: rid,
           item_code: "",
           item_name: "",
-          project: "",
+          project: p.project || "",
           qty: 1,
           rejected_qty: "",
           uom: "",

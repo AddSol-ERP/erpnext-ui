@@ -4,7 +4,8 @@ import CuttingWorkSession from "../../pages/Production/cutting/CuttingWorkSessio
 import ProjectSalesItemPicker from "../../pages/Projects/bom/ProjectSalesItemPicker";
 import ProjectSalesItemSelect from "../../pages/Projects/bom/ProjectSalesItemSelect";
 import { operationsEnabled, routingOperations, routingApprovalRules, operationFieldVisible } from "../../pages/Projects/bom/routing";
-import { buildBomLayout, buildPlanningBomLayout, bomTableColumns } from "../../pages/Projects/bom/layout";
+import { buildBomLayout, bomTableColumns } from "../../pages/Projects/bom/layout";
+import BomForm from "../../pages/Projects/bom/BomForm";
 import { validatePlanningInspection, validatePlanningProduct } from "../../pages/Projects/bom/planningValidation";
 import { buildProductionPlanLayout } from "../../pages/Production/projects/productionPlanLayout";
 import { deskNewUrl, deskDocUrl } from "../../lib/deskUrl";
@@ -217,9 +218,7 @@ export default function GenericFormPage({ embedded }) {
   const isProjectPlan = hub === "projects" && decodedDoctype === "Production Plan" && !isNew;
   const tabsTree = useMemo(() => {
     if (!meta) return [];
-    const tree = isEmbeddedBom
-      ? buildPlanningBomLayout(meta, t)
-      : isProjectPlan
+    const tree = isProjectPlan
         ? buildProductionPlanLayout(meta, t)
         : isBomForm
           ? buildBomLayout(meta, t, { template: decodedDoctype === "UI BOM Template" })
@@ -242,7 +241,7 @@ export default function GenericFormPage({ embedded }) {
     }
     const labelKeys = doctypeConfig?.form?.tabLabelKeys || [];
     return tree.map((tab, index) => labelKeys[index] ? { ...tab, label: t(labelKeys[index]) } : tab);
-  }, [meta, decodedDoctype, isBomForm, explicitLayout, t, isEmbeddedBom, isProjectPlan, doctypeConfig]);
+  }, [meta, decodedDoctype, isBomForm, explicitLayout, t, isProjectPlan, doctypeConfig]);
 
   const hasCompactTabs = tabsTree.length > 0;
   useEffect(() => {
@@ -519,7 +518,11 @@ export default function GenericFormPage({ embedded }) {
         });
       }
     }
-    if (isEmbeddedBom) Object.assign(newErrors, validatePlanningProduct(docRef.current, t), validatePlanningInspection(docRef.current, t));
+    if (isEmbeddedBom) {
+      Object.assign(newErrors, validatePlanningProduct(docRef.current, t), validatePlanningInspection(docRef.current, t));
+      if (!(docRef.current.items || []).some((row) => row.item_code)) newErrors.items = t("bomPlanning.materialRequired");
+      if (operationsEnabled(docRef.current) && !(docRef.current.operations || []).some((row) => row.operation)) newErrors.operations = t("bomPlanning.operationRequired");
+    }
     return applyErrors(newErrors);
   };
 
@@ -547,6 +550,9 @@ export default function GenericFormPage({ embedded }) {
       const payload = { ...docRef.current };
       SYSTEM_FIELDS.forEach((f) => delete payload[f]);
       payload.doctype = decodedDoctype;
+      if (isNew && decodedDoctype === "Purchase Order" && location.state?.projectContext && payload.project) {
+        payload.items = (payload.items || []).map((row) => ({ ...row, project: row.project || payload.project }));
+      }
 
       // One helper decides POST-for-create vs PUT-for-update, so a save can
       // never hit the execute_doc_method route by mistake.
@@ -842,6 +848,10 @@ export default function GenericFormPage({ embedded }) {
           initialDoc.docstatus = docData.docstatus;
         }
 
+        if (isNew && decodedDoctype === "Purchase Order" && location.state?.projectContext) {
+          initialDoc.project = location.state.projectContext.project || "";
+          initialDoc.company = location.state.projectContext.company || initialDoc.company;
+        }
         if (isNew && hub === "projects" && decodedDoctype === "Project") {
           initialDoc.is_active = initialDoc.is_active || "Yes";
         }
@@ -1425,40 +1435,6 @@ export default function GenericFormPage({ embedded }) {
     );
   };
 
-  const renderPlanningBom = () => {
-    const current = tabsTree[activeTab];
-    if (!current) return null;
-    const validateBomStage = (stage) => {
-      const fields = stage.sections.flatMap((section) => section.fields);
-      const stepErrors = validateRequired(doc, fields, t);
-      if (stage.id === "product") Object.assign(stepErrors, validatePlanningProduct(doc, t));
-      if (stage.id === "operations") Object.assign(stepErrors, validatePlanningInspection(doc, t));
-      if (stage.id === "materials" && !(doc.items || []).some((row) => row.item_code)) stepErrors.items = t("bomPlanning.materialRequired");
-      if (stage.id === "operations" && operationsEnabled(doc) && !(doc.operations || []).some((row) => row.operation)) stepErrors.operations = t("bomPlanning.operationRequired");
-      return applyErrors(stepErrors);
-    };
-    const next = () => {
-      if (!validateBomStage(current)) return;
-      setActiveTab((index) => Math.min(index + 1, tabsTree.length - 1));
-      setMaxReached((index) => Math.max(index, activeTab + 1));
-    };
-    return <div className="flex min-h-0 flex-1 flex-col gap-2 md:flex-row">
-      <nav aria-label={t("bomPlanning.navigation")} className="flex gap-1 overflow-x-auto border-b border-border pb-1.5 md:w-44 md:shrink-0 md:flex-col md:border-b-0 md:border-e md:pe-2">
-        {tabsTree.map((tab, index) => <button key={tab.id} type="button" disabled={index > maxReached} aria-current={index === activeTab ? "step" : undefined} onClick={() => { if (index > activeTab && !tabsTree.slice(0, index).every(validateBomStage)) return; setActiveTab(index); setSummary(""); }} className={`shrink-0 rounded px-2 py-1.5 text-start text-sm disabled:opacity-50 ${index === activeTab ? "bg-primary/10 font-semibold text-primary" : "hover:bg-muted"}`}>
-          <span className="me-2 tabular-nums">{index + 1}.</span>{tab.label}
-        </button>)}
-        <div className="flex shrink-0 gap-1 border-s border-border ps-2 md:mt-auto md:flex-col md:border-s-0 md:border-t md:ps-0 md:pt-2">{embeddedActions.filter((action) => [t("attachments.open"), t("bomCreation.refreshRates")].includes(action.label)).map((action, index) => <Button key={`${action.label}-${index}`} type="button" size="sm" variant="outline" className="justify-start" disabled={action.disabled} onClick={action.onClick}>{action.label}</Button>)}</div>
-      </nav>
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <h2 className="px-2 pt-1 text-sm font-semibold">{current.label}</h2>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
-          {current.id === "review" ? <div className="space-y-3 px-3 py-2 text-sm"><p>{t("bomPlanning.reviewHelp")}</p><p><strong>{t("manufacturing.item")}:</strong> {doc.item || "—"} · {doc.quantity || "—"} {doc.uom || ""}</p><p>{t("manufacturing.selectedMaterials", { count: (doc.items || []).filter((row) => row.item_code).length })}</p><p>{t("bomPlanning.operationCount", { count: (doc.operations || []).filter((row) => row.operation).length })}</p></div> : current.sections.map((section, index) => renderSectionCard(section, `${current.id}-${index}`, index, current.sections.length, false, true))}
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-2 py-2"><Button type="button" variant="outline" size="sm" disabled={activeTab === 0} onClick={() => setActiveTab((index) => index - 1)}>{t("common.back")}</Button><span className="text-xs text-muted-foreground">{t("common.stepOf", { current: activeTab + 1, total: tabsTree.length })}</span><div className="flex flex-wrap gap-2">{embeddedActions.filter((action) => [t("common.save"), t("common.saving")].includes(action.label)).map((action) => <Button key="save-bom" type="button" size="sm" variant="outline" disabled={action.disabled} onClick={action.onClick}>{saving ? t("common.saving") : t("bomPlanning.saveDraft")}</Button>)}{embeddedActions.filter((action) => action.kind === "forward").map((action, index) => <Button key={`${action.label}-${index}`} type="button" size="sm" disabled={action.disabled} onClick={action.onClick}>{action.label}</Button>)}<Button type="button" size="sm" disabled={activeTab >= tabsTree.length - 1 || saving || routingLoading || ratesLoading} onClick={next}>{t("common.next")}</Button></div></div>
-      </div>
-    </div>;
-  };
-
   const renderPlanningPlan = () => {
     const current = tabsTree[activeTab];
     const isMetadata = activeTab === tabsTree.length;
@@ -1556,8 +1532,8 @@ export default function GenericFormPage({ embedded }) {
   }
 
   let body = null;
-  if (isEmbeddedBom) {
-    body = renderPlanningBom();
+  if (decodedDoctype === "BOM") {
+    body = <BomForm tabs={tabsTree} renderSection={renderSectionCard} actions={embeddedActions} embedded={isEmbedded} t={t} />;
   } else if (isEmbedded && (isProjectPlan || isEmbeddedWorkOrder)) {
     body = renderPlanningPlan();
   } else if (layoutMode === "stepper") {

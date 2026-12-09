@@ -114,9 +114,15 @@ def documents(project, kind, search="", status="", request_type="", start=0, lim
 	if rows is None:
 		frappe.throw("You do not have permission to view these documents.", frappe.PermissionError)
 	term = (search or "").strip().lower()
-	rows = [row for row in rows if (not status or ("Draft" if row["docstatus"] == 0 else row["status"] or "Submitted") == status)
-		and (not request_type or row["type"] == request_type)
+	rows = [row for row in rows if (not request_type or row["type"] == request_type)
 		and (not term or term in " ".join(str(value or "") for value in (row["name"], row["supplier"], row["item"], row["type"], *(value for item in row["items"] for value in (item.get("item_code"), item.get("item_name"), item.get("description"))))).lower())]
+	statuses = {}
+	for row in rows:
+		value = "Draft" if int(row["docstatus"] or 0) == 0 else row["status"] or "Submitted"
+		statuses[value] = statuses.get(value, 0) + 1
+	if status:
+		rows = [row for row in rows if ("Draft" if int(row["docstatus"] or 0) == 0 else row["status"] or "Submitted") == status]
 	start = max(int(start or 0), 0)
 	limit = min(max(int(limit or 20), 1), 100)
-	return {"total": len(rows), "rows": rows[start:start + limit]}
+	return {"total": len(rows), "rows": rows[start:start + limit], "project": p.name, "kind": kind,
+		"company": p.company, "statuses": statuses, "can_create": bool(frappe.has_permission(KINDS[kind][0], "create"))}

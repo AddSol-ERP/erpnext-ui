@@ -9,7 +9,7 @@ import { localDateISO, localTimeHHMM } from "../../../utils/localDateTime";
 import { STOCK_ENTRY_PURPOSES, stockPurposeForType, storeWorkOrderFields } from "../../../config/storePurposes";
 import { fetchAttachmentConfig, uploadAttachment } from "../../../lib/attachments";
 
-export function useStockEntry({ directIssue = false } = {}) {
+export function useStockEntry({ directIssue = false, initialProject = "" } = {}) {
   const toast = useToast();
   const { t } = useTranslation();
 
@@ -26,7 +26,7 @@ export function useStockEntry({ directIssue = false } = {}) {
   const [postingDate, setPostingDate] = useState(() => localDateISO());
   const [postingTime, setPostingTime] = useState(() => localTimeHHMM());
   const [showSubmit, setShowSubmit] = useState(false);
-  const [project, setProject] = useState(null);
+  const [project, setProject] = useState(initialProject || null);
   const [workOrder, setWorkOrder] = useState(null);
   const [requestedUser, setRequestedUser] = useState("");
 

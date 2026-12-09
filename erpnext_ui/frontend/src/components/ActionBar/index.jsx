@@ -93,6 +93,9 @@ export default function ActionBar({
   onPrint,
   onExport,
   extra = null,
+  filterRowAction = null,
+  filterRowContent = null,
+  hiddenChipFields = [],
   leading = null,
   compact = false,
   searchClassName,
@@ -212,7 +215,7 @@ export default function ActionBar({
         selectedFilters: filters,
         filterConfig,
         onRemoveFilter,
-      })
+      }).filter((chip) => !hiddenChipFields.includes(chip.id))
     : [];
 
   const filterLabel =
@@ -385,9 +388,10 @@ export default function ActionBar({
       </div>
 
       {/* ROW 2: applied filter chips */}
-      {chips.length > 0 ? (
-        <div className="px-2 pb-2 sm:px-3">
-          <ActiveFilterChips chips={chips} onClearAll={onClearFilters} />
+      {chips.length > 0 || filterRowContent || filterRowAction ? (
+        <div className="flex flex-wrap items-center gap-2 px-2 pb-2 sm:px-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{filterRowContent}<ActiveFilterChips chips={chips} onClearAll={onClearFilters} /></div>
+          {filterRowAction && <div className="ms-auto flex shrink-0 items-center">{filterRowAction}</div>}
         </div>
       ) : null}
 

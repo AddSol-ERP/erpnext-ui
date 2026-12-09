@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, CheckCircle2, PackagePlus, Trash2 } from "lucide-react";
 import { useHeader } from "../../../context/HeaderContext";
@@ -44,6 +44,7 @@ const STATUS_TONE = {
 
 export default function PurchaseReceiptPicker() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { setHeader } = useHeader();
   const { t } = useTranslation();
 
@@ -262,8 +263,8 @@ export default function PurchaseReceiptPicker() {
   };
 
   const openForm = useCallback(
-    (po) => navigate(`/store/purchase-receipt/new?po=${encodeURIComponent(po.name)}`),
-    [navigate],
+    (po) => navigate(`/store/purchase-receipt/new?po=${encodeURIComponent(po.name)}`, { state: location.state }),
+    [navigate, location.state],
   );
 
   const openSupplierPicker = () => {
@@ -420,7 +421,7 @@ export default function PurchaseReceiptPicker() {
       {!loading && rows.length === 0 && !poRequired ? (
         <div className="flex flex-col items-center gap-3 px-4 py-6 text-center">
           <PackagePlus className="size-6 text-muted-foreground" />
-          <Button onClick={() => navigate("/store/purchase-receipt/new")}>
+          <Button onClick={() => navigate("/store/purchase-receipt/new", { state: location.state })}>
             {t("store.receipt.withoutOrder")}
           </Button>
           <p className="max-w-md text-xs text-muted-foreground">
@@ -431,7 +432,7 @@ export default function PurchaseReceiptPicker() {
 
       {!loading && rows.length > 0 && !poRequired ? (
         <div className="flex justify-center px-4 py-4">
-          <Button variant="outline" onClick={() => navigate("/store/purchase-receipt/new")}>
+          <Button variant="outline" onClick={() => navigate("/store/purchase-receipt/new", { state: location.state })}>
             {t("store.receipt.withoutOrder")}
           </Button>
         </div>

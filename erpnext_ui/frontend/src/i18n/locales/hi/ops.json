@@ -1,5 +1,16 @@
 {
  "production": {
+  "relatedTransferUnavailable": "जॉब कार्ड स्थानांतरण उपलब्ध नहीं हैं या आपको अनुमति नहीं है।",
+  "jobCardTransfer": "जॉब कार्ड अनुरोध",
+  "manufactureTransfer": "निर्माण स्थानांतरण",
+
+  "transferredMaterials": "स्थानांतरित सामग्री",
+  "transferMaterialAction": "सामग्री स्थानांतरित करें",
+  "transferMaterialHistoryHelp": "निर्माण स्थानांतरण और संबंधित जॉब कार्ड अनुरोध दिखाता है। ड्राफ्ट और वापसी चिह्नित हैं। संयुक्त प्रिंट में निर्माण स्थानांतरण शामिल हैं।",
+  "searchTransferredMaterials": "आइटम, वेयरहाउस या स्टॉक एंट्री खोजें",
+  "noMatchingTransferredMaterials": "कोई मेल खाने वाली स्थानांतरण पंक्ति नहीं।",
+  "transferWarehouses": "से → तक",
+
   "releaseWorkOrder": "वर्क ऑर्डर जारी करें",
   "confirmReleaseWorkOrder": "इस वर्क ऑर्डर के लिए जॉब कार्ड बनाएं?",
   "confirmRelease": "जारी करने की पुष्टि करें",
@@ -652,6 +663,16 @@
   }
  },
  "projects": {
+  "createPermissionDenied": "आपको यह दस्तावेज़ बनाने की अनुमति नहीं है।",
+  "newProductionPlan": "नई उत्पादन योजना",
+  "planCreateDenied": "आपको उत्पादन योजनाएं बनाने की अनुमति नहीं है।",
+  "planCreateUnavailable": "निर्माण अनुमति की पुष्टि नहीं हो सकी। पेज पुनः लोड करें।",
+
+  "newMaterialRequest": "नया सामग्री अनुरोध",
+  "newPurchaseOrder": "नया खरीद आदेश",
+  "newPurchaseReceipt": "नई खरीद रसीद",
+  "newStockMovement": "नई स्टॉक गतिविधि",
+
   "viewFinishedGoods": "तैयार माल देखें ({count})",
   "finishedGoodsTitle": "तैयार माल · {name}",
   "viewProjectItems": "आइटम देखें ({count})",

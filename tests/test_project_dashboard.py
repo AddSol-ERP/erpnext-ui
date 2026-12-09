@@ -73,6 +73,27 @@ class ProjectDashboardTests(unittest.TestCase):
         self.assertEqual((item["item_code"], item["qty"], item["description"]), ("FG2", 1, "Steel panel"))
         self.assertEqual(module._rows("P1", "C1", "boms")[0]["item"], "FG2")
 
+    def test_document_list_exposes_create_permission_and_project_company(self):
+        project = Row(name="P1", company="C1")
+        with patch.object(module, "_project", return_value=project), patch.object(module, "_rows", return_value=[]):
+            frappe.has_permission.side_effect = lambda doctype, action, **kwargs: action == "create"
+            result = module.documents("P1", "requests")
+            self.assertEqual((result["project"], result["kind"], result["company"], result["can_create"]), ("P1", "requests", "C1", True))
+            frappe.has_permission.side_effect = lambda *args, **kwargs: False
+            self.assertFalse(module.documents("P1", "requests")["can_create"])
+
+    def test_status_options_preserve_alternative_statuses_while_filtering(self):
+        project = Row(name="P1", company="C1")
+        rows = [
+            {"name": "MR1", "status": "Pending", "docstatus": 1, "type": "Purchase", "supplier": "", "item": "", "items": []},
+            {"name": "MR2", "status": "Ordered", "docstatus": 1, "type": "Purchase", "supplier": "", "item": "", "items": []},
+            {"name": "MR3", "status": "Pending", "docstatus": 1, "type": "Material Transfer", "supplier": "", "item": "", "items": []},
+        ]
+        with patch.object(module, "_project", return_value=project), patch.object(module, "_rows", return_value=rows):
+            result = module.documents("P1", "requests", status="Pending", request_type="Purchase")
+        self.assertEqual(result["statuses"], {"Pending": 1, "Ordered": 1})
+        self.assertEqual([row["name"] for row in result["rows"]], ["MR1"])
+
     def test_no_doctype_permission_returns_none(self):
         frappe.has_permission.side_effect = lambda *args, **kwargs: False
         frappe.get_doc.reset_mock()
