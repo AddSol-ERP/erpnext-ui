@@ -1,0 +1,144 @@
+frappe.ui.form.on("Operation Schedule Plan", {
+	setup(frm) {
+		frm.set_query("project", () => ({
+			filters: {
+				...(frm.doc.customer ? { customer: frm.doc.customer } : {}),
+				...(frm.doc.company ? { company: frm.doc.company } : {}),
+			},
+		}));
+		frm.set_query("work_order", () => ({
+			filters: {
+				...(frm.doc.company ? { company: frm.doc.company } : {}),
+				...(frm.doc.project ? { project: frm.doc.project } : {}),
+				...(frm.doc.sales_order ? { sales_order: frm.doc.sales_order } : {}),
+			},
+		}));
+		frm.set_query("quotation", () => {
+			const filters = { quotation_to: "Customer" };
+			if (frm.doc.customer) filters.party_name = frm.doc.customer;
+			if (frm.doc.company) filters.company = frm.doc.company;
+			if (frm.doc.project && frappe.get_meta("Quotation").has_field("custom_project")) {
+				filters.custom_project = frm.doc.project;
+			}
+			return { filters };
+		});
+		frm.set_query("sales_order", () => ({
+			filters: {
+				...(frm.doc.customer ? { customer: frm.doc.customer } : {}),
+				...(frm.doc.project ? { project: frm.doc.project } : {}),
+				...(frm.doc.company ? { company: frm.doc.company } : {}),
+			},
+		}));
+		frm.set_query("predesign_cost", () => ({
+			filters: {
+				...(frm.doc.customer ? { customer: frm.doc.customer } : {}),
+				...(frm.doc.project ? { project: frm.doc.project } : {}),
+			},
+		}));
+		frm.set_query("resource_type", "resource_assignments", () => ({
+			filters: { is_active: 1, assignment_scope: ["in", ["Operation-Level", "Both"]] },
+		}));
+		frm.set_query("resource_type", "plan_resource_assignments", () => ({
+			filters: { is_active: 1, assignment_scope: ["in", ["Plan-Level", "Both"]] },
+		}));
+		frm.set_query("employee", "resource_assignments", () => ({
+			filters: { status: "Active" },
+		}));
+		frm.set_query("employee", "plan_resource_assignments", () => ({
+			filters: { status: "Active" },
+		}));
+		frm.set_query("outsourced_team", "resource_assignments", () => ({
+			filters: { is_active: 1 },
+		}));
+		frm.set_query("outsourced_team", "plan_resource_assignments", () => ({
+			filters: { is_active: 1 },
+		}));
+	},
+	customer(frm) {
+		clear_plan_links(frm, ["project", "work_order", "quotation", "sales_order", "predesign_cost"]);
+	},
+	project(frm) {
+		clear_plan_links(frm, ["work_order", "quotation", "sales_order", "predesign_cost"]);
+	},
+	company(frm) {
+		clear_plan_links(frm, ["project", "work_order", "quotation", "sales_order", "predesign_cost"]);
+	},
+	quotation(frm) {
+		clear_plan_links(frm, ["predesign_cost"]);
+	},
+	sales_order(frm) {
+		clear_plan_links(frm, ["work_order", "predesign_cost"]);
+	},
+	refresh(frm) {
+		if (frm.doc.project || frm.doc.work_order) {
+			frm.add_custom_button(
+				__("Operation Cost and Schedule"),
+				() => frappe.set_route("query-report", "Operation Cost and Schedule", {
+					company: frm.doc.company,
+					project: frm.doc.project,
+					work_order: frm.doc.work_order,
+				}),
+				__("View")
+			);
+		}
+	},
+});
+
+function clear_plan_links(frm, fields) {
+	fields.forEach((field) => {
+		if (frm.doc[field]) frm.set_value(field, "");
+	});
+}
+
+frappe.ui.form.on("Operation Schedule Plan Resource", {
+	resource_type: set_resource_type,
+	outsourced_team: set_outsourced_team_defaults,
+});
+frappe.ui.form.on("Plan-Level Resource Assignment", {
+	resource_type: set_resource_type,
+	outsourced_team: set_outsourced_team_defaults,
+});
+
+function set_resource_type(_frm, cdt, cdn) {
+	const row = locals[cdt][cdn];
+	if (!row.resource_type) return;
+	frappe.db.get_value("Resource Type", row.resource_type, ["resource_source", "default_capacity_unit", "is_active"])
+		.then(({ message }) => {
+			if (!message) return;
+			if (!message.is_active) {
+				frappe.msgprint(__("This Resource Type is inactive and cannot be assigned."));
+				frappe.model.set_value(cdt, cdn, "resource_type", "");
+				return;
+			}
+			const source_fields = {
+				Employee: "employee",
+				Workstation: "workstation",
+				"Outsourced Team": "outsourced_team",
+			};
+			frappe.model.set_value(cdt, cdn, "resource_source", message.resource_source);
+			for (const field of Object.values(source_fields)) {
+				if (field !== source_fields[message.resource_source]) {
+					frappe.model.set_value(cdt, cdn, field, "");
+				}
+			}
+			if (!row.capacity_unit && message.default_capacity_unit) {
+				frappe.model.set_value(cdt, cdn, "capacity_unit", message.default_capacity_unit);
+			}
+		});
+}
+
+function set_outsourced_team_defaults(_frm, cdt, cdn) {
+	const row = locals[cdt][cdn];
+	if (!row.outsourced_team) return;
+	frappe.db.get_value("Outsourced Team", row.outsourced_team, ["default_capacity", "capacity_unit", "is_active"])
+		.then(({ message }) => {
+			if (!message) return;
+			if (!message.is_active) {
+				frappe.msgprint(__("This Outsourced Team is inactive and cannot be assigned."));
+				frappe.model.set_value(cdt, cdn, "outsourced_team", "");
+				return;
+			}
+			if (!row.planned_capacity) frappe.model.set_value(cdt, cdn, "planned_capacity", message.default_capacity || 0);
+			if (!row.capacity_unit) frappe.model.set_value(cdt, cdn, "capacity_unit", message.capacity_unit || "");
+		});
+}

@@ -112,6 +112,8 @@ export default function GenericFormPage({ embedded }) {
   const hub = useHub();
   const routeLocation = useLocation();
   const location = embedded ? { ...routeLocation, state: embedded.initialState } : routeLocation;
+  const projectContext = new URLSearchParams(routeLocation.search).get("project") || "";
+  const projectContextQuery = projectContext ? `?project=${encodeURIComponent(projectContext)}` : "";
   const navigate = useNavigate();
   const { setHeader, setShellMode } = useHeader();
   const toast = useToast();
@@ -627,7 +629,7 @@ export default function GenericFormPage({ embedded }) {
         if (saved.data) setDoc(saved.data);
         if (isNew && saved.data?.name) {
           navigate(
-            `/${hub}/${encodeURIComponent(decodedDoctype)}/${encodeURIComponent(saved.data.name)}`,
+            `/${hub}/${encodeURIComponent(decodedDoctype)}/${encodeURIComponent(saved.data.name)}${projectContextQuery}`,
             { replace: true },
           );
         }
@@ -637,7 +639,7 @@ export default function GenericFormPage({ embedded }) {
       toast.error(e.message || t("common.saveFailed"));
       if (e.savedDocName) {
         navigate(
-          `/${hub}/${encodeURIComponent(decodedDoctype)}/${encodeURIComponent(e.savedDocName)}`,
+          `/${hub}/${encodeURIComponent(decodedDoctype)}/${encodeURIComponent(e.savedDocName)}${projectContextQuery}`,
         );
       }
     } finally {
@@ -662,7 +664,7 @@ export default function GenericFormPage({ embedded }) {
     if (embedded) {
       embedded.onClose?.();
     } else {
-      navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}`);
+      navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}${projectContextQuery}`);
     }
   };
 
@@ -731,7 +733,7 @@ export default function GenericFormPage({ embedded }) {
       } else if (hub === "projects" && project) {
         navigate(`/projects/view/${encodeURIComponent(project)}`);
       } else {
-        navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}`);
+        navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}${projectContextQuery}`);
       }
     } catch (e) {
       console.error("Submit failed:", e);
@@ -746,7 +748,7 @@ export default function GenericFormPage({ embedded }) {
     try {
       await deleteDocument({ doctype: decodedDoctype, name: docName });
       toast.success(t("common.deletedSuccess", { name: decodedDoctype }));
-      navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}`);
+      navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}${projectContextQuery}`);
     } catch (e) {
       console.error("Delete failed:", e);
       toast.error(e.message || t("common.deleteFailed"));
@@ -790,7 +792,7 @@ export default function GenericFormPage({ embedded }) {
         isNew ? deskNewUrl(decodedDoctype) : deskDocUrl(decodedDoctype, decodedName),
         "_blank",
       );
-      navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}`);
+      navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}${projectContextQuery}`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -891,6 +893,16 @@ export default function GenericFormPage({ embedded }) {
           initialDoc.project = location.state.projectContext.project || "";
           initialDoc.company = location.state.projectContext.company || initialDoc.company;
         }
+        if (isNew && projectContext && ["PreDesign Cost", "Operation Schedule Plan"].includes(decodedDoctype)) {
+          initialDoc.project = projectContext;
+          try {
+            const projectRes = await get(`resource/Project/${encodeURIComponent(projectContext)}`);
+            if (!initialDoc.company) initialDoc.company = projectRes.data?.company || null;
+          } catch (error) {
+            console.warn("Could not load the selected Project company:", error);
+          }
+        }
+
         if (isNew && hub === "projects" && decodedDoctype === "Project") {
           initialDoc.is_active = initialDoc.is_active || "Yes";
         }

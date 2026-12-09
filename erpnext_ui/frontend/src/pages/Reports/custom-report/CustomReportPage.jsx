@@ -59,13 +59,13 @@ import { groupRows, isBlankCell } from "./group";
  * REAL rows.
  */
 
-export default function CustomReportPage({ reportKey }) {
+export default function CustomReportPage({ reportKey, project, company }) {
   const { t } = useTranslation();
   const { setHeader } = useHeader();
 
   const page = REPORT_PAGES[reportKey] || REPORT_PAGES["plate-stock-register"];
 
-  const [filters, setFilters] = useState({});
+  const [filters, setFilters] = useState(() => ({ ...(project ? { project } : {}), ...(company ? { company } : {}) }));
   const [columns, setColumns] = useState([]);
   const [data, setData] = useState([]);
   const [totalRow, setTotalRow] = useState(null);
@@ -94,7 +94,7 @@ export default function CustomReportPage({ reportKey }) {
       try {
         const res = await get("method/erpnext_ui.api.get_custom_report_data", {
           report_key: reportKey,
-          filters: JSON.stringify(activeFilters || {}),
+          filters: JSON.stringify(project ? { ...activeFilters, project, ...(company ? { company } : {}) } : activeFilters || {}),
         });
         const payload = res.message || {};
 
@@ -138,7 +138,7 @@ export default function CustomReportPage({ reportKey }) {
         setLoading(false);
       }
     },
-    [page, reportKey, t],
+    [company, page, project, reportKey, t],
   );
 
   useEffect(() => {
@@ -147,10 +147,14 @@ export default function CustomReportPage({ reportKey }) {
       subtitle: t(page.subtitleKey),
       breadcrumbs: [
         { label: t("common.home"), path: "/" },
-        {
+        ...(project ? [
+          { label: t("projects.title"), path: "/projects" },
+          { label: project, path: `/projects/view/${encodeURIComponent(project)}` },
+          { label: t("projects.planningHubTitle"), path: `/projects/view/${encodeURIComponent(project)}/planning${company ? `?company=${encodeURIComponent(company)}` : ""}` },
+        ] : [{
           label: t(page.breadcrumb?.labelKey || "nav.store"),
           path: page.breadcrumb?.path || "/store",
-        },
+        }]),
         { label: t(page.titleKey) },
       ],
       actions: [
@@ -164,7 +168,7 @@ export default function CustomReportPage({ reportKey }) {
     });
     return () => setHeader({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page.titleKey, page.subtitleKey, page.deferInitialQuery, hasRun, filters]);
+  }, [page.titleKey, page.subtitleKey, page.deferInitialQuery, hasRun, filters, project]);
 
   useEffect(() => {
     // fetchReport setStates only after an awaited API response; the rule
@@ -216,8 +220,9 @@ export default function CustomReportPage({ reportKey }) {
   );
 
   const updateFilter = useCallback((fieldname, value) => {
+    if (project && ["project", ...(company ? ["company"] : [])].includes(fieldname)) return;
     setFilters((prev) => ({ ...prev, [fieldname]: value }));
-  }, []);
+  }, [company, project]);
 
   // Text filters need an explicit apply — otherwise every keystroke re-runs a
   // SQL report over the whole serial-number table.
@@ -229,9 +234,11 @@ export default function CustomReportPage({ reportKey }) {
       cleared[f.fieldname] =
         f.fieldtype === "Check" ? (f.default === "1" ? 1 : 0) : "";
     }
+    if (project) cleared.project = project;
+    if (project && company) cleared.company = company;
     setFilters(cleared);
     fetchReport(cleared);
-  }, [declaredFilters, fetchReport]);
+  }, [company, declaredFilters, fetchReport, project]);
 
   return (
     <DashboardShell>
@@ -247,6 +254,7 @@ export default function CustomReportPage({ reportKey }) {
           loading={loading}
           onApply={applyFilters}
           onReset={resetFilters}
+          lockedFields={project ? ["project", ...(company ? ["company"] : [])] : []}
         />
       ) : null}
 

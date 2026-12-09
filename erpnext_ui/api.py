@@ -33,13 +33,14 @@ SPA_REPORT_DOCTYPES = {
     "leave-balance": "Leave Allocation",
 }
 
-# Script Reports that live in ANOTHER app, keyed the same way as
+# Script Reports keyed the same way as
 # SPA_REPORT_DOCTYPES: frontend/src/pages/Store/index.jsx and
 # frontend/src/layout/AppShell.jsx reference these keys, and
 # frontend/src/App.jsx guards each route with them. They are rendered in the
 # Store module because they answer store questions.
 #
-# The value is (report name, the app that must be installed for it to exist).
+# The value is (report name, the app that owns it). Costing reports are shipped
+# in this app; only customer-specific reports below depend on another app.
 # Both halves stay server-side on purpose. The frontend sends only the KEY, so
 # a caller who can edit the bundle cannot point it at an arbitrary report on
 # the site -- which is the same reasoning that keeps SPA_APPROVAL_DOCTYPES out
@@ -59,20 +60,22 @@ SPA_CUSTOM_REPORTS = {
     ),
     "sales-predesign-cost-variance": (
         "PreDesign Cost Variance",
-        "addsol_sales_costing",
+        "erpnext_ui",
     ),
     "sales-predesign-cost-variance-summary": (
         "PreDesign Cost Variance Summary",
-        "addsol_sales_costing",
+        "erpnext_ui",
     ),
     "sales-operation-cost-schedule": (
         "Operation Cost and Schedule",
-        "addsol_sales_costing",
+        "erpnext_ui",
     ),
     "sales-operation-cost-schedule-summary": (
         "Operation Cost Schedule Summary",
-        "addsol_sales_costing",
+        "erpnext_ui",
     ),
+    "sales-items-without-cost-head": ("Items Without Cost Head", "erpnext_ui"),
+    "sales-operation-head-backfill": ("Operation Head Backfill", "erpnext_ui"),
 }
 
 # These reports declare filters in their Script Report JavaScript rather than
@@ -104,6 +107,11 @@ SPA_CUSTOM_REPORT_FILTERS = {
         ("project", "Project", "Link", "Project", 0),
         ("operation_head", "Operation Head", "Link", "Operation Head", 0),
     ),
+    "sales-items-without-cost-head": (
+        ("item_group", "Item Group", "Link", "Item Group", 0),
+        ("item_code", "Item Code Contains", "Data", "", 0),
+        ("include_disabled", "Include Disabled Items", "Check", "", 0),
+    ),
 }
 
 # Apps that only exist on SOME customer sites. Their reports are gated per-key by
@@ -113,7 +121,7 @@ SPA_CUSTOM_REPORT_FILTERS = {
 #
 # App names are not sensitive and are already present in the shipped bundle --
 # the Store receipt calls `addsol_nl_custom...` methods by path.
-SPA_OPTIONAL_APPS = ("addsol_nl_custom", "addsol_sales_costing")
+SPA_OPTIONAL_APPS = ("addsol_nl_custom",)
 
 
 def _can_read(doctype):
@@ -4110,11 +4118,11 @@ def get_checkin_logs(employee=None, date=None, limit=100):
 
 
 # ============================================================
-# CROSS-APP SCRIPT REPORTS
+# SCRIPT REPORTS
 # ============================================================
 #
-# Why this exists rather than a hand-built page per report: these reports are
-# authored in another app and their COLUMN SET IS NOT KNOWN HERE. A Script
+# Why this exists rather than a hand-built page per report: report definitions
+# are owned by their modules and their COLUMN SET IS NOT KNOWN HERE. A Script
 # Report may append a column at runtime -- `Plate Stock Register` used to add a
 # hidden "Offcuts" column whenever `include_offcuts` was falsy, before the
 # offcuts moved to their own report -- so a SPA table built from a hardcoded
@@ -4124,7 +4132,7 @@ def get_checkin_logs(employee=None, date=None, limit=100):
 # The same reasoning drives the filter bar: `Report.filters` is a `Report
 # Filter` CHILD TABLE (frappe/core/doctype/report/report.json), so the fieldname,
 # fieldtype, options and default of every filter are read off the Report record
-# at call time. A filter added in the other app shows up with no SPA change.
+# at call time. A filter added to any installed report shows up with no SPA change.
 
 
 _RELATIVE_DATE_UNITS = {"d": "days", "w": "weeks", "m": "months", "y": "years"}

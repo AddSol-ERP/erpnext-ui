@@ -30,10 +30,10 @@
 			"salesOrder": { "title": "Sales Order", "description": "Manage sales orders" },
 			"salesInvoice": { "title": "Sales Invoice", "description": "Create sales invoices" },
 			"item": { "title": "Item", "description": "Manage products & services" },
-			"costAndSchedule": { "title": "Cost and Schedule", "description": "Plan presales and premanufacturing estimates" }
+			"costAndSchedule": { "title": "Planning", "description": "Manage estimates, operation schedules, resources, and cost reports" }
 		},
 		"costAndSchedule": {
-			"title": "Cost and Schedule", "documents": "Estimates and Plans", "masters": "Masters", "reports": "Reports",
+			"title": "Planning", "documents": "Estimates and Plans", "masters": "Masters", "reports": "Reports", "help": "Tools and Help",
 			"totalCost": "Total Cost",
 			"ratingDescription": "Rating Description",
 			"formTabs": { "header": "Header", "details": "Details" },
@@ -43,10 +43,16 @@
 				"operationSchedulePlan": { "title": "Operation Schedule Plan", "description": "Plan operation dates by operation head" },
 				"costHead": { "title": "Cost Head", "description": "Group material and service costs" },
 				"operationHead": { "title": "Operation Head", "description": "Group manufacturing operations" },
+				"resourceType": { "title": "Resource Type", "description": "Configure resource sources and assignment scope" },
+				"outsourcedTeam": { "title": "Outsourced Team", "description": "Maintain supplier-linked teams and default capacity" },
+				"predesignCostSettings": { "title": "PreDesign Cost Settings", "description": "Configure Cost Head enforcement and estimate rules" },
 				"predesignCostVariance": { "title": "PreDesign Cost Variance", "description": "Compare estimate, BOM, purchase commitments, and invoices by project" },
 				"predesignCostVarianceSummary": { "title": "PreDesign Cost Variance Summary", "description": "Compare cost layers across sales orders" },
 				"operationCostSchedule": { "title": "Operation Cost and Schedule", "description": "Compare planned and actual operation effort, cost, and dates" },
-				"operationCostScheduleSummary": { "title": "Operation Cost Schedule Summary", "description": "Review operation schedule and cost status by project" }
+				"operationCostScheduleSummary": { "title": "Operation Cost Schedule Summary", "description": "Review operation schedule and cost status by project" },
+				"itemsWithoutCostHead": { "title": "Items Without Cost Head", "description": "Find missing Item Cost Heads and use the bulk assignment tool" },
+				"operationHeadBackfill": { "title": "Operation Head Backfill", "description": "Preview blank mappings and apply safe backfills" },
+				"planningUserManual": { "title": "Planning User Manual", "description": "Read guidance for estimates, resources, and schedules" }
 			},
 			"reportTitles": { "predesignCostVariance": "PreDesign Cost Variance", "predesignCostVarianceSummary": "PreDesign Cost Variance Summary", "operationCostSchedule": "Operation Cost and Schedule", "operationCostScheduleSummary": "Operation Cost Schedule Summary" },
 			"reportDescriptions": { "predesignCostVariance": "Compare the approved estimate with BOM estimates, purchase orders, and invoices.", "predesignCostVarianceSummary": "Compare the four project cost layers across sales orders.", "operationCostSchedule": "Review operation cost and schedule performance by project or work order.", "operationCostScheduleSummary": "Review planned and actual operation dates and effort by project." },

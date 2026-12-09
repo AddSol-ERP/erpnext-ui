@@ -1,0 +1,97 @@
+{
+ "creation": "2026-11-09 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "cost_head",
+  "line_type",
+  "description",
+  "drawing_ref",
+  "qty",
+  "uom",
+  "column_break_price",
+  "base_price",
+  "amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "cost_head",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Cost Head",
+   "options": "Cost Head",
+   "reqd": 1,
+   "width": "180"
+  },
+  {
+   "fieldname": "line_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Line Type",
+   "options": "\nMaterial\nService\nOverhead",
+   "read_only": 1,
+   "width": "100"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Description",
+   "width": "240"
+  },
+  {
+   "fieldname": "drawing_ref",
+   "fieldtype": "Data",
+   "label": "Drawing Ref",
+   "width": "120"
+  },
+  {
+   "default": "0",
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty",
+   "non_negative": 1,
+   "precision": "6"
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "column_break_price",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "base_price",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Base Price",
+   "options": "currency",
+   "precision": "2"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "options": "currency",
+   "precision": "2",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Addsol Sales Costing",
+ "name": "PreDesign Cost Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

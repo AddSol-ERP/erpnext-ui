@@ -10,12 +10,10 @@ import {
   ShoppingCart,
   ReceiptText,
   Package,
-  CalendarClock,
 } from "lucide-react";
 import DashboardShell from "../../components/dashboard/DashboardShell";
 import ModuleGrid from "../../components/dashboard/ModuleGrid";
 import { createTileNav } from "../../lib/tileNav";
-import { useRole } from "../../context/RoleContext";
 
 const MODULE_DEFS = [
   {
@@ -60,18 +58,12 @@ const MODULE_DEFS = [
     route: "/sales/Item",
     createRoute: "/sales/Item/new",
   },
-  {
-    key: "costAndSchedule",
-    icon: CalendarClock,
-    route: "/sales/cost-and-schedule",
-  },
 ];
 
 export default function SalesDashboard() {
   const navigate = useNavigate();
   const { setHeader } = useHeader();
   const { t } = useTranslation();
-  const { hasApp } = useRole();
   const handleTileClick = createTileNav(navigate);
 
   useEffect(() => {
@@ -87,7 +79,7 @@ export default function SalesDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const modules = MODULE_DEFS.filter((m) => m.key !== "costAndSchedule" || hasApp("addsol_sales_costing")).map((m) => ({
+  const modules = MODULE_DEFS.map((m) => ({
     ...m,
     titleKey: `sales.tiles.${m.key}.title`,
     descriptionKey: `sales.tiles.${m.key}.description`,

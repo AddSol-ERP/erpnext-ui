@@ -2,6 +2,11 @@
 
 This app build to show customize ui
 
+The app also ships the **Addsol Sales Costing** Planning module: PreDesign Cost
+estimates and variance reports, operation costing, and schedule planning. The
+feature specifications and safe `addsol_planning` cutover steps are in
+[`docs/planning/README.md`](docs/planning/README.md).
+
 ### Installation
 
 You can install this app using the [bench](https://github.com/frappe/bench) CLI:

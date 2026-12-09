@@ -47,12 +47,17 @@ app_include_js = ["/assets/erpnext_ui/js/addsol_ui_nav.js", "/assets/erpnext_ui/
 
 # include js in doctype views
 doctype_js = {
-	"Routing": "public/js/routing_approval_fields.js",
-	"BOM": "public/js/operation_approval_desk.js",
-	"Work Order": "public/js/operation_approval_desk.js",
-	"Job Card": "public/js/job_card_approval_desk.js",
-	"Supplier Quotation": "public/js/supplier_quotation_desk.js",
-	"Item": "public/js/item_uom_pricing.js",
+    "Routing": "public/js/routing_approval_fields.js",
+    "BOM": "public/js/operation_approval_desk.js",
+    "Work Order": "public/js/operation_approval_desk.js",
+    "Job Card": "public/js/job_card_approval_desk.js",
+    "Supplier Quotation": "public/js/supplier_quotation_desk.js",
+    "Item": "public/js/item_uom_pricing.js",
+    "Quotation": "public/js/quotation_costing.js",
+    "Sales Order": "public/js/sales_order_costing.js",
+    "Project": "public/js/project_costing.js",
+    "PreDesign Cost": "public/js/predesign_cost.js",
+    "Operation Schedule Plan": "public/js/operation_schedule_plan.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -99,6 +104,7 @@ jinja = {
 # Installation
 # ------------
 
+after_install = "erpnext_ui.planning_setup.setup_after_install"
 # before_install = "erpnext_ui.install.before_install"
 # after_install = "erpnext_ui.install.after_install"
 
@@ -296,6 +302,7 @@ after_sync = [
 
 after_migrate = [
 	"erpnext_ui.setup.qc_transfer.setup_qc_transfer_fields",
+	"erpnext_ui.planning_setup.setup_after_install",
 	"erpnext_ui.setup.todo.setup_todo_fields",
 	"erpnext_ui.setup.notification_todos.setup_notification_todo_fields",
 	"erpnext_ui.setup.uom_pricing_layout.execute",
@@ -315,6 +322,29 @@ scheduler_events = {
 
 # Generate once before naming, then reassert before insert validation completes.
 doc_events = {
+    "Quotation": {
+        "validate": "erpnext_ui.planning_events.predesign_cost.sync_predesign_cost_link",
+        "on_cancel": "erpnext_ui.planning_events.predesign_cost.clear_predesign_link",
+        "on_trash": "erpnext_ui.planning_events.predesign_cost.clear_predesign_link",
+    },
+    "BOM": {
+        "validate": [
+            "erpnext_ui.planning_events.predesign_cost.enforce_cost_head_on_purchase",
+            "erpnext_ui.planning_events.operations.sync_bom_operation_heads",
+        ],
+    },
+    "Material Request": {
+        "validate": "erpnext_ui.planning_events.predesign_cost.enforce_cost_head_on_purchase",
+    },
+    "Purchase Order": {
+        "validate": "erpnext_ui.planning_events.predesign_cost.enforce_cost_head_on_purchase",
+    },
+    "Routing": {
+        "validate": "erpnext_ui.planning_events.operations.sync_routing_operation_heads",
+    },
+    "Work Order": {
+        "validate": "erpnext_ui.planning_events.operations.sync_work_order_operation_snapshots",
+    },
 	"Notification Log": {"after_insert": "erpnext_ui.notification_inbox.publish_inbox_event"},
 	"Operation": {"validate": "erpnext_ui.operation_approval_rules.validate_operation"},
 	"Stock Entry": {"before_validate": ["erpnext_ui.qc_transfer.validate_stock_entry", "erpnext_ui.cutting_request.validate_source_transfer"], "validate": "erpnext_ui.store_issue.validate_direct_issue"},

@@ -121,13 +121,22 @@ export default function GenericListPage({ doctypeOverride }) {
   const doctype = doctypeOverride || params.doctype;
   const hub = useHub();
   const navigate = useNavigate();
+  const location = useLocation();
+  const requestedProject = new URLSearchParams(location.search).get("project") || "";
+  const projectContext = requestedProject && ["PreDesign Cost", "Operation Schedule Plan"].includes(decodeURIComponent(doctype || ""))
+    ? requestedProject
+    : "";
   const { setHeader } = useHeader();
   const { t } = useTranslation();
 
   const [data, setData] = useState([]);
   const [loadedFieldsByDoctype, setLoadedFieldsByDoctype] = useState({});
   const [search, setSearch] = useState("");
-  const [selectedFilters, setSelectedFilters] = useState({});
+  const [selectedFilters, setSelectedFilters] = useState(() => projectContext ? { project: projectContext } : {});
+  const effectiveSelectedFilters = useMemo(
+    () => projectContext ? { ...selectedFilters, project: projectContext } : selectedFilters,
+    [projectContext, selectedFilters],
+  );
   const [filterConfig, setFilterConfig] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -378,8 +387,11 @@ export default function GenericListPage({ doctypeOverride }) {
     // This field was documented in doctypes.js and set on two entries but never
     // read anywhere, so it silently did nothing. It is read here.
     (config.baseFilters || []).forEach((f) => filters.push(f));
+    if (projectContext && !filters.some(([field]) => field === "project")) {
+      filters.push(["project", "=", projectContext]);
+    }
 
-    Object.entries(selectedFilters).forEach(([field, value]) => {
+    Object.entries(effectiveSelectedFilters).forEach(([field, value]) => {
       if (!value) return;
       // A base filter on the same field is the caller's constraint, not a
       // default; letting a chip widen it would defeat the point above.
@@ -388,7 +400,7 @@ export default function GenericListPage({ doctypeOverride }) {
     });
 
     return filters;
-  }, [selectedFilters, config]);
+  }, [effectiveSelectedFilters, config, projectContext]);
 
   const buildOrFilters = useCallback(
     (realFields) => {
@@ -482,7 +494,7 @@ export default function GenericListPage({ doctypeOverride }) {
         variant: "btn-primary",
         icon: Plus,
         onClick: () =>
-          navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}/new`),
+          navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}/new${projectContext ? `?project=${encodeURIComponent(projectContext)}` : ""}`),
       });
     }
 
@@ -539,7 +551,7 @@ export default function GenericListPage({ doctypeOverride }) {
       );
     } else {
       navigate(
-        `/${hub}/${encodeURIComponent(decodedDoctype)}/${encodeURIComponent(doc.name)}`,
+        `/${hub}/${encodeURIComponent(decodedDoctype)}/${encodeURIComponent(doc.name)}${projectContext ? `?project=${encodeURIComponent(projectContext)}` : ""}`,
       );
     }
   };
@@ -708,7 +720,7 @@ export default function GenericListPage({ doctypeOverride }) {
             onSearch={handleSearch}
             resultCount={totalItems}
             filterConfig={filterConfig}
-            selectedFilters={selectedFilters}
+            selectedFilters={effectiveSelectedFilters}
             {...filterUi}
           />
         </>

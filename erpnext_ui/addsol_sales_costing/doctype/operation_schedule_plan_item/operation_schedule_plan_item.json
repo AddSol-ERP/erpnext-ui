@@ -1,0 +1,17 @@
+{
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": ["operation_head", "description", "start_date", "end_date", "chp"],
+ "fields": [
+  {"fieldname": "operation_head", "fieldtype": "Link", "in_list_view": 1, "label": "Operation Head", "options": "Operation Head", "reqd": 1, "width": "160"},
+  {"fieldname": "description", "fieldtype": "Data", "label": "Description"},
+  {"fieldname": "start_date", "fieldtype": "Date", "in_list_view": 1, "label": "Start Date", "reqd": 1},
+  {"fieldname": "end_date", "fieldtype": "Date", "in_list_view": 1, "label": "End Date", "reqd": 1},
+  {"fieldname": "chp", "fieldtype": "Check", "in_list_view": 1, "label": "CHP", "description": "Customer Hold Point: this operation requires customer or customer representative review and approval before it can be marked complete. Review and approval tracking are outside this app."}
+ ],
+ "istable": 1,
+ "module": "Addsol Sales Costing",
+ "name": "Operation Schedule Plan Item",
+ "permissions": []
+}

@@ -15,9 +15,9 @@ Every non-obvious claim carries a `file:line` citation — verify before trustin
 ## 1. What this app is
 
 A Frappe v15 app (`erpnext_ui`, "Addsol Erpnext UI") containing a **React 19 SPA
-that replaces ERPNext desk for operational users**. There are no custom DocTypes —
-the app is a *shell over stock ERPNext/HRMS doctypes*, plus one seeded Workflow
-set and one print format.
+alongside Frappe Desk for operational users**. It is a shell over stock
+ERPNext/HRMS doctypes, plus the Planning module’s costing and schedule DocTypes,
+other UI-owned DocTypes, seeded Workflows, and print formats.
 
 The mechanism is `boot_session` (`erpnext_ui/api.py:103-122`): every non-Administrator
 user gets `home_page = "/addsol_ui"`, so they land in the SPA after login. Escape
@@ -51,14 +51,18 @@ fills the viewport.
 
 ```
 erpnext_ui/                          # the Frappe app
-├── hooks.py                         # 4 live hooks (§3.1)
+├── hooks.py                         # UI, Planning and ERPNext integration hooks (§3.1)
 ├── api.py                    (782)  # 6 whitelisted endpoints + 2 hook callbacks
 ├── ui_documents.py           (495)  # 4 ESS document endpoints
 ├── setup/workflows.py        (601)  # after_migrate workflow seeder (§3.4)
-├── patches.txt                         # 1 patch, [post_model_sync]
+├── planning_api/                    # PreDesign and operation costing APIs
+├── planning_events/                 # costing links and operation snapshots
+├── planning_setup.py                # Planning fields and defaults
+├── addsol_sales_costing/             # DocTypes, reports, workspace and manual
+├── patches.txt                         # [post_model_sync] patches
 ├── patches/v1_0/create_salary_slip_print_format.py
 ├── www/addsol_ui.{py,html}            # standalone SPA page
-├── addsol_erpnext_ui/page/addsol_ui/  # the ONLY DocType JSON (a Page)
+├── addsol_erpnext_ui/page/addsol_ui/  # SPA desk Page
 ├── templates/print_formats/salary_slip.html
 ├── public/js/addsol_ui_nav.js         # desk navbar button + home tile
 ├── public/erp_ui/                     # BUILT, GIT-TRACKED SPA output
@@ -66,9 +70,8 @@ erpnext_ui/                          # the Frappe app
 └── erp_chatos/{PLAN,FUNCTIONALITY}.md # planning docs only, no code
 ```
 
-No `install.py`, no `uninstall.py`, no `utils/`, **no `doctype/` directory**.
-`hooks.py:81-82` references `erpnext_ui.utils.*` inside a commented-out block —
-that module does not exist; don't uncomment it.
+No app-level `uninstall.py` or `utils/`. `hooks.py` references
+`erpnext_ui.utils.*` inside commented-out examples — do not uncomment them.
 
 ### 2.1 Frontend source tree
 
@@ -573,11 +576,11 @@ filters on status and the form renders a "nothing outstanding" state.
 Variance` live in `addsol_nl_custom` and are rendered inside the SPA's **Store**
 module under `/store/reports/*` (the old `/reports/*` links redirect). The four
 Sales Costing reports (`PreDesign Cost Variance`, its Summary, `Operation Cost
-and Schedule`, and its Summary) live in `addsol_sales_costing` and are rendered
-under Sales > Cost and Schedule. `SPA_CUSTOM_REPORTS` (`api.py`) maps a key to
-`(report name, owning app)`, and `get_custom_report_data(report_key, filters)`
-runs it. Both apps are optional and checked server-side before reports are
-offered.
+and Schedule`, and its Summary) are shipped in `erpnext_ui` under the
+`Addsol Sales Costing` module and are rendered under Projects > Planning.
+`SPA_CUSTOM_REPORTS` (`api.py`) maps a key to `(report name, owning app)`, and
+`get_custom_report_data(report_key, filters)` runs it. Only the NL reports remain
+optional and are checked server-side before they are offered.
 
 **The plate register and the offcut register are TWO POPULATIONS, not two views
 of one.** The plate register holds whole plates and the remainder a cutting
