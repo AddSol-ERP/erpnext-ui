@@ -1,3 +1,4 @@
+import { operationPlanningBreadcrumbs, operationPlanningPath, scheduleWizard, scheduleLinkFilters, scheduleRowFilters, RESOURCE_FIELDS } from "../../pages/Projects/operationPlanningContext";
 import { inspectionFieldVisible } from "../../pages/Projects/bom/visibility";
 import CuttingSourceRequest from "../../pages/Production/cutting/CuttingSourceRequest";
 import CuttingWorkSession from "../../pages/Production/cutting/CuttingWorkSession";
@@ -36,7 +37,7 @@ import {
   hasConfiguredWorkflow,
 } from "../../lib/docTransition";
 import { useDocStatus } from "../../hooks/useDocStatus";
-import { getApprovalMeta } from "../../lib/approvalMeta";
+import { getApprovalMeta, getWorkflowMeta } from "../../lib/approvalMeta";
 import { FormField } from "../FormField";
 import FormSection from "../FormSection";
 import ChildTable from "../ChildTable";
@@ -106,14 +107,14 @@ function sectionIcon(section) {
    GENERIC FORM
    Adaptive layout: single | tabs | stepper
 =============================== */
-export default function GenericFormPage({ embedded }) {
+export default function GenericFormPage({ embedded, planningAccess }) {
   const routeParams = useParams();
   const { doctype, name } = embedded ? { doctype: embedded.doctype || "BOM", name: embedded.name || "new" } : routeParams;
   const hub = useHub();
   const routeLocation = useLocation();
   const location = embedded ? { ...routeLocation, state: embedded.initialState } : routeLocation;
-  const projectContext = new URLSearchParams(routeLocation.search).get("project") || "";
-  const projectContextQuery = projectContext ? `?project=${encodeURIComponent(projectContext)}` : "";
+  const projectContext = planningAccess ? routeParams.project : new URLSearchParams(routeLocation.search).get("project") || "";
+  const projectContextQuery = !planningAccess && projectContext ? `?project=${encodeURIComponent(projectContext)}` : "";
   const navigate = useNavigate();
   const { setHeader, setShellMode } = useHeader();
   const toast = useToast();
@@ -173,10 +174,20 @@ export default function GenericFormPage({ embedded }) {
   const [maxReached, setMaxReached] = useState(0);
 
   const isNew = name === "new" || !name;
-  const decodedDoctype = decodeURIComponent(doctype);
+  const decodedDoctype = planningAccess ? doctype : decodeURIComponent(doctype);
+  const planningSchedule = Boolean(planningAccess) && decodedDoctype === "Operation Schedule Plan";
+  const listPath = `${planningAccess ? operationPlanningPath(projectContext) : `/${hub}`}/${encodeURIComponent(decodedDoctype)}`;
+  const [planningPermissions, setPlanningPermissions] = useState({});
+  const [loadError, setLoadError] = useState("");
+  useEffect(() => {
+    if (!planningAccess || !dirty) return undefined;
+    const warn = (event) => { event.preventDefault(); event.returnValue = true; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [planningAccess, dirty]);
   const isBomForm = ["BOM", "UI BOM Template"].includes(decodedDoctype);
   const isWorkOrderForm = decodedDoctype === "Work Order";
-  const decodedName = isNew ? null : decodeURIComponent(name);
+  const decodedName = isNew ? null : planningAccess ? name : decodeURIComponent(name);
 
   useEffect(() => {
     let cancelled = false;
@@ -194,7 +205,7 @@ export default function GenericFormPage({ embedded }) {
 
   // Read-only lifecycle badge for the form header. Must sit after
   // `decodedDoctype` / `decodedName` are declared.
-  const status = useDocStatus({ doctype: decodedDoctype, doc });
+  const status = useDocStatus({ doctype: planningAccess ? undefined : decodedDoctype, doc });
 
   /**
    * Unsaved changes hide Submit, mirroring Frappe's `!doc.__unsaved` condition.
@@ -212,7 +223,7 @@ export default function GenericFormPage({ embedded }) {
     [decodedDoctype],
   );
 
-  const explicitLayout = doctypeConfig?.form?.layout;
+  const explicitLayout = planningAccess ? (planningSchedule ? "stepper" : "single") : doctypeConfig?.form?.layout;
   const layoutMode = useMemo(() => {
     if (!meta) return "single";
     const resolved = resolveLayoutMode(meta, explicitLayout);
@@ -224,7 +235,8 @@ export default function GenericFormPage({ embedded }) {
   const isProjectPlan = hub === "projects" && decodedDoctype === "Production Plan" && (!isNew || Boolean(embedded?.initialDoc));
   const tabsTree = useMemo(() => {
     if (!meta) return [];
-    const tree = isProjectPlan
+    if (planningSchedule) return scheduleWizard(buildLayoutTree(meta), t);
+    const tree = planningAccess ? buildLayoutTree(meta) : isProjectPlan
         ? buildProductionPlanLayout(meta, t)
         : isBomForm
           ? buildBomLayout(meta, t, { template: decodedDoctype === "UI BOM Template" })
@@ -247,9 +259,9 @@ export default function GenericFormPage({ embedded }) {
     }
     const labelKeys = doctypeConfig?.form?.tabLabelKeys || [];
     return tree.map((tab, index) => labelKeys[index] ? { ...tab, label: t(labelKeys[index]) } : tab);
-  }, [meta, decodedDoctype, isBomForm, explicitLayout, t, isProjectPlan, doctypeConfig]);
+  }, [meta, decodedDoctype, isBomForm, explicitLayout, t, isProjectPlan, doctypeConfig, planningAccess, planningSchedule]);
 
-  const hasCompactTabs = tabsTree.length > 0;
+  const hasCompactTabs = !planningAccess && tabsTree.length > 0;
   useEffect(() => {
     if (embedded || loading || !hasCompactTabs) return undefined;
     setShellMode?.("tabbed-form");
@@ -262,7 +274,7 @@ export default function GenericFormPage({ embedded }) {
   );
 
   const isReadOnly =
-    (doc.docstatus ?? 0) >= 1 || Boolean(doctypeConfig?.readOnly);
+    (doc.docstatus ?? 0) >= 1 || Boolean(doctypeConfig?.readOnly) || Boolean(planningAccess && (loadError || (isNew ? !planningAccess.create : !planningPermissions.write)));
 
   const bomCurrencyPending = decodedDoctype === "BOM" && !loading && !isReadOnly && Boolean(doc.company) && !doc.currency && bomCurrencyResult.company !== doc.company;
   useEffect(() => {
@@ -326,7 +338,14 @@ export default function GenericFormPage({ embedded }) {
     if (decodedDoctype === "BOM" && fieldname === "company" && value !== docRef.current.company) setBomCurrencyResult({ company: "", error: false });
     const sourceRequest = decodedDoctype === "Cutting Plan" && fieldname === "source_serial_no" ? ++cuttingSourceRequest.current : null;
     markDirty();
-    setDoc((prev) => ({ ...prev, [fieldname]: value,
+    const clearedPlanningLinks = planningSchedule ? {
+      company: ["work_order", "quotation", "sales_order", "predesign_cost"],
+      customer: ["work_order", "quotation", "sales_order", "predesign_cost"],
+      quotation: ["predesign_cost"],
+      sales_order: ["work_order", "predesign_cost"],
+    }[fieldname] : undefined;
+    const cleared = Object.fromEntries((clearedPlanningLinks || []).map((field) => [field, null]));
+    setDoc((prev) => ({ ...prev, ...cleared, [fieldname]: value,
       ...(decodedDoctype === "Cutting Plan" && fieldname === "source_serial_no" && value !== prev.source_serial_no ? { source_length_mm: "", source_width_mm: "", source_weight_kg: "", source_measured_pricing_qty: "" } : {}),
       ...(decodedDoctype === "BOM" && fieldname === "project" && value !== prev.project ? { item: "", uom: "" } : {}),
       ...(decodedDoctype === "BOM" && fieldname === "company" && value !== prev.company ? { currency: "", conversion_rate: 1 } : {}),
@@ -421,7 +440,7 @@ export default function GenericFormPage({ embedded }) {
     }
 
     // Debounced server-side calculation (only for doctypes with tables)
-    if (meta?.some((f) => f.fieldtype === "Table")) {
+    if (!planningSchedule && meta?.some((f) => f.fieldtype === "Table")) {
       if (calculateTimer.current) clearTimeout(calculateTimer.current);
       calculateTimer.current = setTimeout(() => {
         calculateServerSide();
@@ -504,6 +523,9 @@ export default function GenericFormPage({ embedded }) {
     const step = steps[stepIndex];
     if (!step) return true;
     const stepErrors = validateRequired(docRef.current, step.fields, t);
+    if (planningSchedule && step.id === "schedule" && !docRef.current.schedule_items?.length) {
+      stepErrors.schedule_items = t("operationPlanning.scheduleRequired");
+    }
 
     // Merge: clear previous errors on this step's fields, keep other steps'
     setErrors((prev) => {
@@ -537,6 +559,9 @@ export default function GenericFormPage({ embedded }) {
     if (!meta) return true;
     const newErrors = validateRequired(docRef.current, meta, t);
     if (decodedDoctype === "Operation Schedule Plan") {
+      if (planningSchedule && !docRef.current.schedule_items?.length) {
+        newErrors.schedule_items = t("operationPlanning.scheduleRequired");
+      }
       const invalidRow = (docRef.current.schedule_items || []).findIndex(
         (row) => row.start_date && row.end_date && row.end_date < row.start_date,
       );
@@ -631,7 +656,7 @@ export default function GenericFormPage({ embedded }) {
         if (saved.data) setDoc(saved.data);
         if (isNew && saved.data?.name) {
           navigate(
-            `/${hub}/${encodeURIComponent(decodedDoctype)}/${encodeURIComponent(saved.data.name)}${projectContextQuery}`,
+            `${listPath}/${encodeURIComponent(saved.data.name)}${projectContextQuery}`,
             { replace: true },
           );
         }
@@ -641,7 +666,7 @@ export default function GenericFormPage({ embedded }) {
       toast.error(e.message || t("common.saveFailed"));
       if (e.savedDocName) {
         navigate(
-          `/${hub}/${encodeURIComponent(decodedDoctype)}/${encodeURIComponent(e.savedDocName)}${projectContextQuery}`,
+          `${listPath}/${encodeURIComponent(e.savedDocName)}${projectContextQuery}`,
         );
       }
     } finally {
@@ -666,7 +691,7 @@ export default function GenericFormPage({ embedded }) {
     if (embedded) {
       embedded.onClose?.();
     } else {
-      navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}${projectContextQuery}`);
+      navigate(`${listPath}${projectContextQuery}`);
     }
   };
 
@@ -675,7 +700,7 @@ export default function GenericFormPage({ embedded }) {
 
     (async () => {
       const [meta, configuredWorkflow] = await Promise.all([
-        getApprovalMeta(decodedDoctype),
+        planningAccess ? getWorkflowMeta(decodedDoctype) : getApprovalMeta(decodedDoctype),
         hasConfiguredWorkflow(decodedDoctype),
       ]);
       if (cancelled) return;
@@ -688,13 +713,13 @@ export default function GenericFormPage({ embedded }) {
     return () => {
       cancelled = true;
     };
-  }, [decodedDoctype]);
+  }, [decodedDoctype, planningAccess]);
 
   useEffect(() => {
     let cancelled = false;
 
     (async () => {
-      const { actions } = decodedName
+      const { actions } = decodedName && (!planningAccess || (hasWorkflow && doc.name === decodedName))
         ? await getWorkflowActions({
             doc: { doctype: decodedDoctype, name: decodedName },
           })
@@ -706,7 +731,7 @@ export default function GenericFormPage({ embedded }) {
     return () => {
       cancelled = true;
     };
-  }, [decodedDoctype, decodedName]);
+  }, [decodedDoctype, decodedName, planningAccess, hasWorkflow, doc.name]);
 
   /** Apply one Workflow transition, or a plain submit when action is null. */
   const handleSubmit = async (docName, action = null) => {
@@ -730,12 +755,14 @@ export default function GenericFormPage({ embedded }) {
       const project = docRef.current.project;
       if (embedded) {
         embedded.onSubmitted(docName);
+      } else if (planningAccess) {
+        navigate(listPath);
       } else if (hub === "projects" && project && ["Production Plan", "Work Order", "Stock Entry"].includes(decodedDoctype)) {
         navigate(`/projects/view/${encodeURIComponent(project)}/manufacturing?step=${decodedDoctype === "Production Plan" ? "plans" : "orders"}`);
       } else if (hub === "projects" && project) {
         navigate(`/projects/view/${encodeURIComponent(project)}`);
       } else {
-        navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}${projectContextQuery}`);
+        navigate(`${listPath}${projectContextQuery}`);
       }
     } catch (e) {
       console.error("Submit failed:", e);
@@ -750,7 +777,7 @@ export default function GenericFormPage({ embedded }) {
     try {
       await deleteDocument({ doctype: decodedDoctype, name: docName });
       toast.success(t("common.deletedSuccess", { name: decodedDoctype }));
-      navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}${projectContextQuery}`);
+      navigate(`${listPath}${projectContextQuery}`);
     } catch (e) {
       console.error("Delete failed:", e);
       toast.error(e.message || t("common.deleteFailed"));
@@ -764,7 +791,7 @@ export default function GenericFormPage({ embedded }) {
   ============================== */
   const handleNext = () => {
     if (activeStep >= steps.length - 1) return;
-    if (!validateStep(activeStep)) return;
+    if (!isReadOnly && !validateStep(activeStep)) return;
     const next = activeStep + 1;
     setActiveStep(next);
     setMaxReached((m) => Math.max(m, next));
@@ -794,7 +821,7 @@ export default function GenericFormPage({ embedded }) {
         isNew ? deskNewUrl(decodedDoctype) : deskDocUrl(decodedDoctype, decodedName),
         "_blank",
       );
-      navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}${projectContextQuery}`);
+      navigate(`${listPath}${projectContextQuery}`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -806,7 +833,12 @@ export default function GenericFormPage({ embedded }) {
     const load = async () => {
       setLoading(true);
       try {
-        const metaRes = await get(`resource/DocType/${decodedDoctype}`);
+        const planningDocs = planningAccess
+          ? (await get("method/frappe.desk.form.load.getdoctype", { doctype: decodedDoctype })).docs || []
+          : null;
+        const metaRes = planningDocs
+          ? { data: planningDocs.find((entry) => entry.name === decodedDoctype) }
+          : await get(`resource/DocType/${decodedDoctype}`);
         let bomMeta = null;
         if (decodedDoctype === "BOM") {
           try {
@@ -822,6 +854,7 @@ export default function GenericFormPage({ embedded }) {
           effectiveMeta = response.message;
         }
         const fields = effectiveMeta?.fields || bomMeta?.BOM?.fields || metaRes.data?.fields || [];
+        if (planningAccess && !fields.length) throw new Error(t("common.failedToLoad", { name: decodedDoctype }));
         setMeta(fields);
 
         const childMetaCache = {};
@@ -830,6 +863,12 @@ export default function GenericFormPage({ embedded }) {
         );
         await Promise.all(
           tableFields.map(async (tf) => {
+            if (planningDocs) {
+              const child = planningDocs.find((entry) => entry.name === tf.options);
+              if (!child?.fields) throw new Error(t("common.failedToLoad", { name: tf.options }));
+              childMetaCache[tf.options] = child.fields;
+              return;
+            }
             try {
               if (tf.options === "BOM Item" && bomMeta?.["BOM Item"]) {
                 childMetaCache[tf.options] = bomMeta["BOM Item"].fields || [];
@@ -879,9 +918,18 @@ export default function GenericFormPage({ embedded }) {
 
         if (!isNew && decodedName) {
           const docRes = await get(
-            `resource/${decodedDoctype}/${decodedName}`,
+            `resource/${decodedDoctype}/${encodeURIComponent(decodedName)}`,
           );
           const docData = docRes.data || {};
+          if (planningSchedule && docData.project !== projectContext) {
+            throw new Error(t("operationPlanning.projectMismatch"));
+          }
+          if (planningAccess) {
+            const result = await get("method/frappe.client.get_doc_permissions", {
+              doctype: decodedDoctype, docname: decodedName,
+            });
+            setPlanningPermissions(result.message?.permissions || {});
+          }
           Object.keys(initialDoc).forEach((key) => {
             if (docData[key] !== undefined) {
               initialDoc[key] = docData[key];
@@ -904,7 +952,12 @@ export default function GenericFormPage({ embedded }) {
           try {
             const projectRes = await get(`resource/Project/${encodeURIComponent(projectContext)}`);
             if (!initialDoc.company) initialDoc.company = projectRes.data?.company || null;
+            if (planningSchedule) {
+              initialDoc.customer = projectRes.data?.customer || null;
+              initialDoc.sales_order = projectRes.data?.sales_order || null;
+            }
           } catch (error) {
+            if (planningSchedule) throw error;
             console.warn("Could not load the selected Project company:", error);
           }
         }
@@ -993,6 +1046,7 @@ export default function GenericFormPage({ embedded }) {
         setSectionOpenOverrides({});
       } catch (e) {
         console.error("Failed to load form:", e);
+        if (planningAccess) setLoadError(e.message || t("common.failedToLoad", { name: decodedDoctype }));
         toast.error(isEmbeddedBom && e.message ? e.message : t("common.failedToLoad", { name: decodedDoctype }));
         if (isNew && decodedDoctype === "BOM" && location.state?.bomSource) {
           navigate(`/projects/view/${encodeURIComponent(location.state.manufacturingProject)}/bom/create`, { replace: true });
@@ -1025,7 +1079,7 @@ export default function GenericFormPage({ embedded }) {
       onClick: () => (hasUnsavedChanges ? setConfirmClose(true) : closeForm()),
     });
 
-    if (canGoBack) {
+    if (canGoBack && !planningSchedule) {
       actions.push({
         label: t("common.back"),
         variant: "btn-outline-primary",
@@ -1033,7 +1087,7 @@ export default function GenericFormPage({ embedded }) {
         onClick: handleBack,
       });
     }
-    if (canGoNext) {
+    if (canGoNext && !planningSchedule) {
       actions.push({
         label: t("common.next"),
         variant: "btn-outline-primary",
@@ -1042,7 +1096,7 @@ export default function GenericFormPage({ embedded }) {
       });
     }
 
-    if (attachmentsEnabled && !(isNew && decodedDoctype === "Cutting Plan")) {
+    if ((!planningAccess || planningSchedule) && attachmentsEnabled && !(isNew && decodedDoctype === "Cutting Plan")) {
       actions.push({
         label: t("attachments.open"),
         variant: "btn-outline-primary",
@@ -1059,7 +1113,7 @@ export default function GenericFormPage({ embedded }) {
     }
     if (!isReadOnly) {
       actions.push({
-        label: saving ? t("common.saving") : t("common.save"),
+        label: saving ? t("common.saving") : t(planningSchedule ? "operationPlanning.saveDraft" : "common.save"),
         variant: "btn-success",
         disabled: saving || loading || routingLoading || ratesLoading || bomCurrencyPending,
         onClick: () => handleSave(),
@@ -1079,7 +1133,7 @@ export default function GenericFormPage({ embedded }) {
       transitionCount: transitions.length,
     });
 
-    if (showSubmit || showTransitions) {
+    if (showTransitions || (showSubmit && (!planningAccess || (planningSchedule && planningPermissions.submit)))) {
       // One button per Workflow transition; unrecognised action names are shown
       // verbatim, exactly as the backend's Action Master has them.
       (showTransitions ? transitions : [{ action: null }]).forEach((tr, i) => {
@@ -1100,7 +1154,7 @@ export default function GenericFormPage({ embedded }) {
       });
     }
 
-    if (!isNew && doc.docstatus === 0 && !isReadOnly) {
+    if (!isNew && doc.docstatus === 0 && !isReadOnly && !planningAccess) {
       actions.push({
         label: t("common.delete"),
         variant: "btn-outline-danger",
@@ -1140,7 +1194,13 @@ export default function GenericFormPage({ embedded }) {
       return undefined;
     }
     setHeader({
-      status,
+      status: planningSchedule
+        ? { label: t(`operationPlanning.${["draft", "submitted", "cancelled"][doc.docstatus ?? 0]}`),
+          tone: ["neutral", "complete", "danger"][doc.docstatus ?? 0] }
+        : planningAccess
+        ? doc.name && { label: t(`operationPlanning.${decodedDoctype === "Operation Head" ? (Number(doc.disabled) ? "disabled" : "enabled") : (Number(doc.is_active) ? "active" : "inactive")}`),
+          tone: (decodedDoctype === "Operation Head" ? Number(doc.disabled) === 0 : Number(doc.is_active) === 1) ? "complete" : "danger" }
+        : status,
       title: isNew
         ? t("common.createNew", { name: decodedDoctype })
         : docTitle,
@@ -1148,11 +1208,13 @@ export default function GenericFormPage({ embedded }) {
         ? t("common.createNew", { name: decodedDoctype })
         : t("common.editing", { name: decodedDoctype }),
       breadcrumbs: [
-        { label: t("common.home"), path: "/" },
-        { label: hubName, path: `/${hub}` },
+        ...(planningAccess ? operationPlanningBreadcrumbs(t, projectContext) : [
+          { label: t("common.home"), path: "/" },
+          { label: hubName, path: `/${hub}` },
+        ]),
         {
           label: decodedDoctype,
-          path: `/${hub}/${encodeURIComponent(decodedDoctype)}`,
+          path: listPath,
         },
         { label: isNew ? t("common.new") : docTitle },
       ],
@@ -1185,6 +1247,11 @@ export default function GenericFormPage({ embedded }) {
     workflowChecked,
     dirty,
     initialAttachment,
+    planningPermissions,
+    isReadOnly,
+    doc.disabled,
+    doc.is_active,
+    doc.team_name,
   ]);
 
   /* ===============================
@@ -1194,7 +1261,7 @@ export default function GenericFormPage({ embedded }) {
     const Renderer = getFieldRenderer(field.fieldtype);
     const configuredReadOnly = !isNew && doctypeConfig?.readOnlyFields?.includes(field.fieldname);
     const planningItemLocked = decodedDoctype === "BOM" && Boolean(location.state?.planningItem);
-    const fieldDisabled = isReadOnly || Boolean(field.read_only) || Boolean(configuredReadOnly) || (planningItemLocked && ["project", "item"].includes(field.fieldname));
+    const fieldDisabled = (planningSchedule && field.fieldname === "project") || isReadOnly || Boolean(field.read_only) || Boolean(configuredReadOnly) || (planningItemLocked && ["project", "item"].includes(field.fieldname));
     if (decodedDoctype === "BOM" && field.fieldname === "item") {
       return <ProjectSalesItemSelect project={doc.project || ""} value={doc.item} disabled={fieldDisabled} showOrderLines onSelect={(row) => {
         handleFieldChange("item", row?.item_code || "");
@@ -1205,6 +1272,8 @@ export default function GenericFormPage({ embedded }) {
       <Renderer
         key={field.fieldname}
         field={field}
+        filters={planningSchedule ? scheduleLinkFilters(field.fieldname, doc) : planningAccess && field.fieldname === "parent_operation_head"
+          ? (doc.name ? { name: ["!=", doc.name] } : undefined) : undefined}
         value={doc[field.fieldname]}
         onChange={(val) => handleFieldChange(field.fieldname, val)}
         error={errors[field.fieldname]}
@@ -1218,6 +1287,7 @@ export default function GenericFormPage({ embedded }) {
     let currentRow = [];
 
     fields.forEach((field) => {
+      if (planningAccess && field.fieldname === "naming_series" && !field.options?.includes("\n")) return;
       if (isBomForm && (!operationFieldVisible(field.fieldname, doc) || !inspectionFieldVisible(field.fieldname, doc))) return;
       if (decodedDoctype === "BOM" && field.fieldname === "custom_approved_vendor_files" && Number(doc.custom_avl_applicable) !== 1) return;
       const ft = field.fieldtype;
@@ -1261,7 +1331,8 @@ export default function GenericFormPage({ embedded }) {
                   parentScroll={parentScroll}
                   singleScrollOperationEditor={isWorkOrderForm && cf.options === "Work Order Operation"}
                   simplifiedMaterialEditor={(isWorkOrderForm && cf.options === "Work Order Item") || (isEmbedded && isProjectPlan && cf.options === "Material Request Plan Item")}
-                  allowRowCancel={decodedDoctype === "Cutting Plan"}
+                  allowRowCancel={decodedDoctype === "Cutting Plan" || planningSchedule}
+                  resourceFields={planningSchedule && ["plan_resource_assignments", "resource_assignments"].includes(cf.fieldname) ? RESOURCE_FIELDS : undefined}
                   inlineBomFields={decodedDoctype === "BOM"}
                   precisionDoctype={decodedDoctype === "BOM" ? cf.options : undefined}
                   title={isEmbedded && isProjectPlan && cf.fieldname === "mr_items" ? t("productionPlanForm.materials") : cf.label}
@@ -1305,7 +1376,7 @@ export default function GenericFormPage({ embedded }) {
                                 ? "link"
                                 : "text",
                       options: c.options,
-                      filters: decodedDoctype === "Cutting Plan" && c.fieldname === "job_card" ? (cf.options === "Cutting Plan Piece" ? { name: ["in", (doc.job_cards || []).map((row) => row.job_card).filter(Boolean)] } : { ...(doc.company ? { company: doc.company } : {}), custom_cutting_required: 1, docstatus: ["!=", 2], status: ["not in", ["Completed", "Cancelled"]] }) : undefined,
+                      filters: planningSchedule ? scheduleRowFilters(c.fieldname, cf.fieldname, doc) : decodedDoctype === "Cutting Plan" && c.fieldname === "job_card" ? (cf.options === "Cutting Plan Piece" ? { name: ["in", (doc.job_cards || []).map((row) => row.job_card).filter(Boolean)] } : { ...(doc.company ? { company: doc.company } : {}), custom_cutting_required: 1, docstatus: ["!=", 2], status: ["not in", ["Completed", "Cancelled"]] }) : undefined,
                       required: c.reqd,
                       readOnly: !!c.read_only,
                       fetchFrom: decodedDoctype === "PreDesign Cost" && cf.options === "PreDesign Cost Item"
@@ -1527,6 +1598,12 @@ export default function GenericFormPage({ embedded }) {
                 total: steps.length,
               })}
           </div>
+          {planningSchedule && step.id === "review" && <dl className="mb-4 grid gap-3 rounded-md border border-border bg-card p-4 text-sm sm:grid-cols-2">
+            {[["project", doc.project], ["company", doc.company], ["schedule", doc.schedule_items?.length ?? 0],
+              ["planResources", doc.plan_resource_assignments?.length ?? 0], ["operationResources", doc.resource_assignments?.length ?? 0]].map(([key, value]) =>
+              <div key={key}><dt className="text-xs text-muted-foreground">{t(`operationPlanning.${key}`)}</dt><dd className="break-words font-medium">{value ?? "—"}</dd></div>,
+            )}
+          </dl>}
           {step.sections.map((s, i) =>
             renderSectionCard(
               s,
@@ -1566,6 +1643,8 @@ export default function GenericFormPage({ embedded }) {
     );
   };
 
+  if (loadError) return <p role="alert" className="m-4 text-sm text-destructive">{loadError}</p>;
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-16 text-muted-foreground">
@@ -1582,6 +1661,10 @@ export default function GenericFormPage({ embedded }) {
     body = <WorkOrderForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} embedded={isEmbedded} header={embedded?.header} childMeta={childMeta} t={t} />;
   } else if (isEmbedded && isProjectPlan) {
     body = <ProductionPlanForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} header={embedded.header} onNext={embedded.onNext} dirty={dirty} saving={saving} t={t} initialDialog={embedded.initialPlanDialog} restrictCreationOptions={isNew && Boolean(embedded.saveDraft)} />;
+  } else if (planningAccess) {
+    body = planningSchedule ? renderStepper() : tabsTree.flatMap((tab) => tab.sections).map((section, i) =>
+      renderSectionCard({ ...section, label: t("operationPlanning.details", { name: decodedDoctype }) }, `planning-${i}`, i, 1),
+    );
   } else if (layoutMode === "stepper") {
     body = renderTabsTree([{ id: "form-steps", label: t("common.details"), sections: [] }], true);
   } else {

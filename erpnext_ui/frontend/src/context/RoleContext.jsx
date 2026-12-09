@@ -24,6 +24,7 @@ export function RoleProvider({ children }) {
     approvals: {},
     capabilities: {},
     reports: {},
+    planning: {},
     // Empty means "no optional app", so a customer's site never sees an NL-only
     // tile before -- or instead of -- the answer arriving. Fail closed, like
     // approvals and reports.
@@ -41,6 +42,7 @@ export function RoleProvider({ children }) {
         approvals: accessRes?.message?.approvals || {},
         capabilities: accessRes?.message?.capabilities || {},
         reports: accessRes?.message?.reports || {},
+        planning: accessRes?.message?.planning || {},
         apps: accessRes?.message?.apps || {},
       };
       setDoctypeAccess(access);

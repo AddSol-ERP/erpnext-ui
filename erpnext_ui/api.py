@@ -438,6 +438,11 @@ def get_ui_access():
     installed = frappe.get_installed_apps()
 
     return {
+        "planning": {
+            dt: {"read": _can_read(dt), "create": bool(frappe.has_permission(dt, "create"))}
+            for dt in ("Operation Schedule Plan", "Operation Head", "Resource Type", "Outsourced Team")
+            if frappe.db.exists("DocType", dt)
+        },
         "approvals": {dt: _can_read(dt) for dt in SPA_APPROVAL_DOCTYPES},
         "capabilities": {"operation_approvals": _can_read("Job Card") and (frappe.session.user == "Administrator" or bool(set(frappe.get_roles(frappe.session.user)) & {"Manufacturing User", "Manufacturing Manager", "System Manager"}))},
         "reports": reports,
