@@ -23,7 +23,7 @@ import { cn } from "cn";
  * covers everything Frappe can express and anything new falls through to a text
  * input rather than rendering nothing.
  */
-function FilterControl({ filter, value, onChange }) {
+function FilterControl({ filter, value, onChange, disabled = false }) {
   switch (filter.fieldtype) {
     case "Link":
       // LinkField commits on pick/clear/exact-match only, never per keystroke --
@@ -34,6 +34,7 @@ function FilterControl({ filter, value, onChange }) {
           value={value || ""}
           onChange={onChange}
           placeholder={filter.label}
+          disabled={disabled}
         />
       );
 
@@ -48,6 +49,7 @@ function FilterControl({ filter, value, onChange }) {
             type="checkbox"
             className="size-4 accent-[var(--brand-primary)]"
             checked={value === 1 || value === "1"}
+            disabled={disabled}
             onChange={(e) => onChange(e.target.checked ? 1 : 0)}
             aria-label={filter.label}
           />
@@ -65,6 +67,7 @@ function FilterControl({ filter, value, onChange }) {
             .filter(Boolean)
             .map((l) => ({ value: l, label: l }))}
           placeholder={filter.label}
+          disabled={disabled}
         />
       );
 
@@ -76,6 +79,7 @@ function FilterControl({ filter, value, onChange }) {
           value={value || ""}
           onChange={(e) => onChange(e.target.value)}
           aria-label={filter.label}
+          disabled={disabled}
         />
       );
 
@@ -86,6 +90,7 @@ function FilterControl({ filter, value, onChange }) {
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value)}
           aria-label={filter.label}
+          disabled={disabled}
         />
       );
   }
@@ -163,6 +168,7 @@ export default function FilterBar({
   loading,
   onApply,
   onReset,
+  lockedFields = [],
 }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -183,6 +189,7 @@ export default function FilterBar({
       filter={filter}
       value={values[filter.fieldname]}
       onChange={(v) => onChange(filter.fieldname, v)}
+      disabled={lockedFields.includes(filter.fieldname)}
     />
   );
 

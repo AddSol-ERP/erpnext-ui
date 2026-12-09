@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarRange, Layers, Pencil } from "lucide-react";
+import { CalendarClock, CalendarRange, Layers, Pencil } from "lucide-react";
 import { useHeader } from "../../context/HeaderContext";
 import { get } from "../../services/api";
 import DashboardShell from "../../components/dashboard/DashboardShell";
@@ -54,10 +54,11 @@ function Overview({ project }) {
           [t("projects.due"), data.project.expected_end_date || "—"],
         ].map(([label, value]) => <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 text-sm font-medium">{value}</dd></div>)}</dl>
       </section>
-      <ModuleGrid cols={2} items={[
+      <ModuleGrid cols={3} items={[
         { key: "bom", icon: Layers, titleKey: "manufacturing.createBom", descriptionKey: "projects.bomHelp" },
         { key: "planning", icon: CalendarRange, titleKey: "projects.startPlanning", descriptionKey: "projects.planningHelp" },
-      ]} onClick={(tile) => tile.key === "bom" ? createBom() : navigate(manufacturing)} />
+        { key: "costPlanning", icon: CalendarClock, route: `/projects/view/${encodeURIComponent(project)}/planning${data.project.company ? `?company=${encodeURIComponent(data.project.company)}` : ""}`, titleKey: "projects.planningHubTitle", descriptionKey: "projects.planningHubSubtitle" },
+      ]} onClick={(tile) => tile.key === "bom" ? createBom() : tile.key === "planning" ? navigate(manufacturing) : navigate(tile.route)} />
       {data.plans.some((plan) => Number(plan.docstatus) === 0) && <section className="overflow-hidden border border-border/70 bg-card">
         <h3 className="border-b border-border/60 px-4 py-3 text-sm font-semibold">{t("manufacturing.draftPlans")}</h3>
         <DataTable data={data.plans.filter((plan) => Number(plan.docstatus) === 0)} rowKey={(plan) => plan.name}

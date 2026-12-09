@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarClock, Plus, RefreshCcw, Search } from "lucide-react";
+import { Plus, RefreshCcw, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useHeader } from "../../context/HeaderContext";
@@ -14,7 +14,6 @@ import { ListRow } from "../../components/List/ListRow";
 import DataTable from "../../components/List/DataTable";
 import { StatusBadge } from "../../components/List/StatusBadge";
 import { statusTone } from "../../components/List/statusTones";
-import ModuleGrid from "../../components/dashboard/ModuleGrid";
 
 const PAGE_SIZE = 20;
 export default function Projects() {
@@ -97,13 +96,6 @@ export default function Projects() {
     { id: "due", header: t("projects.due"), cell: (row) => <span className="text-xs text-muted-foreground">{row.raw.expected_end_date || "—"}</span> },
   ], [t]);
   const openProject = (project) => navigate(`/projects/view/${encodeURIComponent(project.name)}`);
-  const projectTools = [{
-    key: "planning",
-    icon: CalendarClock,
-    route: "/projects/planning",
-    titleKey: "projects.planningHubTitle",
-    descriptionKey: "projects.planningHubSubtitle",
-  }];
   const tabs = <div role="group" aria-label={t("projects.activity")} className="inline-flex shrink-0 items-center self-stretch">
     {["active", "inactive"].map((value) => <button key={value} type="button" aria-pressed={tab === value}
       className={`min-h-9 border-b-2 px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === value ? "border-primary bg-primary/10 text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
@@ -113,9 +105,6 @@ export default function Projects() {
   </div>;
   return <>
   {headerTarget && createPortal(<div className="flex items-center gap-2"><div className="relative w-40 2xl:w-60"><Search aria-hidden="true" className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input type="search" className="h-8 ps-8" aria-label={t("common.search")} placeholder={t("common.searchPlaceholder")} value={searchInput} onChange={(event) => setSearchInput(event.target.value)} /></div><span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">{t("common.resultCount", { count: total })}</span><Button type="button" variant="outline" size="icon-sm" disabled={loading} onClick={() => setRefresh((value) => value + 1)} aria-label={t("common.refresh")} title={t("common.refresh")}><RefreshCcw /></Button></div>, headerTarget)}
-  <div className="mx-auto w-full max-w-[1600px] px-3 pt-2 md:px-4">
-    <ModuleGrid items={projectTools} onClick={(tile) => navigate(tile.route)} cols={3} />
-  </div>
   <ListLayout
     contentMode="auto"
     loading={loading}

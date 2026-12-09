@@ -114,6 +114,8 @@ export default function App() {
           <Route path="/projects" element={<ManufacturingGuard><Projects /></ManufacturingGuard>} />
           <Route path="/projects/planning" element={<ManufacturingGuard><CostAndSchedule /></ManufacturingGuard>} />
           <Route path="/projects/planning/reports/:reportKey" element={<ManufacturingGuard><SalesCostingReportRoute /></ManufacturingGuard>} />
+          <Route path="/projects/view/:project/planning" element={<ManufacturingGuard><CostAndSchedule /></ManufacturingGuard>} />
+          <Route path="/projects/view/:project/planning/reports/:reportKey" element={<ManufacturingGuard><SalesCostingReportRoute /></ManufacturingGuard>} />
           <Route path="/projects/view/:project" element={<ManufacturingGuard><ProjectOverview /></ManufacturingGuard>} />
           <Route path="/projects/view/:project/bom/create" element={<ManufacturingGuard><BomCreation /></ManufacturingGuard>} />
           <Route path="/projects/view/:project/manufacturing" element={<ManufacturingGuard><ProjectManufacturing /></ManufacturingGuard>} />

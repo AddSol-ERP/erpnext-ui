@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useHeader } from "../../context/HeaderContext";
 import { useRole } from "../../context/RoleContext";
 import DashboardShell from "../../components/dashboard/DashboardShell";
@@ -52,6 +52,9 @@ const HELP = [
 
 export default function CostAndSchedule() {
   const navigate = useNavigate();
+  const { project } = useParams();
+  const [searchParams] = useSearchParams();
+  const projectCompany = searchParams.get("company") || "";
   const { t } = useTranslation();
   const { setHeader } = useHeader();
   const { canReadReport } = useRole();
@@ -63,8 +66,11 @@ export default function CostAndSchedule() {
     }
     handleTileClick(tile, isCreate);
   };
+  const projectQuery = project ? `?project=${encodeURIComponent(project)}` : "";
   const documents = DOCUMENTS.map((item) => ({
     ...item,
+    route: project ? `${item.route}${projectQuery}` : item.route,
+    createRoute: project ? `${item.createRoute}${projectQuery}` : item.createRoute,
     titleKey: `sales.costAndSchedule.tiles.${item.key}.title`,
     descriptionKey: `sales.costAndSchedule.tiles.${item.key}.description`,
   }));
@@ -73,9 +79,11 @@ export default function CostAndSchedule() {
     titleKey: `sales.costAndSchedule.tiles.${item.key}.title`,
     descriptionKey: `sales.costAndSchedule.tiles.${item.key}.description`,
   }));
-  const reports = REPORTS.filter(({ reportKey }) => canReadReport(reportKey)).map((item) => ({
+  const reports = REPORTS.filter(({ key, reportKey }) => canReadReport(reportKey) && (!project || !["predesignCostVarianceSummary", "itemsWithoutCostHead", "operationHeadBackfill"].includes(key))).map((item) => ({
     ...item,
-    route: `/projects/planning/reports/${item.reportKey}`,
+    route: project
+      ? `/projects/view/${encodeURIComponent(project)}/planning/reports/${item.reportKey}${projectCompany ? `?company=${encodeURIComponent(projectCompany)}` : ""}`
+      : `/projects/planning/reports/${item.reportKey}`,
     titleKey: `sales.costAndSchedule.tiles.${item.key}.title`,
     descriptionKey: `sales.costAndSchedule.tiles.${item.key}.description`,
   }));
@@ -92,12 +100,12 @@ export default function CostAndSchedule() {
       breadcrumbs: [
         { label: t("common.home"), path: "/" },
         { label: t("projects.title"), path: "/projects" },
+        ...(project ? [{ label: project, path: `/projects/view/${encodeURIComponent(project)}` }] : []),
         { label: t("projects.planningHubTitle") },
       ],
     });
     return () => setHeader({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [project, projectCompany, setHeader, t]);
 
   return (
     <DashboardShell>
