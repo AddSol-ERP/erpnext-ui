@@ -21,6 +21,7 @@ import { ListFloatingActionsContext } from "./List/floatingActions";
  *  - "cards" → vertical list (mobile)
  *  - "table" → desktop table children
  *  - "auto"  → both trees with responsive visibility (pass cards + table)
+ *  - "kanban" → card board at every width (pass board as cards)
  *
  * children: any React node (legacy) OR
  * { cards: node, table: node } when mode supports dual render.
@@ -155,6 +156,7 @@ export default function ListLayout({
                 <div className="hidden flex-col md:flex">{table}</div>
               ) : null}
               {contentMode === "table" ? table : null}
+              {contentMode === "kanban" ? cards : null}
               {contentMode === "children" ? children : null}
               {contentMode === "auto" ? (
                 <>

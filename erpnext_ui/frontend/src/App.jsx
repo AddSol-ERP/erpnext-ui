@@ -16,6 +16,7 @@ import Approval from "./components/Approval";
 import ApprovalListPage from "./components/Approval/ApprovalListPage";
 import ProjectManufacturing from "./pages/Production/projects";
 import Projects from "./pages/Projects";
+import ProjectHealthSettings from "./pages/Projects/HealthSettings";
 import ProjectOverview from "./pages/Projects/ProjectOverview";
 import ProjectDocumentList from "./pages/Projects/ProjectDocumentList";
 import BomCreation from "./pages/Projects/bom/BomCreation";
@@ -114,6 +115,7 @@ export default function App() {
           <Route path="/production" element={<ProductionDashboard />} />
           <Route path="/production/operation-approvals" element={<OperationApprovals />} />
           <Route path="/projects" element={<ManufacturingGuard><Projects /></ManufacturingGuard>} />
+          <Route path="/projects/health-settings" element={<RequireSystemManager><ProjectHealthSettings /></RequireSystemManager>} />
           <Route path="/projects/planning" element={<ManufacturingGuard><CostAndSchedule /></ManufacturingGuard>} />
           <Route path="/projects/planning/reports/:reportKey" element={<ManufacturingGuard><SalesCostingReportRoute /></ManufacturingGuard>} />
           <Route path="/projects/view/:project/planning" element={<ManufacturingGuard><CostAndSchedule /></ManufacturingGuard>} />

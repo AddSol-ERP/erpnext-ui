@@ -206,6 +206,28 @@ sticky employee column (logical `start-0` for RTL), sticky day headers and horiz
 day scrolling. Selecting a cell reveals punches/shift/notes without changing records.
 Deployment and source/report semantics: `docs/essl-attendance-import.md`.
 
+#### Project health cards and thresholds (`erpnext_ui/project_health.py`)
+
+Project cards call `get_project_health(projects)` once for the visible page (at
+most 20 names). The endpoint applies Project read permissions and returns only
+traffic-light summaries. Cost and schedule values are computed only for the
+existing Planning report roles. Cost compares the submitted PreDesign budget
+against the larger of committed Purchase Order and actual Purchase Invoice
+totals; those layers are never added together. Schedule compares the latest
+planned finish with actual finish, or today while the project remains open, and
+falls back to the Project due date if no operation plan is available. Quality
+counts non-cancelled Quality Inspections directly linked to Project Work Orders
+or their Job Cards; drafts are pending. Other inspection reference types are
+outside this card summary.
+
+`Project Health Settings` is a Single DocType. Its SPA page is guarded to System
+Managers / Administrator, and both settings endpoints enforce the same server
+gate. Cost warning/critical percentages, schedule warning/critical days, pending
+inspection warning count, and rejected-inspection critical count are validated
+by the DocType controller. Defaults are 5% / 10%, 1 / 8 days, and one pending /
+one rejected inspection. `bench migrate` syncs the DocType and its after-migrate
+hook seeds defaults without overwriting saved thresholds.
+
 ### 3.3 `_get_scope()` — the HR visibility model (`api.py:173-267`)
 
 ```

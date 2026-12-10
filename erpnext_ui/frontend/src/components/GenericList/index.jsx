@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useHeader } from "../../context/HeaderContext";
+import { useRole } from "../../context/RoleContext";
 import { get, getMethod } from "../../services/api";
 import { getDoctypeConfig } from "../../config/doctypes";
 import { plainText, shortenText } from "../../lib/displayText";
@@ -12,6 +13,8 @@ import ListLayout from "../ListLayout";
 import { ListRow } from "../List/ListRow";
 import DataTable from "../List/DataTable";
 import { StatusBadge } from "../List/StatusBadge";
+import KanbanBoard from "../List/KanbanBoard";
+import ViewSortControls from "../List/ViewSortControls";
 import { statusTone } from "../List/statusTones";
 import { formatMoney } from "../../lib/money";
 import useListPagination from "../../hooks/useListPagination";
@@ -28,6 +31,24 @@ function useHub() {
 }
 
 const BASE_FIELDS = ["name", "owner", "creation", "modified", "docstatus"];
+const LIST_PREFERENCE_KEY = "erpnext-ui:generic-list-preferences:v1";
+const STANDARD_SORT_FIELDS = { name: "Name", creation: "Created", modified: "Modified" };
+
+function readListPreferences(preferenceScope, listConfig) {
+  const views = listConfig.views || ["list"];
+  const defaultView = views.includes(listConfig.defaultView) ? listConfig.defaultView : views[0];
+  const defaultSort = listConfig.defaultSort || { field: "modified", direction: "desc" };
+  try {
+    const stored = JSON.parse(localStorage.getItem(LIST_PREFERENCE_KEY) || "{}")[preferenceScope];
+    return {
+      view: views.includes(stored?.view) ? stored.view : defaultView,
+      sortField: stored?.sortField || defaultSort.field || "modified",
+      sortDirection: stored?.sortDirection === "asc" ? "asc" : defaultSort.direction === "asc" ? "asc" : "desc",
+    };
+  } catch {
+    return { view: defaultView, sortField: defaultSort.field || "modified", sortDirection: defaultSort.direction === "asc" ? "asc" : "desc" };
+  }
+}
 
 /**
  * Status color mapping for status badges.
@@ -127,10 +148,15 @@ export default function GenericListPage({ doctypeOverride }) {
     ? requestedProject
     : "";
   const { setHeader } = useHeader();
+  const { currentUser = "" } = useRole();
   const { t } = useTranslation();
+  const config = useMemo(() => getDoctypeConfig(doctype), [doctype]);
+  const decodedDoctype = decodeURIComponent(doctype);
 
   const [data, setData] = useState([]);
   const [loadedFieldsByDoctype, setLoadedFieldsByDoctype] = useState({});
+  const [metaFieldsByDoctype, setMetaFieldsByDoctype] = useState({});
+  const [preferencesByDoctype, setPreferencesByDoctype] = useState({});
   const [search, setSearch] = useState("");
   const [selectedFilters, setSelectedFilters] = useState(() => projectContext ? { project: projectContext } : {});
   const effectiveSelectedFilters = useMemo(
@@ -142,21 +168,51 @@ export default function GenericListPage({ doctypeOverride }) {
   const [error, setError] = useState(null);
   const [selectedQuotations, setSelectedQuotations] = useState([]);
   const [quotationOrderStatus, setQuotationOrderStatus] = useState(null);
+  const [allRecords, setAllRecords] = useState(false);
 
   const {
     page,
     setPage,
     totalItems,
     setTotal,
+    setPageSize,
     totalPages,
     resetPage,
     limit_start,
     limit_page_length,
-  } = useListPagination({ pageSize: 10 });
+  } = useListPagination({ pageSize: 20 });
+  const effectivePageSize = allRecords ? Math.max(totalItems, 1) : limit_page_length;
+  const effectiveTotalPages = allRecords ? 1 : totalPages;
 
-  const config = useMemo(() => getDoctypeConfig(doctype), [doctype]);
   const fieldsCache = useRef({});
-  const decodedDoctype = decodeURIComponent(doctype);
+  const listConfig = config.list || {};
+  const availableViews = listConfig.views || ["list"];
+  const preferenceScope = `${currentUser || "anonymous"}:${decodedDoctype}`;
+  const preferences = preferencesByDoctype[preferenceScope] || readListPreferences(preferenceScope, listConfig);
+  const currentView = availableViews.includes(preferences.view)
+    ? preferences.view
+    : availableViews.includes(listConfig.defaultView) ? listConfig.defaultView : availableViews[0];
+  const sortFields = useMemo(() => listConfig.sortFields || ["modified", "creation", "name"], [listConfig.sortFields]);
+  const realMetaFields = metaFieldsByDoctype[decodedDoctype] || [];
+  const sortOptions = sortFields
+    .filter((field) => STANDARD_SORT_FIELDS[field] || realMetaFields.some((metaField) => metaField.fieldname === field))
+    .map((field) => ({ field, label: realMetaFields.find((metaField) => metaField.fieldname === field)?.label || STANDARD_SORT_FIELDS[field] || field }));
+  const defaultSort = listConfig.defaultSort || { field: "modified", direction: "desc" };
+  const currentSortField = sortOptions.some((option) => option.field === preferences.sortField)
+    ? preferences.sortField
+    : sortOptions.some((option) => option.field === defaultSort.field) ? defaultSort.field : sortOptions[0]?.field || "modified";
+  const currentSortDirection = preferences.sortDirection === "asc" ? "asc" : "desc";
+
+  const updatePreference = useCallback((patch) => {
+      const next = { ...preferences, ...patch };
+    try {
+      const stored = JSON.parse(localStorage.getItem(LIST_PREFERENCE_KEY) || "{}");
+        localStorage.setItem(LIST_PREFERENCE_KEY, JSON.stringify({ ...stored, [preferenceScope]: next }));
+    } catch {
+      // The current page still honors the selection when browser storage is unavailable.
+    }
+    setPreferencesByDoctype((current) => ({ ...current, [preferenceScope]: next }));
+  }, [preferenceScope, preferences]);
 
   /**
    * The doctype's meta, fetched ONCE per doctype and SHARED.
@@ -321,6 +377,8 @@ export default function GenericListPage({ doctypeOverride }) {
     if (cfg.statusField) customFields.push(cfg.statusField);
     customFields.push(...(cfg.additionalFields || []));
     customFields.push(...(cfg.additionalColumns || []).map((column) => column.field));
+    customFields.push(...(cfg.cardFields || []));
+    if (cfg.imageField) customFields.push(cfg.imageField);
 
     // Drop any column the doctype does not have.
     //
@@ -428,6 +486,7 @@ export default function GenericListPage({ doctypeOverride }) {
       const meta = await doctypeMeta();
       const real = meta?.fields?.map((f) => f.fieldname) || null;
       const fields = await getFields();
+      setMetaFieldsByDoctype((current) => ({ ...current, [decodedDoctype]: meta?.fields || [] }));
       setLoadedFieldsByDoctype((current) =>
         current[decodedDoctype] === fields
           ? current
@@ -439,23 +498,32 @@ export default function GenericListPage({ doctypeOverride }) {
       const params = {
         fields: JSON.stringify(fields),
         filters: JSON.stringify(filters),
-        order_by: "modified desc",
-        limit_start,
-        limit_page_length,
+        // `order_by` is built only from configured, meta-validated fields (or Frappe's
+        // standard timestamp/name columns), so persisted browser values never become raw query text.
+        order_by: `${(real?.includes(currentSortField) || STANDARD_SORT_FIELDS[currentSortField]) && sortFields.includes(currentSortField) ? currentSortField : "modified"} ${currentSortDirection}`,
+        limit_start: allRecords ? 0 : limit_start,
+        ...(!allRecords && { limit_page_length }),
       };
 
       if (orFilters.length) {
         params.or_filters = JSON.stringify(orFilters);
       }
 
-      const [listRes, countRes] = await Promise.all([
-        get(`resource/${decodedDoctype}`, params),
-        get("method/frappe.client.get_count", {
-          doctype: decodedDoctype,
-          filters: JSON.stringify(filters),
-          ...(orFilters.length && { or_filters: JSON.stringify(orFilters) }),
-        }),
-      ]);
+      const countPromise = get("method/frappe.client.get_count", {
+        doctype: decodedDoctype,
+        filters: JSON.stringify(filters),
+        ...(orFilters.length && { or_filters: JSON.stringify(orFilters) }),
+      });
+      const listPromise = allRecords ? null : get(`resource/${decodedDoctype}`, params);
+      const countRes = await countPromise;
+      // Frappe applies a default limit when `limit_page_length` is omitted. For
+      // All, fetch the count first and send it as an explicit page length.
+      const listRes = listPromise
+        ? await listPromise
+        : await get(`resource/${decodedDoctype}`, {
+          ...params,
+          limit_page_length: Math.max(Number(countRes.message) || 0, 1),
+        });
 
       setData(listRes.data || []);
       setTotal(countRes.message || 0);
@@ -472,8 +540,12 @@ export default function GenericListPage({ doctypeOverride }) {
     getFields,
     buildFilters,
     buildOrFilters,
+    currentSortField,
+    currentSortDirection,
+    sortFields,
     limit_start,
     limit_page_length,
+    allRecords,
     setTotal,
   ]);
 
@@ -523,6 +595,7 @@ export default function GenericListPage({ doctypeOverride }) {
     const loadFilters = async () => {
       // The SAME promise the query uses -- one request for both.
       const meta = await doctypeMeta();
+      setMetaFieldsByDoctype((current) => ({ ...current, [decodedDoctype]: meta?.fields || [] }));
       setFilterConfig(buildFilterConfig(meta?.fields || []));
     };
     loadFilters();
@@ -591,6 +664,9 @@ export default function GenericListPage({ doctypeOverride }) {
   };
 
   const listData = data.map(mapToList);
+  const validatedCardFields = (listConfig.cardFields || []).filter((field) => loadedFieldsByDoctype[decodedDoctype]?.includes(field));
+  const validatedImageField = loadedFieldsByDoctype[decodedDoctype]?.includes(listConfig.imageField) ? listConfig.imageField : null;
+  const fieldLabels = Object.fromEntries(realMetaFields.map((field) => [field.fieldname, field.label]));
 
   const isQuotationList =
     hub === "purchase" && decodedDoctype === "Supplier Quotation";
@@ -689,11 +765,11 @@ export default function GenericListPage({ doctypeOverride }) {
 
   return (
     <ListLayout
-      contentMode="auto"
+      contentMode={currentView === "kanban" ? "kanban" : "auto"}
       loading={loading}
       error={error}
       onRetry={loadData}
-      actionBar={
+      topActions={
         <>
           {isQuotationList && (
             <div className="flex items-center gap-3 px-4 py-2">
@@ -716,27 +792,81 @@ export default function GenericListPage({ doctypeOverride }) {
               </span>
             </div>
           )}
-          <ActionBar
-            onSearch={handleSearch}
-            resultCount={totalItems}
-            filterConfig={filterConfig}
-            selectedFilters={effectiveSelectedFilters}
-            {...filterUi}
-          />
+          <div className="w-full">
+            <ActionBar
+              leading={(
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  {availableViews.length > 1 || sortOptions.length > 0 ? (
+                    <ViewSortControls
+                      views={availableViews}
+                      view={currentView}
+                      onViewChange={(view) => updatePreference({ view })}
+                      sortOptions={sortOptions}
+                      sortField={currentSortField}
+                      sortDirection={currentSortDirection}
+                      onSortFieldChange={(sortField) => { updatePreference({ sortField }); resetPage(); }}
+                      onSortDirectionChange={(sortDirection) => { updatePreference({ sortDirection }); resetPage(); }}
+                    />
+                  ) : null}
+                  <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+                    <span>{t("common.rowsPerPage")}</span>
+                    <select
+                      aria-label={t("common.rowsPerPage")}
+                      className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      value={allRecords ? "all" : String(limit_page_length)}
+                      onChange={(event) => {
+                        if (event.target.value === "all") {
+                          setAllRecords(true);
+                          resetPage();
+                        } else {
+                          setAllRecords(false);
+                          setPageSize(Number(event.target.value));
+                        }
+                      }}
+                    >
+                      <option value="20">20</option>
+                      <option value="100">100</option>
+                      <option value="500">500</option>
+                      <option value="all">{t("common.all")}</option>
+                    </select>
+                  </label>
+                </div>
+              )}
+              onSearch={handleSearch}
+              resultCount={totalItems}
+              filterConfig={filterConfig}
+              selectedFilters={effectiveSelectedFilters}
+              inlineActions
+              {...filterUi}
+            />
+          </div>
         </>
       }
       cards={
-        <div className="flex flex-col">
-          {listData.map((item, idx) => (
-            <ListRow
-              key={idx}
-              item={item}
-              index={limit_start + idx + 1}
-              onClick={handleRowClick}
-              actions={isQuotationList ? selection(item.raw.name) : null}
-            />
-          ))}
-        </div>
+        currentView === "kanban" ? (
+          <KanbanBoard
+            items={listData}
+            onItemClick={handleRowClick}
+            cardFields={validatedCardFields}
+            imageField={validatedImageField}
+            icon={listConfig.cardIcon}
+            groupByStatus={listConfig.groupByStatus !== false}
+            fieldLabels={fieldLabels}
+            renderActions={isQuotationList ? (item) => selection(item.raw.name) : null}
+          />
+        ) : (
+          <div className="flex flex-col">
+            {listData.map((item, idx) => (
+              <ListRow
+                key={item.raw?.name || idx}
+                item={item}
+                index={(allRecords ? 0 : limit_start) + idx + 1}
+                onClick={handleRowClick}
+                actions={isQuotationList ? selection(item.raw.name) : null}
+              />
+            ))}
+          </div>
+        )
       }
       table={
         <DataTable
@@ -745,16 +875,16 @@ export default function GenericListPage({ doctypeOverride }) {
           rowKey={(row) => row.raw?.name}
           onRowClick={(row) => handleRowClick(row.raw)}
           loading={loading}
-          rowOffset={limit_start}
+          rowOffset={allRecords ? 0 : limit_start}
         />
       }
       pagination={
         <Pagination
           currentPage={page}
-          totalPages={totalPages}
+          totalPages={effectiveTotalPages}
           onPageChange={setPage}
           totalItems={totalItems}
-          pageSize={limit_page_length}
+          pageSize={effectivePageSize}
           disabled={loading}
         />
       }

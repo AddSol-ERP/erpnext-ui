@@ -1,0 +1,25 @@
+{
+ "doctype": "DocType",
+ "name": "Project Health Settings",
+ "module": "Addsol Erpnext UI",
+ "custom": 0,
+ "issingle": 1,
+ "track_changes": 1,
+ "field_order": ["cost_section", "cost_warning_percent", "cost_critical_percent", "schedule_section", "schedule_warning_days", "schedule_critical_days", "quality_section", "quality_pending_warning_count", "quality_rejected_critical_count"],
+ "fields": [
+  {"fieldname": "cost_section", "fieldtype": "Section Break", "label": "Cost"},
+  {"fieldname": "cost_warning_percent", "fieldtype": "Float", "label": "Cost Warning Threshold (% Over Budget)", "default": "5", "reqd": 1, "description": "Show orange when committed or invoiced costs reach this percentage over the PreDesign budget."},
+  {"fieldname": "cost_critical_percent", "fieldtype": "Float", "label": "Cost Critical Threshold (% Over Budget)", "default": "10", "reqd": 1, "description": "Show red at or above this percentage over budget. Must be greater than the warning threshold."},
+  {"fieldname": "schedule_section", "fieldtype": "Section Break", "label": "Schedule"},
+  {"fieldname": "schedule_warning_days", "fieldtype": "Int", "label": "Schedule Warning Threshold (Days Late)", "default": "1", "reqd": 1},
+  {"fieldname": "schedule_critical_days", "fieldtype": "Int", "label": "Schedule Critical Threshold (Days Late)", "default": "8", "reqd": 1, "description": "Show red at or above this many days late. Must be greater than the warning threshold."},
+  {"fieldname": "quality_section", "fieldtype": "Section Break", "label": "Quality"},
+  {"fieldname": "quality_pending_warning_count", "fieldtype": "Int", "label": "Pending Inspections Before Warning", "default": "1", "reqd": 1},
+  {"fieldname": "quality_rejected_critical_count", "fieldtype": "Int", "label": "Rejected Inspections Before Critical", "default": "1", "reqd": 1, "description": "Below this count, any rejected inspection is orange. At or above it, quality is red."}
+ ],
+ "permissions": [
+  {"role": "System Manager", "read": 1, "write": 1, "create": 1}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

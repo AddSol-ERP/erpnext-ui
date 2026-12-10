@@ -116,11 +116,13 @@ export default function ActionBar({
   // Opt-in: render the filters in the toolbar row when they fit, instead of
   // behind the dropdown. Off by default so existing lists are untouched.
   inlineFilters = false,
+  inlineActions = false,
 }) {
   const { t } = useTranslation();
   const { header, shellMode, listToolbarOwner, registerListToolbar } = useHeader();
   const toolbarId = useId();
-  const floatingTarget = useListFloatingActions();
+  const listFloatingTarget = useListFloatingActions();
+  const floatingTarget = inlineActions ? null : listFloatingTarget;
   const [headerTarget, setHeaderTarget] = useState(null);
   const isMobile = useIsMobile();
   const isControlled = value !== undefined;

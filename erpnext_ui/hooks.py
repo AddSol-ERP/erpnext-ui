@@ -311,6 +311,7 @@ after_migrate = [
 	"erpnext_ui.setup.supplier_quotation.setup_supplier_quotation_settings",
 	"erpnext_ui.setup.quotation_evaluation.setup_quotation_evaluation",
 	"erpnext_ui.setup.quality_inspection_settings.setup_quality_inspection_settings",
+	"erpnext_ui.setup.project_health_settings.setup_project_health_settings",
 ]
 
 scheduler_events = {

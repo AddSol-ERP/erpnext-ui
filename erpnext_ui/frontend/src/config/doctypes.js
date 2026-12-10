@@ -40,6 +40,13 @@ export const DOCTYPE_CONFIG = {
       subtitleField: "designation",
       metaField: "department",
       statusField: "status",
+      views: ["list", "kanban"],
+      defaultView: "kanban",
+      sortFields: ["modified", "creation", "status"],
+      cardFields: ["company", "date_of_joining"],
+      imageField: "image",
+      cardIcon: "user",
+      groupByStatus: false,
     },
     searchFields: ["employee_name", "employee", "designation"],
     // Large master → force multi-step form (overrides auto layout)
@@ -415,7 +422,19 @@ export const DOCTYPE_CONFIG = {
   // a manufacturing site, "which BOM belongs to project X" is the first question
   // anyone asks, and the list is filtered far more often than it is browsed.
   Project: {
-    list: { titleField: "project_name", subtitleField: "name", metaField: "modified", statusField: "status" },
+    list: {
+      titleField: "project_name",
+      subtitleField: "name",
+      metaField: "modified",
+      statusField: "status",
+      views: ["list", "kanban"],
+      defaultView: "kanban",
+      sortFields: ["modified", "creation", "project_name", "status"],
+      defaultSort: { field: "modified", direction: "desc" },
+      cardFields: ["customer", "priority", "expected_end_date"],
+      groupByStatus: false,
+      cardIcon: "folder",
+    },
     searchFields: ["name", "project_name"],
     form: { layout: "tabs" },
   },
