@@ -13,6 +13,7 @@ import OperationApprovals from "./OperationApprovals";
 import { get } from "../../services/api";
 import { cancelRowDraft } from "./cancelRowDraft";
 import { splitMaterialEditorFields } from "./materialEditorFields";
+import InlineVendorFiles from "./InlineVendorFiles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -57,6 +58,7 @@ export default function ChildTable({
   dateRangeFields,
   allowRowCancel = false,
   resourceFields,
+  inlineVendorFiles = false,
 }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -222,16 +224,17 @@ export default function ChildTable({
       } catch (error) { toast.error(error.message || t("common.failedToLoad", { name: "Item" })); }
       return;
     }
-    if (allowRowCancel && changedCol?.type === "link" && changedCol.options) {
+    if (changedCol?.type === "link" && changedCol.options) {
       const dependentCols = columns.filter((column) => column.fetchFrom?.startsWith(field + "."));
       if (dependentCols.length) {
         dependentCols.forEach((column) => { updated[rowIndex][column.field] = ""; });
         update(updated);
         if (!val) return;
         const version = rowEditVersion.current;
+        const structureVersion = rowStructureVersion.current;
         try {
           const response = await get(`resource/${changedCol.options}/${encodeURIComponent(val)}`);
-          if (version !== rowEditVersion.current || dataRef.current[rowIndex]?.[field] !== val) return;
+          if (version !== rowEditVersion.current || structureVersion !== rowStructureVersion.current || dataRef.current[rowIndex]?.[field] !== val) return;
           const latest = [...dataRef.current];
           latest[rowIndex] = { ...latest[rowIndex] };
           dependentCols.forEach((column) => {
@@ -243,28 +246,6 @@ export default function ChildTable({
         return;
       }
     }
-    if (changedCol?.type === "link" && changedCol.options && val) {
-      const dependentCols = columns.filter(
-        (c) => c.fetchFrom && c.fetchFrom.startsWith(field + ".")
-      );
-      if (dependentCols.length > 0) {
-        try {
-          const res = await get(
-            `resource/${changedCol.options}/${encodeURIComponent(val)}`
-          );
-          const linkedData = res.data || {};
-          dependentCols.forEach((col) => {
-            const sourceKey = col.fetchFrom.split(".").slice(1).join(".");
-            if (linkedData[sourceKey] !== undefined) {
-              updated[rowIndex][col.field] = linkedData[sourceKey];
-            }
-          });
-        } catch (e) {
-          console.warn("Child row fetch_from failed:", e);
-        }
-      }
-    }
-
     update(updated);
   };
 
@@ -276,13 +257,13 @@ export default function ChildTable({
     });
     update([...data, newRow]);
     rowEditVersion.current += 1;
-    rowSnapshot.current = { isNew: true };
+    rowSnapshot.current = { isNew: true, rules: onOperationRulesChange ? (operationRules || []).map((rule) => ({ ...rule })) : null };
     setEditingRow(data.length);
   };
 
   const editRow = (index) => {
     rowEditVersion.current += 1;
-    rowSnapshot.current = { isNew: false, value: { ...data[index] } };
+    rowSnapshot.current = { isNew: false, value: { ...data[index] }, rules: onOperationRulesChange ? (operationRules || []).map((rule) => ({ ...rule })) : null };
     setEditingRow(index);
   };
 
@@ -290,6 +271,7 @@ export default function ChildTable({
     rowEditVersion.current += 1;
     rowStructureVersion.current += 1;
     if (!disabled) update(cancelRowDraft(dataRef.current, editingRow, rowSnapshot.current));
+    if (!disabled && onOperationRulesChange && rowSnapshot.current?.rules) onOperationRulesChange(rowSnapshot.current.rules);
     rowSnapshot.current = null;
     setEditingRow(null);
   };
@@ -312,6 +294,7 @@ export default function ChildTable({
   };
 
   const closeRowEditor = () => {
+    if (disabled) { rowSnapshot.current = null; setEditingRow(null); return; }
     const row = data[editingRow];
     const missingRequired = columns.find(
       (column) => column.required && (row?.[column.field] == null || row[column.field] === ""),
@@ -382,6 +365,8 @@ export default function ChildTable({
               disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} attachmentField={column.field} onChange={(next) => handleChange(editingRow, column.field, next)} />}
             {pricingSide && column.field === "custom_chargeable_qty" && <UomPricingEstimate row={data[editingRow]} side={pricingSide} readOnly={disabled || !!data[editingRow].docstatus} fixedMoneyDecimals={precisionDoctype === "BOM Item"} />}
           </FormField>;
+
+  if (inlineVendorFiles) return <InlineVendorFiles title={title} value={data} onChange={update} disabled={disabled} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} />;
 
   return (
     <div className={`min-w-0 bg-card ${fillHeight ? "flex min-h-0 flex-1 flex-col overflow-hidden" : ""}`}>
@@ -473,12 +458,12 @@ export default function ChildTable({
         <AttachmentsPanel key={`${bomName || "new"}-${data[attachmentRow].name || attachmentRow}`} doctype="BOM"
           docname={bomName && data[attachmentRow].name ? bomName : null} bomItem={data[attachmentRow].name} readOnly={disabled} />
       </AppModal>}
-      {editingRow != null && data[editingRow] && <AppModal show onClose={allowRowCancel ? cancelRowEditor : closeRowEditor} width={onOperationRulesChange ? "xl" : "lg"}
+      {editingRow != null && data[editingRow] && <AppModal show onClose={cancelRowEditor} width={onOperationRulesChange ? "xl" : "lg"}
         contentClassName={onOperationRulesChange && !compactBomOperations ? "h-[min(85vh,52rem)]" : undefined}
         bodyClassName={onOperationRulesChange ? compactBomOperations ? "px-3 py-6" : "px-0 py-2 sm:py-2 md:overflow-hidden" : precisionDoctype === "BOM Item" ? "py-6" : undefined}
         preventOutsideClose={!!onOperationRulesChange}
         title={`${title} · ${t("common.row", { n: editingRow + 1 })}`}
-        footer={allowRowCancel ? <><Button type="button" variant="outline" onClick={cancelRowEditor}>{t("common.cancel")}</Button><Button type="button" onClick={closeRowEditor}>{t("common.done")}</Button></> : <Button type="button" variant="outline" onClick={closeRowEditor}>{t("common.close")}</Button>}>
+        footer={disabled ? <Button type="button" variant="outline" onClick={cancelRowEditor}>{t("common.close")}</Button> : <><Button type="button" variant="outline" onClick={cancelRowEditor}>{t("common.cancel")}</Button><Button type="button" onClick={closeRowEditor}>{t("common.done")}</Button></>}>
         <div className={onOperationRulesChange ? `flex min-h-0 flex-col md:flex-row ${compactBomOperations ? "" : "md:h-full"}` : undefined}>
         <section className={onOperationRulesChange ? `min-w-0 md:w-1/2 ${compactBomOperations ? "px-3 py-0" : "px-5 py-4 md:overflow-y-auto md:overscroll-contain"}` : undefined}>
         {onOperationRulesChange && <h3 className="mb-3 text-sm font-semibold">{t("production.operationDetails")}</h3>}

@@ -4,16 +4,12 @@ import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 FIELDS = {
-	"Material Request": [
-		{
-			"fieldname": "custom_qc_inspection",
-			"label": "Quality Inspection",
-			"fieldtype": "Link",
-			"options": "Quality Inspection",
-			"insert_after": "company",
-			"read_only": 1,
-			"no_copy": 1,
-		}
+	"Quality Inspection": [
+		{"fieldname": "custom_qc_transfer_request", "label": "QC Transfer Request", "fieldtype": "Link", "options": "Material Request", "insert_after": "reference_name", "read_only": 1, "allow_on_submit": 1, "no_copy": 1},
+	],
+	"Company": [
+		{"fieldname": "custom_qc_accepted_warehouse", "label": "QC Accepted Warehouse", "fieldtype": "Link", "options": "Warehouse", "insert_after": "default_in_transit_warehouse"},
+		{"fieldname": "custom_qc_rejected_warehouse", "label": "QC Rejected Warehouse", "fieldtype": "Link", "options": "Warehouse", "insert_after": "custom_qc_accepted_warehouse"},
 	],
 	"Material Request Item": [
 		{

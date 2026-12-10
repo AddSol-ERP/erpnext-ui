@@ -122,6 +122,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
   const { t } = useTranslation();
 
   const [meta, setMeta] = useState(null);
+  const [showFullStockEntry, setShowFullStockEntry] = useState(false);
   const [childMeta, setChildMeta] = useState({});
   const [doc, setDoc] = useState({});
   const [dirty, setDirty] = useState(false);
@@ -272,7 +273,8 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     return tree.map((tab, index) => labelKeys[index] ? { ...tab, label: t(labelKeys[index]) } : tab);
   }, [meta, decodedDoctype, isBomForm, explicitLayout, t, isProjectPlan, doctypeConfig, planningAccess, planningSchedule]);
 
-  const hasCompactTabs = !planningAccess && tabsTree.length > 0;
+  const compactStockReview = decodedDoctype === "Stock Entry" && new URLSearchParams(routeLocation.search).get("store_review") === "1" && !showFullStockEntry;
+  const hasCompactTabs = !planningAccess && tabsTree.length > 0 && !compactStockReview;
   useEffect(() => {
     if (embedded || loading || !hasCompactTabs) return undefined;
     setShellMode?.("tabbed-form");
@@ -1369,6 +1371,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                   simplifiedMaterialEditor={(isWorkOrderForm && cf.options === "Work Order Item") || (isEmbedded && isProjectPlan && cf.options === "Material Request Plan Item")}
                   allowRowCancel={decodedDoctype === "Cutting Plan" || planningSchedule}
                   resourceFields={planningSchedule && ["plan_resource_assignments", "resource_assignments"].includes(cf.fieldname) ? RESOURCE_FIELDS : undefined}
+                  inlineVendorFiles={decodedDoctype === "BOM" && cf.options === "BOM Approved Vendor File"}
                   inlineBomFields={decodedDoctype === "BOM"}
                   precisionDoctype={decodedDoctype === "BOM" ? cf.options : undefined}
                   title={isEmbedded && isProjectPlan && cf.fieldname === "mr_items" ? t("productionPlanForm.materials") : cf.label}
@@ -1691,7 +1694,11 @@ export default function GenericFormPage({ embedded, planningAccess }) {
   }
 
   let body = null;
-  if (decodedDoctype === "BOM") {
+  if (compactStockReview) {
+    const wanted = new Set(["stock_entry_type", "company", "posting_date", "posting_time", "project", "items", "remarks"]);
+    const sections = tabsTree.flatMap((tab) => tab.sections).map((section) => ({ ...section, fields: section.fields.filter((field) => wanted.has(field.fieldname) || (field.reqd && !field.hidden)) })).filter((section) => section.fields.length);
+    body = <div className="space-y-3 py-4"><div className="flex justify-end"><Button type="button" variant="outline" size="sm" onClick={() => setShowFullStockEntry(true)}>{t("store.giveItems.fullEntry")}</Button></div>{sections.map((section, index) => renderSectionCard(section, `stock-review-${index}`, index, 1, false, true))}</div>;
+  } else if (decodedDoctype === "BOM") {
     body = <BomForm tabs={tabsTree} renderSection={renderSectionCard} actions={embeddedActions} embedded={isEmbedded} t={t} doc={doc} errors={errors} reviewOpen={showBomReview} onReviewClose={() => setShowBomReview(false)} onReviewSave={() => handleSave(null, true)} onFieldChange={handleFieldChange} readOnly={isReadOnly} saving={saving} />;
   } else if (isWorkOrderForm) {
     body = <WorkOrderForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} embedded={isEmbedded} header={embedded?.header} childMeta={childMeta} t={t} reviewAction={planningReviewAction} onReviewClose={() => setPlanningReviewAction(null)} onReviewConfirm={() => handleSave(null, false, Boolean(planningReviewAction?.submitAfterSave), true)} saving={saving} />;

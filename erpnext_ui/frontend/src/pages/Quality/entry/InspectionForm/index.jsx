@@ -1,6 +1,6 @@
 import ItemQrScanner from "../../../../components/ItemQrScanner";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useHeader } from "../../../../context/HeaderContext";
 import { useToast } from "../../../../context/ToastContext";
@@ -115,6 +115,7 @@ function getReferenceItemRows(reference) {
 export default function InspectionForm() {
   const { name } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const { setHeader } = useHeader();
   const { t } = useTranslation();
@@ -175,6 +176,22 @@ export default function InspectionForm() {
   // report's rows were docstatus 1, so submitted attach is the working case.
   const [showAttach, setShowAttach] = useState(false);
   const [showQcTransfer, setShowQcTransfer] = useState(false);
+  const [askQcTransfer, setAskQcTransfer] = useState(false);
+  const [qcTransferStatus, setQcTransferStatus] = useState({});
+  useEffect(() => {
+    if (!isEdit || doc.name !== name || Number(doc.docstatus) !== 1 || doc.inspection_type !== "Incoming") return;
+    let cancelled = false;
+    getMethod("method/erpnext_ui.qc_transfer.get_transfer_request_status", { inspection: name })
+      .then((result) => { if (!cancelled) setQcTransferStatus({ ...result, inspection: name }); })
+      .catch(() => { if (!cancelled) setQcTransferStatus({ status: "error", inspection: name }); });
+    return () => { cancelled = true; };
+  }, [isEdit, name, doc.name, doc.docstatus, doc.inspection_type]);
+  useEffect(() => {
+    if (!location.state?.askQcTransfer || qcTransferStatus.inspection !== name || !["not_requested", "cancelled"].includes(qcTransferStatus.status)) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAskQcTransfer(true);
+    navigate(location.pathname + location.search, { replace: true, state: null });
+  }, [location, navigate, name, qcTransferStatus.inspection, qcTransferStatus.status]);
   const [initialAttachment, setInitialAttachment] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [additionalFields, setAdditionalFields] = useState([]);
@@ -560,6 +577,7 @@ export default function InspectionForm() {
     // perfectly valid when it was loaded.
     setDoc({
       template: d.quality_inspection_template,
+      name: d.name || name,
       item_code: d.item_code,
       inspection_type: d.inspection_type || "",
       reference_type: d.reference_type || "",
@@ -567,6 +585,7 @@ export default function InspectionForm() {
       item_serial_no: d.item_serial_no || "",
       batch_no: d.batch_no || "",
       sample_size: d.sample_size ?? DEFAULT_SAMPLE_SIZE,
+      status: d.status || "",
       remarks: d.remarks || "",
       docstatus: d.docstatus ?? 0,
       ...Object.fromEntries(configured.map((field) => [
@@ -919,13 +938,13 @@ export default function InspectionForm() {
         name: savedName,
         initialAttachment: isEdit ? undefined : initialAttachment,
       });
-      setDoc({ ...current, docstatus: 1, name: savedName });
+      setDoc({ ...current, docstatus: 1, name: savedName, status: overallStatusRef.current });
       setDirty(false);
       toast.success(
         t("common.submittedSuccess", { name: "Quality Inspection" }),
       );
       clearInspectionDraft();
-      navigate(current.inspection_type === "Incoming" ? `/quality/inspection/${encodeURIComponent(savedName)}` : "/quality/inspection");
+      navigate(current.inspection_type === "Incoming" ? `/quality/inspection/${encodeURIComponent(savedName)}` : "/quality/inspection", current.inspection_type === "Incoming" ? { state: { askQcTransfer: true } } : undefined);
     } catch (e) {
       toast.error(e.message || t("common.submitFailed"));
       if (e?.savedDocName) navigate(`/quality/inspection/${encodeURIComponent(e.savedDocName)}`);
@@ -996,10 +1015,8 @@ export default function InspectionForm() {
       // while the document still has unsaved changes -- and it refuses (and
       // jumps to the first missing reading) when the paper is incomplete.
       actions: [
-        isEdit && Number(doc.docstatus) === 1 && doc.inspection_type === "Incoming" && {
-          label: t("quality.qcTransfer.title"),
-          variant: "btn-outline-primary",
-          onClick: () => setShowQcTransfer(true),
+        isEdit && Number(doc.docstatus) === 1 && doc.inspection_type === "Incoming" && qcTransferStatus.inspection === name && ["not_requested", "cancelled"].includes(qcTransferStatus.status) && {
+          label: t("quality.qcTransfer.title"), variant: "btn-outline-primary", onClick: () => setShowQcTransfer(true),
         },
         isEdit && {
           label: t("common.print"),
@@ -1050,7 +1067,7 @@ export default function InspectionForm() {
 
     return () => setHeader({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEdit, name, doc, dirty, saving, initialAttachment, overallStatus, parameters.length, availableSerials, referenceItemsLoading, referenceItemsError, additionalFields]);
+  }, [isEdit, name, doc, dirty, saving, initialAttachment, overallStatus, parameters.length, availableSerials, referenceItemsLoading, referenceItemsError, additionalFields, qcTransferStatus.inspection, qcTransferStatus.status]);
 
   /* ================= LOAD EFFECT ================= */
   useEffect(() => {
@@ -1127,6 +1144,7 @@ export default function InspectionForm() {
   /* ================= UI ================= */
   return (
     <div className="mx-auto w-full max-w-[1100px]">
+      {isEdit && qcTransferStatus.inspection === name && <div role={qcTransferStatus.status === "error" || qcTransferStatus.status === "unavailable" ? "alert" : "status"} className="mb-3 text-sm">{t(`quality.qcTransfer.status.${qcTransferStatus.status}`)} {qcTransferStatus.request && <button type="button" className="text-primary underline" onClick={() => navigate(`/store/material-request/${encodeURIComponent(qcTransferStatus.request)}`)}>{qcTransferStatus.request}</button>}</div>}
       <div className="mb-3">
         <ItemQrScanner disabled={Boolean(doc.docstatus)} onScan={async scan => {
           const patch = { item_code: scan.item_code, item_serial_no: scan.serial_no || "", batch_no: scan.batch_no || "" };
@@ -1489,7 +1507,8 @@ export default function InspectionForm() {
         events={["save", "submit"]}
       />
 
-      <QcTransferDialog show={showQcTransfer} inspection={doc} onClose={() => setShowQcTransfer(false)} onCreated={(requestName) => { setShowQcTransfer(false); navigate(`/store/material-request/${encodeURIComponent(requestName)}`); }} />
+      <ConfirmDialog open={askQcTransfer} onCancel={() => setAskQcTransfer(false)} onConfirm={() => { setAskQcTransfer(false); setShowQcTransfer(true); }} title={t("quality.qcTransfer.promptTitle")} message={t("quality.qcTransfer.promptMessage")} confirmLabel={t("quality.qcTransfer.promptConfirm")} cancelLabel={t("quality.qcTransfer.promptLater")} variant="default" icon={false} />
+      <QcTransferDialog show={showQcTransfer} inspection={doc} inspectionName={name} onClose={() => setShowQcTransfer(false)} onCreated={(requestName) => { setShowQcTransfer(false); navigate(`/store/material-request/${encodeURIComponent(requestName)}`); }} />
       <AttachDialog
         show={isEdit && showAttach}
         doctype="Quality Inspection"

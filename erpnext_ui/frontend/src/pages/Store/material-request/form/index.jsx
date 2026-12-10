@@ -60,6 +60,15 @@ export default function MaterialRequestForm() {
   const [newItemError, setNewItemError] = useState("");
   const [defaultTargetWarehouse, setDefaultTargetWarehouse] = useState("");
   const [showSupplierQuotes, setShowSupplierQuotes] = useState(false);
+  const [qcReference, setQcReference] = useState({});
+  useEffect(() => {
+    if (!name) return;
+    let cancelled = false;
+    getMethod("method/erpnext_ui.qc_transfer.get_request_inspection", { request: name })
+      .then((result) => { if (!cancelled) setQcReference({ request: name, inspection: result.inspection || "" }); })
+      .catch(() => { if (!cancelled) setQcReference({ request: name, inspection: "" }); });
+    return () => { cancelled = true; };
+  }, [name]);
 
   // Client-only fields that must be stripped before save. Note that
   // `custom_rate_per_pricing_uom` is deliberately NOT here: it is the
@@ -194,6 +203,7 @@ export default function MaterialRequestForm() {
         customer: d.customer || "",
         work_order: d.work_order || "",
         custom_store_work_order: d.custom_store_work_order || "",
+        ...(d.custom_qc_inspection ? { custom_qc_inspection: d.custom_qc_inspection } : {}),
         schedule_date: d.schedule_date || "",
         // ERPNext stores the project per ITEM row, never on the header, so the
         // form-level value is recovered from the first row that carries one.
@@ -820,6 +830,7 @@ export default function MaterialRequestForm() {
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 pt-4 md:h-full md:min-h-0">
       <FormErrorSummary summary={error} fieldErrors={fieldErrors} />
+      {(qcReference.request === name ? qcReference.inspection : "") || doc.custom_qc_inspection ? <p className="text-sm text-muted-foreground">{t("store.mr.qcReference")}: <button type="button" className="text-primary underline" onClick={() => navigate(`/quality/inspection/${encodeURIComponent(qcReference.inspection || doc.custom_qc_inspection)}`)}>{qcReference.inspection || doc.custom_qc_inspection}</button></p> : null}
 
       {isReadOnly ? (
         <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">

@@ -5,8 +5,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { uploadFile } from "../../services/api";
 import { useTranslation } from "react-i18next";
+import FilePicker from "../Attachments/FilePicker";
 
-function FieldRenderer({ type, value, options, onChange, id, disabled = false, filters, attachmentDoctype, attachmentDocname, attachmentField }) {
+function FieldRenderer({ type, value, options, onChange, id, disabled = false, filters, attachmentDoctype, attachmentDocname, attachmentField, attachmentLabel, attachmentCamera = false }) {
   const [uploading, setUploading] = useState(false);
   const { t } = useTranslation();
   switch (type) {
@@ -14,34 +15,34 @@ function FieldRenderer({ type, value, options, onChange, id, disabled = false, f
       return <Input id={id} type="date" value={value || ""} disabled={disabled} onChange={(event) => onChange(event.target.value)} />;
     case "datetime":
       return <Input id={id} type="datetime-local" step="1" value={value ? String(value).replace(" ", "T") : ""} disabled={disabled} onChange={(event) => onChange(event.target.value.replace("T", " "))} />;
-    case "attach":
+    case "attach": {
+      const selectFile = async ([file]) => {
+        if (!file) return;
+        setUploading(true);
+        try {
+          const body = new FormData();
+          body.append("file", file);
+          body.append("is_private", "1");
+          if (attachmentDoctype && attachmentDocname) {
+            body.append("doctype", attachmentDoctype);
+            body.append("docname", attachmentDocname);
+            body.append("fieldname", attachmentField);
+          }
+          const response = await uploadFile("method/upload_file", body);
+          if (!response.message?.file_url) throw new Error(t("common.error"));
+          onChange(response.message.file_url);
+        } catch (error) {
+          toast.error(error.message);
+        } finally {
+          setUploading(false);
+        }
+      };
       return <div className="space-y-2">
         {/^\/(?:private\/)?files\//.test(value || "") && <a href={value} target="_blank" rel="noopener noreferrer" className="block truncate text-sm text-primary underline">{value.split("/").pop()}</a>}
-        {!disabled && <Input type="file" disabled={uploading} aria-label={attachmentField} onChange={async (event) => {
-          const file = event.target.files?.[0];
-          if (!file) return;
-          setUploading(true);
-          try {
-            const body = new FormData();
-            body.append("file", file);
-            body.append("is_private", "1");
-            if (attachmentDoctype && attachmentDocname) {
-              body.append("doctype", attachmentDoctype);
-              body.append("docname", attachmentDocname);
-              body.append("fieldname", attachmentField);
-            }
-            const response = await uploadFile("method/upload_file", body);
-            if (!response.message?.file_url) throw new Error(t("common.error"));
-            onChange(response.message.file_url);
-          } catch (error) {
-            toast.error(error.message);
-          } finally {
-            setUploading(false);
-            event.target.value = "";
-          }
-        }} />}
+        {!disabled && <div className="flex flex-wrap gap-2"><FilePicker disabled={uploading} label={uploading ? t("common.uploading") : attachmentLabel || t("attachments.addFiles")} onSelect={selectFile} />{attachmentCamera && <FilePicker camera disabled={uploading} label={t("attachments.camera")} accept="image/*" capture="environment" onSelect={selectFile} />}</div>}
         {!disabled && value && <button type="button" className="text-xs text-destructive underline" onClick={() => onChange("")}>{t("common.remove", { defaultValue: "Remove" })}</button>}
       </div>;
+    }
     case "number":
       return (
         <Input
