@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { get, post } from "../../../services/api";
 import { saveDocument } from "../../../lib/docTransition";
 import { useHeader } from "../../../context/HeaderContext";
-import { ArrowLeft, ArrowRight, RefreshCcw, Save, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, RefreshCcw, Save } from "lucide-react";
 import DashboardShell from "../../../components/dashboard/DashboardShell";
 import { Spinner } from "@/components/ui/spinner";
 import FormStepper from "../../../components/FormStepper";
@@ -14,8 +14,10 @@ import AppModal from "../../../components/AppModal";
 import { Button } from "@/components/ui/button";
 import PlanningContent from "./PlanningContent";
 import DirectPlanningForm from "./DirectPlanningForm";
+import PlanningReviewDialog from "./PlanningReviewDialog";
 import { mergeWarehouseDefaults } from "./bomDraft";
 import JobCardPreviewModal from "../job-cards/JobCardPreviewModal";
+import { canSaveAndSubmitPlan, submitSavedPlan } from "./submitPlan";
 
 const STEP_KEYS = ["plans", "orders", "timeline"];
 
@@ -42,6 +44,12 @@ function Workspace({ project }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [canSubmitPlan, setCanSubmitPlan] = useState(null);
+  useEffect(() => {
+    let active = true;
+    canSaveAndSubmitPlan().then((allowed) => { if (active) setCanSubmitPlan(allowed); }).catch(() => { if (active) setCanSubmitPlan(false); });
+    return () => { active = false; };
+  }, []);
   const [source, setSource] = useState("BOM");
   const [sourceName, setSourceName] = useState("");
   const [qty, setQty] = useState(1);
@@ -79,7 +87,8 @@ function Workspace({ project }) {
   const [warehouses, setWarehouses] = useState({ source: "", wip: "", fg: "" });
   const [preview, setPreview] = useState(null);
   const [draftReview, setDraftReview] = useState(null);
-  const [reviewDirty, setReviewDirty] = useState(false);
+  const [creationReview, setCreationReview] = useState(null);
+  const planDraftRef = useRef(null);
   const [job, setJob] = useState(null);
   const [planDirty, setPlanDirty] = useState(false);
   const [planRevision, setPlanRevision] = useState(0);
@@ -130,7 +139,7 @@ function Workspace({ project }) {
     setBusy(true); setError("");
     try { await fn(); } catch (e) { setError(e.message); } finally { setBusy(false); }
   }, []);
-  const invalidate = () => { revision.current += 1; setPreview(null); };
+  const invalidate = () => { revision.current += 1; setPreview(null); planDraftRef.current = null; };
   const buildPlan = useCallback(async () => {
     const version = revision.current;
     const res = await get("method/erpnext_ui.api.get_project_production_preview", { project, source,
@@ -150,22 +159,22 @@ function Workspace({ project }) {
     }
     return res.message;
   }, [project, source, sourceName, requestItem, qty, bomItems, warehouses, start, t, selectedSalesLine, selectedBom]);
-  const previewPlan = useCallback(() => run(async () => {
-    const plan = await buildPlan();
-    setPreview(plan);
-    setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.delete("plan"); next.delete("work_order"); return next; });
-  }), [run, buildPlan, setParams]);
   const reviewPlan = useCallback((detail) => run(async () => {
-    const doc = preview || await buildPlan();
-    setDraftReview({ doc, detail });
+    const doc = planDraftRef.current || preview || await buildPlan();
+    setDraftReview({ doc, detail, onDraftChange: (value) => { planDraftRef.current = value; } });
   }), [run, preview, buildPlan]);
-  const savePlan = useCallback((detail = null) => run(async () => {
-    const plan = preview || await buildPlan();
+  const savePlan = useCallback((detail = null, submitAfterSave = false) => run(async () => {
+    if (submitAfterSave && !await canSaveAndSubmitPlan()) throw new Error(t("productionPlanForm.saveSubmitUnavailable"));
+    const plan = planDraftRef.current || preview || await buildPlan();
     const res = await saveDocument({ doctype: "Production Plan", doc: plan });
     if (!res.data?.name) throw new Error(t("manufacturing.planSaveMissingName"));
     setData((current) => current ? { ...current, plans: [res.data, ...current.plans.filter((plan) => plan.name !== res.data.name)] } : current);
     setPreview(null);
     setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", res.data.name); next.delete("work_order"); if (detail) next.set("detail", detail); else next.delete("detail"); return next; });
+    if (submitAfterSave) {
+      try { await submitSavedPlan(res.data.name); }
+      catch (e) { throw new Error(t("productionPlanForm.savedSubmitFailed", { name: res.data.name, error: e.message })); }
+    }
     await load();
   }), [run, preview, buildPlan, load, setParams, t]);
   useEffect(() => {
@@ -179,7 +188,7 @@ function Workspace({ project }) {
 
     ] });
     return () => setHeader({});
-  }, [setHeader, t, data, project, busy, planDirty, navigate, run, load, preview, source, sourceName, validBomItems, validRequestItem, start, warehouses, savePlan, previewPlan, step, selectedPlan]);
+  }, [setHeader, t, data, project, busy, planDirty, navigate, run, load, preview, source, sourceName, validBomItems, validRequestItem, start, warehouses, savePlan, step, selectedPlan]);
   const createOrders = (plan) => run(async () => {
     const response = await post("method/erpnext_ui.api.create_project_work_orders", { plan: plan.name, source_warehouse: warehouses.source, wip_warehouse: warehouses.wip, fg_warehouse: warehouses.fg });
     await load();
@@ -208,7 +217,7 @@ function Workspace({ project }) {
         header: <span className="text-xs text-muted-foreground">{selectedPlan}</span>,
         onSaved: () => run(async () => { await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.delete("detail"); return next; }); setPlanRevision((value) => value + 1); }),
         onSubmitted: () => run(async () => { await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.delete("detail"); return next; }); setPlanRevision((value) => value + 1); }),
-      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : step === "plans" && data.planning_mode === "Direct planning" ? <DirectPlanningForm project={project} data={data} warehouses={warehouses} onWarehouse={(key, value) => setWarehouses((old) => ({ ...old, [key]: value }))} onReview={setDraftReview} onCreated={async (name, detail) => { await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", name); next.delete("work_order"); if (detail) next.set("detail", detail); else next.delete("detail"); return next; }); }} /> : <PlanningContent step={step} data={data} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy}
+      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : step === "plans" && data.planning_mode === "Direct planning" ? <DirectPlanningForm project={project} data={data} warehouses={warehouses} canSubmit={canSubmitPlan} reviewingDetails={Boolean(draftReview)} onWarehouse={(key, value) => setWarehouses((old) => ({ ...old, [key]: value }))} onReview={setDraftReview} onCreated={async (name, detail, warning) => { await load(); setError(warning || ""); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", name); next.delete("work_order"); if (detail) next.set("detail", detail); else next.delete("detail"); return next; }); }} /> : <PlanningContent step={step} data={data} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy}
       onSource={(value) => { invalidate(); setSource(value); setSourceName(""); setRequestItem(""); setRequestItems([]); setRequestLoading(false); setQty(1); }}
       onSourceName={(value) => { invalidate(); setSourceName(value); setRequestItem(""); setRequestItems([]); setRequestLoading(!!value); }}
       requestItems={requestItems} requestItem={requestItem} requestLoading={requestLoading}
@@ -229,16 +238,22 @@ function Workspace({ project }) {
         <Button size="sm" variant="outline" disabled={busy || stepIndex === 0} onClick={() => selectStep(STEP_KEYS[stepIndex - 1])}><ArrowLeft className="rtl:rotate-180" />{t("common.back")}</Button>
         <span className="text-xs tabular-nums text-muted-foreground">{t("common.stepOf", { current: stepIndex + 1, total: STEP_KEYS.length })}</span>
         <div className="flex flex-wrap justify-end gap-2">
-          {step === "plans" && <Button size="sm" disabled={busy || data.planning_mode !== "BOM-based" || (!(source === "BOM" ? validBomItems : sourceName && validRequestItem) || !start || !warehouses.source || !warehouses.fg)} onClick={() => source === "BOM" || preview ? savePlan() : previewPlan()}>{t(source === "BOM" || preview ? "common.save" : "manufacturing.preview")}{source === "BOM" || preview ? <Save /> : <Search />}</Button>}
+          {step === "plans" && <Button size="sm" disabled={busy || canSubmitPlan === null || data.planning_mode !== "BOM-based" || (!(source === "BOM" ? validBomItems : sourceName && validRequestItem) || !start || !warehouses.source || !warehouses.fg)} onClick={() => setCreationReview({ submitAfterSave: Boolean(canSubmitPlan) })}>{t(canSubmitPlan ? "productionPlanForm.saveAndSubmit" : "common.save")}<Save /></Button>}
           {step !== "plans" && <Button size="sm" variant="outline" disabled={busy || stepIndex === STEP_KEYS.length - 1} onClick={() => selectStep(STEP_KEYS[stepIndex + 1])}>{t("common.next")}<ArrowRight className="rtl:rotate-180" /></Button>}
         </div>
       </div>}
     </div>}
     {job && <JobCardPreviewModal show doc={job} onClose={() => setJob(null)} onSuccess={() => run(load)} />}
-    <AppModal show={Boolean(draftReview)} onClose={() => { if (!reviewDirty || window.confirm(t("common.unsavedChangesClose"))) { setReviewDirty(false); setDraftReview(null); } }} title={t("manufacturing.plan")} width="full" bodyClassName="overflow-hidden px-3 py-4" preventOutsideClose>
+    <PlanningReviewDialog show={Boolean(creationReview) && !draftReview} onClose={() => setCreationReview(null)} onConfirm={() => { const submit = Boolean(creationReview?.submitAfterSave); setCreationReview(null); savePlan(null, submit); }} onCheck={(detail) => reviewPlan(detail)} saving={busy} submitAfterSave={creationReview?.submitAfterSave} entries={[
+      { id: "materials", label: t("productionPlanForm.materials"), populated: preview ? (preview.mr_items || []).length > 0 : undefined },
+      { id: "materialOptions", label: t("productionPlanForm.materialOptions") },
+      { id: "subassemblies", label: t("productionPlanForm.subassemblies"), populated: preview ? (preview.sub_assembly_items || []).length > 0 : undefined },
+      { id: "additional", label: t("productionPlanForm.additional") },
+    ]} />
+    <AppModal show={Boolean(draftReview)} onClose={() => setDraftReview(null)} title={t("manufacturing.plan")} width="full" bodyClassName="overflow-hidden px-3 py-4" preventOutsideClose>
       {draftReview && <GenericFormPage key={draftReview.doc.po_items?.[0]?.sales_order_item || "plan-preview"} embedded={{ doctype: "Production Plan", name: "new", initialDoc: draftReview.doc,
-        initialPlanDialog: draftReview.detail, saveDraft: draftReview.saveDraft, onDirtyChange: setReviewDirty, onClose: () => { setReviewDirty(false); setDraftReview(null); },
-        onSaved: async (saved) => { setReviewDirty(false); setDraftReview(null); await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", saved.name); next.delete("detail"); return next; }); },
+        initialPlanDialog: draftReview.detail, saveDraft: draftReview.saveDraft, keepDraftOnClose: true, onDraftChange: draftReview.onDraftChange, onClose: () => setDraftReview(null),
+        onSaved: async (saved) => { planDraftRef.current = null; setCreationReview(null); setDraftReview(null); await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", "plans"); next.set("plan", saved.name); next.delete("detail"); return next; }); },
       }} />}
     </AppModal>
   </DashboardShell>;

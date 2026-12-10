@@ -822,7 +822,18 @@
   "noBoms": "No BOMs are linked to this project yet.",
   "backToProject": "Back to project"
  },
+ "planningReview": {
+  "title": "Review before saving",
+  "prompt": "Check whether these details are needed before you continue.",
+  "reviewOptions": "Review if needed",
+  "detailsAdded": "Details added",
+  "noneAdded": "None added"
+ },
  "productionPlanForm": {
+  "goToWorkOrder": "Go to Work Order",
+  "saveAndSubmit": "Save and submit",
+  "saveSubmitUnavailable": "Submission is unavailable or requires a workflow action. Save the plan and use its approval action.",
+  "savedSubmitFailed": "Plan {name} was saved, but submission did not complete: {error}",
   "materialOptions": "Material options",
   "noProducts": "No products have been added to this production plan.",
   "plannedQuantity": "Planned quantity",

@@ -7,10 +7,12 @@ import { FormField } from "../../../components/FormField";
 import SalesItemSearch from "../../Projects/bom/SalesItemSearch";
 import PlanningWarehouseFields from "./PlanningWarehouseFields";
 import PlanCreationActions from "./PlanCreationActions";
+import { canSaveAndSubmitPlan, submitSavedPlan } from "./submitPlan";
+import PlanningReviewDialog from "./PlanningReviewDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export default function DirectPlanningForm({ project, data, warehouses, onWarehouse, onCreated, onReview }) {
+export default function DirectPlanningForm({ project, data, warehouses, onWarehouse, onCreated, onReview, canSubmit, reviewingDetails }) {
   const { t } = useTranslation();
   const [items, setItems] = useState([]);
   const [item, setItem] = useState("");
@@ -19,9 +21,11 @@ export default function DirectPlanningForm({ project, data, warehouses, onWareho
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [reviewAction, setReviewAction] = useState(null);
   const requestKey = useRef(null);
+  const draftOptions = useRef(null);
   const selected = items.find((row) => row.row === item);
-  const change = (setter) => (value) => { requestKey.current = null; setter(value); };
+  const change = (setter) => (value) => { requestKey.current = null; draftOptions.current = null; setter(value); };
   useEffect(() => {
     let active = true;
     get("method/erpnext_ui.api.get_project_pending_production_items", { project })
@@ -35,22 +39,27 @@ export default function DirectPlanningForm({ project, data, warehouses, onWareho
     const response = await post("method/erpnext_ui.direct_planning.create_direct_plan", {
       project, sales_order: selected.sales_order, sales_order_item: selected.row, quantity: qty,
       source_warehouse: warehouses.source, fg_warehouse: warehouses.fg, planned_start: start.replace("T", " "),
-      request_key: requestKey.current, plan_options: planOptions ? JSON.stringify(planOptions) : undefined,
+      request_key: requestKey.current, plan_options: planOptions || draftOptions.current ? JSON.stringify(planOptions || draftOptions.current) : undefined,
     });
     if (!response.message?.name) throw new Error(t("manufacturing.planSaveMissingName"));
     return response.message;
   };
-  const submit = async () => {
+  const submit = async (submitAfterSave = false) => {
     if (busy || !selected) return;
     setBusy(true); setError("");
     try {
+      if (submitAfterSave && !await canSaveAndSubmitPlan()) throw new Error(t("productionPlanForm.saveSubmitUnavailable"));
       const plan = await createPlan();
+      if (submitAfterSave) {
+        try { await submitSavedPlan(plan.name); }
+        catch (e) { await onCreated(plan.name, null, t("productionPlanForm.savedSubmitFailed", { name: plan.name, error: e.message })); return; }
+      }
       await onCreated(plan.name);
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
   const validQty = Number.isFinite(Number(qty)) && Number(qty) > 0 && Number(qty) <= Number(selected?.pending_qty || 0);
   const canCreate = !busy && !!selected && validQty && !!start && !!warehouses.source && !!warehouses.fg;
-  const review = (detail) => onReview({ detail, saveDraft: createPlan, doc: {
+  const review = (detail) => onReview({ detail, saveDraft: createPlan, onDraftChange: (doc) => { draftOptions.current = doc; }, doc: draftOptions.current || {
     doctype: "Production Plan", docstatus: 0, project, company: data.project.company,
     get_items_from: "Sales Order", for_warehouse: warehouses.source,
     sales_orders: [{ sales_order: selected.sales_order }],
@@ -63,14 +72,20 @@ export default function DirectPlanningForm({ project, data, warehouses, onWareho
     <p className="mb-3 text-xs text-muted-foreground">{t("manufacturing.directPlanningCostReview")}</p>
     {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
     <div className="grid gap-3 sm:grid-cols-2">
-      <FormField label={t("manufacturing.productionItem")} required><SalesItemSearch rows={items} value={selected?.item_code || ""} selected={item} disabled={busy || loading} t={t} onSelect={(row) => { requestKey.current = null; setItem(row.row); setQty(row.pending_qty ?? ""); }} /></FormField>
+      <FormField label={t("manufacturing.productionItem")} required><SalesItemSearch rows={items} value={selected?.item_code || ""} selected={item} disabled={busy || loading} t={t} onSelect={(row) => { requestKey.current = null; draftOptions.current = null; setItem(row.row); setQty(row.pending_qty ?? ""); }} /></FormField>
       <FormField label={t("manufacturing.productionQuantity")} required><Input type="number" min="0" step="any" value={qty} disabled={busy} onChange={(e) => change(setQty)(e.target.value)} />{selected && <p className="text-xs text-muted-foreground">{t("manufacturing.pendingProductionQuantity", { qty: selected.pending_qty, uom: selected.stock_uom })}</p>}</FormField>
     </div>
     <div className="mt-4 grid gap-x-4 gap-y-3 border-t border-border/60 pt-4 sm:grid-cols-2 xl:grid-cols-3">
       <FormField label={t("manufacturing.start")} required><Input type="datetime-local" value={start} disabled={busy} onChange={(e) => change(setStart)(e.target.value)} /></FormField>
-      <PlanningWarehouseFields company={data.project.company} warehouses={warehouses} disabled={busy} onChange={(key, value) => { requestKey.current = null; onWarehouse(key, value); }} />
+      <PlanningWarehouseFields company={data.project.company} warehouses={warehouses} disabled={busy} onChange={(key, value) => { requestKey.current = null; draftOptions.current = null; onWarehouse(key, value); }} />
     </div>
     {!loading && !items.length && <p className="mt-3 text-sm text-muted-foreground">{t("bomCreation.noSalesItems")}</p>}
-    <div className="mt-4 flex justify-end border-t border-border/60 pt-3"><Button type="button" size="sm" disabled={!canCreate} onClick={() => submit()}>{t("common.save")}</Button></div>
+    <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-border/60 pt-3"><Button type="button" size="sm" disabled={!canCreate || canSubmit === null} onClick={() => setReviewAction({ submitAfterSave: Boolean(canSubmit) })}>{t(canSubmit ? "productionPlanForm.saveAndSubmit" : "common.save")}</Button></div>
+    <PlanningReviewDialog show={Boolean(reviewAction) && !reviewingDetails} onClose={() => setReviewAction(null)} onConfirm={() => { const submitAfterSave = Boolean(reviewAction?.submitAfterSave); setReviewAction(null); submit(submitAfterSave); }} onCheck={review} saving={busy} submitAfterSave={reviewAction?.submitAfterSave} entries={[
+      { id: "materials", label: t("productionPlanForm.materials") },
+      { id: "materialOptions", label: t("productionPlanForm.materialOptions") },
+      { id: "subassemblies", label: t("productionPlanForm.subassemblies") },
+      { id: "additional", label: t("productionPlanForm.additional") },
+    ]} />
   </FormSection>;
 }

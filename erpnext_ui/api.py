@@ -4432,6 +4432,16 @@ def get_project_pending_production_items(project):
 
 
 @frappe.whitelist(allow_guest=False)
+def get_production_plan_submit_capability():
+    """Allow the UI to offer combined submission only without an active workflow."""
+    from frappe.model.workflow import get_workflow_name
+
+    if not (frappe.has_permission("Production Plan", "read") or frappe.has_permission("Production Plan", "create")):
+        frappe.throw(frappe._("Not permitted to access Production Plans."), frappe.PermissionError)
+    return {"allowed": bool(frappe.has_permission("Production Plan", "submit") and not get_workflow_name("Production Plan"))}
+
+
+@frappe.whitelist(allow_guest=False)
 def get_project_bom_currency(project, company):
     from erpnext_ui.bom_creation import project_company_currency
 

@@ -88,8 +88,11 @@ def _rows(project, company, kind):
 @frappe.whitelist()
 def dashboard(project):
 	p = _project(project)
+	mode = frappe.db.get_value("UI Manufacturing Planning Settings", {"company": p.company}, "planning_mode") or "BOM-based"
 	statistics = {}
 	for kind, (doctype, _) in KINDS.items():
+		if kind == "boms" and mode == "Direct planning":
+			continue
 		# Separate permission per type; an inaccessible type is never counted.
 		if not frappe.has_permission(doctype, "read"):
 			continue

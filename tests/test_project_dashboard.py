@@ -105,3 +105,17 @@ class ProjectDashboardTests(unittest.TestCase):
         self.document.items = [Row(project=None, item_code="INHERITED"), Row(project="P2", item_code="OTHER")]
         rows = module._rows("P1", "C1", "requests")
         self.assertEqual([item["item_code"] for item in rows[0]["items"]], ["INHERITED"])
+
+    def test_dashboard_hides_bom_tile_only_for_direct_planning(self):
+        project = Row(name="P1", company="C1", project_name="Project", status="Open", is_active="Yes", percent_complete=0, expected_end_date=None)
+        with patch.object(module, "_project", return_value=project), patch.object(module, "_rows", return_value=[]) as rows:
+            frappe.has_permission.side_effect = lambda *args, **kwargs: True
+            frappe.db.get_value.side_effect = None
+            frappe.db.get_value.return_value = "Direct planning"
+            result = module.dashboard("P1")
+            self.assertNotIn("boms", result["statistics"])
+            self.assertTrue(all(call.args[2] != "boms" for call in rows.call_args_list))
+            rows.reset_mock()
+            for mode in (None, "BOM-based"):
+                frappe.db.get_value.return_value = mode
+                self.assertIn("boms", module.dashboard("P1")["statistics"])

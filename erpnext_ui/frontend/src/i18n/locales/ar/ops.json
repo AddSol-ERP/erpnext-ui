@@ -735,7 +735,18 @@
   "details": "تفاصيل أمر العمل",
   "additional": "تفاصيل إضافية"
  },
+ "planningReview": {
+  "title": "المراجعة قبل الحفظ",
+  "prompt": "تحقق مما إذا كانت هذه التفاصيل مطلوبة قبل المتابعة.",
+  "reviewOptions": "راجع عند الحاجة",
+  "detailsAdded": "تمت إضافة التفاصيل",
+  "noneAdded": "لم تتم إضافة تفاصيل"
+ },
  "productionPlanForm": {
+  "goToWorkOrder": "الانتقال إلى أمر العمل",
+  "saveAndSubmit": "حفظ واعتماد",
+  "saveSubmitUnavailable": "الاعتماد غير متاح أو يتطلب إجراء سير عمل. احفظ الخطة واستخدم إجراء الموافقة.",
+  "savedSubmitFailed": "حُفظت الخطة {name}، لكن لم يكتمل الاعتماد: {error}",
   "materialOptions": "خيارات المواد",
   "noProducts": "لم تتم إضافة منتجات إلى خطة الإنتاج هذه.",
   "plannedQuantity": "الكمية المخططة",

@@ -26,6 +26,7 @@ import {
 import { useHeader } from "../../context/HeaderContext";
 import { useToast } from "../../context/ToastContext";
 import { get, post, uploadFile } from "../../services/api";
+import { canSaveAndSubmitPlan, submitSavedPlan } from "../../pages/Production/projects/submitPlan";
 import {
   deleteDocument,
   getWorkflowActions,
@@ -124,6 +125,9 @@ export default function GenericFormPage({ embedded }) {
   const [doc, setDoc] = useState({});
   const [dirty, setDirty] = useState(false);
   const [embeddedActions, setEmbeddedActions] = useState([]);
+  const onEmbeddedDraftChange = embedded?.onDraftChange;
+  useEffect(() => { if (embedded?.keepDraftOnClose && doc.doctype === "Production Plan") onEmbeddedDraftChange?.(doc); }, [doc, embedded, onEmbeddedDraftChange]);
+  const [planCanSaveSubmit, setPlanCanSaveSubmit] = useState(false);
   const onEmbeddedDirtyChange = embedded?.onDirtyChange;
   useEffect(() => { onEmbeddedDirtyChange?.(dirty); }, [dirty, onEmbeddedDirtyChange]);
 
@@ -158,6 +162,7 @@ export default function GenericFormPage({ embedded }) {
   const [showAttachments, setShowAttachments] = useState(false);
   const [showCuttingSave, setShowCuttingSave] = useState(false);
   const [showBomReview, setShowBomReview] = useState(false);
+  const [planningReviewAction, setPlanningReviewAction] = useState(null);
   const [cuttingSavePending, setCuttingSavePending] = useState(false);
   const [initialAttachment, setInitialAttachment] = useState(null);
   const [errors, setErrors] = useState({});
@@ -222,6 +227,12 @@ export default function GenericFormPage({ embedded }) {
   const isEmbedded = Boolean(embedded);
   const isEmbeddedBom = isEmbedded && decodedDoctype === "BOM";
   const isProjectPlan = hub === "projects" && decodedDoctype === "Production Plan" && (!isNew || Boolean(embedded?.initialDoc));
+  useEffect(() => {
+    if (!isProjectPlan) return;
+    let active = true;
+    canSaveAndSubmitPlan().then((allowed) => { if (active) setPlanCanSaveSubmit(allowed); }).catch(() => { if (active) setPlanCanSaveSubmit(false); });
+    return () => { active = false; };
+  }, [isProjectPlan]);
   const tabsTree = useMemo(() => {
     if (!meta) return [];
     const tree = isProjectPlan
@@ -560,26 +571,30 @@ export default function GenericFormPage({ embedded }) {
   /* ===============================
      SAVE / SUBMIT / DELETE
   ============================== */
-  const handleSave = async (cuttingFile = null, bomReviewed = false) => {
+  const handleSave = async (cuttingFile = null, bomReviewed = false, submitAfterSave = false, planningReviewed = false) => {
     if (isReadOnly || routingLoading || ratesLoading || bomCurrencyPending) return;
     if (decodedDoctype === "BOM" && !bomReviewed) { setShowBomReview(true); return; }
+    if ((isProjectPlan || isWorkOrderForm) && !planningReviewed && Number(docRef.current.docstatus || 0) === 0) { setPlanningReviewAction({ submitAfterSave }); return; }
     if (decodedDoctype === "BOM" && docRef.current.company && !docRef.current.currency) {
       setShowBomReview(false);
       toast.error(t("bomReview.currencyError"));
       return;
     }
     if (!validateAllAndJump()) {
+      if (planningReviewed) setPlanningReviewAction(null);
       if (decodedDoctype === "BOM" && !Object.keys(validatePlanningInspection(docRef.current, t)).length && !(docRef.current.rm_cost_as_per === "Price List" && !docRef.current.buying_price_list)) setShowBomReview(false);
       return;
     }
     if (decodedDoctype === "BOM") setShowBomReview(false);
+    if (planningReviewed) setPlanningReviewAction(null);
     if (decodedDoctype === "Cutting Plan" && isNew && !cuttingFile) {
       setShowCuttingSave(true);
       return;
     }
     setSaving(true);
-
+    let savedForSubmit = null;
     try {
+      if (submitAfterSave && !await canSaveAndSubmitPlan()) throw new Error(t("productionPlanForm.saveSubmitUnavailable"));
       if (decodedDoctype === "Cutting Plan" && !isNew) {
         const files = await fetchAttachments(decodedDoctype, decodedName);
         if (!files.length) {
@@ -588,6 +603,7 @@ export default function GenericFormPage({ embedded }) {
           return;
         }
       }
+
       const payload = { ...docRef.current };
       SYSTEM_FIELDS.forEach((f) => delete payload[f]);
       payload.doctype = decodedDoctype;
@@ -616,6 +632,17 @@ export default function GenericFormPage({ embedded }) {
         });
       }
 
+      if (submitAfterSave) {
+        savedForSubmit = saved.data;
+        if (!savedForSubmit?.name) throw new Error(t("manufacturing.planSaveMissingName"));
+        await submitSavedPlan(savedForSubmit.name);
+        setDirty(false);
+        toast.success(t("common.submittedSuccess", { name: decodedDoctype }));
+        if (embedded?.onSubmitted) embedded.onSubmitted(savedForSubmit.name);
+        else if (embedded?.onSaved) embedded.onSaved(savedForSubmit);
+        return;
+      }
+
       setShowCuttingSave(false);
       setDirty(false);
 
@@ -638,7 +665,11 @@ export default function GenericFormPage({ embedded }) {
       }
     } catch (e) {
       console.error("Save failed:", e);
-      toast.error(e.message || t("common.saveFailed"));
+      if (submitAfterSave && savedForSubmit?.name) {
+        setDirty(false);
+        toast.error(t("productionPlanForm.savedSubmitFailed", { name: savedForSubmit.name, error: e.message || t("common.submitFailed") }));
+        embedded?.onSaved?.(savedForSubmit);
+      } else toast.error(e.message || t("common.saveFailed"));
       if (e.savedDocName) {
         navigate(
           `/${hub}/${encodeURIComponent(decodedDoctype)}/${encodeURIComponent(e.savedDocName)}${projectContextQuery}`,
@@ -1014,12 +1045,12 @@ export default function GenericFormPage({ embedded }) {
     const isStepper = layoutMode === "stepper" && steps.length > 1;
     const canGoBack = isStepper && activeStep > 0;
     const canGoNext = isStepper && activeStep < steps.length - 1;
-    const hasUnsavedChanges = dirty || Boolean(initialAttachment?.files?.length || initialAttachment?.file);
+    const hasUnsavedChanges = (dirty && !embedded?.keepDraftOnClose) || Boolean(initialAttachment?.files?.length || initialAttachment?.file);
 
     const actions = [];
 
     actions.push({
-      label: t("common.close"),
+      label: t(embedded?.keepDraftOnClose ? "common.done" : "common.close"),
       variant: "btn-outline-primary",
       disabled: saving || loading,
       onClick: () => (hasUnsavedChanges ? setConfirmClose(true) : closeForm()),
@@ -1057,13 +1088,17 @@ export default function GenericFormPage({ embedded }) {
         onClick: () => { markDirty(); setRatesRevision((value) => value + 1); },
       });
     }
-    if (!isReadOnly) {
+    if (!isReadOnly && !(isProjectPlan && planCanSaveSubmit)) {
       actions.push({
         label: saving ? t("common.saving") : t("common.save"),
         variant: "btn-success",
         disabled: saving || loading || routingLoading || ratesLoading || bomCurrencyPending,
         onClick: () => handleSave(),
       });
+    }
+    if (isProjectPlan && planCanSaveSubmit && !isReadOnly && Number(doc.docstatus || 0) === 0 && (isNew || dirty)) {
+      actions.push({ kind: "forward", label: t("productionPlanForm.saveAndSubmit"), variant: "btn-primary",
+        disabled: saving || loading, onClick: () => handleSave(null, false, true) });
     }
 
     // Frappe's own rule (toolbar.js can_submit): no Submit for a document that
@@ -1183,6 +1218,7 @@ export default function GenericFormPage({ embedded }) {
     attachmentsEnabled,
     status,
     workflowChecked,
+    planCanSaveSubmit,
     dirty,
     initialAttachment,
   ]);
@@ -1579,9 +1615,9 @@ export default function GenericFormPage({ embedded }) {
   if (decodedDoctype === "BOM") {
     body = <BomForm tabs={tabsTree} renderSection={renderSectionCard} actions={embeddedActions} embedded={isEmbedded} t={t} doc={doc} errors={errors} reviewOpen={showBomReview} onReviewClose={() => setShowBomReview(false)} onReviewSave={() => handleSave(null, true)} onFieldChange={handleFieldChange} readOnly={isReadOnly} saving={saving} />;
   } else if (isWorkOrderForm) {
-    body = <WorkOrderForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} embedded={isEmbedded} header={embedded?.header} childMeta={childMeta} t={t} />;
+    body = <WorkOrderForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} embedded={isEmbedded} header={embedded?.header} childMeta={childMeta} t={t} reviewAction={planningReviewAction} onReviewClose={() => setPlanningReviewAction(null)} onReviewConfirm={() => handleSave(null, false, Boolean(planningReviewAction?.submitAfterSave), true)} saving={saving} />;
   } else if (isEmbedded && isProjectPlan) {
-    body = <ProductionPlanForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} header={embedded.header} onNext={embedded.onNext} dirty={dirty} saving={saving} t={t} initialDialog={embedded.initialPlanDialog} restrictCreationOptions={isNew && Boolean(embedded.saveDraft)} />;
+    body = <ProductionPlanForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} header={embedded.header} onNext={embedded.onNext} dirty={dirty} saving={saving} t={t} initialDialog={embedded.initialPlanDialog} restrictCreationOptions={isNew && Boolean(embedded.saveDraft)} reviewAction={planningReviewAction} onReviewClose={() => setPlanningReviewAction(null)} onReviewConfirm={() => handleSave(null, false, Boolean(planningReviewAction?.submitAfterSave), true)} />;
   } else if (layoutMode === "stepper") {
     body = renderTabsTree([{ id: "form-steps", label: t("common.details"), sections: [] }], true);
   } else {

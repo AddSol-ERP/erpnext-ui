@@ -1,9 +1,10 @@
 import { useState } from "react";
 import AppModal from "../../../components/AppModal";
 import { Button } from "../../../components/ui/button";
+import PlanningReviewDialog from "../projects/PlanningReviewDialog";
 
 // Keep metadata-backed fields and the existing document controller intact.
-export default function WorkOrderForm({ tabs, doc, errors, renderSection, renderMetadata, actions = [], embedded, header, childMeta, t }) {
+export default function WorkOrderForm({ tabs, doc, errors, renderSection, renderMetadata, actions = [], embedded, header, childMeta, t, reviewAction, onReviewClose, onReviewConfirm, saving }) {
   const [dialog, setDialog] = useState(null);
   const fields = tabs.flatMap((tab) => tab.sections.flatMap((section) => section.fields));
   const primaryNames = [...(embedded ? [] : ["naming_series", "project", "company"]), "production_item", "item_name", "bom_no", "qty", "stock_uom", "planned_start_date", "source_warehouse", "wip_warehouse", "fg_warehouse"];
@@ -12,6 +13,7 @@ export default function WorkOrderForm({ tabs, doc, errors, renderSection, render
   const fieldsFor = (names) => names.flatMap((name) => fields.filter((field) => field.fieldname === name));
   const additional = fields.filter((field) => field.fieldname && !known.has(field.fieldname));
   const groups = [
+    { id: "requirements", label: t("productionPlanForm.materials"), fields: fieldsFor(["required_items"]), count: (doc.required_items || []).length },
     { id: "operations", label: t("bomForm.operations"), fields: fieldsFor(operationNames), count: (doc.operations || []).filter((row) => row.operation).length },
     { id: "additional", label: t("workOrderForm.additional"), fields: additional },
   ];
@@ -21,7 +23,7 @@ export default function WorkOrderForm({ tabs, doc, errors, renderSection, render
     ...(["production_item", "planned_start_date", "source_warehouse"].includes(name) ? [{ fieldtype: "Column Break" }] : []),
     ...fields.filter((field) => field.fieldname === name),
   ]);
-  const details = { label: t("workOrderForm.details"), headerDivider: true, fields: detailFields, action: <div className="flex max-w-full flex-wrap items-center justify-center gap-2 md:justify-end">{header}{groups.map((group) => <Button key={group.id} type="button" variant="outline" size="sm" onClick={() => setDialog(group.id)}>{group.label}{group.count != null && <span className="text-muted-foreground">({group.count})</span>}{group.fields.some((field) => errors[field.fieldname]) && <span className="text-destructive"> • {t("bomReview.needsAttention")}</span>}</Button>)}</div> };
+  const details = { label: t("workOrderForm.details"), headerDivider: true, fields: detailFields, action: <div className="flex max-w-full flex-wrap items-center justify-center gap-2 md:justify-end">{header}{groups.filter((group) => group.id !== "requirements").map((group) => <Button key={group.id} type="button" variant="outline" size="sm" onClick={() => setDialog(group.id)}>{group.label}{group.count != null && <span className="text-muted-foreground">({group.count})</span>}{group.fields.some((field) => errors[field.fieldname]) && <span className="text-destructive"> • {t("bomReview.needsAttention")}</span>}</Button>)}</div> };
   return <div className="flex min-h-0 flex-1 flex-col">
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       {renderSection(details, "work-order-details", 0, 1, false, true)}
@@ -34,5 +36,6 @@ export default function WorkOrderForm({ tabs, doc, errors, renderSection, render
       {selected && renderSection({ label: "", fields: selected.fields }, `work-order-dialog-${selected.id}`, 0, 1, false, true)}
       {selected?.id === "additional" && renderMetadata()}
     </AppModal>
+    <PlanningReviewDialog show={Boolean(reviewAction) && !selected} onClose={onReviewClose} onConfirm={onReviewConfirm} onCheck={setDialog} saving={saving} submitAfterSave={reviewAction?.submitAfterSave} entries={groups.map((group) => ({ id: group.id, label: group.label, populated: group.count == null ? undefined : group.count > 0, hasError: group.fields.some((field) => errors[field.fieldname]) }))} />
   </div>;
 }
