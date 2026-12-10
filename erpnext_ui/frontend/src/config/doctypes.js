@@ -47,6 +47,7 @@ export const DOCTYPE_CONFIG = {
       imageField: "image",
       cardIcon: "user",
       groupByStatus: false,
+      cardFixedHeight: true,
     },
     searchFields: ["employee_name", "employee", "designation"],
     // Large master → force multi-step form (overrides auto layout)
