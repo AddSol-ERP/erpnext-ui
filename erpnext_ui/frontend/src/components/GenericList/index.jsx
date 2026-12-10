@@ -850,6 +850,7 @@ export default function GenericListPage({ doctypeOverride }) {
             cardFields={validatedCardFields}
             imageField={validatedImageField}
             icon={listConfig.cardIcon}
+            titleLines={listConfig.cardTitleLines}
             groupByStatus={listConfig.groupByStatus !== false}
             fieldLabels={fieldLabels}
             renderActions={isQuotationList ? (item) => selection(item.raw.name) : null}

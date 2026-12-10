@@ -12,6 +12,7 @@ export default function KanbanBoard({
   imageField,
   icon = "document",
   fieldLabels = {},
+  titleLines = 0,
   renderActions,
   renderMetrics,
   groupByStatus = true,
@@ -45,7 +46,12 @@ export default function KanbanBoard({
             <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><Icon className="size-5" /></span>
           )}
           <span className="min-w-0 flex-1">
-            <span className="block break-words text-sm font-semibold text-foreground">{item.title}</span>
+            <span
+              className={`text-sm font-semibold text-foreground ${titleLines === 2 ? "line-clamp-2 h-10 leading-5 break-words" : "block break-words"}`}
+              title={titleLines === 2 ? item.title : undefined}
+            >
+              {item.title}
+            </span>
             {item.subtitle ? <span className="mt-0.5 block break-words text-xs text-muted-foreground">{item.subtitle}</span> : null}
             {item.meta ? <span className="mt-1 block break-words text-xs text-muted-foreground">{item.metaHeader}: {item.meta}</span> : null}
           </span>
