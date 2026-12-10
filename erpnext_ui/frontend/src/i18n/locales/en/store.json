@@ -60,6 +60,10 @@
       "outstanding": "Still to give",
       "requested": "Requested",
       "issued": "Already given",
+      "fullEntry": "Open full stock entry",
+      "transferNow": "Transfer quantity",
+      "receiveNow": "Receive quantity",
+      "issueNow": "Issue quantity",
       "giveNow": "Give this",
       "giveAll": "Give everything outstanding",
       "partialHint": "Change a quantity to hand over part of an indent now and the rest later",
@@ -470,6 +474,7 @@
       }
     },
     "mr": {
+      "qcReference": "Quality Inspection",
       "title": "Material Requests",
       "subtitle": "Track and manage all material requests",
       "tiles": {

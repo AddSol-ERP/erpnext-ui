@@ -161,7 +161,7 @@ export default function IndentQueue() {
       const entryName = created?.data?.name;
 
       if (!entryName) throw new Error(t("common.failedToLoad"));
-      navigate(`/store/${encodeURIComponent("Stock Entry")}/${encodeURIComponent(entryName)}`);
+      navigate(`/store/${encodeURIComponent("Stock Entry")}/${encodeURIComponent(entryName)}?store_review=1`);
     } catch (e) {
       setError(e);
     } finally {
@@ -193,6 +193,7 @@ export default function IndentQueue() {
   });
   const missingWarehouse = (selectedRequest?.items || []).some((item) => Number(qtyFor(selectedRequest, item)) > 0 && !item.warehouse);
   const anyQuantity = (selectedRequest?.items || []).some((item) => Number(qtyFor(selectedRequest, item)) > 0);
+  const quantityLabel = selectedRequest?.material_request_type === "Material Transfer" ? t("store.giveItems.transferNow") : selectedRequest?.material_request_type === "Customer Provided" ? t("store.giveItems.receiveNow") : t("store.giveItems.issueNow");
 
   const filterConfig = { filters: [
     { field: "type", label: t("store.giveItems.requestType"), type: "select", options: [
@@ -232,7 +233,7 @@ export default function IndentQueue() {
           <Input value={itemSearch} onChange={(event) => { setItemSearch(event.target.value); setItemPage(1); }} placeholder={t("store.giveItems.filterItems")} aria-label={t("store.giveItems.filterItems")} />
           {invalidQuantity && <p role="alert" className="text-sm text-destructive">{t("store.giveItems.invalidQuantity")}</p>}
           {missingWarehouse && <p role="alert" className="text-sm text-destructive">{t("store.giveItems.noWarehouse")}</p>}
-          {!matchingItems.length ? <p className="py-4 text-sm text-muted-foreground">{t("store.giveItems.noMatchingItems")}</p> : <div className="overflow-x-auto"><table className="w-full text-start text-sm"><thead><tr className="border-b border-border/60 text-xs text-muted-foreground"><th className="p-2 text-start">{t("store.giveItems.itemLabel")}</th><th className="p-2 text-start">{t("store.giveItems.warehouseLabel")}</th><th className="p-2 text-end">{t("store.giveItems.outstanding")}</th><th className="p-2 text-start">{t("store.giveItems.giveNow")}</th></tr></thead><tbody>{shownItems.map((item) => <tr key={item.name} className="border-b border-border/40"><td className="p-2"><span className="font-medium">{item.item_name}</span><span className="block text-xs text-muted-foreground">{[item.item_code, item.qc_serial || item.qc_batch].filter(Boolean).join(" • ")}</span></td><td className="p-2 text-xs">{item.warehouse || t("store.giveItems.noWarehouse")}{item.target_warehouse && <> → {item.target_warehouse}</>}</td><td className="p-2 text-end whitespace-nowrap">{item.outstanding_qty} {item.stock_uom}</td><td className="w-36 p-2"><Input type="number" min="0" max={item.outstanding_qty} step="any" aria-label={`${t("store.giveItems.giveNow")} ${item.item_code}`} value={qtyFor(selectedRequest, item)} onChange={(event) => setQty(selectedRequest.name, item.name, event.target.value)} /></td></tr>)}</tbody></table></div>}
+          {!matchingItems.length ? <p className="py-4 text-sm text-muted-foreground">{t("store.giveItems.noMatchingItems")}</p> : <div className="overflow-x-auto"><table className="w-full text-start text-sm"><thead><tr className="border-b border-border/60 text-xs text-muted-foreground"><th className="p-2 text-start">{t("store.giveItems.itemLabel")}</th><th className="p-2 text-start">{t("store.giveItems.warehouseLabel")}</th><th className="p-2 text-end">{t("store.giveItems.outstanding")}</th><th className="p-2 text-start">{quantityLabel}</th></tr></thead><tbody>{shownItems.map((item) => <tr key={item.name} className="border-b border-border/40"><td className="p-2"><span className="font-medium">{item.item_name}</span><span className="block text-xs text-muted-foreground">{[item.item_code, item.qc_serial || item.qc_batch].filter(Boolean).join(" • ")}</span></td><td className="p-2 text-xs">{item.warehouse || t("store.giveItems.noWarehouse")}{item.target_warehouse && <> → {item.target_warehouse}</>}</td><td className="p-2 text-end whitespace-nowrap">{item.outstanding_qty} {item.stock_uom}</td><td className="w-36 p-2"><Input type="number" min="0" max={item.outstanding_qty} step="any" aria-label={`${quantityLabel} ${item.item_code}`} value={qtyFor(selectedRequest, item)} onChange={(event) => setQty(selectedRequest.name, item.name, event.target.value)} /></td></tr>)}</tbody></table></div>}
           {matchingItems.length > itemPageSize && <Pagination currentPage={itemPage} totalPages={Math.ceil(matchingItems.length / itemPageSize)} onPageChange={setItemPage} totalItems={matchingItems.length} pageSize={itemPageSize} />}
         </div>}
       </AppModal>
