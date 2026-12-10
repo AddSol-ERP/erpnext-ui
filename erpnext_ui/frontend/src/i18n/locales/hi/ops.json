@@ -756,6 +756,10 @@
   "itemDetailsUnavailable": "आइटम विवरण उपलब्ध नहीं है।"
  },
  "bomReview": {
+  "considerSectionsWithVendors": "सहेजने से पहले संचालन, स्क्रैप और स्वीकृत विक्रेता सूची की आवश्यकता जाँचें। विस्तृत आइटम सहेजने के बाद जाँचें।",
+  "vendorNotEnabled": "स्वीकृत विक्रेता सूची सक्षम नहीं है",
+  "vendorFiles_one": "{count} विक्रेता फ़ाइल जोड़ी गई",
+  "vendorFiles_other": "{count} विक्रेता फ़ाइलें जोड़ी गईं",
   "usePriceList": "खरीद मूल्य सूची का उपयोग करें (वैकल्पिक)",
   "added": "जोड़ा गया",
   "lastSaved": "पिछला सहेजा हुआ",

@@ -873,6 +873,10 @@
   "additional": "Additional details"
  },
  "bomReview": {
+  "considerSectionsWithVendors": "Before saving, consider whether operations, scrap or an approved vendor list are needed. Review exploded items after saving.",
+  "vendorNotEnabled": "Approved vendor list not enabled",
+  "vendorFiles_one": "{count} vendor file added",
+  "vendorFiles_other": "{count} vendor files added",
   "usePriceList": "Use a buying price list (optional)",
   "added": "Added",
   "lastSaved": "Last saved",

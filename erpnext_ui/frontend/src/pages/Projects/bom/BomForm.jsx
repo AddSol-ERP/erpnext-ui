@@ -8,24 +8,26 @@ import { operationsEnabled } from "./routing";
 export default function BomForm({ tabs, renderSection, actions = [], embedded = false, t, doc, errors, reviewOpen, onReviewClose, onReviewSave, onFieldChange, readOnly, saving }) {
   const [dialog, setDialog] = useState(null);
   const fields = tabs.flatMap((tab) => tab.sections.flatMap((section) => section.fields));
+  const hasVendorFields = fields.some((field) => field.fieldname === "custom_avl_applicable");
   const groups = [
     { id: "product", label: t("bomPlanning.product"), names: ["project", "company", "item", "quantity", "uom"] },
     { id: "materials", label: t("bomPlanning.materials"), names: ["items"] },
     { id: "operations", label: t("bomForm.operations"), names: ["with_operations", "transfer_material_against", "routing", "operations", "custom_approval_rules"] },
+    ...(hasVendorFields ? [{ id: "vendors", label: t("bomForm.approvedVendors"), names: ["custom_avl_applicable", "custom_approved_vendor_files"] }] : []),
     { id: "scrap", label: t("bomForm.scrap"), names: ["scrap_items", "process_loss_percentage", "process_loss_qty"] },
     { id: "exploded", label: t("bomForm.explodedItems"), names: ["exploded_items"] },
   ];
   const inspection = { label: t("bomReview.qualityInspection"), names: ["inspection_required", "quality_inspection_required", "quality_inspection_template"] };
-  const approvedVendors = { label: t("bomForm.approvedVendors"), names: ["custom_avl_applicable", "custom_approved_vendor_files"] };
   const pricing = { label: "", names: ["buying_price_list"] };
-  const allNames = new Set([...groups.flatMap((group) => group.names), ...inspection.names, ...approvedVendors.names, ...pricing.names]);
+  const allNames = new Set([...groups.flatMap((group) => group.names), ...inspection.names, ...pricing.names]);
   const operationsAdded = operationsEnabled(doc) && (doc.operations || []).some((row) => row.operation);
   const scrapAdded = (doc.scrap_items || []).some((row) => row.item_code) || Number(doc.process_loss_percentage) > 0 || Number(doc.process_loss_qty) > 0;
   const explodedAdded = (doc.exploded_items || []).some((row) => row.item_code);
+  const vendorsAdded = Number(doc.custom_avl_applicable) === 1 && (doc.custom_approved_vendor_files || []).some((row) => row.vendor_file);
   const buttonStatus = (entry) => {
     if (entry.names.some((name) => errors[name])) return { text: t("bomReview.needsAttention"), className: "text-destructive" };
     if (entry.id === "exploded") return { text: t(explodedAdded ? "bomReview.lastSaved" : doc.name ? "bomReview.noSavedItems" : "bomReview.generatedAfterSave"), className: "text-muted-foreground" };
-    const added = entry.id === "operations" ? operationsAdded : scrapAdded;
+    const added = entry.id === "operations" ? operationsAdded : entry.id === "vendors" ? vendorsAdded : scrapAdded;
     return { text: t(added ? "bomReview.added" : "bomReview.checkIfNeeded"), className: added ? "text-green-700 dark:text-green-400" : "text-amber-700 dark:text-amber-400" };
   };
   // Site-specific mandatory fields can still be corrected if validation needs
@@ -47,6 +49,7 @@ export default function BomForm({ tabs, renderSection, actions = [], embedded = 
     operations: operationsEnabled(doc) ? t("bomReview.operationRows", { count: count(doc.operations, "operation") }) : t("bomReview.operationsDisabled"),
     scrap: t("bomReview.scrapRows", { count: count(doc.scrap_items, "item_code") }),
     exploded: doc.name ? t("bomReview.explodedRows", { count: count(doc.exploded_items, "item_code") }) : t("bomReview.explodedAfterSave"),
+    vendors: Number(doc.custom_avl_applicable) === 1 ? t("bomReview.vendorFiles", { count: count(doc.custom_approved_vendor_files, "vendor_file") }) : t("bomReview.vendorNotEnabled"),
   };
   const selected = groups.find((group) => group.id === dialog);
   const openSection = (id) => setDialog(id);
@@ -63,14 +66,13 @@ export default function BomForm({ tabs, renderSection, actions = [], embedded = 
       {selected && renderSection({ ...sectionFor(selected), label: "" }, `bom-dialog-${selected.id}`, 0, 1, false, true)}
     </AppModal>
     <AppModal show={reviewOpen && !selected} onClose={onReviewClose} title={t("bomReview.title")} width="md" bodyClassName="py-6" footer={<><Button type="button" variant="outline" onClick={onReviewClose} disabled={saving}>{t("common.cancel")}</Button><Button type="button" onClick={onReviewSave} disabled={saving}>{t("bomReview.confirmSave")}</Button></>}>
-      <p className="mb-3 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">{t("bomReview.considerSections")}</p>
+      <p className="mb-3 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">{t(hasVendorFields ? "bomReview.considerSectionsWithVendors" : "bomReview.considerSections")}</p>
       {renderSection(sectionFor(inspection), "bom-review-inspection", 0, 1, false, true)}
-      {fields.some((field) => field.fieldname === "custom_avl_applicable") && renderSection(sectionFor(approvedVendors), "bom-review-approved-vendors", 0, 1, false, true)}
       <div className="border-t border-border px-3 py-3">
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={doc.rm_cost_as_per === "Price List"} disabled={readOnly || saving} onChange={(event) => onFieldChange("rm_cost_as_per", event.target.checked ? "Price List" : "Valuation Rate")} />{t("bomReview.usePriceList")}</label>
         {doc.rm_cost_as_per === "Price List" && renderSection(sectionFor(pricing), "bom-review-pricing", 0, 1, false, true)}
       </div>
-      <div className="divide-y divide-border">{groups.slice(2).map((group) => <div key={group.id} className="flex items-center justify-between gap-3 py-3"><div><p className="text-sm font-medium">{group.label}</p><p className="text-xs text-muted-foreground">{status[group.id]}</p></div><Button type="button" variant="outline" size="sm" onClick={() => openSection(group.id)}>{t("bomReview.check")}</Button></div>)}</div>
+      <div className="divide-y divide-border">{groups.slice(2).map((group) => <div key={group.id} className="flex items-center justify-between gap-3 py-3"><div><p className="text-sm font-medium">{group.label}</p><p className="text-xs text-muted-foreground">{status[group.id]}</p></div><Button type="button" variant="outline" size="sm" onClick={() => openSection(group.id)}>{t("common.add")}</Button></div>)}</div>
     </AppModal>
   </div>;
 }

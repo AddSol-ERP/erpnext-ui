@@ -756,6 +756,10 @@
   "itemDetailsUnavailable": "تفاصيل الصنف غير متاحة."
  },
  "bomReview": {
+  "considerSectionsWithVendors": "قبل الحفظ، تحقق من الحاجة إلى العمليات أو الخردة أو قائمة الموردين المعتمدين. راجع المكونات التفصيلية بعد الحفظ.",
+  "vendorNotEnabled": "قائمة الموردين المعتمدين غير مفعلة",
+  "vendorFiles_one": "تمت إضافة ملف مورد واحد",
+  "vendorFiles_other": "تمت إضافة {count} ملفات للموردين",
   "usePriceList": "استخدام قائمة أسعار شراء (اختياري)",
   "added": "تمت الإضافة",
   "lastSaved": "آخر حفظ",
