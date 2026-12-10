@@ -31,7 +31,8 @@ export default function Pagination({
   onPageChange,
   totalItems,
   pageSize,
-  pageSizeOptions = [10, 20, 50],
+  pageSizeOptions = ["20", "100", "500", "all"],
+  pageSizeValue,
   onPageSizeChange,
   disabled = false,
   className,
@@ -45,7 +46,7 @@ export default function Pagination({
   const buttonClass = "flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40";
   return <nav aria-label={t("common.pagination")} className={cn("flex flex-wrap items-center gap-2", className)}>
     {showRange && <span className="text-xs tabular-nums text-muted-foreground">{range}</span>}
-    {onPageSizeChange && <label className="flex items-center gap-1 text-xs text-muted-foreground"><span className="sr-only sm:not-sr-only">{t("common.rowsPerPage")}</span><select className="h-7 rounded border border-input bg-background px-1 text-xs text-foreground" value={pageSize ?? pageSizeOptions[0]} onChange={(event) => onPageSizeChange(Number(event.target.value))} disabled={disabled}>{pageSizeOptions.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>}
+    {onPageSizeChange && <label className="flex items-center gap-1 text-xs text-muted-foreground"><span className="sr-only sm:not-sr-only">{t("common.rowsPerPage")}</span><select aria-label={t("common.rowsPerPage")} className="h-7 rounded border border-input bg-background px-1 text-xs text-foreground" value={pageSizeValue ?? pageSize ?? pageSizeOptions[0]} onChange={(event) => onPageSizeChange(event.target.value)} disabled={disabled}>{pageSizeOptions.map((option) => <option key={option} value={option}>{option === "all" ? t("common.all") : option}</option>)}</select></label>}
     {totalPages > 1 && <div className="flex items-center gap-1">
       <button type="button" className={buttonClass} disabled={disabled || currentPage <= 1} onClick={() => onPageChange(currentPage - 1)} aria-label={t("common.previous")}><ChevronLeft className="size-4 rtl:rotate-180" /></button>
       <PageNumber key={`${currentPage}-${totalPages}`} currentPage={currentPage} totalPages={totalPages} onPageChange={onPageChange} disabled={disabled} />

@@ -1,4 +1,4 @@
-import { LayoutGrid, List } from "lucide-react";
+import { ArrowDown, ArrowUp, LayoutGrid, List } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 
@@ -36,11 +36,17 @@ export default function ViewSortControls({
           <select id="generic-list-sort-field" value={sortField} onChange={(event) => onSortFieldChange(event.target.value)} className="h-9 min-w-32 max-w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {sortOptions.map((option) => <option key={option.field} value={option.field}>{option.label}</option>)}
           </select>
-          <label className="sr-only" htmlFor="generic-list-sort-direction">{t("common.sortDirection")}</label>
-          <select id="generic-list-sort-direction" value={sortDirection} onChange={(event) => onSortDirectionChange(event.target.value)} className="h-9 min-w-24 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <option value="asc">{t("common.ascending")}</option>
-            <option value="desc">{t("common.descending")}</option>
-          </select>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-9 shrink-0"
+            aria-label={`${t("common.sortDirection")}: ${t(sortDirection === "asc" ? "common.ascending" : "common.descending")}`}
+            title={`${t("common.sortDirection")}: ${t(sortDirection === "asc" ? "common.ascending" : "common.descending")}`}
+            onClick={() => onSortDirectionChange(sortDirection === "asc" ? "desc" : "asc")}
+          >
+            {sortDirection === "asc" ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />}
+          </Button>
         </>
       ) : null}
     </div>

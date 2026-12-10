@@ -769,6 +769,18 @@ export default function GenericListPage({ doctypeOverride }) {
       loading={loading}
       error={error}
       onRetry={loadData}
+      tabsActions={availableViews.length > 1 || sortOptions.length > 0 ? (
+        <ViewSortControls
+          views={availableViews}
+          view={currentView}
+          onViewChange={(view) => updatePreference({ view })}
+          sortOptions={sortOptions}
+          sortField={currentSortField}
+          sortDirection={currentSortDirection}
+          onSortFieldChange={(sortField) => { updatePreference({ sortField }); resetPage(); }}
+          onSortDirectionChange={(sortDirection) => { updatePreference({ sortDirection }); resetPage(); }}
+        />
+      ) : null}
       topActions={
         <>
           {isQuotationList && (
@@ -794,49 +806,10 @@ export default function GenericListPage({ doctypeOverride }) {
           )}
           <div className="w-full">
             <ActionBar
-              leading={(
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  {availableViews.length > 1 || sortOptions.length > 0 ? (
-                    <ViewSortControls
-                      views={availableViews}
-                      view={currentView}
-                      onViewChange={(view) => updatePreference({ view })}
-                      sortOptions={sortOptions}
-                      sortField={currentSortField}
-                      sortDirection={currentSortDirection}
-                      onSortFieldChange={(sortField) => { updatePreference({ sortField }); resetPage(); }}
-                      onSortDirectionChange={(sortDirection) => { updatePreference({ sortDirection }); resetPage(); }}
-                    />
-                  ) : null}
-                  <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-                    <span>{t("common.rowsPerPage")}</span>
-                    <select
-                      aria-label={t("common.rowsPerPage")}
-                      className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      value={allRecords ? "all" : String(limit_page_length)}
-                      onChange={(event) => {
-                        if (event.target.value === "all") {
-                          setAllRecords(true);
-                          resetPage();
-                        } else {
-                          setAllRecords(false);
-                          setPageSize(Number(event.target.value));
-                        }
-                      }}
-                    >
-                      <option value="20">20</option>
-                      <option value="100">100</option>
-                      <option value="500">500</option>
-                      <option value="all">{t("common.all")}</option>
-                    </select>
-                  </label>
-                </div>
-              )}
               onSearch={handleSearch}
               resultCount={totalItems}
               filterConfig={filterConfig}
               selectedFilters={effectiveSelectedFilters}
-              inlineActions
               {...filterUi}
             />
           </div>
@@ -886,6 +859,16 @@ export default function GenericListPage({ doctypeOverride }) {
           onPageChange={setPage}
           totalItems={totalItems}
           pageSize={effectivePageSize}
+          pageSizeValue={allRecords ? "all" : String(limit_page_length)}
+          onPageSizeChange={(value) => {
+            if (value === "all") {
+              setAllRecords(true);
+              resetPage();
+            } else {
+              setAllRecords(false);
+              setPageSize(Number(value));
+            }
+          }}
           disabled={loading}
         />
       }

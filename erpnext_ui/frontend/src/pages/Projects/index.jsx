@@ -93,8 +93,6 @@ export default function Projects() {
       { label: t("common.home"), path: "/" }, { label: t("projects.title") },
     ], actions: [
       { label: t("manufacturing.newProject"), icon: Plus, variant: "btn-primary", onClick: () => navigate("/projects/Project/new") },
-      { label: t("common.refresh"), icon: RefreshCcw, variant: "btn-outline-secondary", disabled: loading, onClick: () => setRefresh((value) => value + 1) },
-      canManageHealth && { label: t("projects.health.settingsTitle"), icon: Settings2, variant: "btn-outline-secondary", onClick: () => navigate("/projects/health-settings") },
     ].filter(Boolean) });
     return () => setHeader({});
   }, [setHeader, t, navigate, loading, canManageHealth]);
@@ -193,34 +191,16 @@ export default function Projects() {
     field,
     label: field === "project_name" ? t("projects.title") : field === "status" ? t("common.status") : field === "name" ? t("common.id") : field === "creation" ? t("common.created") : t("common.modified"),
   }));
-  const projectToolbarLeading = (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <ViewSortControls
-        views={views}
-        view={view}
-        onViewChange={(nextView) => setPreference({ view: nextView })}
-        sortOptions={projectSortOptions}
-        sortField={sortField}
-        sortDirection={sortDirection}
-        onSortFieldChange={(nextField) => { setPreference({ sortField: nextField }); setPage(0); }}
-        onSortDirectionChange={(nextDirection) => { setPreference({ sortDirection: nextDirection }); setPage(0); }}
-      />
-      <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-        <span>{t("common.rowsPerPage")}</span>
-        <select
-          aria-label={t("common.rowsPerPage")}
-          className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          value={pageSizeSelection}
-          onChange={(event) => { setPageSizeSelection(event.target.value); setPage(0); }}
-        >
-          <option value="20">20</option>
-          <option value="100">100</option>
-          <option value="500">500</option>
-          <option value="all">{t("common.all")}</option>
-        </select>
-      </label>
-    </div>
-  );
+  const projectViewSortControls = <ViewSortControls
+    views={views}
+    view={view}
+    onViewChange={(nextView) => setPreference({ view: nextView })}
+    sortOptions={projectSortOptions}
+    sortField={sortField}
+    sortDirection={sortDirection}
+    onSortFieldChange={(nextField) => { setPreference({ sortField: nextField }); setPage(0); }}
+    onSortDirectionChange={(nextDirection) => { setPreference({ sortDirection: nextDirection }); setPage(0); }}
+  />;
   const tabs = <div role="group" aria-label={t("projects.activity")} className="inline-flex shrink-0 items-center self-stretch">
     {["active", "inactive"].map((value) => <button key={value} type="button" aria-pressed={tab === value}
       className={`min-h-9 border-b-2 px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === value ? "border-primary bg-primary/10 text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
@@ -229,17 +209,17 @@ export default function Projects() {
     </button>)}
   </div>;
   return <>
-  {headerTarget && createPortal(<div className="flex items-center gap-2"><div className="relative w-40 2xl:w-60"><Search aria-hidden="true" className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input type="search" className="h-8 ps-8" aria-label={t("common.search")} placeholder={t("common.searchPlaceholder")} value={searchInput} onChange={(event) => setSearchInput(event.target.value)} /></div><span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">{t("common.resultCount", { count: total })}</span><Button type="button" variant="outline" size="icon-sm" disabled={loading} onClick={() => setRefresh((value) => value + 1)} aria-label={t("common.refresh")} title={t("common.refresh")}><RefreshCcw /></Button></div>, headerTarget)}
+  {headerTarget && createPortal(<div className="flex items-center gap-2"><div className="relative w-40 2xl:w-60"><Search aria-hidden="true" className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input type="search" className="h-8 ps-8" aria-label={t("common.search")} placeholder={t("common.searchPlaceholder")} value={searchInput} onChange={(event) => setSearchInput(event.target.value)} /></div><span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">{t("common.resultCount", { count: total })}</span>{canManageHealth && <Button type="button" variant="outline" size="icon-sm" onClick={() => navigate("/projects/health-settings")} aria-label={t("projects.health.settingsTitle")} title={t("projects.health.settingsTitle")}><Settings2 /></Button>}<Button type="button" variant="outline" size="icon-sm" disabled={loading} onClick={() => setRefresh((value) => value + 1)} aria-label={t("common.refresh")} title={t("common.refresh")}><RefreshCcw /></Button></div>, headerTarget)}
   <ListLayout
     contentMode={view === "kanban" ? "kanban" : "auto"}
     loading={loading}
     error={error}
     onRetry={() => setRefresh((value) => value + 1)}
     tabs={tabs}
+    tabsActions={projectViewSortControls}
     topActions={
       <div className="w-full">
         <ActionBar
-          leading={projectToolbarLeading}
           onSearch={setSearchInput}
           value={searchInput}
           resultCount={total}
@@ -247,7 +227,6 @@ export default function Projects() {
           searchClassName={headerTarget ? "xl:hidden" : undefined}
           compact
           topBarSearch={false}
-          inlineActions
           filterConfig={{ filters: [
             { field: "customer", label: t("store.filters.customer"), type: "link", doctype: "Customer" },
             { field: "status", label: t("common.status"), type: "select", options: ["Open", "Completed", "Cancelled"] },
@@ -274,6 +253,8 @@ export default function Projects() {
     ) : listData.map((item, index) => <ListRow key={item.raw.name} item={item} index={page * effectivePageSize + index + 1} onClick={openProject} />)}
     table={<DataTable columns={columns} data={listData} rowKey={(row) => row.raw.name} onRowClick={(row) => openProject(row.raw)} rowOffset={page * effectivePageSize} className="[&_th]:h-8 [&_th]:px-2.5 [&_td]:px-2.5 [&_td]:py-1" />}
     pagination={<Pagination currentPage={page + 1} totalPages={Math.max(1, Math.ceil(total / effectivePageSize))} totalItems={total} pageSize={effectivePageSize}
+      pageSizeValue={pageSizeSelection}
+      onPageSizeChange={(value) => { setPageSizeSelection(value); setPage(0); setLoading(true); }}
       disabled={loading} onPageChange={(value) => { setPage(value - 1); setLoading(true); }} />}
     isEmpty={!loading && !listData.length}
     emptyTitle={t(tab === "active" ? "projects.emptyActive" : "projects.emptyInactive")}
