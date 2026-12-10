@@ -7,7 +7,7 @@ import { uploadFile } from "../../services/api";
 import { useTranslation } from "react-i18next";
 import FilePicker from "../Attachments/FilePicker";
 
-function FieldRenderer({ type, value, options, onChange, id, disabled = false, filters, attachmentDoctype, attachmentDocname, attachmentField, attachmentLabel }) {
+function FieldRenderer({ type, value, options, onChange, id, disabled = false, filters, attachmentDoctype, attachmentDocname, attachmentField, attachmentLabel, attachmentCamera = false }) {
   const [uploading, setUploading] = useState(false);
   const { t } = useTranslation();
   switch (type) {
@@ -15,10 +15,8 @@ function FieldRenderer({ type, value, options, onChange, id, disabled = false, f
       return <Input type="date" value={value || ""} disabled={disabled} onChange={(event) => onChange(event.target.value)} />;
     case "datetime":
       return <Input type="datetime-local" step="1" value={value ? String(value).replace(" ", "T") : ""} disabled={disabled} onChange={(event) => onChange(event.target.value.replace("T", " "))} />;
-    case "attach":
-      return <div className="space-y-2">
-        {/^\/(?:private\/)?files\//.test(value || "") && <a href={value} target="_blank" rel="noopener noreferrer" className="block truncate text-sm text-primary underline">{value.split("/").pop()}</a>}
-        {!disabled && <FilePicker disabled={uploading} label={uploading ? t("common.uploading") : attachmentLabel || t("attachments.addFiles")} onSelect={async ([file]) => {
+    case "attach": {
+        const selectFile = async ([file]) => {
           if (!file) return;
           setUploading(true);
           try {
@@ -38,9 +36,13 @@ function FieldRenderer({ type, value, options, onChange, id, disabled = false, f
           } finally {
             setUploading(false);
           }
-        }} />}
+        };
+      return <div className="space-y-2">
+        {/^\/(?:private\/)?files\//.test(value || "") && <a href={value} target="_blank" rel="noopener noreferrer" className="block truncate text-sm text-primary underline">{value.split("/").pop()}</a>}
+        {!disabled && <div className="flex flex-wrap gap-2"><FilePicker disabled={uploading} label={uploading ? t("common.uploading") : attachmentLabel || t("attachments.addFiles")} onSelect={selectFile} />{attachmentCamera && <FilePicker camera disabled={uploading} label={t("attachments.camera")} accept="image/*" capture="environment" onSelect={selectFile} />}</div>}
         {!disabled && value && <button type="button" className="text-xs text-destructive underline" onClick={() => onChange("")}>{t("common.remove", { defaultValue: "Remove" })}</button>}
       </div>;
+    }
     case "number":
       return (
         <Input

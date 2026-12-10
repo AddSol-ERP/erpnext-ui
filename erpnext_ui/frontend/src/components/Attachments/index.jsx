@@ -92,7 +92,6 @@ export function AttachmentsPanel({
   const [loading, setLoading] = useState(true);
   const [pendingDelete, setPendingDelete] = useState(null);
   const [error, setError] = useState("");
-  const inputs = useRef({});
 
   // The staged batch and the drafts for its CURRENT file. The drafts live
   // beside the queue rather than in it so advancing resets them without
@@ -220,8 +219,6 @@ export function AttachmentsPanel({
       setError(e?.message || t("attachments.deleteFailed"));
     }
   };
-
-  const inputKey = (typeKey, kind) => `${kind}:${typeKey}`;
 
   return (
     <div className="flex flex-col gap-3 py-3" data-testid="attachments-panel">
@@ -381,38 +378,7 @@ export function AttachmentsPanel({
                 <Button type="button" size="sm" variant="outline" onClick={() => { setLinkType(type); setLinkUrl(""); setLinkName(""); setError(""); }}><LinkIcon className="size-3.5" />{t("attachments.addLink")}</Button>
                 <FilePicker label={t("attachments.addFiles")} multiple accept={acceptFor(type)} onSelect={(files) => stage(type, files)} />
                 {acceptsPhoto(type) ? (
-                  <>
-                    {/* A SEPARATE input for the camera: `capture` on the multi
-                        input would fight `multiple`, and the whole point of the
-                        camera button is one deliberate shot. `capture` remains
-                        a HINT the browser may ignore. */}
-                    <input
-                      ref={(el) => {
-                        inputs.current[inputKey(type.type_key, "camera")] = el;
-                      }}
-                      type="file"
-                      accept={acceptFor(type)}
-                      capture="environment"
-                      className="hidden"
-                      onChange={(event) => {
-                        stage(type, event.target.files);
-                        event.target.value = "";
-                      }}
-                    />
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      aria-label={t("attachments.camera")}
-                      onClick={() =>
-                        inputs.current[
-                          inputKey(type.type_key, "camera")
-                        ]?.click()
-                      }
-                    >
-                      <Camera className="size-3.5" />
-                      {t("attachments.camera")}
-                    </Button>
-                  </>
+                  <FilePicker camera label={t("attachments.camera")} accept={acceptFor(type)} capture="environment" onSelect={(files) => stage(type, files)} />
                 ) : null}
               </div>
             </div>

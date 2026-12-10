@@ -19,6 +19,6 @@ export default function InlineVendorFiles({ title, value, onChange, disabled, at
       <div className="min-w-0 flex-1">{/^\/(?:private\/)?files\//.test(row.vendor_file || "") ? <a className="block break-words text-sm text-primary underline" href={row.vendor_file} target="_blank" rel="noopener noreferrer">{row.file_name || row.vendor_file.split("/").pop()}</a> : <span className="break-words text-sm text-muted-foreground">{row.vendor_file || t("common.noData")}</span>}</div>
       {!disabled && <Button type="button" variant="ghost" size="icon-sm" className="text-destructive" aria-label={`${t("common.delete")} · ${t("common.row", { n: index + 1 })}`} onClick={() => update(rows.current.filter((_, rowIndex) => rowIndex !== index))}><Trash2 /></Button>}
     </li>)}</ul> : <p className="py-2 text-sm text-muted-foreground">{t("common.noData")}</p>}
-    {!disabled && <div className="mt-2"><FieldRenderer type="attach" value="" attachmentField="vendor_file" attachmentLabel={t("attachments.upload")} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} onChange={(url) => { if (mounted.current && url) update([...rows.current, { vendor_file: url }]); }} /></div>}
+    {!disabled && <div className="mt-2"><FieldRenderer type="attach" value="" attachmentCamera attachmentField="vendor_file" attachmentLabel={t("attachments.addFiles")} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} onChange={(url) => { if (mounted.current && url) update([...rows.current, { vendor_file: url }]); }} /></div>}
   </section>;
 }
