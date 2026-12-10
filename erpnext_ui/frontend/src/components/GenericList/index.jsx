@@ -1,3 +1,4 @@
+import { operationPlanningBreadcrumbs, operationPlanningPath } from "../../pages/Projects/operationPlanningContext";
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -16,7 +17,7 @@ import { statusTone } from "../List/statusTones";
 import { formatMoney } from "../../lib/money";
 import useListPagination from "../../hooks/useListPagination";
 import { listFilterHandlers } from "../../lib/filterChips";
-import { getApprovalMeta } from "../../lib/approvalMeta";
+import { getApprovalMeta, getWorkflowMeta } from "../../lib/approvalMeta";
 import { Plus, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -116,13 +117,13 @@ function resolveStatus(row, statusField) {
  *   called "salary-slip" and get a 404 from Frappe. The route supplies the real
  *   name here. With no override this is unchanged: the param is the doctype.
  */
-export default function GenericListPage({ doctypeOverride }) {
+export default function GenericListPage({ doctypeOverride, planningAccess }) {
   const params = useParams();
   const doctype = doctypeOverride || params.doctype;
   const hub = useHub();
   const navigate = useNavigate();
   const location = useLocation();
-  const requestedProject = new URLSearchParams(location.search).get("project") || "";
+  const requestedProject = planningAccess ? params.project : new URLSearchParams(location.search).get("project") || "";
   const projectContext = requestedProject && ["PreDesign Cost", "Operation Schedule Plan"].includes(decodeURIComponent(doctype || ""))
     ? requestedProject
     : "";
@@ -132,10 +133,10 @@ export default function GenericListPage({ doctypeOverride }) {
   const [data, setData] = useState([]);
   const [loadedFieldsByDoctype, setLoadedFieldsByDoctype] = useState({});
   const [search, setSearch] = useState("");
-  const [selectedFilters, setSelectedFilters] = useState(() => projectContext ? { project: projectContext } : {});
+  const [selectedFilters, setSelectedFilters] = useState(() => !planningAccess && projectContext ? { project: projectContext } : {});
   const effectiveSelectedFilters = useMemo(
-    () => projectContext ? { ...selectedFilters, project: projectContext } : selectedFilters,
-    [projectContext, selectedFilters],
+    () => !planningAccess && projectContext ? { ...selectedFilters, project: projectContext } : selectedFilters,
+    [planningAccess, projectContext, selectedFilters],
   );
   const [filterConfig, setFilterConfig] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -154,9 +155,15 @@ export default function GenericListPage({ doctypeOverride }) {
     limit_page_length,
   } = useListPagination({ pageSize: 10 });
 
-  const config = useMemo(() => getDoctypeConfig(doctype), [doctype]);
+  const config = useMemo(() => {
+    const config = getDoctypeConfig(doctype);
+    return planningAccess ? { ...config, list: { ...config.list, ...config.list.planning } } : config;
+  }, [doctype, planningAccess]);
   const fieldsCache = useRef({});
-  const decodedDoctype = decodeURIComponent(doctype);
+  const decodedDoctype = planningAccess ? doctype : decodeURIComponent(doctype);
+  const listPath = `${planningAccess ? operationPlanningPath(params.project) : `/${hub}`}/${encodeURIComponent(decodedDoctype)}`;
+  const contextQuery = !planningAccess && projectContext ? `?project=${encodeURIComponent(projectContext)}` : "";
+  const statusField = config.list.statusField;
 
   /**
    * The doctype's meta, fetched ONCE per doctype and SHARED.
@@ -183,7 +190,16 @@ export default function GenericListPage({ doctypeOverride }) {
     // `workflow_state` against it therefore always concluded "absent" and the
     // column was never requested, so the badge fell back to `status`. See
     // `lib/approvalMeta.js`.
-    const promise = getApprovalMeta(decodedDoctype).then((meta) => {
+    const request = planningAccess
+      ? Promise.all([
+        get("method/frappe.desk.form.load.getdoctype", { doctype: decodedDoctype }),
+        getWorkflowMeta(decodedDoctype),
+      ]).then(([response, workflow]) => {
+        const fields = response.docs?.find((doc) => doc.name === decodedDoctype)?.fields;
+        return fields && { fields, workflowField: workflow?.fieldname };
+      }).catch(() => null)
+      : getApprovalMeta(decodedDoctype);
+    const promise = request.then((meta) => {
       // A failed lookup must not be remembered for the life of the page: the
       // Refresh action should be able to succeed after a blip.
       if (!meta) delete metaCache.current[decodedDoctype];
@@ -191,7 +207,7 @@ export default function GenericListPage({ doctypeOverride }) {
     });
     metaCache.current[decodedDoctype] = promise;
     return promise;
-  }, [decodedDoctype]);
+  }, [decodedDoctype, planningAccess]);
 
   useEffect(() => {
     if (
@@ -356,10 +372,10 @@ export default function GenericListPage({ doctypeOverride }) {
       customFields.push(workflowField);
     }
     const usable = real
-      ? customFields.filter((field) => real.includes(field))
+      ? customFields.filter((field) => BASE_FIELDS.includes(field) || real.includes(field))
       : customFields;
     if (real) {
-      const dropped = customFields.filter((field) => !real.includes(field));
+      const dropped = customFields.filter((field) => !BASE_FIELDS.includes(field) && !real.includes(field));
       if (dropped.length) {
         console.warn(
           `[GenericList] ${decodedDoctype}: config names fields the doctype does not have -- ${dropped.join(", ")}`,
@@ -367,7 +383,7 @@ export default function GenericListPage({ doctypeOverride }) {
       }
     }
 
-    const fields = [...BASE_FIELDS, ...new Set(usable)];
+    const fields = [...new Set([...BASE_FIELDS, ...usable])];
     // Only remember a list that was validated against real meta. Without meta
     // every configured column is sent unvalidated -- and a failed lookup must
     // not be frozen in place, or Refresh could never repair the list after a
@@ -392,7 +408,7 @@ export default function GenericListPage({ doctypeOverride }) {
     }
 
     Object.entries(effectiveSelectedFilters).forEach(([field, value]) => {
-      if (!value) return;
+      if (value === "" || value == null) return;
       // A base filter on the same field is the caller's constraint, not a
       // default; letting a chip widen it would defeat the point above.
       if (filters.some(([f]) => f === field)) return;
@@ -413,7 +429,7 @@ export default function GenericListPage({ doctypeOverride }) {
       // Same reasoning as the list's columns: a search field the doctype does
       // not have fails the whole query, so it is dropped rather than fatal.
       const usable = realFields
-        ? fields.filter((f) => realFields.includes(f))
+        ? fields.filter((f) => BASE_FIELDS.includes(f) || realFields.includes(f))
         : fields;
       return usable.map((f) => [f, "like", `%${search}%`]);
     },
@@ -439,7 +455,7 @@ export default function GenericListPage({ doctypeOverride }) {
       const params = {
         fields: JSON.stringify(fields),
         filters: JSON.stringify(filters),
-        order_by: "modified desc",
+        order_by: planningAccess && decodedDoctype === "Operation Head" ? "sort_order asc, name asc" : "modified desc",
         limit_start,
         limit_page_length,
       };
@@ -475,6 +491,7 @@ export default function GenericListPage({ doctypeOverride }) {
     limit_start,
     limit_page_length,
     setTotal,
+    planningAccess,
   ]);
 
   useEffect(() => {
@@ -488,13 +505,13 @@ export default function GenericListPage({ doctypeOverride }) {
         icon: Plus,
         onClick: () => openInDesk(decodedDoctype, null, true),
       });
-    } else if (!config.readOnly) {
+    } else if (!config.readOnly && (!planningAccess || planningAccess.create)) {
       actions.push({
-        label: t("common.new"),
+        label: planningAccess ? t("operationPlanning.add", { name: decodedDoctype }) : t("common.new"),
         variant: "btn-primary",
         icon: Plus,
         onClick: () =>
-          navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}/new${projectContext ? `?project=${encodeURIComponent(projectContext)}` : ""}`),
+          navigate(`${listPath}/new${contextQuery}`),
       });
     }
 
@@ -507,23 +524,35 @@ export default function GenericListPage({ doctypeOverride }) {
 
     setHeader({
       title: decodedDoctype,
-      subtitle: t("common.module", { name: hubName }),
+      subtitle: planningAccess ? (projectContext || t("operationPlanning.sharedMaster")) : t("common.module", { name: hubName }),
       breadcrumbs: [
-        { label: t("common.home"), path: "/" },
-        { label: hubName, path: `/${hub}` },
+        ...(planningAccess ? operationPlanningBreadcrumbs(t, params.project) : [
+          { label: t("common.home"), path: "/" },
+          { label: hubName, path: `/${hub}` },
+        ]),
         { label: decodedDoctype },
       ],
       actions,
     });
     return () => setHeader({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doctype, hub, page, config.readOnly, config.nativeForm]);
+  }, [doctype, hub, page, config.readOnly, config.nativeForm, planningAccess, params.project, listPath, contextQuery, projectContext, loadData, t]);
 
   useEffect(() => {
     const loadFilters = async () => {
       // The SAME promise the query uses -- one request for both.
       const meta = await doctypeMeta();
-      setFilterConfig(buildFilterConfig(meta?.fields || []));
+      const config = buildFilterConfig(meta?.fields || []);
+      if (planningAccess) {
+        const options = statusField === "docstatus" ? ["draft", "submitted", "cancelled"]
+          : statusField === "disabled" ? ["enabled", "disabled"] : ["inactive", "active"];
+        config.filters = [
+          { label: t("common.status"), field: statusField, type: "select",
+            options: options.map((key, index) => ({ value: String(index), label: t(`operationPlanning.${key}`) })) },
+          ...config.filters.filter((filter) => !projectContext || filter.field !== "project"),
+        ];
+      }
+      setFilterConfig(config);
     };
     loadFilters();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -551,7 +580,7 @@ export default function GenericListPage({ doctypeOverride }) {
       );
     } else {
       navigate(
-        `/${hub}/${encodeURIComponent(decodedDoctype)}/${encodeURIComponent(doc.name)}${projectContext ? `?project=${encodeURIComponent(projectContext)}` : ""}`,
+        `${listPath}/${encodeURIComponent(doc.name)}${contextQuery}`,
       );
     }
   };
@@ -559,6 +588,11 @@ export default function GenericListPage({ doctypeOverride }) {
   const mapToList = (row) => {
     const cfg = config.list;
     const status = resolveStatus(row, cfg.statusField);
+    if (planningAccess && ["disabled", "is_active"].includes(cfg.statusField)) {
+      const active = cfg.statusField === "disabled" ? Number(row.disabled) === 0 : Number(row.is_active) === 1;
+      status.label = t(`operationPlanning.${cfg.statusField === "disabled" ? (active ? "enabled" : "disabled") : (active ? "active" : "inactive")}`);
+      status.color = active ? "complete" : "danger";
+    }
     const rawTitle = cfg.titleField ? row[cfg.titleField] || row.name || "—" : row.name;
     const titleText = cfg.titleFieldIsHtml ? plainText(rawTitle) : String(rawTitle);
     const todoSubtitle = decodedDoctype === "ToDo"
@@ -581,8 +615,8 @@ export default function GenericListPage({ doctypeOverride }) {
       meta: cfg.metaField
         ? cfg.metaFormat === "currency"
           ? formatMoney(row[cfg.metaField], row[cfg.currencyField])
-          : row[cfg.metaField] || ""
-        : "",
+          : row[cfg.metaField] ?? ""
+        : planningAccess ? row.modified?.slice(0, 10) : "",
       metaHeader: cfg.metaHeaderKey ? t(cfg.metaHeaderKey) : t("common.modified"),
       statusLabel: status.label,
       statusColor: status.color,
@@ -611,6 +645,7 @@ export default function GenericListPage({ doctypeOverride }) {
     />
   );
 
+  const subtitleIsColumn = config.list.planningColumns?.some(([field]) => field === config.list.subtitleField);
   const columns = [
     ...(isQuotationList
       ? [
@@ -636,9 +671,9 @@ export default function GenericListPage({ doctypeOverride }) {
             .join(" · ")}
         >
           <span className="block whitespace-nowrap">{row.raw.name}</span>
-          {(row.title !== row.raw.name || row.subtitle) && (
+          {(row.title !== row.raw.name || (row.subtitle && !subtitleIsColumn)) && (
             <span className="block max-w-xs truncate text-xs font-normal text-muted-foreground">
-              {[row.title !== row.raw.name ? row.title : "", row.subtitle]
+              {[row.title !== row.raw.name ? row.title : "", subtitleIsColumn ? "" : row.subtitle]
                 .filter(Boolean)
                 .join(" · ")}
             </span>
@@ -646,14 +681,20 @@ export default function GenericListPage({ doctypeOverride }) {
         </div>
       ),
     },
-    {
+    ...(planningAccess ? (config.list.planningColumns || []).map(([field, label]) => ({
+      id: field,
+      header: t(`operationPlanning.${label}`),
+      hideBelow: "md",
+      cell: (row) => row.raw[field] ?? "—",
+    })) : []),
+    ...(!config.list.omitModified ? [{
       id: "meta",
       header: listData[0]?.metaHeader || (config.list.metaHeaderKey ? t(config.list.metaHeaderKey) : t("common.modified")),
       hideBelow: "lg",
       cell: (row) => (
         <span className="text-xs text-muted-foreground">{row.meta}</span>
       ),
-    },
+    }] : []),
     ...(config.list.additionalColumns || [])
       .filter((column) => {
         const validatedFields = loadedFieldsByDoctype[decodedDoctype];

@@ -31,6 +31,7 @@ function FilterControl({ filter, value, onChange, disabled = false }) {
       return (
         <LinkField
           doctype={filter.options}
+          filters={filter.linkFilters}
           value={value || ""}
           onChange={onChange}
           placeholder={filter.label}
