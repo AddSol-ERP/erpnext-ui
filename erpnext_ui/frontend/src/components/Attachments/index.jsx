@@ -10,6 +10,7 @@ import { Camera, FileText, Link as LinkIcon, Trash2 } from "lucide-react";
 import AppModal from "../../components/AppModal";
 import ConfirmDialog from "../ConfirmDialog";
 import { Button } from "@/components/ui/button";
+import FilePicker from "./FilePicker";
 import {
   acceptFor,
   attachDocumentLink,
@@ -378,30 +379,7 @@ export function AttachmentsPanel({
               </div>
               <div className="flex shrink-0 gap-2">
                 <Button type="button" size="sm" variant="outline" onClick={() => { setLinkType(type); setLinkUrl(""); setLinkName(""); setError(""); }}><LinkIcon className="size-3.5" />{t("attachments.addLink")}</Button>
-                <input
-                  ref={(el) => {
-                    inputs.current[inputKey(type.type_key, "files")] = el;
-                  }}
-                  type="file"
-                  multiple
-                  className="hidden"
-                  accept={acceptFor(type)}
-                  onChange={(event) => {
-                    stage(type, event.target.files);
-                    // Reset so re-picking the SAME files fires onChange again --
-                    // a second batch with the same phone names is the common case.
-                    event.target.value = "";
-                  }}
-                />
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    inputs.current[inputKey(type.type_key, "files")]?.click()
-                  }
-                >
-                  {t("attachments.addFiles")}
-                </Button>
+                <FilePicker label={t("attachments.addFiles")} multiple accept={acceptFor(type)} onSelect={(files) => stage(type, files)} />
                 {acceptsPhoto(type) ? (
                   <>
                     {/* A SEPARATE input for the camera: `capture` on the multi

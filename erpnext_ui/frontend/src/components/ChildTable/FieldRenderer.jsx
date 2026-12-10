@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { uploadFile } from "../../services/api";
 import { useTranslation } from "react-i18next";
+import FilePicker from "../Attachments/FilePicker";
 
 function FieldRenderer({ type, value, options, onChange, id, disabled = false, filters, attachmentDoctype, attachmentDocname, attachmentField, attachmentLabel }) {
   const [uploading, setUploading] = useState(false);
@@ -17,8 +18,7 @@ function FieldRenderer({ type, value, options, onChange, id, disabled = false, f
     case "attach":
       return <div className="space-y-2">
         {/^\/(?:private\/)?files\//.test(value || "") && <a href={value} target="_blank" rel="noopener noreferrer" className="block truncate text-sm text-primary underline">{value.split("/").pop()}</a>}
-        {!disabled && <Input type="file" disabled={uploading} aria-label={attachmentLabel || attachmentField} onChange={async (event) => {
-          const file = event.target.files?.[0];
+        {!disabled && <FilePicker disabled={uploading} label={uploading ? t("common.uploading") : attachmentLabel || t("attachments.addFiles")} onSelect={async ([file]) => {
           if (!file) return;
           setUploading(true);
           try {
@@ -37,7 +37,6 @@ function FieldRenderer({ type, value, options, onChange, id, disabled = false, f
             toast.error(error.message);
           } finally {
             setUploading(false);
-            event.target.value = "";
           }
         }} />}
         {!disabled && value && <button type="button" className="text-xs text-destructive underline" onClick={() => onChange("")}>{t("common.remove", { defaultValue: "Remove" })}</button>}
