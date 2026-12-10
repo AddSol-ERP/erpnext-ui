@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { uploadFile } from "../../services/api";
 import { useTranslation } from "react-i18next";
 
-function FieldRenderer({ type, value, options, onChange, id, disabled = false, filters, attachmentDoctype, attachmentDocname, attachmentField }) {
+function FieldRenderer({ type, value, options, onChange, id, disabled = false, filters, attachmentDoctype, attachmentDocname, attachmentField, attachmentLabel }) {
   const [uploading, setUploading] = useState(false);
   const { t } = useTranslation();
   switch (type) {
@@ -17,7 +17,7 @@ function FieldRenderer({ type, value, options, onChange, id, disabled = false, f
     case "attach":
       return <div className="space-y-2">
         {/^\/(?:private\/)?files\//.test(value || "") && <a href={value} target="_blank" rel="noopener noreferrer" className="block truncate text-sm text-primary underline">{value.split("/").pop()}</a>}
-        {!disabled && <Input type="file" disabled={uploading} aria-label={attachmentField} onChange={async (event) => {
+        {!disabled && <Input type="file" disabled={uploading} aria-label={attachmentLabel || attachmentField} onChange={async (event) => {
           const file = event.target.files?.[0];
           if (!file) return;
           setUploading(true);

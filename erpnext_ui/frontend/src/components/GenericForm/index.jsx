@@ -1297,6 +1297,7 @@ export default function GenericFormPage({ embedded }) {
                   parentScroll={parentScroll}
                   singleScrollOperationEditor={isWorkOrderForm && cf.options === "Work Order Operation"}
                   simplifiedMaterialEditor={(isWorkOrderForm && cf.options === "Work Order Item") || (isEmbedded && isProjectPlan && cf.options === "Material Request Plan Item")}
+                  inlineVendorFiles={decodedDoctype === "BOM" && cf.options === "BOM Approved Vendor File"}
                   allowRowCancel={decodedDoctype === "Cutting Plan"}
                   inlineBomFields={decodedDoctype === "BOM"}
                   precisionDoctype={decodedDoctype === "BOM" ? cf.options : undefined}
