@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatProject, useProjectNames } from "../../useProjectNames";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Timer } from "lucide-react";
 import { get, post, uploadFile } from "../../../../services/api";
@@ -61,6 +62,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
   const [requestItemFilter, setRequestItemFilter] = useState("");
   const [loading, setLoading] = useState(false);
   const [fullDoc, setFullDoc] = useState(null);
+  const projectNames = useProjectNames([show ? fullDoc?.project : null]);
   const [approvalFiles, setApprovalFiles] = useState({});
   const [attachmentDetails, setAttachmentDetails] = useState({});
   const [approvalHistory, setApprovalHistory] = useState([]);
@@ -408,6 +410,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
             {t("production.workOrder")}: {fullDoc.work_order}
           </div>
           {fullDoc.production_item && <div className="text-sm"><span className="text-muted-foreground">{t("manufacturing.productionItem")}: </span><span className="font-medium">{fullDoc.production_item}</span>{fullDoc.item_name && fullDoc.item_name !== fullDoc.production_item && <span className="text-muted-foreground"> · {fullDoc.item_name}</span>}</div>}
+          {fullDoc.project && <div className="break-words text-sm"><span className="text-muted-foreground">{t("production.projectFilter")}: </span>{formatProject(fullDoc.project, projectNames[fullDoc.project])}</div>}
           {fullDoc.custom_cutting_required != null && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3 text-sm">
             <span>{t("production.cuttingRequired")}: {t(Number(fullDoc.custom_cutting_required) ? "common.yes" : "common.no")}</span>
             {(currentUser === "Administrator" || userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role))) && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <Button type="button" size="sm" variant="outline" disabled={loading} onClick={setCutting}>{t(Number(fullDoc.custom_cutting_required) ? "production.removeCutting" : "production.markCutting")}</Button>}

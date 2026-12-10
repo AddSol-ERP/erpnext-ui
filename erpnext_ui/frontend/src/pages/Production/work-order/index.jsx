@@ -1,6 +1,7 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatProject, useProjectNames } from "../useProjectNames";
 import { useHeader } from "../../../context/HeaderContext";
 import ActionBar from "../../../components/ActionBar";
 import Pagination from "../../../components/Pagination";
@@ -181,20 +182,21 @@ export default function WorkOrderList() {
     loadData();
   }, [loadData]);
 
+  const projectNames = useProjectNames(data.map((row) => row.project));
   const listData = useMemo(
     () =>
       data.map((row) => {
         const status = getStatus(row, t);
         return {
           title: row.name,
-          subtitle: row.production_item,
+          subtitle: [formatProject(row.project, projectNames[row.project]), row.production_item].filter(Boolean).join(" · "),
           meta: `${row.produced_qty || 0} / ${row.qty || 0}`,
           status: status.color,
           statusLabel: status.label,
           raw: row,
         };
       }),
-    [data, t],
+    [data, t, projectNames],
   );
 
   const columns = useMemo(
@@ -205,7 +207,7 @@ export default function WorkOrderList() {
         cell: (row) => (
           <div className="min-w-0">
             <div className="truncate font-medium">{row.title}</div>
-            <div className="truncate text-xs text-muted-foreground">
+            <div className="truncate text-xs text-muted-foreground" title={row.subtitle}>
               {row.subtitle}
             </div>
           </div>

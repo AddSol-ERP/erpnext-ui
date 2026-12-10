@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatProject, useProjectNames } from "../../useProjectNames";
 import { useNavigate } from "react-router-dom";
 import { TriangleAlert } from "lucide-react";
 import { get, post } from "../../../../services/api";
@@ -66,6 +67,7 @@ export default function WorkOrderPreviewModal({
   const toast = useToast();
   const navigate = useNavigate();
   const [fullDoc, setFullDoc] = useState(null);
+  const projectNames = useProjectNames([show ? fullDoc?.project : null]);
   const [busy, setBusy] = useState(null);
   const [transferQty, setTransferQty] = useState(null);
   const [stockCheck, setStockCheck] = useState(null);
@@ -315,6 +317,7 @@ export default function WorkOrderPreviewModal({
           total: fullDoc.qty || 0,
         })}
       </span>
+        {fullDoc.project && <span className="break-words text-xs text-muted-foreground">{formatProject(fullDoc.project, projectNames[fullDoc.project])}</span>}
         <StatusBadge tone={statusUi.tone}>{t(statusUi.labelKey)}</StatusBadge>
         {fullDoc.production_item && <Button type="button" size="sm" variant="outline" onClick={() => setShowFinishedGoods(true)}>{t("projects.viewFinishedGoods", { count: 1 })}</Button>}
         {fullDoc.project && <ProjectDetails name={fullDoc.project} />}

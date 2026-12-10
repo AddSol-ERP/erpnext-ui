@@ -47,7 +47,7 @@ export function ListRow({ item, onClick, index, actions, className = "" }) {
           {item.title}
         </div>
         {item.subtitle && (
-          <div className="truncate text-xs text-muted-foreground">
+          <div className="truncate text-xs text-muted-foreground" title={typeof item.subtitle === "string" ? item.subtitle : undefined}>
             {item.subtitle}
           </div>
         )}
