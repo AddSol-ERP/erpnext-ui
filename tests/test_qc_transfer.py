@@ -115,6 +115,16 @@ class QcTransferTests(unittest.TestCase):
 		)
 		self.assertEqual(self.qi.checked, ["read"])
 
+	def test_company_defaults_only_include_accessible_active_warehouses_in_company(self):
+		def get_value(doctype, name, field, **kwargs):
+			if doctype == "Company":
+				return {"custom_qc_accepted_warehouse": "Accepted", "custom_qc_rejected_warehouse": "Rejected"}[field]
+			return Record(company="Company" if name == "Accepted" else "Another Company", is_group=0, disabled=0)
+		self.frappe.db.get_value.side_effect = get_value
+		self.assertEqual(self.module.get_warehouse_defaults("QC"), {"company": "Company", "accepted_warehouse": "Accepted", "rejected_warehouse": ""})
+		self.frappe.has_permission.side_effect = lambda doctype, permission, name: name != "Accepted"
+		self.assertEqual(self.module.get_warehouse_defaults("QC")["accepted_warehouse"], "")
+
 	def test_cannot_request_more_than_available_or_negative_quantity(self):
 		with self.assertRaisesRegex(ValueError, "exceeds"):
 			self.create(accepted_qty=7, rejected_qty=4)

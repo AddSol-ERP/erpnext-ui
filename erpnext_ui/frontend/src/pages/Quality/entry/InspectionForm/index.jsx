@@ -559,6 +559,7 @@ export default function InspectionForm() {
     // inspection would have failed mandatory validation on a document that was
     // perfectly valid when it was loaded.
     setDoc({
+      name: d.name || name,
       template: d.quality_inspection_template,
       item_code: d.item_code,
       inspection_type: d.inspection_type || "",
@@ -567,6 +568,7 @@ export default function InspectionForm() {
       item_serial_no: d.item_serial_no || "",
       batch_no: d.batch_no || "",
       sample_size: d.sample_size ?? DEFAULT_SAMPLE_SIZE,
+      status: d.status || "",
       remarks: d.remarks || "",
       docstatus: d.docstatus ?? 0,
       ...Object.fromEntries(configured.map((field) => [
@@ -919,7 +921,7 @@ export default function InspectionForm() {
         name: savedName,
         initialAttachment: isEdit ? undefined : initialAttachment,
       });
-      setDoc({ ...current, docstatus: 1, name: savedName });
+      setDoc({ ...current, docstatus: 1, name: savedName, status: overallStatusRef.current });
       setDirty(false);
       toast.success(
         t("common.submittedSuccess", { name: "Quality Inspection" }),
@@ -1489,7 +1491,7 @@ export default function InspectionForm() {
         events={["save", "submit"]}
       />
 
-      <QcTransferDialog show={showQcTransfer} inspection={doc} onClose={() => setShowQcTransfer(false)} onCreated={(requestName) => { setShowQcTransfer(false); navigate(`/store/material-request/${encodeURIComponent(requestName)}`); }} />
+      <QcTransferDialog show={showQcTransfer} inspection={doc} inspectionName={name} onClose={() => setShowQcTransfer(false)} onCreated={(requestName) => { setShowQcTransfer(false); navigate(`/store/material-request/${encodeURIComponent(requestName)}`); }} />
       <AttachDialog
         show={isEdit && showAttach}
         doctype="Quality Inspection"

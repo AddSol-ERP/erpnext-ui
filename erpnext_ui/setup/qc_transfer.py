@@ -4,6 +4,10 @@ import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 FIELDS = {
+	"Company": [
+		{"fieldname": "custom_qc_accepted_warehouse", "label": "QC Accepted Warehouse", "fieldtype": "Link", "options": "Warehouse", "insert_after": "default_in_transit_warehouse"},
+		{"fieldname": "custom_qc_rejected_warehouse", "label": "QC Rejected Warehouse", "fieldtype": "Link", "options": "Warehouse", "insert_after": "custom_qc_accepted_warehouse"},
+	],
 	"Material Request": [
 		{
 			"fieldname": "custom_qc_inspection",

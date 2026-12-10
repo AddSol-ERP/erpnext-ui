@@ -29,6 +29,24 @@ def _warehouse(name, company=None):
 	return warehouse
 
 
+@frappe.whitelist(allow_guest=False)
+def get_warehouse_defaults(source_warehouse):
+	"""Return accessible company defaults for the selected QC warehouse."""
+	source = _warehouse(source_warehouse)
+	meta = frappe.get_meta("Company")
+	result = {"company": source.company, "accepted_warehouse": "", "rejected_warehouse": ""}
+	for key, field in (("accepted_warehouse", "custom_qc_accepted_warehouse"), ("rejected_warehouse", "custom_qc_rejected_warehouse")):
+		if not meta.has_field(field):
+			continue
+		name = frappe.db.get_value("Company", source.company, field)
+		if not name or name == source.name or not frappe.has_permission("Warehouse", "read", name):
+			continue
+		warehouse = frappe.db.get_value("Warehouse", name, ["company", "is_group", "disabled"], as_dict=True)
+		if warehouse and warehouse.company == source.company and not warehouse.is_group and not warehouse.disabled:
+			result[key] = name
+	return result
+
+
 @frappe.whitelist(allow_guest=False, methods=["POST"])
 def create_transfer_request(
 	inspection,
