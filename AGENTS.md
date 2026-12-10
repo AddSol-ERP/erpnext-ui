@@ -38,6 +38,20 @@ and its linked specifications before changing costing or schedule logic.
   touch targets and keyboard access. Use browser-based checks when practical,
   and report when visual or interactive verification was not possible.
 
+## Consistent screen experience
+
+- Every screen should use the same professional visual language and shared
+  layout/control components wherever they fit. A screen supplies its data and
+  domain-specific content; it should not recreate standard page structure,
+  filter, sort, view, pagination or action controls.
+- When a screen needs behavior the shared components do not support, extend the
+  shared component API so other screens can use it too. Before adding a
+  screen-specific layout or control, identify the reason and tell the user
+  which screen would diverge and why.
+- Treat visual differences between screens as a defect unless they are an
+  intentional, documented consequence of different workflows. Check the same
+  layout at mobile, tablet and desktop widths.
+
 ---
 
 ## 1. Commands

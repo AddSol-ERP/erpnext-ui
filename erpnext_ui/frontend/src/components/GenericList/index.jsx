@@ -806,6 +806,7 @@ export default function GenericListPage({ doctypeOverride }) {
           )}
           <div className="w-full">
             <ActionBar
+              compact
               onSearch={handleSearch}
               resultCount={totalItems}
               filterConfig={filterConfig}
