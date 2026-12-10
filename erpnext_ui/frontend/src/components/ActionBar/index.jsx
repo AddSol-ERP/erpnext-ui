@@ -52,7 +52,7 @@ function HeaderActions({ actions, hideRefreshOnDesktop = false, refreshLabel }) 
             key={`${action.label ?? i}-${i}`}
             size="sm"
             variant={map.variant}
-            className={cn(map.className, hideRefreshOnDesktop && action.label === refreshLabel && "xl:hidden")}
+            className={cn(map.className, "max-sm:size-9 max-sm:p-0 max-sm:[&>span]:sr-only", hideRefreshOnDesktop && action.label === refreshLabel && "xl:hidden")}
             onClick={action.onClick}
             disabled={action.disabled}
             title={action.label}
@@ -287,7 +287,7 @@ export default function ActionBar({
         {filterControl}
       </>, floatingTarget)}
       {/* ROW 1: search + inline filters + actions (flush inside list card) */}
-      <div ref={rowRef} data-slot="list-action-row" className={cn("flex flex-wrap items-center gap-2 p-2 sm:p-3", compact && "sm:gap-3 sm:px-3 sm:py-1")}>
+      <div ref={rowRef} data-slot="list-action-row" className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 p-2 sm:flex sm:flex-wrap sm:gap-2 sm:p-3", compact && "sm:gap-3 sm:px-3 sm:py-1")}>
         {leading}
         {/* SEARCH — full width on mobile. With inline filters it takes a fixed
             slot instead of `sm:w-1/2`: five filters plus a half-width search
@@ -295,8 +295,8 @@ export default function ActionBar({
             that the inline row exists to give space to. */}
         <div
           className={cn(
-            "relative min-w-40",
-            showInline ? "w-56 shrink-0" : compact ? "w-full sm:w-56 sm:flex-none" : "w-full sm:w-1/2 sm:flex-none",
+            "relative col-span-1 min-w-0 w-full sm:col-span-1 sm:min-w-40",
+            showInline ? "sm:w-56 sm:shrink-0" : compact ? "sm:w-56 sm:flex-none" : "sm:w-1/2 sm:flex-none",
             searchClassName,
             isHeaderOwner && "xl:hidden",
           )}
@@ -323,68 +323,34 @@ export default function ActionBar({
           ) : null}
         </div>
 
-        {/* RESULT COUNT — total matching rows */}
-        {resultCount != null && resultCount !== "" ? (
-          <span className={cn("inline-flex h-7 shrink-0 items-center rounded-full border border-border/70 bg-muted/50 px-2.5 text-xs font-medium tabular-nums text-muted-foreground", resultCountClassName, isHeaderOwner && "xl:hidden")}>
-            {t("common.resultCount", { count: resultCount })}
-          </span>
-        ) : null}
+        <div className="col-start-2 row-start-1 flex min-w-0 items-center justify-end gap-2 sm:contents">
+          {/* RESULT COUNT — total matching rows */}
+          {resultCount != null && resultCount !== "" ? (
+            <span className={cn("inline-flex h-7 shrink-0 items-center rounded-full border border-border/70 bg-muted/50 px-2.5 text-xs font-medium tabular-nums text-muted-foreground", resultCountClassName, isHeaderOwner && "xl:hidden")}>
+              {t("common.resultCount", { count: resultCount })}
+            </span>
+          ) : null}
 
-        {/* INLINE FILTERS — only when they measurably fit. Below the width the
-            estimate asks for, the compact dropdown above takes over, so a
-            narrow window degrades to one button rather than a wrapped mess. */}
-        {showInline ? (
-          <div className="flex min-w-0 flex-1 flex-wrap items-start gap-2">
-            <FilterFields
-              config={filterConfig}
-              values={selectedFilters || {}}
-              onValuesChange={(next) => onApplyFilters?.(next)}
-              inline
-            />
+          {/* INLINE FILTERS — only when they measurably fit. */}
+          {showInline ? (
+            <div className="flex min-w-0 flex-1 flex-wrap items-start gap-2">
+              <FilterFields
+                config={filterConfig}
+                values={selectedFilters || {}}
+                onValuesChange={(next) => onApplyFilters?.(next)}
+                inline
+              />
+            </div>
+          ) : null}
+
+          {/* ACTIONS — right-aligned; Filter is last (end side). */}
+          <div className={cn("flex shrink-0 flex-nowrap items-center justify-end gap-1.5 sm:flex-wrap", showInline ? "sm:ml-auto" : "sm:flex-1")}>
+            {extra}
+            {onPrint && !floatingTarget && <Button variant="outline" size="icon-sm" onClick={onPrint} aria-label={t("common.print")}><Printer /></Button>}
+            {onExport && <Button variant="outline" size="icon-sm" onClick={onExport} aria-label={t("common.export")}><Download /></Button>}
+            <span className={cn("contents", headerActionsClassName)}><HeaderActions actions={headerActions} hideRefreshOnDesktop={isHeaderOwner} refreshLabel={t("common.refresh")} /></span>
+            {!floatingTarget && filterControl}
           </div>
-        ) : null}
-
-        {/* ACTIONS — right-aligned; Filter is last (end side) */}
-        {/* ACTIONS — right-aligned.
-            Inline: content-width + ml-auto, so the FILTER row takes the slack.
-            Without the inline row: `flex-1`, which is what pins the cluster to
-            the far right when there is free space. Keeping only the first half
-            silently left every other list's actions sitting beside the result
-            count instead of at the end. */}
-        <div
-          className={cn(
-            "flex shrink-0 flex-wrap items-center justify-end gap-1.5",
-            showInline ? "ml-auto" : "flex-1",
-          )}
-        >
-          {extra}
-
-          {onPrint && !floatingTarget && (
-            <Button
-              variant="outline"
-              size="icon-sm"
-              onClick={onPrint}
-              aria-label={t("common.print")}
-            >
-              <Printer />
-            </Button>
-          )}
-
-          {onExport && (
-            <Button
-              variant="outline"
-              size="icon-sm"
-              onClick={onExport}
-              aria-label={t("common.export")}
-            >
-              <Download />
-            </Button>
-          )}
-
-          {/* Page actions from setHeader (list mode) — before Filter */}
-          <span className={cn("contents", headerActionsClassName)}><HeaderActions actions={headerActions} hideRefreshOnDesktop={isHeaderOwner} refreshLabel={t("common.refresh")} /></span>
-
-          {!floatingTarget && filterControl}
         </div>
       </div>
 
