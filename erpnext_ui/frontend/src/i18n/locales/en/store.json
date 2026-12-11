@@ -35,6 +35,12 @@
       "general": "General indents"
     },
     "giveItems": {
+      "stockOnHand": "Warehouse on hand",
+      "stockSnapshotHint": "On-hand stock is a current snapshot shared by requests; it is not reserved. Batch or serial availability may differ.",
+      "stockCoverage": {"incoming": "Incoming request", "unknown": "Stock unknown", "tracked": "Check serial or batch", "none": "No stock on hand", "partial": "Partially available on hand", "covered": "Available on hand"},
+      "valuationMissing": "Valuation rate unavailable",
+      "valuationHelp": "ERPNext could not find a valuation rate for this item. Check its stock in the source warehouse and its valuation rate. If stock is missing, receive it first; otherwise ask your stock or accounts team to review the valuation.",
+      "projectAppliesToItems": "This project applies to every item. Clearing it clears their projects.",
       "defaultQuantities": "All outstanding items are included by default. Set a quantity to zero to leave it out.",
       "itemCount": "{count} items",
       "selectItems": "Select items",

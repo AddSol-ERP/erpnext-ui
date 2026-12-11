@@ -66,6 +66,9 @@ import CuttingPlanAttachmentDialog from "../../pages/Production/cutting/CuttingP
 import { AttachDialog, RequiredAttachmentDialog } from "../Attachments";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
+import { localDateISO, localTimeHHMM } from "../../utils/localDateTime";
+import { applyStockEntryProject } from "./stockEntryAssignment";
+import StockEntryReviewLayout from "../StockEntry/StockEntryReviewLayout";
 
 /** Extract the hub name from the first segment of the current path. */
 function useHub() {
@@ -261,7 +264,8 @@ export default function GenericFormPage({ embedded }) {
     return tree.map((tab, index) => labelKeys[index] ? { ...tab, label: t(labelKeys[index]) } : tab);
   }, [meta, decodedDoctype, isBomForm, explicitLayout, t, isProjectPlan, doctypeConfig]);
 
-  const compactStockReview = decodedDoctype === "Stock Entry" && new URLSearchParams(routeLocation.search).get("store_review") === "1" && !showFullStockEntry;
+  const isStockReview = decodedDoctype === "Stock Entry" && new URLSearchParams(routeLocation.search).get("store_review") === "1";
+  const compactStockReview = isStockReview && !showFullStockEntry;
   const hasCompactTabs = tabsTree.length > 0 && !compactStockReview;
   useEffect(() => {
     if (embedded || loading || !hasCompactTabs) return undefined;
@@ -343,6 +347,8 @@ export default function GenericFormPage({ embedded }) {
       ...(decodedDoctype === "Cutting Plan" && fieldname === "source_serial_no" && value !== prev.source_serial_no ? { source_length_mm: "", source_width_mm: "", source_weight_kg: "", source_measured_pricing_qty: "" } : {}),
       ...(decodedDoctype === "BOM" && fieldname === "project" && value !== prev.project ? { item: "", uom: "" } : {}),
       ...(decodedDoctype === "BOM" && fieldname === "company" && value !== prev.company ? { currency: "", conversion_rate: 1 } : {}),
+      ...(isStockReview && fieldname === "project" ? { items: applyStockEntryProject(prev.items || [], value) } : {}),
+      ...(isStockReview && fieldname === "items" && prev.project ? { items: applyStockEntryProject(value || [], prev.project) } : {}),
     }));
     if (errors[fieldname]) {
       setErrors((prev) => {
@@ -609,6 +615,7 @@ export default function GenericFormPage({ embedded }) {
       const payload = { ...docRef.current };
       SYSTEM_FIELDS.forEach((f) => delete payload[f]);
       payload.doctype = decodedDoctype;
+      if (isStockReview && payload.project) payload.items = applyStockEntryProject(payload.items || [], payload.project);
       if (isNew && decodedDoctype === "Purchase Order" && location.state?.projectContext && payload.project) {
         payload.items = (payload.items || []).map((row) => ({ ...row, project: row.project || payload.project }));
       }
@@ -909,6 +916,13 @@ export default function GenericFormPage({ embedded }) {
             initialDoc[f.fieldname] = null;
           }
         });
+
+        if (isNew && decodedDoctype === "Stock Entry") {
+          const series = fields.find((field) => field.fieldname === "naming_series");
+          if (!initialDoc.naming_series && typeof series?.options === "string") initialDoc.naming_series = series.options.split("\n").map((value) => value.trim()).find(Boolean) || null;
+          if (!initialDoc.posting_date || initialDoc.posting_date === "Today") initialDoc.posting_date = localDateISO();
+          if (!initialDoc.posting_time || initialDoc.posting_time === "Now") initialDoc.posting_time = localTimeHHMM();
+        }
 
         if (!isNew && decodedName) {
           const docRes = await get(
@@ -1251,6 +1265,7 @@ export default function GenericFormPage({ embedded }) {
     );
   };
 
+  /* eslint-disable react-hooks/refs -- child callbacks read document refs only when the user edits a row. */
   const renderSectionFields = (fields, fillTable = false, parentScroll = false) => {
     const rows = [];
     let currentRow = [];
@@ -1289,16 +1304,18 @@ export default function GenericFormPage({ embedded }) {
             const cf = row[0];
             const childFields =
               cf.options && childMeta[cf.options] ? childMeta[cf.options] : [];
-            const editableChildFields = childFields.filter((field) => field.fieldname && (!field.hidden || (cf.options === "UI Operation Approval Rule" && field.fieldname === "operation_row" && ["BOM", "Work Order"].includes(decodedDoctype))) && !(["BOM Operation", "Work Order Operation"].includes(cf.options) && ["custom_approval_stage", "custom_approval_role", "custom_approval_reason"].includes(field.fieldname)) && !(cf.options === "UI Operation Approval Rule" && decodedDoctype === "Operation" && ["operation", "operation_row"].includes(field.fieldname)) && !["Section Break", "Column Break", "Tab Break", "Fold", "Page Break", "HTML", "Button"].includes(field.fieldtype) && !["parent", "parenttype", "parentfield", "idx", "custom_estimated_chargeable_qty", "custom_estimated_pricing_amount"].includes(field.fieldname));
+            const editableChildFields = childFields.filter((field) => field.fieldname && !(decodedDoctype === "Stock Entry" && cf.options === "Stock Entry Detail" && field.fieldname === "custom_store_job_card") && (!field.hidden || (cf.options === "UI Operation Approval Rule" && field.fieldname === "operation_row" && ["BOM", "Work Order"].includes(decodedDoctype))) && !(["BOM Operation", "Work Order Operation"].includes(cf.options) && ["custom_approval_stage", "custom_approval_role", "custom_approval_reason"].includes(field.fieldname)) && !(cf.options === "UI Operation Approval Rule" && decodedDoctype === "Operation" && ["operation", "operation_row"].includes(field.fieldname)) && !["Section Break", "Column Break", "Tab Break", "Fold", "Page Break", "HTML", "Button"].includes(field.fieldtype) && !["parent", "parenttype", "parentfield", "idx", "custom_estimated_chargeable_qty", "custom_estimated_pricing_amount"].includes(field.fieldname));
             const listChildFields = editableChildFields.filter((field) => field.in_list_view || field.reqd);
             return (
-              <div key={rowIdx} className={fillTable ? "flex min-h-0 flex-1 flex-col" : "mb-3"}>
+              <div key={rowIdx} className={fillTable ? "flex min-h-0 flex-1 flex-col" : compactStockReview ? "" : "mb-3"}>
                 {["BOM", "Work Order"].includes(decodedDoctype) && ["BOM Operation", "Work Order Operation"].includes(cf.options) && !meta?.some((field) => field.fieldname === "custom_approval_rules") && <p role="status" className="mb-2 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-sm">{t("production.approvalFieldsMissing")}</p>}
                 <ChildTable
                   fillHeight={fillTable}
-                  parentScroll={parentScroll}
+                  parentScroll={parentScroll || (compactStockReview && cf.options === "Stock Entry Detail")}
+                  responsiveCards={compactStockReview && cf.options === "Stock Entry Detail"}
+                  company={doc.company}
                   singleScrollOperationEditor={isWorkOrderForm && cf.options === "Work Order Operation"}
-                  simplifiedMaterialEditor={(isWorkOrderForm && cf.options === "Work Order Item") || (isEmbedded && isProjectPlan && cf.options === "Material Request Plan Item")}
+                  simplifiedMaterialEditor={(compactStockReview && cf.options === "Stock Entry Detail") || (isWorkOrderForm && cf.options === "Work Order Item") || (isEmbedded && isProjectPlan && cf.options === "Material Request Plan Item")}
                   inlineVendorFiles={decodedDoctype === "BOM" && cf.options === "BOM Approved Vendor File"}
                   allowRowCancel={decodedDoctype === "Cutting Plan"}
                   inlineBomFields={decodedDoctype === "BOM"}
@@ -1315,7 +1332,7 @@ export default function GenericFormPage({ embedded }) {
                     ? { start: "start_date", end: "end_date", errorKey: "sales.costAndSchedule.validation.endBeforeStart" }
                     : undefined}
                   currency={doc.currency}
-                  compactFields={(isBomForm && bomTableColumns(cf.options, childFields)) || (isWorkOrderForm && cf.options === "Work Order Item" ? ["item_code", "item_name", "required_qty", "stock_uom", "source_warehouse", "transferred_qty", "consumed_qty", "operation"].filter((name) => editableChildFields.some((field) => field.fieldname === name)) : isEmbedded && isProjectPlan && cf.options === "Material Request Plan Item" ? ["item_code", "item_name", "required_bom_qty", "actual_qty", "quantity", "uom", "warehouse"].filter((name) => editableChildFields.some((field) => field.fieldname === name)) : cf.options === "Work Order Operation" ? ["operation", "workstation", "time_in_mins", "custom_preferred_start", "custom_preferred_end", "planned_start_time", "planned_end_time"].filter((name) => editableChildFields.some((field) => field.fieldname === name)) : (listChildFields.length ? listChildFields : editableChildFields.slice(0, 4)).map((field) => field.fieldname))}
+                  compactFields={(compactStockReview && cf.options === "Stock Entry Detail" ? ["item_code", "item_name", "qty", "uom", "s_warehouse", "t_warehouse", "project", "custom_store_work_order", "serial_no", "batch_no"] : null) || (isBomForm && bomTableColumns(cf.options, childFields)) || (isWorkOrderForm && cf.options === "Work Order Item" ? ["item_code", "item_name", "required_qty", "stock_uom", "source_warehouse", "transferred_qty", "consumed_qty", "operation"].filter((name) => editableChildFields.some((field) => field.fieldname === name)) : isEmbedded && isProjectPlan && cf.options === "Material Request Plan Item" ? ["item_code", "item_name", "required_bom_qty", "actual_qty", "quantity", "uom", "warehouse"].filter((name) => editableChildFields.some((field) => field.fieldname === name)) : cf.options === "Work Order Operation" ? ["operation", "workstation", "time_in_mins", "custom_preferred_start", "custom_preferred_end", "planned_start_time", "planned_end_time"].filter((name) => editableChildFields.some((field) => field.fieldname === name)) : (listChildFields.length ? listChildFields : editableChildFields.slice(0, 4)).map((field) => field.fieldname))}
                   pricingSide={decodedDoctype === "BOM" && cf.options === "BOM Item" ? "buying" : ["Purchase Order", "Purchase Receipt", "Purchase Invoice", "Supplier Quotation", "Material Request"].includes(decodedDoctype) ? "buying" : ["Sales Order", "Sales Invoice", "Delivery Note", "Quotation", "POS Invoice"].includes(decodedDoctype) ? "selling" : undefined}
                   columns={editableChildFields
                     .map((c) => ({
@@ -1346,7 +1363,7 @@ export default function GenericFormPage({ embedded }) {
                       options: c.options,
                       filters: decodedDoctype === "Cutting Plan" && c.fieldname === "job_card" ? (cf.options === "Cutting Plan Piece" ? { name: ["in", (doc.job_cards || []).map((row) => row.job_card).filter(Boolean)] } : { ...(doc.company ? { company: doc.company } : {}), custom_cutting_required: 1, docstatus: ["!=", 2], status: ["not in", ["Completed", "Cancelled"]] }) : undefined,
                       required: c.reqd,
-                      readOnly: !!c.read_only,
+                      readOnly: !!c.read_only || (isStockReview && cf.options === "Stock Entry Detail" && c.fieldname === "project" && !!doc.project),
                       fetchFrom: decodedDoctype === "PreDesign Cost" && cf.options === "PreDesign Cost Item"
                         ? ({ line_type: "cost_head.line_type", uom: "cost_head.uom" }[c.fieldname] || c.fetch_from)
                         : c.fetch_from,
@@ -1395,6 +1412,7 @@ export default function GenericFormPage({ embedded }) {
                         error={errors[field.fieldname]}
                       >
                         {renderField(field)}
+                        {isStockReview && field.fieldname === "project" && <p className="mt-1 text-xs text-muted-foreground">{t("store.giveItems.projectAppliesToItems")}</p>}
                       </FormField>
                     )}
                   </div>
@@ -1407,6 +1425,7 @@ export default function GenericFormPage({ embedded }) {
     );
   };
 
+  /* eslint-enable react-hooks/refs */
   const sectionErrorCount = (section) => {
     if (!section?.fields?.length) return 0;
     let n = 0;
@@ -1442,10 +1461,10 @@ export default function GenericFormPage({ embedded }) {
         title={section.label}
         description={section.description}
         action={section.action}
-        headerClassName={isWorkOrderForm || (isEmbedded && isProjectPlan) ? "border-b border-border pb-2" : isBomForm || section.headerDivider ? "border-b border-border pb-3" : undefined}
+        headerClassName={compactStockReview || isWorkOrderForm || (isEmbedded && isProjectPlan) ? "border-b border-border pb-2" : isBomForm || section.headerDivider ? "border-b border-border pb-3" : undefined}
         actionClassName={section.headerDivider ? "w-full justify-center md:w-auto md:justify-end" : undefined}
         icon={sectionIcon(section)}
-        className={`${isBomForm || isWorkOrderForm || (isEmbedded && isProjectPlan) ? "mb-0 ring-0 hover:shadow-none" : "mb-3"} ${isWorkOrderForm || (isEmbedded && isProjectPlan) ? "p-2" : ""} ${sectionIndex > 0 ? "border-t border-border/70" : ""} ${fillTable ? "flex min-h-0 flex-1 flex-col" : ""}`}
+        className={`${compactStockReview || isBomForm || isWorkOrderForm || (isEmbedded && isProjectPlan) ? "mb-0 ring-0 hover:shadow-none" : "mb-3"} ${compactStockReview || isWorkOrderForm || (isEmbedded && isProjectPlan) ? "p-2" : ""} ${sectionIndex > 0 ? "border-t border-border/70" : ""} ${fillTable ? "flex min-h-0 flex-1 flex-col" : ""}`}
         contentClassName={fillTable ? "flex min-h-0 flex-1 flex-col" : undefined}
         collapsible={!sectionTab}
         defaultOpen={defaultOpen}
@@ -1616,9 +1635,13 @@ export default function GenericFormPage({ embedded }) {
 
   let body = null;
   if (compactStockReview) {
-    const wanted = new Set(["stock_entry_type", "company", "posting_date", "posting_time", "project", "items", "remarks"]);
-    const sections = tabsTree.flatMap((tab) => tab.sections).map((section) => ({ ...section, fields: section.fields.filter((field) => wanted.has(field.fieldname) || (field.reqd && !field.hidden)) })).filter((section) => section.fields.length);
-    body = <div className="space-y-3 py-4"><div className="flex justify-end"><Button type="button" variant="outline" size="sm" onClick={() => setShowFullStockEntry(true)}>{t("store.giveItems.fullEntry")}</Button></div>{sections.map((section, index) => renderSectionCard(section, `stock-review-${index}`, index, 1, false, true))}</div>;
+    const allFields = tabsTree.flatMap((tab) => tab.sections.flatMap((section) => section.fields));
+    const names = ["naming_series", "stock_entry_type", "company", "posting_date", "posting_time", "set_posting_time", "from_warehouse", "to_warehouse", "project"];
+    const basics = names.flatMap((name) => allFields.filter((field) => field.fieldname === name && !field.hidden));
+    const additionalRequired = allFields.filter((field) => field.reqd && !field.hidden && field.fieldname !== "items" && !names.includes(field.fieldname));
+    const itemFields = allFields.filter((field) => field.fieldname === "items");
+    const remarks = allFields.filter((field) => field.fieldname === "remarks" && !field.hidden && !additionalRequired.includes(field));
+    body = <StockEntryReviewLayout doc={doc} setup={renderSectionFields([...basics, ...additionalRequired], false, true)} items={renderSectionFields(itemFields, false, true)} additional={remarks.length ? <section className="rounded-none bg-card p-4 ring-1 ring-foreground/10">{renderSectionFields(remarks, false, true)}</section> : null} onFullForm={() => setShowFullStockEntry(true)} />;
   } else if (decodedDoctype === "BOM") {
     body = <BomForm tabs={tabsTree} renderSection={renderSectionCard} actions={embeddedActions} embedded={isEmbedded} t={t} doc={doc} errors={errors} reviewOpen={showBomReview} onReviewClose={() => setShowBomReview(false)} onReviewSave={() => handleSave(null, true)} onFieldChange={handleFieldChange} readOnly={isReadOnly} saving={saving} />;
   } else if (isWorkOrderForm) {
@@ -1675,7 +1698,7 @@ export default function GenericFormPage({ embedded }) {
       />
       <CuttingPlanAttachmentDialog show={showCuttingSave} onClose={() => setShowCuttingSave(false)} onSave={handleSave} saving={saving} />
 
-      <div className={embedded ? "mx-auto flex h-[min(65dvh,46rem)] min-h-0 w-full max-w-[1600px] flex-col overflow-hidden" : hasCompactTabs ? "mx-auto flex h-full min-h-0 w-full max-w-[1600px] flex-col overflow-hidden" : isBomForm ? "mx-auto w-full max-w-[1600px] pt-4" : "mx-auto w-full max-w-[1100px]"}>
+      <div className={embedded ? "mx-auto flex h-[min(65dvh,46rem)] min-h-0 w-full max-w-[1600px] flex-col overflow-hidden" : hasCompactTabs ? "mx-auto flex h-full min-h-0 w-full max-w-[1600px] flex-col overflow-hidden" : isBomForm ? "mx-auto w-full max-w-[1600px] pt-4" : compactStockReview ? "mx-auto w-full max-w-[1600px]" : "mx-auto w-full max-w-[1100px]"}>
       <FormErrorSummary summary={summary} fieldErrors={errors} className={hasCompactTabs ? "mx-3 mb-4 mt-3 sm:mx-4" : "mb-4"} />
 
       <RequiredAttachmentDialog

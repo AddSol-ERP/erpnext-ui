@@ -283,6 +283,10 @@ export function useStockEntry({ directIssue = false, initialProject = "" } = {})
     const existing = items.find(row => row.code === scan.item_code);
     if (directIssue && existing?.issue_warehouse != null && existing.issue_warehouse !== fromWarehouse) throw new Error("qr.warehouseMismatch");
     const merged = mergeScannedItem(items, scan, fromWarehouse);
+    if (scan.serial_no || scan.batch_no) {
+      const quantity = merged.find(row => row.code === scan.item_code)?.qty || scan.qty;
+      await post("method/erpnext_ui.item_qr.validate_issue_tracking", { item_code: scan.item_code, warehouse: fromWarehouse, serial_no: scan.serial_no || "", batch_no: scan.batch_no || "", qty: quantity });
+    }
     let enriched = await enrichStock(merged, fromWarehouse);
     enriched = await enrichValuation(enriched);
     setItems(enriched);

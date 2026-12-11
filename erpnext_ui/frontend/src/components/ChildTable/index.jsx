@@ -58,6 +58,8 @@ export default function ChildTable({
   dateRangeFields,
   allowRowCancel = false,
   inlineVendorFiles = false,
+  responsiveCards = false,
+  company,
 }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -312,14 +314,20 @@ export default function ChildTable({
     return basic.includes(column.field) || column.field === totalField || (pricing.includes(column.field) && bomItemPricing?.item === editingBomItem && bomItemPricing.state?.enabled) || column.required;
   });
   const { important: importantColumns, additional: otherColumns } = simplifiedMaterialEditor
-    ? splitMaterialEditorFields(editorColumns)
+    ? splitMaterialEditorFields(editorColumns, responsiveCards ? ["qty", "s_warehouse", "t_warehouse", "project", "custom_store_work_order", "serial_no", "batch_no"] : [])
     : { important: editorColumns, additional: [] };
+  const editorFilters = (column) => {
+    if (!responsiveCards) return column.filters;
+    const row = data[editingRow];
+    if (column.field === "custom_store_work_order") return { ...(company ? { company } : {}), ...(row.project ? { project: row.project } : {}) };
+    return column.filters;
+  };
   const renderEditorColumn = (column) => column.type === "checkbox" ? <div key={column.field} className="flex min-h-8 items-center gap-2 text-sm md:min-h-7">
             <FieldRenderer id={`child-row-${column.field}`} type={column.type} value={data[editingRow][column.field]} options={column.options}
               disabled={disabled || column.readOnly} onChange={(next) => handleChange(editingRow, column.field, next)} />
             <label htmlFor={`child-row-${column.field}`}>{column.label}{column.required && !disabled && <span className="ms-1 text-destructive">*</span>}</label>
           </div> : <FormField key={column.field} label={column.label} required={column.required && !disabled} className={column.type === "link" && column.options === "Item" ? "sm:col-span-2" : undefined}>
-            {column.field === "operation_row" && approvalOperations ? <FormSelect value={data[editingRow][column.field] || ""} placeholder={t("production.selectOperation")} options={approvalOperations.filter((operation) => operation.name).map((operation, index) => ({ value: operation.name, label: `${index + 1}. ${operation.operation || "—"}` }))} disabled={disabled} onChange={(next) => handleChange(editingRow, column.field, next)} /> : precisionSupported && column.type === "number" && isBomMoneyField(column.field, column.fieldtype) ? <BomMoneyInput aria-label={column.label} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : data[editingRow][column.field]} disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} onChange={(next) => handleChange(editingRow, column.field, next)} /> : <FieldRenderer type={column.type} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : column.field === "custom_pricing_uom" && bomItemPricing?.item === editingBomItem ? (data[editingRow][column.field] || bomItemPricing.state?.pricing_uom || "") : (disabled || column.readOnly) && precisionSupported && ["Currency", "Float"].includes(column.fieldtype) && precision?.[column.field] != null && data[editingRow][column.field] != null && data[editingRow][column.field] !== "" ? Number(data[editingRow][column.field]).toFixed(precision[column.field]) : data[editingRow][column.field]} options={column.options} filters={column.filters || (column.options === "UI Operation Approval Instruction" ? { enabled: 1, ...(data[editingRow].perspective ? { perspective: data[editingRow].perspective } : {}), ...(data[editingRow].approval_point ? { approval_point: data[editingRow].approval_point } : {}) } : undefined)}
+            {column.field === "operation_row" && approvalOperations ? <FormSelect value={data[editingRow][column.field] || ""} placeholder={t("production.selectOperation")} options={approvalOperations.filter((operation) => operation.name).map((operation, index) => ({ value: operation.name, label: `${index + 1}. ${operation.operation || "—"}` }))} disabled={disabled} onChange={(next) => handleChange(editingRow, column.field, next)} /> : precisionSupported && column.type === "number" && isBomMoneyField(column.field, column.fieldtype) ? <BomMoneyInput aria-label={column.label} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : data[editingRow][column.field]} disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} onChange={(next) => handleChange(editingRow, column.field, next)} /> : <FieldRenderer type={column.type} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : column.field === "custom_pricing_uom" && bomItemPricing?.item === editingBomItem ? (data[editingRow][column.field] || bomItemPricing.state?.pricing_uom || "") : (disabled || column.readOnly) && precisionSupported && ["Currency", "Float"].includes(column.fieldtype) && precision?.[column.field] != null && data[editingRow][column.field] != null && data[editingRow][column.field] !== "" ? Number(data[editingRow][column.field]).toFixed(precision[column.field]) : data[editingRow][column.field]} options={column.options} filters={editorFilters(column) || (column.options === "UI Operation Approval Instruction" ? { enabled: 1, ...(data[editingRow].perspective ? { perspective: data[editingRow].perspective } : {}), ...(data[editingRow].approval_point ? { approval_point: data[editingRow].approval_point } : {}) } : undefined)}
               disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} attachmentField={column.field} onChange={(next) => handleChange(editingRow, column.field, next)} />}
             {pricingSide && column.field === "custom_chargeable_qty" && <UomPricingEstimate row={data[editingRow]} side={pricingSide} readOnly={disabled || !!data[editingRow].docstatus} fixedMoneyDecimals={precisionDoctype === "BOM Item"} />}
           </FormField>;
@@ -340,17 +348,24 @@ export default function ChildTable({
         )}
       </div>
 
-      <div className={`md:hidden ${fillHeight ? "min-h-0 flex-1 overflow-y-auto overscroll-contain" : parentScroll ? "" : "max-h-[min(28rem,55dvh)] overflow-y-auto overscroll-contain"}`} role="region" aria-label={title} tabIndex={0}>
-        {data.length === 0 ? emptyMessage : data.map((row, rowIndex) => <div key={rowIndex} className="border-b border-border/60 px-3 py-2">
+      <div className={`${responsiveCards ? "" : "md:hidden "}${fillHeight ? "min-h-0 flex-1 overflow-y-auto overscroll-contain" : parentScroll || responsiveCards ? "" : "max-h-[min(28rem,55dvh)] overflow-y-auto overscroll-contain"}`} role="region" aria-label={title} tabIndex={0}>
+        {data.length === 0 ? emptyMessage : data.map((row, rowIndex) => responsiveCards ? <div key={rowIndex} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/60 px-3 py-2 sm:flex-nowrap">
+          <div className="min-w-0 flex-1 basis-40 text-sm" title={[row.item_code, row.item_name].filter(Boolean).join(" · ")}>
+            <span className="break-words font-medium [overflow-wrap:anywhere]">{row.item_code || "—"}</span>{row.item_name && row.item_name !== row.item_code && <span className="ms-2 break-words text-muted-foreground [overflow-wrap:anywhere]">{row.item_name}</span>}
+          </div>
+          <span className="shrink-0 text-sm tabular-nums" aria-label={columns.find((column) => column.field === "qty")?.label || "Quantity"}>{row.qty ?? "—"} {row.uom || row.stock_uom || ""}</span>
+          {(row.s_warehouse || row.t_warehouse) && <span className="min-w-0 break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{[row.s_warehouse, row.t_warehouse].filter(Boolean).join(" → ")}</span>}
+          <div className="ms-auto shrink-0">{renderActions(rowIndex)}</div>
+        </div> : <div key={rowIndex} className="border-b border-border/60 px-3 py-2">
           <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-muted-foreground">{t("common.row", { n: rowIndex + 1 })}</span>{renderActions(rowIndex)}</div>
-          <dl className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2">
+          <dl className={`grid min-w-0 grid-cols-2 gap-x-3 gap-y-2 ${responsiveCards ? "lg:grid-cols-4" : ""}`}>
             {visibleColumns.map((col) => <div key={col.field} className={`min-w-0 ${["item_code", "item_name", "description", "operation"].includes(col.field) ? "col-span-2" : ""}`}><dt className="text-xs text-muted-foreground">{col.label}</dt><dd className="mt-0.5 min-w-0 text-sm">{renderCell(row, col, rowIndex, true)}</dd></div>)}
           </dl>
           {bomAttachments && <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => { setEditingRow(null); setAttachmentRow(rowIndex); }}>{t("attachments.open")}</Button>}
         </div>)}
         {totalField && totalColumnIndex >= 0 && <div className="flex justify-between gap-2 border-t border-border px-3 py-2 text-sm"><span className="text-muted-foreground">{t(totalField === "custom_purchase_amount" ? "bomForm.totalPurchaseAmount" : "bomForm.totalAmount")}</span><span className="font-semibold tabular-nums">{currency ? `${currency} ` : ""}{precisionSupported ? formatBomNumber(total, bomDisplayPrecision(totalField, "Currency", precision?.[totalField])) : total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>}
       </div>
-      <div className={fillHeight ? "hidden min-h-0 flex-1 flex-col md:flex" : "hidden md:block"}>
+      {!responsiveCards && <div className={fillHeight ? "hidden min-h-0 flex-1 flex-col md:flex" : "hidden md:block"}>
         <Table className="[&_td]:px-3 [&_td]:py-1" containerClassName={fillHeight ? "min-h-0 flex-1 overflow-auto overscroll-contain" : parentScroll ? "overflow-x-auto" : "max-h-[min(28rem,55dvh)] overflow-auto overscroll-contain"} containerProps={{ tabIndex: 0, role: "region", "aria-label": title }}>
           <TableHeader className="sticky top-0 z-10 bg-table-header shadow-[0_1px_0_rgba(15,23,42,0.06)] [&_tr]:border-border/70">
             <TableRow className="hover:bg-transparent">
@@ -407,7 +422,7 @@ export default function ChildTable({
             </TableRow>
           </TableFooter>}
         </Table>
-      </div>
+      </div>}
 
       {precisionSupported && precisionState.key === precisionKey && precisionState.error && <p role="alert" className="text-xs text-destructive">{t("bomForm.precisionUnavailable")}</p>}
 

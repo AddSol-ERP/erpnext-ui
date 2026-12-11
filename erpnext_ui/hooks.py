@@ -350,7 +350,7 @@ doc_events = {
 	"Notification Log": {"after_insert": "erpnext_ui.notification_inbox.publish_inbox_event"},
 	"Operation": {"validate": "erpnext_ui.operation_approval_rules.validate_operation"},
 	"Quality Inspection": {"validate": "erpnext_ui.qc_transfer.validate_inspection_link", "before_update_after_submit": "erpnext_ui.qc_transfer.validate_inspection_link"},
-	"Stock Entry": {"before_validate": ["erpnext_ui.qc_transfer.validate_stock_entry", "erpnext_ui.cutting_request.validate_source_transfer"], "validate": "erpnext_ui.store_issue.validate_direct_issue"},
+	"Stock Entry": {"before_validate": ["erpnext_ui.qc_transfer.validate_stock_entry", "erpnext_ui.cutting_request.validate_source_transfer"], "validate": ["erpnext_ui.store_issue.validate_direct_issue", "erpnext_ui.store_issue.validate_stock_entry_context"]},
 	"Item": {
 		"before_naming": "erpnext_ui.item_naming.apply_item_code",
 		"autoname": "erpnext_ui.item_naming.apply_item_code",

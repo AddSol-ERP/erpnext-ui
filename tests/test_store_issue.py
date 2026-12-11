@@ -3,7 +3,7 @@
 import sys
 import types
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 if "frappe" not in sys.modules:
 	sys.modules["frappe"] = types.ModuleType("frappe")
@@ -36,3 +36,21 @@ class DirectIssueTests(unittest.TestCase):
 
 	def test_normal_movements_are_unchanged(self):
 		self.validate(custom_store_direct_issue=0, purpose="Material Receipt")
+
+	def test_line_work_order_project_defaults_and_conflicts(self):
+		class Row(dict):
+			def set(self, key, value):
+				self[key] = value
+		row = Row(custom_store_work_order="WO-1")
+		doc = {"company": "Company", "items": [row]}
+		info = {
+			"Work Order": types.SimpleNamespace(project="P-1", company="Company"),
+		}
+		meta = types.SimpleNamespace(has_field=lambda field: True)
+		db = types.SimpleNamespace(get_value=Mock(side_effect=lambda doctype, *args, **kwargs: info[doctype]))
+		with patch.object(store_issue.frappe, "get_meta", return_value=meta, create=True), patch.object(store_issue.frappe, "db", db, create=True), patch.object(store_issue.frappe, "throw", side_effect=throw, create=True):
+			store_issue.validate_stock_entry_context(doc)
+			self.assertEqual((row["custom_store_work_order"], row["project"]), ("WO-1", "P-1"))
+			row["project"] = "P-OTHER"
+			with self.assertRaisesRegex(ValueError, "Work Order must match"):
+				store_issue.validate_stock_entry_context(doc)
