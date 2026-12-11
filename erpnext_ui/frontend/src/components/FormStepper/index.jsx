@@ -19,6 +19,7 @@ export default function FormStepper({
   errorSteps,
   onSelect,
   className,
+  wrapLabels = false,
 }) {
   const errors = errorSteps instanceof Set ? errorSteps : new Set(errorSteps || []);
 
@@ -28,6 +29,7 @@ export default function FormStepper({
       className={cn(
         "flex w-full items-start gap-1 overflow-x-auto border-b border-border/60 bg-muted/20 px-3 pt-3 pb-0 sm:gap-0 sm:px-4",
         className,
+  wrapLabels = false,
       )}
     >
       {steps.map((step, i) => {
@@ -81,7 +83,8 @@ export default function FormStepper({
               </span>
               <span
                 className={cn(
-                  "max-w-full truncate px-1 text-[11px] leading-tight sm:text-xs",
+                  "max-w-full px-1 text-[11px] leading-tight sm:text-xs",
+                  wrapLabels ? "break-words" : "truncate",
                   state === "active"
                     ? "font-semibold text-primary"
                     : state === "complete"
@@ -97,7 +100,8 @@ export default function FormStepper({
               <span
                 aria-hidden
                 className={cn(
-                  "mt-[15px] h-0.5 w-full min-w-6 flex-1 rounded-full transition-colors",
+                  "mt-[15px] h-0.5 w-full flex-1 rounded-full transition-colors",
+                  wrapLabels ? "hidden sm:block sm:max-w-12" : "min-w-6",
                   i < maxReached || i < current
                     ? "bg-primary/60"
                     : "bg-border",

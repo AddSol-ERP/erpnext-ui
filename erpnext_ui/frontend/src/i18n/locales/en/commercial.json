@@ -1,5 +1,6 @@
 {
 	"operationPlanning": {
+		"newSchedule": "New Operation Schedule Plan",
 		"detailedReport": "Detailed Report",
 		"projectSummary": "Project Summary",
 		"title": "Operation Planning",
@@ -12,8 +13,8 @@
 		"details": "{name} Details",
 		"context": "Planning Context",
 		"schedule": "Operation Schedule",
-		"planResources": "Plan-Level Resource Assignments",
-		"operationResources": "Operation-Level Resource Assignments",
+		"planResources": "Plan Resource Assignments",
+		"operationResources": "Operation Level Resource Assignments",
 		"review": "Review",
 		"saveDraft": "Save Draft",
 		"projectMismatch": "This schedule plan belongs to a different project.",

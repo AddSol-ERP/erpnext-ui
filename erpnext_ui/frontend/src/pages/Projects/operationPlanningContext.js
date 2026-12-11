@@ -7,7 +7,7 @@ export function operationPlanningBreadcrumbs(t, project) {
     { label: t("common.home"), path: "/" },
     { label: t("projects.title"), path: "/projects" },
     { label: project, path: `/projects/view/${encodeURIComponent(project)}` },
-    { label: t("operationPlanning.title"), path: operationPlanningPath(project) },
+    { label: t("projects.planningHubTitle"), path: `/projects/view/${encodeURIComponent(project)}/planning` },
   ];
 }
 
@@ -17,8 +17,7 @@ export function scheduleWizard(layout, t) {
     ["context", ["planning_context", "commercial_references"]],
     ["schedule", ["schedule_section"]],
     ["planResources", ["plan_resources_section"]],
-    ["operationResources", ["resources_section"]],
-    ["review", ["amendment_section"]],
+    ["operationResources", ["resources_section", "amendment_section"]],
   ];
   return groups.map(([id, fields]) => ({
     id,
@@ -38,7 +37,7 @@ export function scheduleLinkFilters(field, doc) {
   const customer = doc.customer ? { customer: doc.customer } : {};
   const project = doc.project ? { project: doc.project } : {};
   return {
-    work_order: { ...company, ...project, ...(doc.sales_order ? { sales_order: doc.sales_order } : {}) },
+    work_order: { ...company, project: doc.project },
     quotation: { ...company, quotation_to: "Customer", ...(doc.customer ? { party_name: doc.customer } : {}) },
     sales_order: { ...company, ...customer, ...project },
     predesign_cost: { ...customer, ...project },

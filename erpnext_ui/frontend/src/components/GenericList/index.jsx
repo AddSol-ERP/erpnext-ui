@@ -507,7 +507,7 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
       });
     } else if (!config.readOnly && (!planningAccess || planningAccess.create)) {
       actions.push({
-        label: planningAccess ? t("operationPlanning.add", { name: decodedDoctype }) : t("common.new"),
+        label: planningAccess ? t("operationPlanning.newSchedule") : t("common.new"),
         variant: "btn-primary",
         icon: Plus,
         onClick: () =>

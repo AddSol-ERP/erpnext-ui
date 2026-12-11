@@ -154,6 +154,8 @@ export default function GenericFormPage({ embedded, planningAccess }) {
   }, [doc]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const scheduleSavePending = useRef(false);
+  const [scheduleProjectName, setScheduleProjectName] = useState("");
   const [routingLoading, setRoutingLoading] = useState(false);
   const [ratesLoading, setRatesLoading] = useState(false);
   const [ratesError, setRatesError] = useState("");
@@ -356,10 +358,8 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     const sourceRequest = decodedDoctype === "Cutting Plan" && fieldname === "source_serial_no" ? ++cuttingSourceRequest.current : null;
     markDirty();
     const clearedPlanningLinks = planningSchedule ? {
-      company: ["work_order", "quotation", "sales_order", "predesign_cost"],
-      customer: ["work_order", "quotation", "sales_order", "predesign_cost"],
       quotation: ["predesign_cost"],
-      sales_order: ["work_order", "predesign_cost"],
+      sales_order: ["predesign_cost"],
     }[fieldname] : undefined;
     const cleared = Object.fromEntries((clearedPlanningLinks || []).map((field) => [field, null]));
     setDoc((prev) => ({ ...prev, ...cleared, [fieldname]: value,
@@ -605,7 +605,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
      SAVE / SUBMIT / DELETE
   ============================== */
   const handleSave = async (cuttingFile = null, bomReviewed = false, submitAfterSave = false, planningReviewed = false) => {
-    if (isReadOnly || routingLoading || ratesLoading || bomCurrencyPending) return;
+    if (isReadOnly || routingLoading || ratesLoading || bomCurrencyPending || scheduleSavePending.current) return;
     if (decodedDoctype === "BOM" && !bomReviewed) { setShowBomReview(true); return; }
     if ((isProjectPlan || isWorkOrderForm) && !planningReviewed && Number(docRef.current.docstatus || 0) === 0) { setPlanningReviewAction({ submitAfterSave }); return; }
     if (decodedDoctype === "BOM" && docRef.current.company && !docRef.current.currency) {
@@ -624,6 +624,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
       setShowCuttingSave(true);
       return;
     }
+    if (planningSchedule) scheduleSavePending.current = true;
     setSaving(true);
     let savedForSubmit = null;
     try {
@@ -693,7 +694,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
         if (isNew && saved.data?.name) {
           navigate(
             `${listPath}/${encodeURIComponent(saved.data.name)}${projectContextQuery}`,
-            { replace: true },
+            { replace: true, state: planningSchedule ? { activeStep, maxReached } : undefined },
           );
         }
       }
@@ -710,6 +711,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
         );
       }
     } finally {
+      scheduleSavePending.current = false;
       setSaving(false);
     }
   };
@@ -839,14 +841,26 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const requestClose = () => {
+    if ((dirty && !embedded?.keepDraftOnClose) || initialAttachment?.files?.length || initialAttachment?.file) {
+      setConfirmClose(true);
+    } else {
+      closeForm();
+    }
+  };
+
   const handleBack = () => {
-    if (activeStep <= 0) return;
+    if (activeStep <= 0) {
+      if (planningSchedule) requestClose();
+      return;
+    }
     setActiveStep(activeStep - 1);
     setSummary("");
   };
 
   const handleStepSelect = (idx) => {
     if (idx > maxReached) return;
+    if (planningSchedule && !isReadOnly && idx > activeStep && !validateStep(activeStep)) return;
     setActiveStep(idx);
     setSummary("");
   };
@@ -994,14 +1008,18 @@ export default function GenericFormPage({ embedded, planningAccess }) {
           initialDoc.project = location.state.projectContext.project || "";
           initialDoc.company = location.state.projectContext.company || initialDoc.company;
         }
-        if (isNew && projectContext && ["PreDesign Cost", "Operation Schedule Plan"].includes(decodedDoctype)) {
+        if (planningSchedule || (isNew && projectContext && ["PreDesign Cost", "Operation Schedule Plan"].includes(decodedDoctype))) {
           initialDoc.project = projectContext;
           try {
             const projectRes = await get(`resource/Project/${encodeURIComponent(projectContext)}`);
             if (!initialDoc.company) initialDoc.company = projectRes.data?.company || null;
             if (planningSchedule) {
-              initialDoc.customer = projectRes.data?.customer || null;
-              initialDoc.sales_order = projectRes.data?.sales_order || null;
+              setScheduleProjectName(projectRes.data?.project_name || "");
+              if (!Number(initialDoc.docstatus)) {
+                initialDoc.customer = projectRes.data?.customer || null;
+                initialDoc.company = projectRes.data?.company || null;
+              }
+              if (isNew) initialDoc.sales_order = projectRes.data?.sales_order || null;
             }
           } catch (error) {
             if (planningSchedule) throw error;
@@ -1088,8 +1106,8 @@ export default function GenericFormPage({ embedded, planningAccess }) {
         setDoc(initialDoc);
         setDirty(false);
         setActiveTab(0);
-        setActiveStep(0);
-        setMaxReached(0);
+        setActiveStep(planningSchedule ? routeLocation.state?.activeStep ?? 0 : 0);
+        setMaxReached(planningSchedule ? routeLocation.state?.maxReached ?? 0 : 0);
         setSectionOpenOverrides({});
       } catch (e) {
         console.error("Failed to load form:", e);
@@ -1115,15 +1133,14 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     const isStepper = layoutMode === "stepper" && steps.length > 1;
     const canGoBack = isStepper && activeStep > 0;
     const canGoNext = isStepper && activeStep < steps.length - 1;
-    const hasUnsavedChanges = (dirty && !embedded?.keepDraftOnClose) || Boolean(initialAttachment?.files?.length || initialAttachment?.file);
 
     const actions = [];
 
-    actions.push({
+    if (!planningSchedule || activeStep === 0 || loadError) actions.push({
       label: t(embedded?.keepDraftOnClose ? "common.done" : "common.close"),
       variant: "btn-outline-primary",
       disabled: saving || loading,
-      onClick: () => (hasUnsavedChanges ? setConfirmClose(true) : closeForm()),
+      onClick: requestClose,
     });
 
     if (canGoBack && !planningSchedule) {
@@ -1158,9 +1175,9 @@ export default function GenericFormPage({ embedded, planningAccess }) {
         onClick: () => { markDirty(); setRatesRevision((value) => value + 1); },
       });
     }
-    if (!isReadOnly && !(isProjectPlan && planCanSaveSubmit)) {
+    if (!planningSchedule && !isReadOnly && !(isProjectPlan && planCanSaveSubmit)) {
       actions.push({
-        label: saving ? t("common.saving") : t(planningSchedule ? "operationPlanning.saveDraft" : "common.save"),
+        label: saving ? t("common.saving") : t("common.save"),
         variant: "btn-success",
         disabled: saving || loading || routingLoading || ratesLoading || bomCurrencyPending,
         onClick: () => handleSave(),
@@ -1252,10 +1269,10 @@ export default function GenericFormPage({ embedded, planningAccess }) {
         ? doc.name && { label: t(`operationPlanning.${decodedDoctype === "Operation Head" ? (Number(doc.disabled) ? "disabled" : "enabled") : (Number(doc.is_active) ? "active" : "inactive")}`),
           tone: (decodedDoctype === "Operation Head" ? Number(doc.disabled) === 0 : Number(doc.is_active) === 1) ? "complete" : "danger" }
         : status,
-      title: isNew
+      title: planningSchedule ? t("sales.costAndSchedule.tiles.operationSchedulePlan.title") : isNew
         ? t("common.createNew", { name: decodedDoctype })
         : docTitle,
-      subtitle: isNew
+      subtitle: planningSchedule ? [projectContext, scheduleProjectName].filter(Boolean).join(" · ") : isNew
         ? t("common.createNew", { name: decodedDoctype })
         : t("common.editing", { name: decodedDoctype }),
       breadcrumbs: [
@@ -1300,10 +1317,11 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     dirty,
     initialAttachment,
     planningPermissions,
-    isReadOnly,
     doc.disabled,
     doc.is_active,
     doc.team_name,
+    scheduleProjectName,
+    loadError,
   ]);
 
   /* ===============================
@@ -1313,7 +1331,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     const Renderer = getFieldRenderer(field.fieldtype);
     const configuredReadOnly = !isNew && doctypeConfig?.readOnlyFields?.includes(field.fieldname);
     const planningItemLocked = decodedDoctype === "BOM" && Boolean(location.state?.planningItem);
-    const fieldDisabled = (planningSchedule && field.fieldname === "project") || isReadOnly || Boolean(field.read_only) || Boolean(configuredReadOnly) || (planningItemLocked && ["project", "item"].includes(field.fieldname));
+    const fieldDisabled = (planningSchedule && (saving || ["project", "customer", "company"].includes(field.fieldname))) || isReadOnly || Boolean(field.read_only) || Boolean(configuredReadOnly) || (planningItemLocked && ["project", "item"].includes(field.fieldname));
     if (decodedDoctype === "BOM" && field.fieldname === "item") {
       return <ProjectSalesItemSelect project={doc.project || ""} value={doc.item} disabled={fieldDisabled} showOrderLines onSelect={(row) => {
         handleFieldChange("item", row?.item_code || "");
@@ -1381,7 +1399,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                 {["BOM", "Work Order"].includes(decodedDoctype) && ["BOM Operation", "Work Order Operation"].includes(cf.options) && !meta?.some((field) => field.fieldname === "custom_approval_rules") && <p role="status" className="mb-2 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-sm">{t("production.approvalFieldsMissing")}</p>}
                 <ChildTable
                   fillHeight={fillTable}
-                  parentScroll={parentScroll || (compactStockReview && cf.options === "Stock Entry Detail")}
+                  parentScroll={planningSchedule || parentScroll || (compactStockReview && cf.options === "Stock Entry Detail")}
                   responsiveCards={compactStockReview && cf.options === "Stock Entry Detail"}
                   company={doc.company}
                   singleScrollOperationEditor={isWorkOrderForm && cf.options === "Work Order Operation"}
@@ -1445,7 +1463,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                   attachmentDocname={!isNew ? decodedName : undefined}
                   value={doc[cf.fieldname] || []}
                   onChange={(val) => handleFieldChange(cf.fieldname, val)}
-                  disabled={isReadOnly || !!cf.read_only || (cf.fieldname === "operations" && routingLoading)}
+                  disabled={isReadOnly || (planningSchedule && saving) || !!cf.read_only || (cf.fieldname === "operations" && routingLoading)}
                 />
               </div>
             );
@@ -1512,6 +1530,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
   // when >2. Sections with errors always open (FormSection).
   const sectionDefaultOpen = (section, index, total) => {
     if (sectionHasErrors(section)) return true;
+    if (planningSchedule && section.fieldname === "commercial_references") return false;
     if (isBomForm && index < 2) return true;
     if (total <= 2) return true;
     return index === 0;
@@ -1642,40 +1661,49 @@ export default function GenericFormPage({ embedded, planningAccess }) {
           current={activeStep}
           maxReached={maxReached}
           errorSteps={errorSteps}
-          onSelect={handleStepSelect}
+          onSelect={saving && planningSchedule ? undefined : handleStepSelect}
+          wrapLabels={planningSchedule}
         />
         {/* Active-step tinted panel */}
         <div className="bg-primary/[0.03] px-3 pt-4 pb-2 sm:px-4">
-          <div className="mb-1 text-sm font-semibold">
-            {step.label || t("common.step", { n: activeStep + 1 })}
-          </div>
-          <div className="mb-3 text-xs text-muted-foreground">
-            {step.description ||
-              t("common.stepOf", {
-                current: activeStep + 1,
-                total: steps.length,
-              })}
-          </div>
-          {planningSchedule && step.id === "review" && <dl className="mb-4 grid gap-3 rounded-md border border-border bg-card p-4 text-sm sm:grid-cols-2">
-            {[["project", doc.project], ["company", doc.company], ["schedule", doc.schedule_items?.length ?? 0],
-              ["planResources", doc.plan_resource_assignments?.length ?? 0], ["operationResources", doc.resource_assignments?.length ?? 0]].map(([key, value]) =>
-              <div key={key}><dt className="text-xs text-muted-foreground">{t(`operationPlanning.${key}`)}</dt><dd className="break-words font-medium">{value ?? "—"}</dd></div>,
-            )}
-          </dl>}
-          {step.sections.map((s, i) =>
-            renderSectionCard(
+          {!planningSchedule && <>
+            <div className="mb-1 text-sm font-semibold">
+              {step.label || t("common.step", { n: activeStep + 1 })}
+            </div>
+            <div className="mb-3 text-xs text-muted-foreground">
+              {step.description || t("common.stepOf", { current: activeStep + 1, total: steps.length })}
+            </div>
+          </>}
+          {step.sections.map((s, i) => {
+            if (planningSchedule && s.fieldname === "planning_context") {
+              const fields = new Map(s.fields.map((field) => [field.fieldname, field]));
+              const contextRows = [
+                [fields.get("customer"), fields.get("company")],
+                [fields.get("project"), fields.get("work_order")],
+              ];
+              return <div key={s.fieldname} className="mb-3 rounded-md border border-border bg-card p-3 sm:p-4">
+                {contextRows.map((row, index) => <div key={index}>{renderSectionFields(row.filter(Boolean))}</div>)}
+              </div>;
+            }
+            return renderSectionCard(
               s,
               `${step.id}-s${i}`,
               i,
               step.sections.length,
-            ),
-          )}
+            );
+          })}
+          {planningSchedule && activeStep > 0 && <div className="flex flex-wrap justify-end gap-2 pb-2">
+            <Button type="button" variant="outline" disabled={saving} onClick={requestClose}>{t("common.close")}</Button>
+            {!isReadOnly && <Button type="button" disabled={saving} onClick={() => handleSave()}>
+              {t(saving ? "common.saving" : "common.save")}
+            </Button>}
+          </div>}
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-border/60 bg-card px-3 py-2.5 sm:px-4">
           <button
             type="button"
             onClick={handleBack}
-            disabled={activeStep === 0}
+            disabled={planningSchedule ? saving : activeStep === 0}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40"
           >
             <ArrowLeft className="size-3.5 rtl:rotate-180" />
@@ -1687,15 +1715,15 @@ export default function GenericFormPage({ embedded, planningAccess }) {
               total: steps.length,
             })}
           </span>
-          <button
+          {(!planningSchedule || activeStep < steps.length - 1) && <button
             type="button"
             onClick={handleNext}
-            disabled={activeStep >= steps.length - 1}
+            disabled={activeStep >= steps.length - 1 || (planningSchedule && saving)}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground shadow-[var(--btn-primary-shadow)] transition-all hover:bg-primary/90 hover:shadow-none disabled:pointer-events-none disabled:opacity-40"
           >
             {t("common.next")}
             <ArrowRight className="size-3.5 rtl:rotate-180" />
-          </button>
+          </button>}
         </div>
       </div>
     );

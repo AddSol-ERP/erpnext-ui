@@ -1,5 +1,6 @@
 {
 	"operationPlanning": {
+		"newSchedule": "خطة جدول عمليات جديدة",
 		"detailedReport": "التقرير التفصيلي",
 		"projectSummary": "ملخص المشروع",
 		"title": "تخطيط العمليات",
