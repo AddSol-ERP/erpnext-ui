@@ -2342,6 +2342,37 @@ def get_indent_queue(company=None):
 		if row.project and row.project not in request["projects"]:
 			request["projects"].append(row.project)
 
+	# Stock is an optional snapshot: never prevent the queue from loading for a
+	# user without Bin, Item or Warehouse access, and never expose hidden bins.
+	stock_pairs = set()
+	if frappe.has_permission("Bin", "read"):
+		warehouse_access = {}
+		item_access = {}
+		for request in by_name.values():
+			if request["material_request_type"] == "Customer Provided":
+				continue  # This is an incoming receipt, not stock in a source warehouse.
+			for item in request.get("items", []):
+				warehouse, code = item["warehouse"], item["item_code"]
+				if not warehouse:
+					continue
+				if warehouse not in warehouse_access:
+					warehouse_access[warehouse] = frappe.has_permission("Warehouse", "read", doc=warehouse)
+				if code not in item_access:
+					item_access[code] = frappe.has_permission("Item", "read", doc=code)
+				if warehouse_access[warehouse] and item_access[code]:
+					stock_pairs.add((item["item_code"], item["warehouse"]))
+	stock = {}
+	if stock_pairs:
+		bins = frappe.get_all("Bin", filters={"item_code": ["in", list({p[0] for p in stock_pairs})], "warehouse": ["in", list({p[1] for p in stock_pairs})]}, fields=["name", "item_code", "warehouse", "actual_qty"], limit_page_length=0)
+		stock = {pair: 0.0 for pair in stock_pairs}
+		for bin_row in bins:
+			pair = (bin_row.item_code, bin_row.warehouse)
+			if pair in stock:
+				stock[pair] = flt(bin_row.actual_qty) if frappe.has_permission("Bin", "read", doc=bin_row.name) else None
+	for request in by_name.values():
+		for item in request.get("items", []):
+			item["warehouse_stock_qty"] = stock.get((item["item_code"], item["warehouse"])) if request["material_request_type"] != "Customer Provided" else None
+
 	# A request whose every line is already issued is finished work, not a
 	# queue entry, even though it is still Submitted.
 	pending = []
@@ -4522,10 +4553,10 @@ def get_cutting_plan_capability():
 
 
 @frappe.whitelist(allow_guest=False)
-def get_pending_operation_approvals(scope="mine"):
+def get_pending_operation_approvals(scope="mine", project=None):
     from erpnext_ui.operation_approval import pending_approval_queue
 
-    return pending_approval_queue(scope)
+    return pending_approval_queue(scope, project=project)
 
 
 @frappe.whitelist(allow_guest=False, methods=["POST"])

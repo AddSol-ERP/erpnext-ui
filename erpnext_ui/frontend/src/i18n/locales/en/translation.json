@@ -288,6 +288,11 @@
     "deleteConfirm": "Remove {label}?"
   },
   "qr": {
+    "itemMismatch": "This label is for a different item.",
+    "trackingRequired": "Scan a label containing a serial or batch number.",
+    "requestTrackingMismatch": "The label does not match the serial or batch required by this request.",
+    "requestQuantityExceeded": "Scanned quantity exceeds the outstanding request quantity.",
+    "clearScans": "Clear scans",
     "scan": "Scan item QR",
     "camera": "Use camera",
     "link": "Scanned QR link",

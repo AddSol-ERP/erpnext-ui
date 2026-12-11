@@ -316,3 +316,37 @@ def resolve_item_qr(value):
 		return details
 	except ValueError as exc:
 		frappe.throw(str(exc))
+
+
+@frappe.whitelist(allow_guest=False, methods=["POST"])
+def validate_issue_tracking(item_code, warehouse, serial_no=None, batch_no=None, qty=1):
+	"""Check current source stock before a scanned tracking identity is selected."""
+	from erpnext.stock.doctype.batch.batch import get_batch_qty
+
+	frappe.has_permission("Stock Entry", "create", throw=True)
+	item = frappe.get_doc("Item", item_code)
+	item.check_permission("read")
+	source = frappe.get_doc("Warehouse", warehouse)
+	source.check_permission("read")
+	if source.is_group or source.disabled:
+		frappe.throw("Choose an active source warehouse.")
+	try:
+		quantity = float(qty)
+	except (TypeError, ValueError):
+		frappe.throw("Enter a valid quantity.")
+	if not math.isfinite(quantity) or quantity <= 0:
+		frappe.throw("Enter a valid quantity.")
+	if serial_no:
+		serial = frappe.get_doc("Serial No", serial_no)
+		serial.check_permission("read")
+		if serial.item_code != item_code or serial.warehouse != warehouse or (batch_no and serial.get("batch_no") != batch_no):
+			frappe.throw("The serial number does not match the item, batch or source warehouse.")
+	if batch_no:
+		batch = frappe.get_doc("Batch", batch_no)
+		batch.check_permission("read")
+		if batch.item != item_code:
+			frappe.throw("The batch does not belong to this item.")
+		available = float(get_batch_qty(batch_no=batch_no, warehouse=warehouse, item_code=item_code) or 0)
+		if available < quantity:
+			frappe.throw("The selected batch does not have enough stock in the source warehouse.")
+	return {"valid": True}

@@ -130,7 +130,7 @@ def approval_history(name):
 		order_by="approved_at asc, creation asc", limit_page_length=0)
 
 
-def pending_approval_queue(scope="mine"):
+def pending_approval_queue(scope="mine", project=None):
 	"""Return pending rules only for Job Cards the current user may read."""
 	user = frappe.session.user
 	roles = set(frappe.get_roles(user))
@@ -138,10 +138,17 @@ def pending_approval_queue(scope="mine"):
 		frappe.throw("Invalid approval queue scope.")
 	if scope == "all" and user != "Administrator" and not roles.intersection({"Manufacturing Manager", "System Manager"}):
 		frappe.throw("Only production managers can view all pending approvals.", frappe.PermissionError)
+	if project:
+		frappe.get_doc("Project", project).check_permission("read")
 	result = []
-	for item in frappe.get_list("Job Card", filters={"docstatus": ["!=", 2], "status": ["not in", ["Completed", "Cancelled"]]}, fields=["name"], limit_page_length=0):
+	filters = {"docstatus": ["!=", 2], "status": ["not in", ["Completed", "Cancelled"]]}
+	if project:
+		filters["project"] = project
+	for item in frappe.get_list("Job Card", filters=filters, fields=["name"], limit_page_length=0):
 		card = frappe.get_doc("Job Card", item.name)
 		if not card.has_permission("read"):
+			continue
+		if project and card.get("project") != project:
 			continue
 		finished = work_recorded(card)
 		rules = list(card.get("custom_approval_rules") or [])

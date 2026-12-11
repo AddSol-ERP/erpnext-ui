@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useParams } from "react-router-dom";
 import { useHeader } from "../../../context/HeaderContext";
 import { useRole } from "../../../context/RoleContext";
 import { get } from "../../../services/api";
@@ -17,6 +18,7 @@ const PAGE_SIZE = 10;
 
 export default function OperationApprovals() {
   const { t } = useTranslation();
+  const { project } = useParams();
   const { setHeader } = useHeader();
   const { userRoles } = useRole();
   const manager = userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role));
@@ -33,32 +35,32 @@ export default function OperationApprovals() {
   const resetPage = useCallback(() => setPage(1), []);
   const filterUi = useMemo(() => listFilterHandlers(setFilters, resetPage), [resetPage]);
   const filterConfig = useMemo(() => ({ filters: [
-    { label: "Project", field: "project", type: "link", doctype: "Project" },
+    ...(!project ? [{ label: "Project", field: "project", type: "link", doctype: "Project" }] : []),
     { label: "Work order", field: "work_order", type: "link", doctype: "Work Order" },
     { label: "Operation", field: "operation", type: "link", doctype: "Operation" },
     { label: "Approval role", field: "approval_role", type: "link", doctype: "Role" },
     { label: "Stage", field: "approval_point", type: "select", options: ["Before Start", "After Work", "Before Completion"] },
     { label: "Status", field: "readiness", type: "select", options: [{ value: "ready", label: "Ready" }, { value: "waiting", label: "Waiting for work" }] },
-  ] }), []);
+  ] }), [project]);
   const load = useCallback(async () => {
     const request = ++requestId.current;
     setLoading(true);
     setError(null);
     try {
-      const response = await get("method/erpnext_ui.api.get_pending_operation_approvals", { scope });
+      const response = await get("method/erpnext_ui.api.get_pending_operation_approvals", { scope, ...(project ? { project } : {}) });
       if (request === requestId.current) setRows(response.message || []);
     } catch (e) {
       if (request === requestId.current) { setRows([]); setError(e); }
     } finally {
       if (request === requestId.current) setLoading(false);
     }
-  }, [scope]);
+  }, [scope, project]);
   const loadRef = useRef(load);
   useEffect(() => { loadRef.current = load; }, [load]);
   useEffect(() => {
-    setHeader({ title: "Operation approvals", breadcrumbs: [{ label: t("common.home"), path: "/" }, { label: t("nav.production"), path: "/production" }, { label: "Operation approvals" }], actions: [{ label: t("common.refresh"), variant: "btn-outline-primary", onClick: () => loadRef.current() }] });
+    setHeader({ title: t("approvals.operationApprovals"), breadcrumbs: project ? [{ label: t("common.home"), path: "/" }, { label: t("projects.title"), path: "/projects" }, { label: project, path: `/projects/view/${encodeURIComponent(project)}` }, { label: t("approvals.operationApprovals") }] : [{ label: t("common.home"), path: "/" }, { label: t("nav.production"), path: "/production" }, { label: t("approvals.operationApprovals") }], actions: [{ label: t("common.refresh"), variant: "btn-outline-primary", onClick: () => loadRef.current() }] });
     return () => setHeader({});
-  }, [setHeader, t]);
+  }, [setHeader, t, project]);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
@@ -67,6 +69,7 @@ export default function OperationApprovals() {
 
   const query = search.trim().toLowerCase();
   const visible = rows.filter((row) =>
+    (!project || row.project === project) &&
     Object.entries(filters).every(([key, value]) => key === "readiness" ? (value === "ready" ? row.ready : !row.ready) : row[key] === value) &&
     (!query || [row.project, row.work_order, row.job_card, row.operation, row.approval_role, row.instruction, row.perspective].some((value) => String(value || "").toLowerCase().includes(query)))
   );
@@ -86,9 +89,9 @@ export default function OperationApprovals() {
   ];
 
   return <>
-    {selected && <JobCardPreviewModal show doc={doc} focusRule={selected.rule_name} onClose={() => setSelected(null)} onSuccess={load} />}
+    {selected && (!project || selected.project === project) && <JobCardPreviewModal show doc={doc} focusRule={selected.rule_name} onClose={() => setSelected(null)} onSuccess={load} />}
     <ListLayout
-      tabs={<div className="flex items-center" role="group" aria-label="Approval scope">{[{ key: "mine", label: "My approvals" }, ...(manager ? [{ key: "all", label: "All pending" }] : [])].map((tab) => <button key={tab.key} type="button" aria-pressed={scope === tab.key} onClick={() => { setScope(tab.key); resetPage(); }} className="px-3 text-xs font-medium">{tab.label}{scope === tab.key && !loading ? ` (${rows.length})` : ""}</button>)}</div>}
+      tabs={<div className="flex items-center" role="group" aria-label="Approval scope">{[{ key: "mine", label: "My approvals" }, ...(manager ? [{ key: "all", label: "All pending" }] : [])].map((tab) => <button key={tab.key} type="button" aria-pressed={scope === tab.key} onClick={() => { setScope(tab.key); resetPage(); }} className="px-3 text-xs font-medium">{tab.label}{scope === tab.key && !loading ? ` (${project ? rows.filter((row) => row.project === project).length : rows.length})` : ""}</button>)}</div>}
       contentMode="auto" loading={loading} error={error} onRetry={load}
       actionBar={<ActionBar onSearch={(value) => { setSearch(value); resetPage(); }} resultCount={visible.length} filterConfig={filterConfig} selectedFilters={filters} {...filterUi} />}
       cards={<div className="card-stack flex flex-col gap-2.5">{listData.map((item, index) => <ListRow key={`${item.raw.job_card}-${item.raw.rule_name}`} item={item} index={offset + index + 1} onClick={setSelected} />)}</div>}

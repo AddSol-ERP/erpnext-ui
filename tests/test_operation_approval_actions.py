@@ -70,6 +70,26 @@ class ApprovalTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             actions.pending_approval_queue("all")
 
+    def test_project_queue_checks_project_permission_and_limits_cards(self):
+        frappe.get_roles.return_value = ["Inspector"]
+        project = Mock()
+        allowed = Row(name="JC1", project="P1", status="Open", custom_approval_rules=[Row(name="R1", approval_role="Inspector", approval_point="Before Start")])
+        other = Row(name="JC2", project="P2", status="Open", custom_approval_rules=[Row(name="R2", approval_role="Inspector", approval_point="Before Start")])
+        allowed.has_permission = other.has_permission = lambda permission: True
+        frappe.get_list = Mock(return_value=[Row(name="JC1"), Row(name="JC2")])
+        frappe.get_doc.side_effect = lambda doctype, name: project if doctype == "Project" else {"JC1": allowed, "JC2": other}[name]
+        self.addCleanup(lambda: setattr(frappe.get_doc, "side_effect", None))
+        with patch.object(actions, "work_recorded", return_value=False):
+            result = actions.pending_approval_queue(project="P1")
+        project.check_permission.assert_called_once_with("read")
+        self.assertEqual(frappe.get_list.call_args.kwargs["filters"]["project"], "P1")
+        self.assertEqual([item["job_card"] for item in result], ["JC1"])
+        project.check_permission.side_effect = PermissionError("denied")
+        frappe.get_list.reset_mock()
+        with self.assertRaises(PermissionError):
+            actions.pending_approval_queue(project="P1")
+        frappe.get_list.assert_not_called()
+
     def test_only_configured_role_can_approve(self):
         with self.assertRaises(PermissionError): actions.approve_job_card("JC1")
         frappe.db.set_value.assert_not_called()

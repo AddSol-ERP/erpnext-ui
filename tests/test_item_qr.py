@@ -31,6 +31,25 @@ class Doc(types.SimpleNamespace):
 
 
 class LabelTests(unittest.TestCase):
+	def test_issue_scan_checks_current_warehouse_and_batch_balance(self):
+		batch_module = types.ModuleType("erpnext.stock.doctype.batch.batch")
+		batch_module.get_batch_qty = lambda **kwargs: 2
+		docs = {
+			("Item", "PLATE"): Doc(),
+			("Warehouse", "Stores"): Doc(is_group=0, disabled=0),
+			("Serial No", "S1"): Doc(item_code="PLATE", warehouse="Stores", batch_no="B1"),
+			("Batch", "B1"): Doc(item="PLATE"),
+		}
+		def fail(message):
+			raise ValueError(message)
+		with patch.dict(sys.modules, {"erpnext": types.ModuleType("erpnext"), "erpnext.stock": types.ModuleType("erpnext.stock"), "erpnext.stock.doctype": types.ModuleType("erpnext.stock.doctype"), "erpnext.stock.doctype.batch": types.ModuleType("erpnext.stock.doctype.batch"), "erpnext.stock.doctype.batch.batch": batch_module}), patch.object(frappe, "get_doc", side_effect=lambda dt, name: docs[(dt, name)], create=True), patch.object(frappe, "has_permission", return_value=True, create=True), patch.object(frappe, "throw", side_effect=fail, create=True):
+			self.assertEqual(qr.validate_issue_tracking("PLATE", "Stores", "S1", "B1", 1), {"valid": True})
+			with self.assertRaisesRegex(ValueError, "enough stock"):
+				qr.validate_issue_tracking("PLATE", "Stores", batch_no="B1", qty=3)
+			docs[("Serial No", "S1")].warehouse = "Other"
+			with self.assertRaisesRegex(ValueError, "source warehouse"):
+				qr.validate_issue_tracking("PLATE", "Stores", "S1", "B1", 1)
+
 	def test_signed_label_round_trip(self):
 		locator = {"kind": "receipt", "receipt": "PR-1", "row": "ROW-1", "unit": 1}
 		token = qr.encode_label(locator, "key")

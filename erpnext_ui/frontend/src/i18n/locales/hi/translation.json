@@ -288,6 +288,11 @@
     "deleteConfirm": "{label} हटाएँ?"
   },
   "qr": {
+    "itemMismatch": "यह लेबल किसी अन्य आइटम का है।",
+    "trackingRequired": "सीरियल या बैच नंबर वाला लेबल स्कैन करें।",
+    "requestTrackingMismatch": "लेबल अनुरोध के सीरियल या बैच से मेल नहीं खाता।",
+    "requestQuantityExceeded": "स्कैन की गई मात्रा अनुरोध की शेष मात्रा से अधिक है।",
+    "clearScans": "स्कैन हटाएँ",
     "scan": "आइटम QR स्कैन करें",
     "camera": "कैमरा उपयोग करें",
     "link": "स्कैन किया गया QR लिंक",
