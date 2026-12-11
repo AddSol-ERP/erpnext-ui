@@ -155,11 +155,11 @@ export default function AttendanceCalendar({
 
   const statusClass = (status) => {
     if (status === "Present")
-      return "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30";
+      return "bg-success/15 text-success ring-success/30";
     if (status === "Absent")
       return "bg-destructive/15 text-destructive ring-destructive/30";
     if (status === "Half Day")
-      return "bg-amber-500/15 text-amber-600 ring-amber-500/30";
+      return "bg-warning/15 text-warning ring-warning/30";
     return "bg-primary/15 text-primary ring-primary/30";
   };
 
@@ -186,9 +186,9 @@ export default function AttendanceCalendar({
         key={i}
         className={`flex min-h-[90px] flex-col justify-between rounded-lg border border-border p-2 ${
           isWeeklyOff
-            ? "bg-slate-500/10"
+            ? "bg-cat-weekoff/10"
             : isHoliday
-              ? "bg-teal-500/10"
+              ? "bg-cat-holiday/10"
               : "bg-card"
         } ${employee ? "cursor-pointer opacity-100" : "cursor-default opacity-70"}`}
         onClick={() =>
@@ -206,16 +206,16 @@ export default function AttendanceCalendar({
         {employee ? (
           status ? (
             <div
-              className={`inline-flex w-fit items-center justify-center rounded-4xl px-2 py-0.5 text-[11px] font-medium ${statusClass(status)}`}
+              className={`inline-flex w-fit items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-medium ${statusClass(status)}`}
             >
               {statusLabel(status)}
             </div>
           ) : isWeeklyOff ? (
-            <div className="inline-flex w-fit items-center justify-center rounded-4xl bg-slate-500 px-2 py-0.5 text-[11px] font-medium text-white">
+            <div className="inline-flex w-fit items-center justify-center rounded-full bg-cat-weekoff px-2 py-0.5 text-[11px] font-medium text-white">
               {t("reports.weeklyOff")}
             </div>
           ) : isHoliday ? (
-            <div className="inline-flex w-fit items-center justify-center rounded-4xl bg-teal-500 px-2 py-0.5 text-[11px] font-medium text-white">
+            <div className="inline-flex w-fit items-center justify-center rounded-full bg-cat-holiday px-2 py-0.5 text-[11px] font-medium text-white">
               {t("reports.holiday")}
             </div>
           ) : (
@@ -224,9 +224,9 @@ export default function AttendanceCalendar({
         ) : (
           /* TEAM MODE */
           <div className="text-[10px]">
-            <div className="text-emerald-600">P: {team?.Present || 0}</div>
+            <div className="text-success">P: {team?.Present || 0}</div>
             <div className="text-destructive">A: {team?.Absent || 0}</div>
-            <div className="text-amber-600">
+            <div className="text-warning">
               H: {team?.["Half Day"] || 0}
             </div>
             <div className="text-primary">L: {team?.["On Leave"] || 0}</div>

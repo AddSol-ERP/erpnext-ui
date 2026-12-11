@@ -17,6 +17,13 @@ const buttonVariants = cva(
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+        // Tokenized, not `bg-success`: a success action has to follow
+        // the brand/status theme like every other surface (design language
+        // §4). This is the variant lib/mapVariant.js's `btn-success` maps
+        // onto, so the legacy setHeader call sites stop carrying a raw
+        // palette hex.
+        success:
+          "bg-success text-white hover:bg-success/85 focus-visible:border-success/40 focus-visible:ring-success/20 dark:bg-success dark:hover:bg-success/85",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

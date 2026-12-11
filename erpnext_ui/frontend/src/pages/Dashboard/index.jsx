@@ -148,7 +148,7 @@ export default function Dashboard() {
         >
           <CardContent className="flex items-center justify-between gap-3 p-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-warning/15 text-warning">
                 <approvals.icon className="size-5" />
               </div>
               <div className="min-w-0">

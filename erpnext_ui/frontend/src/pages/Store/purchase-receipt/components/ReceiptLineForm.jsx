@@ -488,7 +488,7 @@ export default function ReceiptLineForm({
             <span
               className={
                 basis === "unresolved"
-                  ? "font-medium text-amber-600"
+                  ? "font-medium text-warning"
                   : "text-muted-foreground"
               }
             >
@@ -530,7 +530,7 @@ export default function ReceiptLineForm({
               onto one sheet's line. The total is still arithmetically correct,
               so nothing would warn us but this. */}
           {conversionDriftSuspicious(row) && drift !== null ? (
-            <p className="mt-1 text-[11px] font-medium text-amber-600">
+            <p className="mt-1 text-[11px] font-medium text-warning">
               {t("store.receipt.driftWarning", {
                 factor: Number(drift.toFixed(2)),
               })}
@@ -746,7 +746,7 @@ export default function ReceiptLineForm({
                   </FormField>
                 </>
               ) : (
-                <p className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-700">
+                <p className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-warning">
                   {t("store.receipt.weightApprovalRequired")}
                 </p>
               )}
@@ -986,7 +986,7 @@ export default function ReceiptLineForm({
         >
           {autoSerials ? (
             <div className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2">
-              <BadgeCheck className="size-4 shrink-0 text-emerald-600" />
+              <BadgeCheck className="size-4 shrink-0 text-success" />
               <span className="text-sm text-muted-foreground">
                 {t("store.receipt.serialWillGenerate", {
                   series: info.serial_no_series,
@@ -1033,7 +1033,7 @@ export default function ReceiptLineForm({
               </div>
               {!autoSerials &&
               parseSerials(row.serial_no).length !== serials ? (
-                <p className="mt-1 text-[11px] text-amber-600">
+                <p className="mt-1 text-[11px] text-warning">
                   {t("store.receipt.serialProgress", {
                     entered: parseSerials(row.serial_no).length,
                     expected: serials,
@@ -1070,7 +1070,7 @@ export default function ReceiptLineForm({
           })}
         >
           <div className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2">
-            <BadgeCheck className="size-4 shrink-0 text-emerald-600" />
+            <BadgeCheck className="size-4 shrink-0 text-success" />
             <span className="text-sm text-muted-foreground">
               {t("store.receipt.batchWillGenerate")}
             </span>

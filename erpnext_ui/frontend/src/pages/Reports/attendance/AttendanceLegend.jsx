@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 const LEGEND = [
   {
     labelKey: "reports.present",
-    className: "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30",
+    className: "bg-success/15 text-success ring-success/30",
   },
   {
     labelKey: "reports.absent",
@@ -11,7 +11,7 @@ const LEGEND = [
   },
   {
     labelKey: "reports.halfDay",
-    className: "bg-amber-500/15 text-amber-600 ring-amber-500/30",
+    className: "bg-warning/15 text-warning ring-warning/30",
   },
   {
     labelKey: "reports.leave",
@@ -20,12 +20,12 @@ const LEGEND = [
   {
     labelKey: "reports.weeklyOff",
     className:
-      "inline-flex h-5 w-fit shrink-0 items-center justify-center rounded-4xl bg-slate-500 px-2 py-0.5 text-xs font-medium text-white",
+      "inline-flex h-5 w-fit shrink-0 items-center justify-center rounded-full bg-cat-weekoff px-2 py-0.5 text-xs font-medium text-white",
   },
   {
     labelKey: "reports.holiday",
     className:
-      "inline-flex h-5 w-fit shrink-0 items-center justify-center rounded-4xl bg-teal-500 px-2 py-0.5 text-xs font-medium text-white",
+      "inline-flex h-5 w-fit shrink-0 items-center justify-center rounded-full bg-cat-holiday px-2 py-0.5 text-xs font-medium text-white",
   },
 ];
 
@@ -39,7 +39,7 @@ export default function AttendanceLegend() {
           key={item.labelKey}
           className={
             item.className ||
-            "inline-flex h-5 w-fit shrink-0 items-center justify-center rounded-4xl px-2 py-0.5 text-xs font-medium"
+            "inline-flex h-5 w-fit shrink-0 items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium"
           }
         >
           {t(item.labelKey)}

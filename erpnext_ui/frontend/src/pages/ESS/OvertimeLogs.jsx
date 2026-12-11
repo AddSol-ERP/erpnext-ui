@@ -24,13 +24,9 @@ import {
   EmptyMedia,
 } from "@/components/ui/empty";
 import { gridCorners } from "../../lib/gridCorners";
+import { statusBadgeOutlineClass, statusTone } from "../../components/List/statusTones";
 
 const STAT_BP = [{ cols: 2 }, { min: "md", cols: 4 }];
-
-const STATUS_BADGE = {
-  Approved: "border-emerald-500/40 bg-emerald-500/10 text-emerald-600",
-  Rejected: "border-destructive/40 bg-destructive/10 text-destructive",
-};
 
 const STATUS_KEY = {
   Approved: "ess.overtime.statusApproved",
@@ -285,10 +281,7 @@ export default function OvertimeLogs() {
                   <TableCell>
                     <Badge
                       variant="outline"
-                      className={
-                        STATUS_BADGE[log.status] ||
-                        "border-amber-500/40 bg-amber-500/10 text-amber-600"
-                      }
+                      className={statusBadgeOutlineClass(statusTone(log.status))}
                     >
                       {t(STATUS_KEY[log.status] || "ess.overtime.statusDraft")}
                     </Badge>

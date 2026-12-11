@@ -419,7 +419,7 @@ export default function AttendancePage() {
           {filters.department && (
             <Badge
               variant="outline"
-              className="bg-sky-500/15 text-sky-600 ring-sky-500/30"
+              className="bg-info/15 text-info ring-info/30"
             >
               {t("reports.deptFilter", { value: filters.department })}
               <button

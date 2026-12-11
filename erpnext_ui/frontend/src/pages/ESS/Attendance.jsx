@@ -32,12 +32,12 @@ const LEGEND = [
   {
     key: "present",
     mark: "✓",
-    className: "bg-emerald-500/15 text-emerald-600 ring-1 ring-emerald-500/30",
+    className: "bg-success/15 text-success ring-1 ring-success/30",
   },
   {
     key: "lateHalfDay",
     mark: "~",
-    className: "bg-amber-500/15 text-amber-600 ring-1 ring-amber-500/30",
+    className: "bg-warning/15 text-warning ring-1 ring-warning/30",
   },
   {
     key: "absent",
@@ -57,7 +57,7 @@ const LEGEND = [
   {
     key: "holiday",
     mark: "H",
-    className: "bg-sky-500/15 text-sky-600 ring-1 ring-sky-500/30",
+    className: "bg-info/15 text-info ring-1 ring-info/30",
   },
   {
     key: "future",
@@ -337,7 +337,7 @@ export default function AttendanceCalendar() {
       label: t("ess.attendance.present"),
       value: kpis.present,
       icon: Check,
-      dot: "bg-emerald-500",
+      dot: "bg-success",
     },
     {
       key: "absent",
@@ -358,7 +358,7 @@ export default function AttendanceCalendar() {
       label: t("ess.attendance.halfDay"),
       value: kpis.halfDay,
       icon: Clock,
-      dot: "bg-amber-500",
+      dot: "bg-warning",
     },
   ];
 
@@ -396,7 +396,7 @@ export default function AttendanceCalendar() {
   if (!employee) {
     return (
       <DashboardShell>
-        <div className="flex items-start gap-2 rounded-none border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-400">
+        <div className="flex items-start gap-2 rounded-none border border-warning/40 bg-warning/10 px-3 py-2.5 text-sm text-warning">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           {t("ess.attendance.noEmployee")}
         </div>
@@ -543,7 +543,7 @@ export default function AttendanceCalendar() {
 
             {dayHasPunches === false && activeDay.att?.in_time && (
               <div className="flex items-center gap-2 text-sm">
-                <LogIn className="size-4 text-emerald-600" />
+                <LogIn className="size-4 text-success" />
                 <span className="text-muted-foreground">
                   {t("ess.overtime.columns.inTime")}
                 </span>
@@ -612,7 +612,7 @@ export default function AttendanceCalendar() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="border-amber-500/40 text-amber-600 hover:bg-amber-500/10"
+                  className="border-warning/40 text-warning hover:bg-warning/10"
                   onClick={() => {
                     const dateStr = activeDay.dateStr;
                     setActiveDay(null);
@@ -671,10 +671,10 @@ function DayCell({
 
   if (att) {
     if (isPresent) {
-      bg = "bg-emerald-500/15 hover:bg-emerald-500/20";
+      bg = "bg-success/15 hover:bg-success/20";
       statusClass = "present";
     } else if (attStatus === "Half Day" || attStatus === "Late") {
-      bg = "bg-amber-500/15";
+      bg = "bg-warning/15";
       statusClass = "late";
     } else if (attStatus === "On Leave") {
       bg = "bg-primary/12";
@@ -690,7 +690,7 @@ function DayCell({
     bg = "bg-muted/60";
     statusClass = "weeklyoff";
   } else if (isHoliday) {
-    bg = "bg-sky-500/12";
+    bg = "bg-info/12";
     statusClass = "holiday";
   } else if (isPast) {
     bg = "bg-destructive/8";
@@ -701,7 +701,7 @@ function DayCell({
 
   if (isOpenable) {
     cellClass += " cursor-pointer hover:shadow-sm hover:ring-1";
-    if (isPresent) cellClass += " hover:ring-emerald-500/40";
+    if (isPresent) cellClass += " hover:ring-success/40";
   }
 
   const mobileMark = isPresent
@@ -759,7 +759,7 @@ function DayCell({
         <span
           className={`inline-flex min-h-5 min-w-5 items-center justify-center rounded px-1 text-[0.7rem] font-bold ${
             isPresent
-              ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400"
+              ? "bg-success/20 text-success"
               : isProblematic || isMissing
                 ? "bg-destructive/15 text-destructive"
                 : attStatus === "On Leave"
@@ -777,7 +777,7 @@ function DayCell({
           <>
             {att.in_time && (
               <div className="flex items-center gap-1">
-                <LogIn className="size-3 shrink-0 text-emerald-600" />
+                <LogIn className="size-3 shrink-0 text-success" />
                 <span className="font-medium">{formatTime(att.in_time)}</span>
               </div>
             )}
@@ -817,7 +817,7 @@ function DayCell({
                 <Button
                   variant="outline"
                   size="xs"
-                  className="border-amber-500/40 px-1 text-[0.6rem] leading-tight text-amber-600 hover:bg-amber-500/10"
+                  className="border-warning/40 px-1 text-[0.6rem] leading-tight text-warning hover:bg-warning/10"
                   onClick={(e) => {
                     e.stopPropagation();
                     onRequestAttendance(dateStr);
@@ -842,7 +842,7 @@ function DayCell({
         ) : isHoliday ? (
           <div className="flex flex-1 items-center justify-center">
             <span
-              className="inline-flex size-5 items-center justify-center rounded bg-sky-500/20 text-[0.7rem] font-bold text-sky-600 ring-1 ring-sky-500/30"
+              className="inline-flex size-5 items-center justify-center rounded bg-info/20 text-[0.7rem] font-bold text-info ring-1 ring-info/30"
               title={t("ess.attendance.holiday")}
             >
               {t("ess.attendance.holidayShort")}
@@ -870,7 +870,7 @@ function DayCell({
               <Button
                 variant="outline"
                 size="xs"
-                className="border-amber-500/40 px-1 text-[0.6rem] leading-tight text-amber-600 hover:bg-amber-500/10"
+                className="border-warning/40 px-1 text-[0.6rem] leading-tight text-warning hover:bg-warning/10"
                 onClick={(e) => {
                   e.stopPropagation();
                   onRequestAttendance(dateStr);

@@ -26,13 +26,13 @@ const STATUS_MAP = {
     short: "P",
     label: "Present",
     titleKey: "reports.present",
-    color: "bg-emerald-500/15 text-emerald-600",
+    color: "bg-success/15 text-success",
   },
   WFH: {
     short: "P",
     label: "Work From Home",
     titleKey: "reports.wfh",
-    color: "bg-emerald-500/15 text-emerald-600",
+    color: "bg-success/15 text-success",
   },
   A: {
     short: "A",
@@ -44,13 +44,13 @@ const STATUS_MAP = {
     short: "H",
     label: "Half Day",
     titleKey: "reports.halfDay",
-    color: "bg-amber-500/15 text-amber-600",
+    color: "bg-warning/15 text-warning",
   },
   "HD/P": {
     short: "H",
     label: "Half Day",
     titleKey: "reports.halfDay",
-    color: "bg-amber-500/15 text-amber-600",
+    color: "bg-warning/15 text-warning",
   },
   L: {
     short: "L",
@@ -234,8 +234,8 @@ export default function AttendanceGrid({
                   className={`flex items-center justify-center ${
                     isDayOff
                       ? status === "WO"
-                        ? "bg-slate-500/10"
-                        : "bg-teal-500/10"
+                        ? "bg-cat-weekoff/10"
+                        : "bg-cat-holiday/10"
                       : "cursor-pointer"
                   }`}
                   style={{
@@ -252,9 +252,9 @@ export default function AttendanceGrid({
                   <span
                     className={`inline-flex size-[22px] items-center justify-center rounded-md text-[10px] font-medium ${meta.color} ${
                       status === "WO"
-                        ? "bg-slate-500 text-white"
+                        ? "bg-cat-weekoff text-white"
                         : status === "H"
-                          ? "bg-teal-500 text-white"
+                          ? "bg-cat-holiday text-white"
                           : ""
                     }`}
                     title={t(meta.titleKey)}

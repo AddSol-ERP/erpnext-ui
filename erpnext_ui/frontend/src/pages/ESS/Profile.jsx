@@ -196,7 +196,7 @@ export default function ESSProfile() {
 
   const statusClass =
     p.status === "Active"
-      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600"
+      ? "border-success/40 bg-success/10 text-success"
       : p.status === "Inactive"
         ? "border-destructive/40 bg-destructive/10 text-destructive"
         : "border-border bg-muted text-muted-foreground";
@@ -231,7 +231,7 @@ export default function ESSProfile() {
       {showHrApprovalWarning && (
         <div
           role="alert"
-          className="mb-4 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-400"
+          className="mb-4 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2.5 text-sm text-warning"
         >
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <div>

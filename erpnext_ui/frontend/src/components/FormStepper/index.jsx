@@ -62,11 +62,11 @@ export default function FormStepper({
                   className={cn(
                     "relative flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-semibold tabular-nums transition-all",
                     state === "complete" &&
-                      "border-primary bg-primary text-primary-foreground shadow-[0_2px_8px_rgba(79,70,229,0.35)]",
+                      "border-primary bg-primary text-primary-foreground shadow-lift",
                     state === "active" &&
-                      "border-primary bg-primary/10 text-primary ring-2 ring-primary/40 shadow-[0_0_0_4px_rgba(79,70,229,0.08)]",
+                      "border-primary bg-primary/10 text-primary ring-2 ring-primary/40 shadow-focus",
                     state === "reachable" &&
-                      "border-border bg-card text-muted-foreground group-hover:border-primary/40 group-hover:text-primary group-hover:shadow-[0_2px_8px_rgba(15,23,42,0.08)]",
+                      "border-border bg-card text-muted-foreground group-hover:border-primary/40 group-hover:text-primary group-hover:shadow-soft",
                     state === "upcoming" &&
                       "border-border bg-card text-muted-foreground/60",
                   )}

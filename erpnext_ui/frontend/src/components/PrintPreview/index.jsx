@@ -165,7 +165,7 @@ export default function PrintPreview() {
       <div className="min-h-0 flex-1">
         {loadError ? (
           <div className="flex h-full flex-col items-center justify-center p-4 text-center">
-            <TriangleAlert className="size-12 text-amber-600" />
+            <TriangleAlert className="size-12 text-warning" />
             <h5 className="mt-3 text-lg font-semibold text-muted-foreground">
               {t("print.notAvailable")}
             </h5>

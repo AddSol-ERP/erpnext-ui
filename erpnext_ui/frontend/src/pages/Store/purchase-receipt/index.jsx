@@ -385,7 +385,7 @@ export default function PurchaseReceiptPicker() {
       actionBar={
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            {supplier && <CheckCircle2 className="size-4 shrink-0 text-emerald-700" />}
+            {supplier && <CheckCircle2 className="size-4 shrink-0 text-success" />}
             <span className="max-w-48 truncate text-sm font-medium" title={supplier || t("store.receipt.supplierStepTitle")}>{supplier || t("store.receipt.supplierStepTitle")}</span>
             <Button type="button" size="sm" variant="outline" onClick={openSupplierPicker}>
               {supplier ? t("store.receipt.changeSupplier") : t("store.receipt.chooseSupplier")}

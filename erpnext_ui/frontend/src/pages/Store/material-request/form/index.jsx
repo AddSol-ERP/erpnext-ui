@@ -945,7 +945,7 @@ export default function MaterialRequestForm() {
             className={
               bomAdded.added > 0
                 ? "rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
-                : "rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-xs text-amber-700"
+                : "rounded-md border border-warning/40 bg-warning/5 px-3 py-2 text-xs text-warning"
             }
           >
             {bomAdded.added > 0
@@ -1022,7 +1022,7 @@ export default function MaterialRequestForm() {
                   </p>
                 )}
                 {row.project && !cache?.loading && cache && !cache.hasBom && (
-                  <p className="mt-1 text-[11px] text-amber-600">
+                  <p className="mt-1 text-[11px] text-warning">
                     {t("store.projectItems.noBomShort")}
                   </p>
                 )}

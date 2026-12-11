@@ -54,7 +54,7 @@ export default function CompleteJobDialog({
             {t("common.cancel")}
           </Button>
           <Button
-            className="flex-1 bg-emerald-600 text-white hover:bg-emerald-600/85"
+            className="flex-1 bg-success text-white hover:bg-success/85"
             disabled={busy || !valid}
             onClick={() => onConfirm(parsed)}
           >

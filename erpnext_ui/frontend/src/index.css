@@ -74,13 +74,41 @@
 	--text-muted: #64748b;
 
 	/* ============================================================
-     STATUS COLORS
+     STATUS TOKENS — the single source of truth for status colour
+     (design language §3, docs/UI_DESIGN_REVIEW.md).
+
+     Exposed to Tailwind as text/bg/ring/border-success|warning|info
+     through `@theme inline` below, so JSX never names a palette
+     colour: raw `emerald-*`/`amber-*`/`sky-*` classes bypass the
+     user's brand theming and drift apart per call site. The
+     raw-palette gate in .smoke-tmp/rules.jsx fails the build on one.
+
+     These hold the TEXT step (the -600 shade, e.g. emerald-600);
+     tints are derived with the opacity modifier — `bg-success/15`
+     lands within a hair of the old `bg-emerald-500/15`.
+     Dark steps live in [data-theme="dark"] below.
+
+     `--bs-primary` is also written at runtime by utils/theme.js, so
+     the Theme panel's brand colour reaches every status-free use.
      ============================================================ */
 	--bs-primary: var(--brand-primary);
-	--bs-success: #22c55e;
-	--bs-warning: #f59e0b;
+	--bs-success: #059669;
+	--bs-warning: #d97706;
 	--bs-danger: #ef4444;
-	--bs-info: #06b6d4;
+	--bs-info: #0284c7;
+
+	/* Categorical chips — NON-status distinctions (a serial number is not
+     "pending", a holiday is not "info"), so they carry their own hues
+     instead of borrowing a status colour. `batch` is deliberately not
+     `primary`: the brand indigo is too dark to read as text on the dark
+     theme, and these chips already ship a lighter step for it. */
+	--cat-batch: #6366f1;
+	--cat-serial: #8b5cf6;
+	--cat-holiday: #14b8a6;
+	/* Weekly off: white text sits on it, so it is NOT derived from
+     --muted-foreground — that lightens in dark mode and would drop the
+     chip below 4.5:1. Held constant on purpose. */
+	--cat-weekoff: #64748b;
 
 	/* ============================================================
      BORDERS
@@ -113,10 +141,17 @@
 	--btn-text-muted: var(--text-secondary);
 
 	/* ============================================================
-     EFFECTS
+     ELEVATION RAMP (design language §2) — one value per step per
+     theme, surfaced as the shadow-* utilities by `@theme inline`
+     below. JSX must use those utilities, never a literal
+     `shadow-[0_…]` value, or light and dark silently drift apart.
      ============================================================ */
-	--shadow-soft: 0 6px 20px rgba(15, 23, 42, 0.08);
-	--shadow-strong: 0 12px 40px rgba(15, 23, 42, 0.12);
+	--elev-hairline: 0 1px 0 rgba(15, 23, 42, 0.06); /* sticky table headers */
+	--elev-soft: 0 6px 20px rgba(15, 23, 42, 0.08); /* resting card          */
+	--elev-strong: 0 12px 40px rgba(15, 23, 42, 0.12); /* overlay           */
+	--elev-up: 0 -4px 24px rgba(15, 23, 42, 0.06); /* bottom dock            */
+	--elev-lift: 0 2px 8px rgba(79, 70, 229, 0.35); /* brand-lifted step     */
+	--elev-focus: 0 0 0 4px rgba(79, 70, 229, 0.08); /* focus halo          */
 
 	--glow-primary: 0 0 20px rgba(79, 70, 229, 0.2);
 	--glow-accent: 0 0 20px rgba(79, 70, 229, 0.18);
@@ -192,28 +227,6 @@
 
 	--list-row-hover-transform: translateY(-2px);
 	--list-row-transition: all 0.2s ease;
-
-	/* Status colors */
-	--status-open-bg: rgba(79, 70, 229, 0.12);
-	--status-open-text: var(--bs-primary);
-
-	--status-pending-bg: rgba(245, 158, 11, 0.14);
-	--status-pending-text: var(--bs-warning);
-
-	--status-complete-bg: rgba(34, 197, 94, 0.14);
-	--status-complete-text: var(--bs-success);
-
-	--status-danger-bg: rgba(239, 68, 68, 0.12);
-	--status-danger-text: var(--bs-danger);
-
-	--status-dark-bg: rgba(100, 116, 139, 0.14);
-	--status-dark-text: #475569;
-
-	--status-warning-bg: rgba(245, 158, 11, 0.14);
-	--status-warning-text: var(--bs-warning);
-
-	--status-info-bg: rgba(6, 182, 212, 0.12);
-	--status-info-text: var(--bs-info);
 
 	/* Action bar */
 	--action-bar-bg: #ffffff;
@@ -462,6 +475,21 @@ body {
 	--bs-border-color: rgba(255, 255, 255, 0.08);
 
 	/* ===============================
+     STATUS TOKENS (DARK)
+     Lighter steps of the :root values — the -600 shades sit at ~3:1 on
+     #0a0f1a, and this replaces the per-call-site `dark:text-emerald-400`
+     sprinkles the raw-palette gate now forbids.
+  ============================== */
+	--bs-success: #34d399;
+	--bs-warning: #fbbf24;
+	--bs-info: #38bdf8;
+
+	--cat-batch: #818cf8;
+	--cat-serial: #a78bfa;
+	--cat-holiday: #2dd4bf;
+	/* --cat-weekoff intentionally not overridden: see :root. */
+
+	/* ===============================
      CARD
   ============================== */
 	--card-bg: rgba(255, 255, 255, 0.03);
@@ -517,8 +545,14 @@ body {
 	--title-gradient-end: #9aa4b2;
 
 	--btn-primary-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
-	--shadow-soft: 0 6px 20px rgba(0, 0, 0, 0.25);
-	--shadow-strong: 0 12px 40px rgba(0, 0, 0, 0.45);
+	/* Dark half of the elevation ramp (see :root) — the shadow-* utilities
+     read whichever half the current theme selects. */
+	--elev-hairline: 0 1px 0 rgba(255, 255, 255, 0.06);
+	--elev-soft: 0 6px 20px rgba(0, 0, 0, 0.25);
+	--elev-strong: 0 12px 40px rgba(0, 0, 0, 0.45);
+	--elev-up: 0 -4px 24px rgba(0, 0, 0, 0.35);
+	--elev-lift: 0 2px 8px rgba(79, 70, 229, 0.45);
+	--elev-focus: 0 0 0 4px rgba(79, 70, 229, 0.14);
 
 	/* ===============================
      SHADCN / TAILWIND SEMANTIC TOKENS (DARK)
@@ -703,6 +737,26 @@ body {
 	--color-chrome-foreground: var(--chrome-foreground);
 	--color-chrome-muted: var(--chrome-muted);
 	--color-table-header: var(--table-header-bg);
+	/* Status / categorical colour (design language §3): the ONLY way JSX
+     may reach a status hue. `bg-success/15` derives the tint, so the
+     token stays the single value that light/dark and brand theming
+     move together. */
+	--color-success: var(--bs-success);
+	--color-warning: var(--bs-warning);
+	--color-info: var(--bs-info);
+	--color-cat-batch: var(--cat-batch);
+	--color-cat-serial: var(--cat-serial);
+	--color-cat-holiday: var(--cat-holiday);
+	--color-cat-weekoff: var(--cat-weekoff);
+	/* Elevation ramp (design language §2): `shadow-soft` etc. resolve to
+     whichever --elev-* half the active theme defines, so a literal
+     shadow-[0_…] in JSX would be the only surface that does not. */
+	--shadow-hairline: var(--elev-hairline);
+	--shadow-soft: var(--elev-soft);
+	--shadow-strong: var(--elev-strong);
+	--shadow-up: var(--elev-up);
+	--shadow-lift: var(--elev-lift);
+	--shadow-focus: var(--elev-focus);
 	--radius-sm: calc(var(--radius) * 0.6);
 	--radius-md: calc(var(--radius) * 0.8);
 	--radius-lg: var(--radius);

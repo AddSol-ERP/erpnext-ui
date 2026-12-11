@@ -34,10 +34,10 @@ const JOB_TAB_CLASS = "min-h-9 flex-none gap-2 rounded-none border-0 border-b-2 
 
 const ACTION_STYLE = {
   start: "",
-  pause: "border-amber-500/40 bg-amber-500/10 text-amber-600 hover:bg-amber-500/20",
+  pause: "border-warning/40 bg-warning/10 text-warning hover:bg-warning/20",
   resume:
-    "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20",
-  complete: "bg-emerald-600 text-white hover:bg-emerald-600/85",
+    "border-success/40 bg-success/10 text-success hover:bg-success/20",
+  complete: "bg-success text-white hover:bg-success/85",
 };
 
 const ACTION_LABEL_KEY = {
@@ -321,7 +321,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
         {t("common.cancel")}
       </Button>
       <Button
-        className="flex-1 bg-emerald-600 text-white hover:bg-emerald-600/85"
+        className="flex-1 bg-success text-white hover:bg-success/85"
         disabled={loading || !qtyValid}
         onClick={handleComplete}
       >
@@ -373,9 +373,9 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
             <TabsTrigger className={JOB_TAB_CLASS} value="history">{t("production.approvalHistory")} ({history.length})</TabsTrigger>
           </TabsList>
           <TabsContent value="work" className="m-0 flex flex-col gap-4 py-4">
-          {!!afterWorkRules.length && workRecorded && newRules.some((rule) => !rule.approved_by) && <p role="status" className="text-sm font-semibold text-amber-700">{t("production.awaitingOperationApproval")}</p>}
+          {!!afterWorkRules.length && workRecorded && newRules.some((rule) => !rule.approved_by) && <p role="status" className="text-sm font-semibold text-warning">{t("production.awaitingOperationApproval")}</p>}
           {(pending.length > 0 || approvalPending) && <h3 className="text-sm font-semibold">{t("production.operationApprovals")}</h3>}
-          {pending.map((rule) => <div id={`approval-rule-${rule.name}`} key={rule.name} className="space-y-1 border-s-2 border-amber-500/70 bg-amber-500/5 px-3 py-2 text-sm">
+          {pending.map((rule) => <div id={`approval-rule-${rule.name}`} key={rule.name} className="space-y-1 border-s-2 border-warning/70 bg-warning/5 px-3 py-2 text-sm">
             <p className="font-semibold">{rule.approved_by ? t("production.approvalGranted") : t("production.approvalPending")} · {rule.approval_point} · {rule.perspective}</p>
             <p>{rule.instruction_snapshot || rule.instruction}</p>
             {rule.note && <p>{rule.note}</p>}
@@ -387,7 +387,7 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
             {rule.approved_by ? <p>{t("production.approvedBy")}: {rule.approved_by} · {rule.approved_at}</p> :
               canApprove(rule.approval_role) && <Button type="button" size="sm" disabled={loading || (rule.approval_point === "After Work" && !workRecorded) || (Number(rule.attachment_required) === 1 && !approvalFiles[rule.name])} onClick={() => approve(rule.name)}>{t("production.approveOperation")}</Button>}
           </div>)}
-          {approvalPending && <div id="approval-rule-legacy" className="space-y-1 border-s-2 border-amber-500/70 bg-amber-500/5 px-3 py-2 text-sm">
+          {approvalPending && <div id="approval-rule-legacy" className="space-y-1 border-s-2 border-warning/70 bg-warning/5 px-3 py-2 text-sm">
             <p className="font-semibold">{fullDoc.custom_approval_by ? t("production.approvalGranted") : t("production.approvalPending")} · {fullDoc.custom_approval_stage}</p>
             <p>{fullDoc.custom_approval_reason}</p>
             <p>{t("production.approvalRole")}: {fullDoc.custom_approval_role}</p>

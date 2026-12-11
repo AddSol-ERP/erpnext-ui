@@ -305,7 +305,7 @@ export default function ActionBar({
           <Input
             type="text"
             inputMode="search"
-            className="ps-8 pe-8 focus-visible:shadow-[var(--shadow-soft)]"
+            className="ps-8 pe-8 focus-visible:shadow-soft"
             placeholder={t("common.searchPlaceholder")}
             value={searchValue}
             onChange={(e) => emit(e.target.value)}

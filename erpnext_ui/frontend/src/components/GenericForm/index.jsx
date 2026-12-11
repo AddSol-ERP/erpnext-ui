@@ -1300,7 +1300,7 @@ export default function GenericFormPage({ embedded }) {
             const listChildFields = editableChildFields.filter((field) => field.in_list_view || field.reqd);
             return (
               <div key={rowIdx} className={fillTable ? "flex min-h-0 flex-1 flex-col" : "mb-3"}>
-                {["BOM", "Work Order"].includes(decodedDoctype) && ["BOM Operation", "Work Order Operation"].includes(cf.options) && !meta?.some((field) => field.fieldname === "custom_approval_rules") && <p role="status" className="mb-2 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-sm">{t("production.approvalFieldsMissing")}</p>}
+                {["BOM", "Work Order"].includes(decodedDoctype) && ["BOM Operation", "Work Order Operation"].includes(cf.options) && !meta?.some((field) => field.fieldname === "custom_approval_rules") && <p role="status" className="mb-2 rounded border border-warning/40 bg-warning/10 p-2 text-sm">{t("production.approvalFieldsMissing")}</p>}
                 <ChildTable
                   fillHeight={fillTable}
                   parentScroll={parentScroll}
@@ -1553,7 +1553,7 @@ export default function GenericFormPage({ embedded }) {
     ).filter((i) => i >= 0);
 
     return (
-      <div className="rounded-none border border-border/70 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]">
+      <div className="rounded-none border border-border/70 bg-card shadow-soft">
         <FormStepper
           steps={steps}
           current={activeStep}

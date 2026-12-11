@@ -28,7 +28,7 @@ export default function BomForm({ tabs, renderSection, actions = [], embedded = 
     if (entry.names.some((name) => errors[name])) return { text: t("bomReview.needsAttention"), className: "text-destructive" };
     if (entry.id === "exploded") return { text: t(explodedAdded ? "bomReview.lastSaved" : doc.name ? "bomReview.noSavedItems" : "bomReview.generatedAfterSave"), className: "text-muted-foreground" };
     const added = entry.id === "operations" ? operationsAdded : entry.id === "vendors" ? vendorsAdded : scrapAdded;
-    return { text: t(added ? "bomReview.added" : "bomReview.checkIfNeeded"), className: added ? "text-green-700 dark:text-green-400" : "text-amber-700 dark:text-amber-400" };
+    return { text: t(added ? "bomReview.added" : "bomReview.checkIfNeeded"), className: added ? "text-success" : "text-warning" };
   };
   // Site-specific mandatory fields can still be corrected if validation needs
   // them, without exposing unrelated settings on every BOM.
@@ -66,7 +66,7 @@ export default function BomForm({ tabs, renderSection, actions = [], embedded = 
       {selected && renderSection({ ...sectionFor(selected), label: "" }, `bom-dialog-${selected.id}`, 0, 1, false, true)}
     </AppModal>
     <AppModal show={reviewOpen && !selected} onClose={onReviewClose} title={t("bomReview.title")} width="md" bodyClassName="py-6" footer={<><Button type="button" variant="outline" onClick={onReviewClose} disabled={saving}>{t("common.cancel")}</Button><Button type="button" onClick={onReviewSave} disabled={saving}>{t("bomReview.confirmSave")}</Button></>}>
-      <p className="mb-3 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">{t(hasVendorFields ? "bomReview.considerSectionsWithVendors" : "bomReview.considerSections")}</p>
+      <p className="mb-3 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">{t(hasVendorFields ? "bomReview.considerSectionsWithVendors" : "bomReview.considerSections")}</p>
       {renderSection(sectionFor(inspection), "bom-review-inspection", 0, 1, false, true)}
       <div className="border-t border-border px-3 py-3">
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={doc.rm_cost_as_per === "Price List"} disabled={readOnly || saving} onChange={(event) => onFieldChange("rm_cost_as_per", event.target.checked ? "Price List" : "Valuation Rate")} />{t("bomReview.usePriceList")}</label>

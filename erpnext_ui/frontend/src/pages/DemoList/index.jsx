@@ -8,12 +8,6 @@ import DataTable from "../../components/List/DataTable";
 import { StatusBadge } from "../../components/List/StatusBadge";
 import { ListRow } from "../../components/List/ListRow";
 
-const STATUS_TONE = {
-  open: "open",
-  pending: "pending",
-  complete: "complete",
-};
-
 const ROW_DEFS = [
   { title: "STE-0001", rowKey: "materialIssue", status: "open" },
   { title: "STE-0002", rowKey: "materialReceipt", status: "complete" },
@@ -80,7 +74,7 @@ const DemoList = () => {
         id: "status",
         header: t("common.status"),
         cell: (row) => (
-          <StatusBadge tone={STATUS_TONE[row.status] || "open"}>
+          <StatusBadge tone={row.status || "open"}>
             {row.statusLabel}
           </StatusBadge>
         ),

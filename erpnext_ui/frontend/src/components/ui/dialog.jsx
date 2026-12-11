@@ -67,7 +67,11 @@ function DialogContent({
           // the `sm:` rule is emitted after (and so overrides) any unprefixed
           // `max-w-*` the caller passes. Kept unprefixed so a caller's width
           // lands in the same tailwind-merge group and wins deterministically.
-          "fixed top-1/2 start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          // Control radius, not rounded-xl: a dialog must be no softer than
+          // the rounded-lg controls it contains, or the overlay reads as a
+          // different design system from its own footer buttons (design
+          // language §1, docs/UI_DESIGN_REVIEW.md).
+          "fixed top-1/2 start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
         {...props}

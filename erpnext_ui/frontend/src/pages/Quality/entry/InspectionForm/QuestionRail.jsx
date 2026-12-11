@@ -48,7 +48,7 @@ export default function QuestionRail({
     cn(
       "flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums transition-colors",
       state === "accepted" &&
-        "bg-emerald-500/15 text-emerald-600 ring-1 ring-emerald-500/30",
+        "bg-success/15 text-success ring-1 ring-success/30",
       state === "rejected" &&
         "bg-destructive/15 text-destructive ring-1 ring-destructive/30",
       state === "answered" &&

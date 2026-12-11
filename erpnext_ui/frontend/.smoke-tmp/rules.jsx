@@ -5659,5 +5659,138 @@ ok("qty: null is a dash", formatQty(null) === "—");
   );
 }
 
+
+// ---------------------------------------------------------------------------
+// DESIGN-LANGUAGE GATES -- docs/UI_DESIGN_REVIEW.md sections 1-4.
+//
+// Every rule below fails SILENTLY in the browser. A raw `text-amber-600`
+// compiles, renders and simply stops following the user's brand colour; a
+// literal `shadow-[0_2px_8px_...]` is the one elevation value that light and
+// dark cannot move together; a re-declared badge map is a hue that drifts the
+// next time statusTones.js is edited. Nothing at runtime reports any of it,
+// so a scan is the only guard -- the same reasoning as the cursor invariant.
+// ---------------------------------------------------------------------------
+
+const walkSrc = (dir, out = []) => {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) walkSrc(full, out);
+    else if (/\.jsx?$/.test(entry.name)) out.push(full);
+  }
+  return out;
+};
+const designFiles = walkSrc(new URL("../../src", import.meta.url).pathname);
+const relOf = (file) => file.slice(file.indexOf("/src/"));
+
+const DESIGN_HUES = "success|warning|info|destructive";
+const DESIGN_PREFIX =
+  "bg|text|border|ring|fill|stroke|shadow|from|via|to|divide|decoration|outline|accent|caret|placeholder|selection";
+const DESIGN_PALETTE =
+  "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone";
+
+// The lookbehind keeps `my-text-emerald-600` and `data-amber-500` out of it:
+// a palette class only counts when the utility prefix starts a token.
+const RAW_PALETTE = new RegExp(
+  `(?<![\\w-])(?:${DESIGN_PREFIX})-(?:${DESIGN_PALETTE})-\\d{2,3}(?:/\\d+)?`,
+);
+// `shadow-[...]` is legal only when it references a token. A literal colour
+// there is a value the --elev-* ramp cannot reach, so light/dark drift apart.
+const LITERAL_SHADOW = /shadow-\[[^\]]*(?:#[0-9a-fA-F]{3,8}|rgba?\()/;
+// Surfaces are sharp, controls rounded-lg, badges pill. 2xl+ exists nowhere in
+// the language, so its presence means a new radius value was invented.
+const OVERSIZE_RADIUS = /rounded-(?:2xl|3xl|4xl|5xl|6xl)\b/;
+// The ring shape statusTones.js owns. A second declaration of it is the
+// duplicate map this gate exists to catch.
+const RING_BADGE_SRC = `bg-(${DESIGN_HUES})/\\d+\\s+text-(${DESIGN_HUES})\\s+ring-(${DESIGN_HUES})/\\d+`;
+
+const paletteOffenders = [];
+const shadowOffenders = [];
+const radiusOffenders = [];
+const duplicateMaps = [];
+
+for (const file of designFiles) {
+  const src = readFileSync(file, "utf8");
+  const rel = relOf(file);
+
+  if (RAW_PALETTE.test(src)) paletteOffenders.push(rel);
+  if (LITERAL_SHADOW.test(src)) shadowOffenders.push(rel);
+  if (OVERSIZE_RADIUS.test(src)) radiusOffenders.push(rel);
+
+  // Object literals only (`const NAME = {`), brace-matched: a status->class
+  // table is the shape that drifts. Inline single badges and array legends
+  // (AttendanceLegend) name one hue each and are not a map.
+  for (const m of src.matchAll(/const\s+[A-Za-z_$][\w$]*\s*=\s*\{/g)) {
+    const open = m.index + m[0].length - 1;
+    let depth = 0;
+    let close = -1;
+    for (let i = open; i < src.length; i++) {
+      if (src[i] === "{") depth++;
+      else if (src[i] === "}" && --depth === 0) {
+        close = i;
+        break;
+      }
+    }
+    if (close === -1) continue;
+    const body = src.slice(open, close + 1);
+    const hues = new Set();
+    for (const b of body.matchAll(new RegExp(RING_BADGE_SRC, "g"))) hues.add(b[1]);
+    if (hues.size >= 2 && rel !== "/src/components/List/statusTones.js") {
+      duplicateMaps.push(`${rel}: ${[...hues].join("/")}`);
+    }
+  }
+}
+
+ok(
+  "design: no raw Tailwind palette class survives in src/",
+  paletteOffenders.length === 0,
+  paletteOffenders.join(", "),
+);
+ok(
+  "design: no literal colour is baked into a shadow-[...]",
+  shadowOffenders.length === 0,
+  shadowOffenders.join(", "),
+);
+ok(
+  "design: no radius value outside the language (2xl and up)",
+  radiusOffenders.length === 0,
+  radiusOffenders.join(", "),
+);
+{
+  // Comments are stripped first: the rationale comment in dialog.jsx
+  // deliberately names `rounded-xl` while explaining why it is not used,
+  // and a gate that reads prose would fail on its own explanation.
+  const dialogSrc = readFileSync(new URL("../../src/components/ui/dialog.jsx", import.meta.url), "utf8")
+    .replace(/\/\/[^\n]*/g, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  ok(
+    "design: the dialog uses the control radius, not a softer one",
+    /rounded-lg/.test(dialogSrc) && !/rounded-xl/.test(dialogSrc),
+  );
+}
+ok(
+  "design: badges are pills (rounded-full, not rounded-4xl)",
+  /rounded-full/.test(readFileSync(new URL("../../src/components/ui/badge.jsx", import.meta.url), "utf8")) &&
+    !/rounded-4xl/.test(readFileSync(new URL("../../src/components/ui/badge.jsx", import.meta.url), "utf8")),
+);
+ok(
+  "design: statusTones.js is the only module declaring a ring-badge status map",
+  duplicateMaps.length === 0,
+  duplicateMaps.join(", "),
+);
+
+// The token layer itself: if these go missing, every `text-success` in the
+// app silently resolves to nothing and the whole purge above loses its target.
+{
+  const css = indexCssSrc;
+  const tokensPresent =
+    ["--bs-success", "--bs-warning", "--bs-info", "--elev-soft", "--elev-strong", "--cat-serial", "--cat-holiday"].every(
+      (t) => css.includes(`${t}:`),
+    ) &&
+    ["--color-success", "--color-warning", "--color-info", "--shadow-soft", "--shadow-strong"].every((t) =>
+      css.includes(`${t}:`),
+    );
+  ok("design: the status/elevation token layer is defined and exposed to Tailwind", tokensPresent);
+}
+
 console.log(`  ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

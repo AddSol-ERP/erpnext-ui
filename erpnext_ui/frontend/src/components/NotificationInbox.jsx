@@ -125,7 +125,7 @@ export default function NotificationInbox() {
   }
   return <Popover open={open} onOpenChange={(next) => { setOpen(next); if (next && dirtyInbox) refresh(0); }}>
     <PopoverTrigger asChild><button type="button" className="relative rounded-md p-2 hover:bg-accent" aria-label={t("inbox.title") + ` (${unread})`}>
-      <Bell className="size-5" />{unread > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-red-600 px-1 text-[10px] text-white">{unread > 99 ? "99+" : unread}</span>}
+      <Bell className="size-5" />{unread > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-destructive px-1 text-[10px] text-white">{unread > 99 ? "99+" : unread}</span>}
     </button></PopoverTrigger>
     <PopoverContent align="end" className="w-[min(24rem,90vw)] p-3">
       <div className="flex items-center justify-between gap-2"><strong>{t("inbox.title")}</strong><div className="flex items-center gap-3">

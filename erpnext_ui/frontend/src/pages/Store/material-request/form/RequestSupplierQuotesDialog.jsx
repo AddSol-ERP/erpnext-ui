@@ -24,7 +24,7 @@ const ACTIVE_STATES = new Set(["Draft", "Sent", "OTP Verified", "Failed"]);
 
 function stateTone(state) {
   if (state === "Responded")
-    return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
+    return "bg-success/15 text-success";
   if (state === "Expired" || state === "Revoked") {
     return "bg-muted text-muted-foreground";
   }
@@ -359,8 +359,8 @@ export default function RequestSupplierQuotesDialog({
           <div
             className={
               result.failed?.length
-                ? "rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-xs"
-                : "rounded-md border border-emerald-500/40 bg-emerald-500/5 px-3 py-2 text-xs"
+                ? "rounded-md border border-warning/40 bg-warning/5 px-3 py-2 text-xs"
+                : "rounded-md border border-success/40 bg-success/5 px-3 py-2 text-xs"
             }
           >
             <p className="font-medium">

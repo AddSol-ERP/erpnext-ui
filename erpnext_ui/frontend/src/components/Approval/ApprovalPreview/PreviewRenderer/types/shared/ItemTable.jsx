@@ -51,7 +51,7 @@ function ItemCell({ item }) {
         )}
 
         {item.is_free_item ? (
-          <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600">
+          <span className="rounded-full bg-success/15 px-1.5 py-0.5 text-[10px] font-medium text-success">
             {item.__freeLabel}
           </span>
         ) : null}

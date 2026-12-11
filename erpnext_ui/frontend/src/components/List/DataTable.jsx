@@ -41,7 +41,7 @@ export default function DataTable({
   return (
     <div className={cn("relative w-full bg-transparent", className)}>
       <table className="w-full caption-bottom text-xs">
-        <thead className="sticky top-0 z-10 bg-table-header shadow-[0_1px_0_rgba(15,23,42,0.06)] [&_tr]:border-b [&_tr]:border-border/70">
+        <thead className="sticky top-0 z-10 bg-table-header shadow-hairline [&_tr]:border-b [&_tr]:border-border/70">
           <tr>
             {showIndex && (
               <th

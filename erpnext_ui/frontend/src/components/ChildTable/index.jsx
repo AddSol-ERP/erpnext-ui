@@ -355,7 +355,7 @@ export default function ChildTable({
       </div>
       <div className={fillHeight ? "hidden min-h-0 flex-1 flex-col md:flex" : "hidden md:block"}>
         <Table className="[&_td]:px-3 [&_td]:py-1" containerClassName={fillHeight ? "min-h-0 flex-1 overflow-auto overscroll-contain" : parentScroll ? "overflow-x-auto" : "max-h-[min(28rem,55dvh)] overflow-auto overscroll-contain"} containerProps={{ tabIndex: 0, role: "region", "aria-label": title }}>
-          <TableHeader className="sticky top-0 z-10 bg-table-header shadow-[0_1px_0_rgba(15,23,42,0.06)] [&_tr]:border-border/70">
+          <TableHeader className="sticky top-0 z-10 bg-table-header shadow-hairline [&_tr]:border-border/70">
             <TableRow className="hover:bg-transparent">
               <TableHead className={`${headClass} w-10`}>#</TableHead>
 

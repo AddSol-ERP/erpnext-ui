@@ -27,9 +27,9 @@ import {
 /** Chrome per action; the label comes from i18n at render time. */
 const ACTION_STYLE = {
   startNext: "bg-primary text-primary-foreground hover:bg-primary/90",
-  stop: "border-amber-500/40 bg-amber-500/10 text-amber-600 hover:bg-amber-500/20",
+  stop: "border-warning/40 bg-warning/10 text-warning hover:bg-warning/20",
   reopen:
-    "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20",
+    "border-success/40 bg-success/10 text-success hover:bg-success/20",
 };
 
 const ACTION_LABEL_KEY = {
@@ -360,13 +360,13 @@ export default function WorkOrderPreviewModal({
         {!transferDoc && <p className="text-xs text-muted-foreground">{t("production.partialMaterialTabsHelp")}</p>}
         {(materialTab === "available" ? availableMaterials : unavailableMaterials).length === 0 ? <p className="rounded-none border border-dashed border-border p-3 text-sm text-muted-foreground">{t(materialTab === "available" ? "production.noAvailableMaterials" : "production.noUnavailableMaterials")}</p> : <div className="max-h-[min(55vh,38rem)] overflow-auto rounded-none border border-border"><table className="w-full min-w-[400px] text-xs"><thead className="sticky top-0 bg-muted text-xs text-muted-foreground"><tr><th className="px-2 py-1.5 text-start">{t("production.materialAndWarehouse")}</th><th className="px-2 py-1.5 text-end">{t("production.stockRequired")}</th><th className="px-2 py-1.5 text-end">{t("production.stockAvailable")}</th><th className="px-2 py-1.5 text-end">{t("production.stockMissing")}</th></tr></thead><tbody>{(materialTab === "available" ? availableMaterials : unavailableMaterials).map((row) => {
           const missing = stockCheck.shortages.some((shortage) => shortage.item === row.item && shortage.warehouse === row.warehouse && shortage.uom === row.uom);
-          return <tr key={`${row.item}-${row.warehouse}-${row.uom}`} className={`border-t border-border ${missing ? "bg-amber-500/10" : ""}`}><td className="px-2 py-1"><div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0"><span className="break-words font-medium">{row.item}</span><span className="text-muted-foreground">· {row.warehouse}</span>{missing && <span className="inline-flex items-center text-amber-700 dark:text-amber-400" title={t("production.stockMissing")}><TriangleAlert className="size-3.5" aria-hidden="true" /><span className="sr-only">{t("production.stockMissing")}</span></span>}</div>{transferDoc && (transferDoc.items || []).map((entry, index) => {
+          return <tr key={`${row.item}-${row.warehouse}-${row.uom}`} className={`border-t border-border ${missing ? "bg-warning/10" : ""}`}><td className="px-2 py-1"><div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0"><span className="break-words font-medium">{row.item}</span><span className="text-muted-foreground">· {row.warehouse}</span>{missing && <span className="inline-flex items-center text-warning" title={t("production.stockMissing")}><TriangleAlert className="size-3.5" aria-hidden="true" /><span className="sr-only">{t("production.stockMissing")}</span></span>}</div>{transferDoc && (transferDoc.items || []).map((entry, index) => {
             const item = tracking[entry.item_code];
             if (entry.item_code !== row.item || entry.s_warehouse !== row.warehouse || (!Number(item?.has_batch_no) && !Number(item?.has_serial_no))) return null;
             const disabled = Number(transferDoc.docstatus) !== 0 || !!entry.serial_and_batch_bundle;
             const update = (values) => { setTransferDoc((current) => ({ ...current, items: current.items.map((value, i) => i === index ? { ...value, use_serial_batch_fields: 1, ...values } : value) })); setTransferDirty(true); };
             return <div key={entry.name || index} className="mt-1 flex min-w-0 flex-wrap items-start gap-1">{entry.serial_and_batch_bundle ? <span className="text-muted-foreground">{t("production.trackingBundle", { name: entry.serial_and_batch_bundle })}</span> : <TrackingPicker workOrder={doc.name} row={entry} item={item} disabled={disabled} onChange={update} />}</div>;
-          })}</td><td className="whitespace-nowrap px-2 py-1 text-end tabular-nums">{row.required} {row.uom}</td><td className="whitespace-nowrap px-2 py-1 text-end tabular-nums">{row.available} {row.uom}</td><td className={`whitespace-nowrap px-2 py-1 text-end font-medium tabular-nums ${missing ? "text-amber-700 dark:text-amber-400" : ""}`}>{missing ? `${row.shortage} ${row.uom}` : "—"}</td></tr>;
+          })}</td><td className="whitespace-nowrap px-2 py-1 text-end tabular-nums">{row.required} {row.uom}</td><td className="whitespace-nowrap px-2 py-1 text-end tabular-nums">{row.available} {row.uom}</td><td className={`whitespace-nowrap px-2 py-1 text-end font-medium tabular-nums ${missing ? "text-warning" : ""}`}>{missing ? `${row.shortage} ${row.uom}` : "—"}</td></tr>;
         })}</tbody></table></div>}</div>}
         </div>
       </div>

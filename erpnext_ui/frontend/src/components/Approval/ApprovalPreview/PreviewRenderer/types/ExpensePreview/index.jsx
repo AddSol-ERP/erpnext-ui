@@ -37,7 +37,7 @@ export default function ExpensePreview({ doc }) {
             {doc.posting_date || doc.creation}
           </div>
 
-          <Badge className="mt-1 bg-amber-500/15 text-amber-600 dark:text-amber-400">
+          <Badge className="mt-1 bg-warning/15 text-warning">
             {doc.workflow_state || doc.approval_status || doc.status}
           </Badge>
 

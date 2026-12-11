@@ -19,7 +19,7 @@ export default function LeavePreview({ doc }) {
         </div>
 
         <div className="shrink-0 text-end">
-          <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400">
+          <Badge className="bg-warning/15 text-warning">
             {doc.workflow_state || doc.status}
           </Badge>
         </div>

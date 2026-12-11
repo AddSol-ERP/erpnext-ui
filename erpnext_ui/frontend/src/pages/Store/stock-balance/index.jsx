@@ -111,10 +111,10 @@ export function BalanceTable({ rows = [], expanded, onToggle, onReturn, navigate
                 <td className="py-2 pr-3 text-end tabular-nums text-muted-foreground">
                   {fmt(row.opening_qty)}
                 </td>
-                <td className="py-2 pr-3 text-end tabular-nums text-emerald-600 dark:text-emerald-400">
+                <td className="py-2 pr-3 text-end tabular-nums text-success">
                   {row.in_qty ? fmt(row.in_qty) : "\u2014"}
                 </td>
-                <td className="py-2 pr-3 text-end tabular-nums text-orange-600 dark:text-orange-400">
+                <td className="py-2 pr-3 text-end tabular-nums text-warning">
                   {row.out_qty ? fmt(row.out_qty) : "\u2014"}
                 </td>
                 <td
@@ -327,7 +327,7 @@ export default function StockBalance() {
     >
       <div className="flex flex-col gap-3 px-3 py-3">
         {lastReturn ? (
-          <p className="flex flex-wrap items-center gap-2 rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-400">
+          <p className="flex flex-wrap items-center gap-2 rounded border border-success/30 bg-success/10 px-3 py-2 text-xs text-success">
             <CheckCircle2 className="size-3.5 shrink-0" />
             {t("store.returnStock.done", { item: lastReturn.item_code, qty: lastReturn.qty })}
             {lastReturn.stock_entry ? (
@@ -350,7 +350,7 @@ export default function StockBalance() {
         ) : null}
 
         {meta.performance_warning ? (
-          <p className="flex items-center gap-2 rounded border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-xs text-orange-700 dark:text-orange-400">
+          <p className="flex items-center gap-2 rounded border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
             <TriangleAlert className="size-3.5 shrink-0" />
             {t("store.balance.performanceWarning")}
           </p>

@@ -227,7 +227,7 @@ export default function MyTodos() {
               todos={actionTodos}
               count={actionCount}
               icon={CheckSquare}
-              tone="text-amber-600"
+              tone="text-warning"
               emptyText={t("dashboard.myTodos.emptySection")}
               onOpen={openTodo}
               t={t}
@@ -238,7 +238,7 @@ export default function MyTodos() {
               todos={informationTodos}
               count={informationCount}
               icon={Info}
-              tone="text-sky-600"
+              tone="text-info"
               emptyText={t("dashboard.myTodos.emptySection")}
               onOpen={openTodo}
               t={t}
@@ -247,7 +247,7 @@ export default function MyTodos() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center px-4 py-5 text-center">
-            <span className="mb-2 flex size-9 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+            <span className="mb-2 flex size-9 items-center justify-center rounded-full bg-success/10 text-success">
               <CheckSquare className="size-4" />
             </span>
             <p className="text-sm font-medium">{t("dashboard.myTodos.emptyTitle")}</p>

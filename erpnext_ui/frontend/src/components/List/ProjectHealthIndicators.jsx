@@ -1,17 +1,10 @@
 import { useTranslation } from "react-i18next";
+import { statusBadgeOutlineClass, statusDotClass } from "./statusTones";
 
-const TONES = {
-  green: "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
-  orange: "border-orange-500/30 bg-orange-500/10 text-orange-800 dark:text-orange-300",
-  red: "border-red-500/30 bg-red-500/10 text-red-800 dark:text-red-300",
-  no_data: "border-border bg-muted/50 text-muted-foreground",
-};
-const DOTS = {
-  green: "bg-emerald-500",
-  orange: "bg-orange-500",
-  red: "bg-red-500",
-  no_data: "bg-muted-foreground/50",
-};
+// Server-side health vocabulary -> the shared tone keys. The hues live in
+// statusTones.js, so project health cannot drift from every other badge.
+const HEALTH_TONE = { green: "complete", orange: "pending", red: "danger", no_data: "open" };
+const toneOf = (status) => HEALTH_TONE[status] || "open";
 
 export default function ProjectHealthIndicators({ health, completion }) {
   const { t } = useTranslation();
@@ -61,9 +54,9 @@ export default function ProjectHealthIndicators({ health, completion }) {
           title={`${item.label}: ${t(`projects.health.status.${item.status}`)}. ${item.detail}`}
           aria-label={`${item.label}: ${t(`projects.health.status.${item.status}`)}. ${item.detail}`}
           role="img"
-          className={`inline-flex min-w-0 shrink items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-1 text-[10px] leading-none ${TONES[item.status] || TONES.no_data}`}
+          className={`inline-flex min-w-0 shrink items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-1 text-[10px] leading-none ${statusBadgeOutlineClass(toneOf(item.status))}`}
         >
-          <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${DOTS[item.status] || DOTS.no_data}`} />
+          <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${statusDotClass(toneOf(item.status))}`} />
           <span className="truncate font-semibold">{item.label}</span>
         </span>
       ))}
