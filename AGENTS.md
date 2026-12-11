@@ -9,6 +9,9 @@ Workflows, and print formats.
 Read it before making a non-trivial change. This file is the operating contract.
 For Planning behavior and the app cutover sequence, read `docs/planning/README.md`
 and its linked specifications before changing costing or schedule logic.
+**UI consistency rules → `docs/UI_DESIGN_REVIEW.md`** — the design language
+(radius, elevation, status tokens, buttons, containers, states, motion) is
+mandatory for new and changed screens; see the checklist in §4.
 
 ---
 
@@ -421,6 +424,27 @@ the code does, and don't delete a comment that encodes a rationale without
 replacing it with the new rationale.
 
 **No new dependencies** without asking.
+
+**UI consistency** — every new or changed screen follows the design language in
+`docs/UI_DESIGN_REVIEW.md`. Checklist before landing UI work:
+
+1. Radius: surfaces sharp (`rounded-none`), controls `rounded-lg`, badges pill —
+   no new radius values.
+2. Elevation/shadow from tokens (`--shadow-soft`/`--shadow-strong`), never a
+   literal `shadow-[…]` utility.
+3. Status colors from `components/List/statusTones.js` + `--bs-*` tokens —
+   **no raw Tailwind palette classes** (`amber-*`, `emerald-*`, `red-*`, …);
+   they bypass brand-color theming.
+4. Buttons via `ui/button` (or `lib/mapVariant.js` for legacy `btn-*` keys) —
+   no hand-rolled `<button>` styling.
+5. Cards use the shared surface (`rounded-none bg-card ring-1 ring-foreground/10`);
+   tables use `ui/table` / `List/DataTable`.
+6. Page container from the three tiers (1600 / 1100 / `max-w-5xl`) with uniform
+   top padding; section headings via `components/Section.jsx` only.
+7. Every data surface has loading (skeleton), error + Retry, and empty-with-CTA;
+   every async button has busy/disabled. Never render a blank body on failure.
+8. All new strings added to **all three** locales; motion respects
+   `prefers-reduced-motion`.
 
 ---
 
