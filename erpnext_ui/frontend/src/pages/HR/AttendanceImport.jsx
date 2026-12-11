@@ -1,3 +1,4 @@
+import { CONTAINER_TIER } from "../../config/containers";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getMethod, post, uploadFile } from "../../services/api";
@@ -129,8 +130,8 @@ export default function AttendanceImport() {
   const eligible = rows.filter((row) => !row.skip_reason && !row.existing_attendance && !row.error).length;
   const unresolved = employees.filter((emp) => !mapping[emp.code]).length;
   return (
-    <div className="mx-auto max-w-[1600px] space-y-4 p-4">
-      <details className="rounded-xl border bg-background" open={!employees.length}>
+    <div className={`mx-auto space-y-4 ${CONTAINER_TIER.list}`}>
+      <details className="rounded-none border bg-background" open={!employees.length}>
         <summary className="cursor-pointer px-4 py-3 text-sm font-medium">{t("esslImport.source")} {company && ` · ${company}`} {file && ` · ${file.name}`}</summary>
         <div className="space-y-3 border-t p-4">
           <p className="text-sm text-muted-foreground">{t("esslImport.instructions")}</p>
@@ -152,12 +153,12 @@ export default function AttendanceImport() {
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {mappingNotice && <p role="status" className="text-sm text-muted-foreground">{mappingNotice}</p>}
       {jobToken && <p role="status">{t("esslImport.running", { status: t(`esslImport.job.${jobStatus || "Queued"}`) })}</p>}
-      {result && <section className="rounded-xl border p-4 space-y-2" role="status"><h2 className="font-semibold">{t("esslImport.result")}</h2>
+      {result && <section className="rounded-none border p-4 space-y-2" role="status"><h2 className="font-semibold">{t("esslImport.result")}</h2>
         <p className="text-sm">{t("esslImport.totals", { attendance: result.attendance_created, created: result.checkins_created, reused: result.checkins_reused, skipped: result.skipped, failed: result.errors.length })}</p>
         {result.errors.length > 0 && <details><summary className="cursor-pointer text-sm">{t("esslImport.sourceErrors", { count: result.errors.length })}</summary>
           <div className="max-h-36 overflow-auto pt-2">{result.errors.map((entry, index) => <p key={index} className="text-sm text-destructive">{entry.source}: {entry.error}</p>)}</div></details>}
       </section>}
-      {employees.length > 0 && <section className="rounded-xl border bg-background">
+      {employees.length > 0 && <section className="rounded-none border bg-background">
         <div className="grid grid-cols-2 gap-3 border-b p-4 md:grid-cols-4">
           {[["employeesCount", employees.length], ["unmappedCount", unresolved], ["daysCount", preview ? rows.length : "—"], ["readyCount", preview ? eligible : "—"]].map(([key, count]) => <div key={key}><p className="text-xs text-muted-foreground">{t(`esslImport.${key}`)}</p><p className="text-xl font-semibold">{count}</p></div>)}
         </div>

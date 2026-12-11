@@ -1,3 +1,4 @@
+import { CONTAINER_TIER } from "../../config/containers";
 import { inspectionFieldVisible } from "../../pages/Projects/bom/visibility";
 import CuttingSourceRequest from "../../pages/Production/cutting/CuttingSourceRequest";
 import CuttingWorkSession from "../../pages/Production/cutting/CuttingWorkSession";
@@ -1701,7 +1702,7 @@ export default function GenericFormPage({ embedded }) {
       />
       <CuttingPlanAttachmentDialog show={showCuttingSave} onClose={() => setShowCuttingSave(false)} onSave={handleSave} saving={saving} />
 
-      <div className={embedded ? "mx-auto flex h-[min(65dvh,46rem)] min-h-0 w-full max-w-[1600px] flex-col overflow-hidden" : hasCompactTabs ? "mx-auto flex h-full min-h-0 w-full max-w-[1600px] flex-col overflow-hidden" : isBomForm ? "mx-auto w-full max-w-[1600px] pt-4" : "mx-auto w-full max-w-[1100px]"}>
+      <div className={embedded ? `mx-auto flex h-[min(65dvh,46rem)] min-h-0 w-full flex-col overflow-hidden ${CONTAINER_TIER.list}` : hasCompactTabs ? `mx-auto flex h-full min-h-0 w-full flex-col overflow-hidden ${CONTAINER_TIER.list}` : isBomForm ? `mx-auto w-full ${CONTAINER_TIER.list}` : `mx-auto w-full ${CONTAINER_TIER.form}`}>
       <FormErrorSummary summary={summary} fieldErrors={errors} className={hasCompactTabs ? "mx-3 mb-4 mt-3 sm:mx-4" : "mb-4"} />
 
       <RequiredAttachmentDialog

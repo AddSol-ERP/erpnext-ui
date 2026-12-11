@@ -5792,5 +5792,118 @@ ok(
   ok("design: the status/elevation token layer is defined and exposed to Tailwind", tokensPresent);
 }
 
+/**
+ * Comments are not code: a rationale comment is allowed to name the very class
+ * the gate below rejects, so gates that read source strip prose first.
+ */
+function stripCommentsForGate(src) {
+  return src.replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+}
+
+
+// ---------------------------------------------------------------------------
+// LAYOUT GATES -- docs/UI_DESIGN_REVIEW.md section 3, Phase 3 (P1 E-I).
+//
+// Spacing and structure are the failures a reviewer notices only by putting
+// two screens side by side: a page that sits 32px under the top bar on one
+// route and 16px on another, a second copy of every breadcrumb, a hub grid
+// that is 2-up on Home and 1-up everywhere else. None of them throw, none
+// change a colour -- they are exactly the drift this document exists to stop.
+// ---------------------------------------------------------------------------
+
+// 1. The three widths live in one file. A page that spells out
+//    `max-w-[1600px]` again is a fourth tier waiting to happen, and 1400px
+//    was precisely that (two Store forms).
+{
+  const offenders = designFiles
+    .filter((f) => !f.endsWith("/config/containers.js"))
+    .filter((f) => /max-w-\[(?:1600|1100|1400)px\]/.test(stripCommentsForGate(readFileSync(f, "utf8"))))
+    .map(relOf);
+  const containers = readFileSync(new URL("../../src/config/containers.js", import.meta.url), "utf8");
+  const keys = [...containers.matchAll(/^\s{2}(\w+):/gm)].map((m) => m[1]).sort().join(",");
+  ok(
+    "layout: exactly three container tiers, declared once in config/containers.js",
+    offenders.length === 0 && keys === "form,list,read",
+    `${offenders.join(", ")} | keys: ${keys}`,
+  );
+}
+
+// 2. <main> owns top padding for EVERY shellMode. Pages must not re-add a
+//    root pt-*; if this class string changes, every page's offset changes with
+//    it and only a screenshot would show it.
+{
+  const shellSrc = readSrc("../../src/layout/AppShell.jsx");
+  ok(
+    "layout: <main> supplies px-4 pt-4 pb-4 to all three shell modes",
+    /px-4 pt-4 pb-4/.test(shellSrc) && !/\bp-4\b[^-]/.test(shellSrc.split("<main")[1]?.split(">")[0] || ""),
+  );
+}
+
+// 3. No surface may use the soft radius outside the shadcn primitives: the
+//    language is surfaces sharp, controls rounded-lg. ui/ is exempt because
+//    sidebar.jsx's only occurrence is inside an `inset` variant the app never
+//    mounts, and dialog.jsx names the rule in a comment.
+{
+  const strip = (src) => src.replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  const soft = designFiles
+    .filter((f) => !f.includes("/components/ui/"))
+    .filter((f) => /rounded-xl/.test(strip(readFileSync(f, "utf8"))))
+    .map(relOf);
+  ok("layout: no rounded-xl outside ui/ (surfaces are sharp)", soft.length === 0, soft.join(", "));
+}
+
+// 4. One eyebrow style. Two trackings (0.12em and `wide`) meant the same kind
+//    of heading looked different on Home than in MyTodos; the class now lives
+//    in config/typography.js and Section consumes it.
+{
+  const typo = readSrc("../../src/config/typography.js");
+  const sectionSrc = readSrc("../../src/components/Section.jsx");
+  const strayEyebrows = designFiles
+    .filter((f) => !f.endsWith("/config/typography.js"))
+    .filter((f) => /tracking-\[0\.12em\]/.test(stripCommentsForGate(readFileSync(f, "utf8"))))
+    .map(relOf);
+  ok(
+    "layout: the eyebrow style is declared once and Section uses it",
+    /tracking-\[0\.12em\]/.test(typo) &&
+      /EYEBROW_CLASS/.test(sectionSrc) &&
+      strayEyebrows.length === 0,
+    strayEyebrows.join(", "),
+  );
+}
+
+// 5. The top bar mounts each crumb row once. It used to be rendered twice --
+//    `hidden md:flex` and `md:hidden` -- with byte-identical content, so every
+//    crink existed twice in the DOM for a difference that was not there.
+{
+  const headerSrc = readSrc("../../src/components/PageHeader/index.jsx");
+  const mounts = (headerSrc.match(/<Breadcrumbs\b/g) || []).length;
+  const definitions = (headerSrc.match(/function Breadcrumbs\b/g) || []).length;
+  ok(
+    "layout: breadcrumbs are rendered once, not once per breakpoint",
+    mounts === 1 && definitions === 1,
+    `mounts: ${mounts}, definitions: ${definitions}`,
+  );
+}
+
+// 6. Mobile tile density is 2-up on EVERY hub (design language section 8). It
+//    used to be 2-up only on Home, which passed the prop explicitly.
+{
+  const gridSrc = readSrc("../../src/components/dashboard/ModuleGrid.jsx");
+  ok("layout: ModuleGrid defaults to 2-up on mobile", /mobileCols = 2/.test(gridSrc));
+}
+
+// 7. The dashboard's approval leads go through ActionTile. They were two
+//    hand-rolled cards (a Card and a raw <button>) duplicating the tile this
+//    page already renders sixteen of.
+{
+  const dashSrc = stripCommentsForGate(readSrc("../../src/pages/Dashboard/index.jsx"));
+  ok(
+    "layout: the dashboard's approval leads are ActionTiles, not hand-rolled cards",
+    (dashSrc.match(/<ActionTile\b/g) || []).length >= 2 &&
+      !/<Card\b/.test(dashSrc) &&
+      !/<button\b/.test(dashSrc),
+  );
+}
+
 console.log(`  ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

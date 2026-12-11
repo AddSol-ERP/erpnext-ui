@@ -1,3 +1,4 @@
+import PageContainer from "../../../../components/PageContainer";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -739,7 +740,7 @@ export default function PlateOffcutForm() {
   }
 
   return (
-    <DashboardShell className="max-w-[1400px]">
+    <PageContainer variant="form" className="space-y-3 md:space-y-4">
       <FormErrorSummary summary={error} fieldErrors={fieldErrors} />
 
       <FormSection
@@ -1200,7 +1201,7 @@ export default function PlateOffcutForm() {
         onCancel={() => setConfirmSubmit(false)}
         onConfirm={handleSubmit}
       />
-    </DashboardShell>
+    </PageContainer>
   );
 }
 

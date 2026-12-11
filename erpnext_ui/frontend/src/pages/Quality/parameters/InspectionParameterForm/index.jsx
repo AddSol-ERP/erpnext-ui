@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { CONTAINER_TIER } from "../../../../config/containers";
 import { useEffect, useRef, useState } from "react";
 import { ClipboardList, FileText } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -167,7 +169,7 @@ export default function InspectionParameterForm() {
 
   /* ================= UI ================= */
   return (
-    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-4 pt-4">
+    <div className={cn("mx-auto flex w-full flex-col gap-4", CONTAINER_TIER.form)}>
 
       {/* BASIC */}
       <FormSection title={t("quality.basicDetails")} icon={ClipboardList}>

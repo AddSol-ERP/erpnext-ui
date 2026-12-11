@@ -100,8 +100,9 @@ export default function PlateOffcut() {
   // NOT DashboardShell. ListLayout's scroll container is bounded by an `h-full`
   // root, which only resolves if its parent has a real height -- AppShell's
   // <main> is `min-h-0 flex-1 overflow-y-auto`, so ListLayout has to be a direct
-  // child of it. DashboardShell is `mx-auto w-full max-w-[1600px] space-y-4 pt-4`
-  // with no height at all, so `h-full` fell back to auto, the card grew to fit
+  // child of it. DashboardShell (PageContainer's `list` tier:
+  // `mx-auto w-full max-w-[1600px] space-y-3 md:space-y-4`) has no height at
+  // all, so `h-full` fell back to auto, the card grew to fit
   // its content, and the `overflow-auto` body had nothing left to scroll. No
   // other list page in the app wraps ListLayout in it either.
   return <Panel tabs={tabsNode} />;

@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { CONTAINER_TIER } from "../../config/containers";
 import DirectIssueItems from "./components/DirectIssueItems";
 import ItemQrScanner from "../ItemQrScanner";
 import { useEffect, useMemo, useState } from "react";
@@ -171,7 +173,7 @@ export default function StockEntryPage({ directIssue = false }) {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-[1600px] pt-4">
+      <div className={cn("mx-auto w-full", CONTAINER_TIER.list)}>
       <StockFixModal
         show={stock.showFixModal}
         onClose={() => stock.setShowFixModal(false)}

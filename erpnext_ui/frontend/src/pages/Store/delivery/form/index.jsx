@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { CONTAINER_TIER } from "../../../../config/containers";
 import UomPricingEstimate from "../../../../components/UomPricingEstimate";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -483,7 +485,7 @@ export default function DeliveryNoteForm() {
 
   /* ================= UI ================= */
   return (
-    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-3 pt-4">
+    <div className={cn("mx-auto flex w-full flex-col gap-3", CONTAINER_TIER.form)}>
       {showSource && (
         <DeliveryNotePicker
           show={showSource}

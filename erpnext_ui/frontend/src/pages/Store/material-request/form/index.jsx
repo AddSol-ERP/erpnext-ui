@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { CONTAINER_TIER } from "../../../../config/containers";
 import UomPricingEstimate from "../../../../components/UomPricingEstimate";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -808,7 +810,7 @@ export default function MaterialRequestForm() {
 
   if (!cfg && !isEdit) {
     return (
-      <div className="mx-auto w-full max-w-[1100px] pt-4">
+      <div className={cn("mx-auto w-full", CONTAINER_TIER.form)}>
         <FormErrorSummary
           summary={t("store.mr.unknownPurpose")}
           fieldErrors={{}}
@@ -818,7 +820,7 @@ export default function MaterialRequestForm() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 pt-4 md:h-full md:min-h-0">
+    <div className={cn("mx-auto flex w-full flex-col gap-3 md:h-full md:min-h-0", CONTAINER_TIER.form)}>
       <FormErrorSummary summary={error} fieldErrors={fieldErrors} />
 
       {isReadOnly ? (

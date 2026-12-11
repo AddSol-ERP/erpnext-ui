@@ -27,7 +27,7 @@ export default function PaymentTerms({ schedule = [], template, currency }) {
   );
 
   return (
-    <section className="flex h-full flex-col rounded-xl border border-border p-3">
+    <section className="flex h-full flex-col rounded-none border border-border p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">
           {t("approvals.preview.paymentTerms")}

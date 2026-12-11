@@ -6,7 +6,8 @@ const DEFAULT_COLOR = "var(--brand-primary)";
 
 /**
  * Module tile used across hub pages (Dashboard, HR, Sales, ...).
- * API unchanged: { tile: { icon, title, description, color?, badge?, createRoute?, titleKey?, descriptionKey? }, onClick }
+ * API: { tile: { icon, title, description, color?, badge?, badgeTone?, createRoute?, titleKey?, descriptionKey? }, onClick }
+ * `badgeTone: "muted"` for a count that is NOT an alarm (0 pending); default is the danger tint.
  * `tile.icon` is a lucide-react component (config resolves string names via
  * PURPOSE_ICONS); string icon classes are no longer supported — the
  * bootstrap-icons dependency they referred to was removed.
@@ -25,7 +26,7 @@ export default function ActionTile({ tile, onClick, className = "" }) {
 
   return (
     <div
-      className={`group flex h-full cursor-pointer flex-col bg-card p-3 text-card-foreground ring-1 ring-foreground/10 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 hover:ring-primary/40 ${className}`}
+      className={`group flex h-full cursor-pointer flex-col bg-card p-3 text-card-foreground ring-1 ring-foreground/10 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 hover:ring-primary/40 focus-visible:outline-2 focus-visible:outline-ring ${className}`}
       onClick={() => onClick(tile)}
       role="button"
       tabIndex={0}
@@ -61,7 +62,11 @@ export default function ActionTile({ tile, onClick, className = "" }) {
         {tile.badge ? (
           <Badge
             variant="outline"
-            className="shrink-0 bg-destructive/15 text-destructive ring-destructive/30 dark:text-destructive"
+            className={
+              tile.badgeTone === "muted"
+                ? "shrink-0 tabular-nums"
+                : "shrink-0 bg-destructive/15 text-destructive ring-destructive/30 dark:text-destructive"
+            }
           >
             {tile.badge}
           </Badge>

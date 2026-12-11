@@ -27,7 +27,13 @@ import LanguageSwitcher from "../LanguageSwitcher";
 import FontSizeControl from "../FontSizeControl";
 import { TOP_BAR } from "../../config/topBar";
 
-/** Shared breadcrumb row (desktop inline + mobile wrap). */
+/**
+ * Breadcrumb row. Rendered ONCE: it used to be mounted twice (`hidden md:flex`
+ * and `md:hidden`) with identical content, because the two variants were
+ * believed to differ — they do not, both are `flex flex-wrap`, so the only
+ * effect was two copies of every crumb in the DOM and two `key` collisions
+ * waiting to happen.
+ */
 function Breadcrumbs({ breadcrumbs, navigate, className = "" }) {
   return (
     <div className={`flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground ${className}`}>
@@ -116,7 +122,7 @@ export function TitleBlock({
   return (
     <div className="min-w-0 flex-1">
       <div className="flex min-w-0 items-baseline gap-2">
-        <div className="truncate text-base font-semibold leading-tight md:text-lg">{title}</div>
+        <div className="min-w-0 truncate text-base font-semibold leading-tight md:text-lg">{title}</div>
 
         {/* Read-only lifecycle badge, supplied by the form via setHeader. */}
         {status?.label && (
@@ -128,15 +134,22 @@ export function TitleBlock({
           </StatusBadge>
         )}
 
+        {/*
+          The subtitle used to be `hidden md:block`, so on a phone the context
+          line simply was not there — the one place a user cannot see the
+          breadcrumb trail. It now shows at every width and truncates instead.
+          `shrink-0` + a 45% cap is what keeps it from eating the title: the
+          title is the only thing that can shrink, so a long subtitle clips
+          itself rather than squeezing the document name to nothing.
+        */}
         {subtitle && (
-          <div className="hidden truncate text-xs text-muted-foreground md:block">• {subtitle}</div>
+          <div className="max-w-[45%] min-w-0 shrink-0 truncate text-xs text-muted-foreground">
+            • {subtitle}
+          </div>
         )}
       </div>
       {breadcrumbs.length > 0 && (
-        <Breadcrumbs breadcrumbs={breadcrumbs} navigate={navigate} className="hidden md:flex" />
-      )}
-      {breadcrumbs.length > 0 && (
-        <Breadcrumbs breadcrumbs={breadcrumbs} navigate={navigate} className="md:hidden" />
+        <Breadcrumbs breadcrumbs={breadcrumbs} navigate={navigate} />
       )}
     </div>
   );

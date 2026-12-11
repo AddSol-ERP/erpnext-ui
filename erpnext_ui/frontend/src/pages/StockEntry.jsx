@@ -1,3 +1,4 @@
+import { CONTAINER_TIER } from "../config/containers";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Upload } from "lucide-react";
@@ -59,7 +60,7 @@ export default function DemoForm() {
   }, []);
 
   return (
-    <div className="card-stack mx-auto flex w-full max-w-[1600px] flex-col gap-4 pt-4">
+    <div className={`card-stack mx-auto flex w-full flex-col gap-4 ${CONTAINER_TIER.list}`}>
       {/* BASIC */}
       <div className="rounded-none bg-card p-4 ring-1 ring-foreground/10">
         <div className="mb-3 text-sm font-semibold">

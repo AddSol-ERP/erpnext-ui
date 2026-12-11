@@ -18,7 +18,7 @@ export default function TermsAndConditions({ html, template }) {
   const { t } = useTranslation();
 
   return (
-    <section className="rounded-xl border border-border p-3">
+    <section className="rounded-none border border-border p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">
           {t("approvals.termsAndConditions")}

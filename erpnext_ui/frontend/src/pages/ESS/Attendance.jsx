@@ -653,7 +653,7 @@ function DayCell({
   const { day, dateStr, isToday, isPast, att, isWeeklyOff, isHoliday } = cell;
 
   let cellClass =
-    "relative flex h-full min-h-[72px] flex-col overflow-hidden rounded-xl p-1 text-[11px] transition-all";
+    "relative flex h-full min-h-[72px] flex-col overflow-hidden rounded-none p-1 text-[11px] transition-all";
   let statusClass = "future";
   let bg = "bg-background/40";
 

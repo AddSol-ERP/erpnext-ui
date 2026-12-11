@@ -1,3 +1,4 @@
+import { CONTAINER_TIER } from "../config/containers";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ListPlus, Plus } from "lucide-react";
@@ -81,7 +82,7 @@ export default function ListLayout({
     <ListFloatingActionsContext.Provider value={floatingTarget}>
     <div
       className={cn(
-        "mx-auto flex h-full w-full max-w-[1600px] flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200",
+        `mx-auto flex h-full w-full flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200 ${CONTAINER_TIER.list}`,
         className,
       )}
     >

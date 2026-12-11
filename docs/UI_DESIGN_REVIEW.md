@@ -71,15 +71,15 @@ here exists to stop that drift returning.
 
 | # | Finding | Location |
 |---|---|---|
-| P1-A | Radius incoherence: surfaces sharp, `Button rounded-lg`, `Badge rounded-4xl`, `DialogContent rounded-xl` — **fixed in Phase 2** for the primitives (`Badge` → `rounded-full`, `DialogContent` → `rounded-lg`, attendance legend/calendar chips → `rounded-full`). **Deferred to Phase 3:** 16 `rounded-xl` *surfaces* (cards/panels that should be sharp) and ~115 `rounded-md` *controls* (migrating them all to `rounded-lg` in one pass, since a mixed `rounded-md`/`rounded-lg` control row is worse than a consistent `rounded-md`) | `ui/dialog.jsx`, `ui/badge.jsx`, `pages/Reports/attendance/*`; deferred: `grep -rn 'rounded-xl' src` |
-| P1-B | Dark mode = 4 undocumented elevations (body `#0a0f1a`, sidebar `#0b1220`, chrome `#111827`, card `#151b2b`); literal shadow sprinkles — **Phase 2** introduced the `--elev-hairline/soft/strong/up/lift/focus` ramp (light + dark) exposed as `shadow-*` utilities and replaced every literal shadow; the 4 dark surface hexes remain documented-but-unified for Phase 3 | `index.css` EFFECTS block; `ui/sidebar.jsx:497` (var-based, allowed) |
+| P1-A | Radius incoherence: surfaces sharp, `Button rounded-lg`, `Badge rounded-4xl`, `DialogContent rounded-xl` — **done through Phase 3**: primitives (`Badge` → `rounded-full`, `DialogContent` → `rounded-lg`, attendance chips → `rounded-full`) and then every remaining `rounded-xl` surface (6 Approval preview panels, `ui/empty`, 3 ESSL-import panels, the ESS calendar day cell, MyTodos' Card override) → `rounded-none`, with Approval's icon tile + its skeleton → `rounded-lg`. Only shadcn's inert `inset`-variant class in `ui/sidebar.jsx` remains. **Still deferred:** ~115 `rounded-md` *controls* — migrating them to `rounded-lg` must be done control-by-control, because `rounded-md` is also used on panels that want `rounded-none`, so a blind find/replace would soften surfaces the language says are sharp | `grep -rn 'rounded-xl' src` (0 outside `ui/`), gated |
+| P1-B | Dark mode = 4 undocumented elevations (body `#0a0f1a`, sidebar `#0b1220`, chrome `#111827`, card `#151b2b`); literal shadow sprinkles — **Phase 2** introduced the `--elev-hairline/soft/strong/up/lift/focus` ramp (light + dark) exposed as `shadow-*` utilities and replaced every literal shadow; the 4 dark surface hexes remain documented-but-unified for Phase 3b | `index.css` EFFECTS block; `ui/sidebar.jsx:497` (var-based, allowed) |
 | P1-C | Status→color maps re-declared in ≥6 places; raw palette bypasses theming — **Phase 2**: `statusTones.js` is now the single map (ring shape + `STATUS_BADGE_OUTLINE` + `STATUS_DOT`), `Approval`/`DemoList`/`OvertimeLogs`/`ProjectHealthIndicators` consume it, and **zero raw palette classes remain in `src/`** (gated) | `components/List/statusTones.js`; gated by `.smoke-tmp/rules.jsx` |
 | P1-D | 3 button systems; 81 raw `<button>`s; `mapVariant` hardcodes `bg-emerald-600` — **Phase 2** tokenized it (`ui/button` `success` variant, `mapVariant` returns `{variant:"success"}`). The 81 raw `<button>`s remain for a follow-up commit (shared components first: `Pagination`, `PageToolbar`, `GenericForm` stepper) | `index.css:526-652`; `src/**`; `lib/mapVariant.js` |
-| P1-E | ~39 hand-rolled cards (padding varies `p-2`…`p-4`); 29 raw `<table>`s vs 9 `ui/table` imports | e.g. `FormSection.jsx:51`, `StockEntry.jsx:64+`, `pages/Store/indents/index.jsx:235`, `Purchase/QuotationComparison/index.jsx:168` |
-| P1-F | 3 container-width families + per-page ad-hoc top padding | `DashboardShell.jsx:8`, `GenericForm/index.jsx:1672`, `Quality/inspection-settings/index.jsx:116` |
-| P1-G | 3 heading styles; grids use `sm/lg/xl` vs `md` vs mixed; mobile tiles 2-up only on Home | `components/Section.jsx`; `pages/Dashboard/index.jsx:189,212`; `MyTodos.jsx:38`; `ModuleGrid.jsx:5-10`; `StatRow.jsx:4` |
-| P1-H | Subtitle hidden below `md`; breadcrumbs rendered twice | `components/PageHeader/index.jsx:132,135-140` |
-| P1-I | Home dashboard hand-rolls approvals cards duplicating `ActionTile` with hardcoded `amber-500` | `pages/Dashboard/index.jsx:144-182` |
+| P1-E | Hand-rolled cards and raw tables — **inventoried, not yet migrated (Phase 3b)**. Measured, not estimated: **≈105 card/panel surfaces**, of which **30 are byte-identical clones of `ui/card`** in 16 files and 6 are shared components (`ActionTile`, `StatCard`, the Approval tile, `FormSection`, `KanbanBoard`, GenericForm's shell); **27 raw `<table>`s in 22 files, none importing `ui/table`** (1 of them, `List/DataTable.jsx`, is a near-duplicate of the primitive). High-traffic split: Store 26, ESS/Attendance/Leave 17, Production 13, Purchase 5, Dashboard 3 | inventory in the Phase 3b plan; source: `grep -rn '<table' src` |
+| P1-F | 3 container-width families + per-page ad-hoc top padding — **done in Phase 3**: `config/containers.js` declares exactly `list`/`form`/`read`, `PageContainer` wraps them, every page root interpolates the table, and `<main>` in `AppShell.jsx` supplies `px-4 pt-4 pb-4` for all three shell modes so a page starts 16px below the top bar on every route. Page-level `pt-1/pt-2/pt-4/py-6` roots removed (they were stacking on the shell's own padding, giving 8/16/24/40px); the ad-hoc `max-w-[1400px]` Store forms became the form tier | `config/containers.js`, `components/PageContainer.jsx`, `layout/AppShell.jsx`; gated |
+| P1-G | 3 heading styles; grids use `sm/lg/xl` vs `md` vs mixed; mobile tiles 2-up only on Home — **done in Phase 3**: `Section` is the one eyebrow (`config/typography.js:EYEBROW_CLASS`, with `as`/`titleId` so heading semantics and `aria-labelledby` survive), Dashboard's two hand-rolled `h2`s now render through it, MyTodos shares the constant (its `h3` sits in a flex header where Section's wrapper would break alignment), and `ModuleGrid` defaults to `mobileCols={2}` so every hub matches Home. **Remaining:** 15 files still use `uppercase tracking-wide` at `text-[11px]` — those are FIELD labels, a different vocabulary, left to the Phase 4 field-label pass | `components/Section.jsx`, `config/typography.js`, `dashboard/ModuleGrid.jsx`; gated |
+| P1-H | Subtitle hidden below `md`; breadcrumbs rendered twice — **done in Phase 3**: the subtitle now shows at every width (`shrink-0` + 45% cap, so a long one clips itself rather than squeezing the title), and the two byte-identical `<Breadcrumbs>` mounts collapsed into one | `components/PageHeader/index.jsx`; gated |
+| P1-I | Home dashboard hand-rolls approvals cards duplicating `ActionTile` — **done in Phase 3**: both leads are `ActionTile`s. `ActionTile` gained `badgeTone: "muted"` (a `0 pending` count must not read as an alarm) and a `focus-visible` ring, since the raw `<button>` it replaced had one and a `div[role=button]` without one is invisible to keyboard users | `pages/Dashboard/index.jsx`, `components/ActionTile.jsx`; gated |
 
 ### P2 — experience upgrades
 
@@ -88,7 +88,7 @@ here exists to stop that drift returning.
 | P2-1 | One loading language: skeletons by default; spinners only in-button; busy/disabled on all async buttons (double-submit protection) |
 | P2-2 | Empty states with a CTA — `GenericList` passes no `emptyAction` |
 | P2-3 | `tabular-nums` for all quantities/amounts/dates; single field-label vocabulary |
-| P2-4 | Mobile header: show subtitle as a truncated second line instead of hiding it |
+| P2-4 | Mobile header: show subtitle as a truncated line instead of hiding it — **done in Phase 3** (see P1-H) |
 | P2-5 | List hover/focus polish; numeric column alignment rules |
 | P2-6 | Card hover: shadow/border only (drop `translate-y`) |
 | P2-7 | Remaining i18n gaps (en/hi/ar key parity) |
@@ -102,12 +102,45 @@ here exists to stop that drift returning.
 |---|---|
 | 1 | P0 quick wins — dead code removal, blank-form error state, `prefers-reduced-motion`, toolbar contract, i18n keys — **done** (`dec1ecf`) |
 | 2 | Tokens & primitives — radius, elevation ramp, status tokens + rules-suite color gate, button unification — **done** (7 design gates added) |
-| 3 | Layout & surfaces — `PageContainer` tiers, heading/grid unification, card/table migration, mobile header; **also absorbs the deferred radius work** (16 `rounded-xl` surfaces, ~115 `rounded-md` controls) |
-| 4 | Experience polish — skeletons, empty CTAs, tabular numbers, motion tuning, i18n audit |
+| 3 | Layout — `PageContainer` tiers + uniform top padding, heading/grid unification, approval leads on `ActionTile`, mobile subtitle + breadcrumb dedupe, `rounded-xl` surfaces — **done** (7 layout gates added). **Phase 3b (next):** the P1-E card/table migration (≈105 surfaces, 27 raw tables) and the ~115 `rounded-md` controls |
+| 3b | Surfaces & tables — the 30 byte-identical `ui/card` clones onto the primitive first (zero visual change, closes the drift), then the wrong-radius/border panels screen by screen, then raw `<table>`s onto `ui/table`/`DataTable`, high-traffic first (Store 26, ESS 17, Production 13) |
+| 4 | Experience polish — skeletons, empty CTAs, tabular numbers, motion tuning, i18n audit, **the 15 `text-[11px] uppercase tracking-wide` field labels** |
 
-Each phase ends with: all three `.smoke-tmp` suites green, `npm run lint`,
-`npm run build`, and **`public/erp_ui/` rebuilt and committed** (AGENTS.md §2),
-plus a screenshot matrix at 360/768/1440 px × light/dark × LTR/RTL.
+**Phase 3 item 7 (set `shellMode` in bespoke forms) was investigated and
+deliberately not changed.** `tabbed-form` gives `<main>` `overflow-hidden`,
+which is correct only for forms that own their scroll region at *every* width.
+The bespoke Store forms use `md:h-full` — desktop only — so on a phone they
+must keep scrolling in `main`; forcing them to `tabbed-form` would clip their
+content below `md`. The forms that do set it (GenericForm, ESS via
+`EssSectionTabs`, Quality templates, WorkOrderReview) all use an unconditional
+`h-full`, so the current split is correct and is now documented in
+`layout/AppShell.jsx` rather than left implicit.
+
+Each phase ends with `npm run lint`, all three `.smoke-tmp` suites, and
+`npm run build`, then **`public/erp_ui/` rebuilt and committed** (AGENTS.md §2).
+
+**The suites are not green and were not green when this review started.** The
+honest gate is *"no new failures against a measured baseline"*, not "0
+failed": `AGENTS.md`'s "all three currently pass" is stale. Baseline proven at
+`420bfea` by stashing the phase's work and re-running:
+
+| Gate | Baseline at HEAD | After Phase 3 |
+|---|---|---|
+| `npm run lint` | 20 problems (19 errors, 1 warning) | 20 — unchanged |
+| rules suite | 631 passed / **32 failed** | 638 passed / **32 failed** (same set, byte-compared) |
+| forms SSR | "all forms render" | "all forms render" |
+| store suite | 137 / **3 failed** | 137 / **3 failed** (same three) |
+
+The 32 + 3 failures are pre-existing and mostly *substantive* — i18n key parity
+(`production.*`, `approvals.*` missing in `hi`/`ar`), an unregistered-route
+audit, and `no page reads properties off a raw get("method/") response`, which
+names two real bugs (`lib/docTransition.js: loaded.docs`,
+`WorkOrderReview/TransferHistory.jsx: related.entries`). They are listed in
+§5 and are separate work from this design program.
+
+A screenshot matrix at 360/768/1440 px × light/dark × LTR/RTL was **still not
+performed** — no browser automation package is installed in this environment
+and adding one needs approval (AGENTS.md: no new dependencies without asking).
 
 ## 4. Enforcement
 
@@ -130,3 +163,57 @@ plus a screenshot matrix at 360/768/1440 px × light/dark × LTR/RTL.
 - Review checklist for any new screen: radius rule, elevation tokens, status
   tones from `statusTones.js`, shared Button/Surface/Section/PageContainer,
   all three states (loading/error/empty), all three locales, reduced-motion.
+- **Phase 3 layout gates** (also all seven fail the build):
+  1. **exactly three container tiers** — `max-w-[1600px|1100px|1400px]` may
+     appear only in `config/containers.js` (comments stripped first, so a
+     rationale comment quoting the old class does not trip it);
+  2. **`<main>` supplies `px-4 pt-4 pb-4`** to every shell mode — the one
+     place a page's top offset is decided;
+  3. **no `rounded-xl` outside `components/ui/`** — surfaces are sharp;
+  4. **the eyebrow tracking `0.12em` is declared once**, in
+     `config/typography.js`, and `Section` consumes `EYEBROW_CLASS`;
+  5. **`<Breadcrumbs>` is mounted exactly once** in `PageHeader` (it used to
+     be mounted twice, once per breakpoint, with byte-identical content);
+  6. **`ModuleGrid` defaults to `mobileCols = 2`** — 2-up on every hub;
+  7. **the dashboard's approval leads are `ActionTile`s**, with no `<Card>`
+     and no raw `<button>` left on the page.
+
+## 5. Known failing gates (pre-existing, 2026-12-11)
+
+Recorded so a later reader can tell a regression from an inherited failure.
+All of these fail at `420bfea` with the phase's work stashed — proven, not
+assumed. They are **not** part of the design program; they are the next
+correctness queue.
+
+**rules suite — 32:**
+
+| Group | Failing assertions |
+|---|---|
+| i18n key parity | `production.*` missing from `hi`/`ar` (two assertions: key existence + namespace identity); `approvals.operationApprovals{,Description}` missing from `hi`/`ar`; every count label's plural forms; no locale file uses `{{double-brace}}` placeholders |
+| routing | every `navigate()` target resolves to a registered route; a target matched only by a generic `:doctype` names a real doctype |
+| real bugs | **no page reads properties off a raw `get("method/")` response** — the body is `{message:{…}}`, so `lib/docTransition.js: loaded.docs` and `WorkOrderReview/TransferHistory.jsx: related.entries` always read `undefined` and render empty |
+| production | preview and dashboard must share one action implementation |
+| toolbar | inline search slot; action-cluster slack |
+| plate offcut | list fields vs doctype; estimate refusal banner; detail panel close; dimension input marking |
+| upload / camera | doctype allowlist; `upload_document` signature; panel staging; camera input separation |
+| purchase receipt | tray Edit button opens the line dialog; pre-submit dialog submits via `onSubmit` |
+| dynamic link | `reference_type` options match ERPNext exactly; type change clears name; name disabled until type chosen |
+| submit | "the Submit action actually submits"; four-field pre-save validation; navigation only after successful save |
+| report | batch/serial filters applied before paging |
+| ModuleGrid | tiles have a fixed height; grid is one column then four from `xl`; `BREAKPOINTS` matches grid classes |
+| optional app | gate defaults to denied, cleared on fetch failure |
+
+**store suite — 3:** `PO receipt: banner does not claim rate is locked`;
+`dialog: whole-number note sits on the quantity field`;
+`ess: leave and expense attach actions are draft-only`.
+
+**lint — 20** (19 errors, 1 warning), all pre-existing and stable across
+phases: **17 of the 20 are in `.smoke-tmp/`** — the harness deliberately
+references `process` (`no-undef`) and `rules.jsx` exports assertions rather
+than components (`react-refresh/only-export-components`). The **3 in `src/`**
+are `react-hooks/set-state-in-effect` in
+`ESS/requests/expense/ExpenseClaimForm.jsx:479`,
+`Quality/inspection-settings/index.jsx:45` (a `load()` called in an effect) and
+`Production/StartWorkModal.jsx:142` (an unused eslint-disable, the warning).
+None of the three is a design-language issue; they are React-effect hygiene and
+belong with §5's correctness queue.

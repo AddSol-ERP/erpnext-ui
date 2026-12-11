@@ -100,7 +100,7 @@ function ApprovalTile({ tile, onClick, className = "" }) {
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Icon className="size-5" />
           </div>
           <div className="truncate text-sm font-semibold">
@@ -217,7 +217,7 @@ export default function Approval() {
             >
               <CardContent className="flex flex-col gap-3 p-4">
                 <div className="flex items-center gap-3">
-                  <Skeleton className="size-11 rounded-xl" />
+                  <Skeleton className="size-11 rounded-lg" />
                   <Skeleton className="h-4 w-28" />
                 </div>
                 <div className="flex justify-between">

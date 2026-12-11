@@ -1,3 +1,4 @@
+import { CONTAINER_TIER } from "../../../../config/containers";
 import ItemQrScanner from "../../../../components/ItemQrScanner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -1126,7 +1127,7 @@ export default function InspectionForm() {
 
   /* ================= UI ================= */
   return (
-    <div className="mx-auto w-full max-w-[1100px]">
+    <div className={`mx-auto w-full ${CONTAINER_TIER.form}`}>
       <div className="mb-3">
         <ItemQrScanner disabled={Boolean(doc.docstatus)} onScan={async scan => {
           const patch = { item_code: scan.item_code, item_serial_no: scan.serial_no || "", batch_no: scan.batch_no || "" };

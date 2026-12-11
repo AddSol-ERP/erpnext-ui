@@ -1,3 +1,5 @@
+import ActionTile from "../../components/ActionTile";
+import Section from "../../components/Section";
 import { useNavigate } from "react-router-dom";
 import { useHeader } from "../../context/HeaderContext";
 import { useEffect, useState } from "react";
@@ -24,8 +26,6 @@ import StatCard from "../../components/StatCard";
 import { get } from "../../services/api";
 import { getApprovalQueues } from "../../lib/approvalQueues";
 import { useRole } from "../../context/RoleContext";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 
 const MODULE_DEFS = [
   { key: "projects", icon: FolderKanban, route: "/projects", moduleKey: "Projects" },
@@ -141,55 +141,50 @@ export default function Dashboard() {
   return (
     <DashboardShell>
 
+      {/*
+        Both approval leads are ordinary ActionTiles: they were two separate
+        hand-rolled cards (one a Card, one a raw <button>) duplicating the tile
+        this hub already renders sixteen of, so they drifted in radius, hover
+        and focus behaviour. badgeTone keeps "0 pending" from reading as an
+        alarm while >0 still uses the danger tint.
+      */}
       {approvals && counts.pendingApprovals > 0 && (
-        <Card
-          className="cursor-pointer rounded-none transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 hover:ring-primary/40"
+        <ActionTile
+          tile={{
+            key: approvals.key || approvals.route,
+            icon: approvals.icon,
+            titleKey: approvals.titleKey,
+            descriptionKey: approvals.descriptionKey,
+            badge: counts.pendingApprovals,
+          }}
           onClick={() => navigate(approvals.route)}
-        >
-          <CardContent className="flex items-center justify-between gap-3 p-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-warning/15 text-warning">
-                <approvals.icon className="size-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="truncate text-sm font-semibold">
-                  {t(approvals.titleKey)}
-                </div>
-                <div className="truncate text-xs text-muted-foreground">
-                  {t(approvals.descriptionKey)}
-                </div>
-              </div>
-            </div>
-
-            <Badge
-              variant="outline"
-              className="shrink-0 bg-destructive/15 px-2 py-0.5 text-xs text-destructive ring-destructive/30"
-            >
-              {counts.pendingApprovals}
-            </Badge>
-          </CardContent>
-        </Card>
+        />
       )}
 
       {canViewOperationApprovals && (
-        <button type="button" onClick={() => navigate("/production/operation-approvals")} className="flex w-full items-center justify-between gap-3 rounded-none border border-border bg-card p-3 text-start transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 focus-visible:outline-2 focus-visible:outline-ring">
-          <span className="flex min-w-0 items-center gap-2.5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><ClipboardCheck className="size-5" /></span>
-            <span className="min-w-0"><span className="block truncate text-sm font-semibold">{t("approvals.operationApprovals")}</span><span className="block text-xs text-muted-foreground">{t("approvals.operationApprovalsDescription")}</span></span>
-          </span>
-          <Badge variant="outline" className="shrink-0 tabular-nums">{operationApprovalCount === null ? "—" : operationApprovalCount} {t("approvals.pending")}</Badge>
-        </button>
+        <ActionTile
+          tile={{
+            key: "operation-approvals",
+            icon: ClipboardCheck,
+            titleKey: "approvals.operationApprovals",
+            descriptionKey: "approvals.operationApprovalsDescription",
+            badge:
+              operationApprovalCount === null
+                ? "—"
+                : `${operationApprovalCount} ${t("approvals.pending")}`,
+            badgeTone: operationApprovalCount > 0 ? "danger" : "muted",
+          }}
+          onClick={() => navigate("/production/operation-approvals")}
+        />
       )}
 
       <MyTodos />
 
-      <section className="space-y-2" aria-labelledby="dashboard-overview-heading">
-        <h2
-          id="dashboard-overview-heading"
-          className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground"
-        >
-          {t("dashboard.atAGlance")}
-        </h2>
+      <Section
+        title={t("dashboard.atAGlance")}
+        as="h2"
+        titleId="dashboard-overview-heading"
+      >
         <StatRow>
           {STAT_DEFS.map((s) => (
             <StatCard
@@ -200,21 +195,17 @@ export default function Dashboard() {
             />
           ))}
         </StatRow>
-      </section>
+      </Section>
 
       {others.length > 0 && (
-        <section
-          className="space-y-3 border-t border-border/70 pt-4 md:pt-6"
-          aria-labelledby="dashboard-modules-heading"
+        <Section
+          className="border-t border-border/70 pt-4 md:pt-6"
+          title={t("dashboard.modulesTitle")}
+          as="h2"
+          titleId="dashboard-modules-heading"
         >
-          <h2
-            id="dashboard-modules-heading"
-            className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground"
-          >
-            {t("dashboard.modulesTitle")}
-          </h2>
           <ModuleGrid items={others} onClick={(tile) => navigate(tile.route)} mobileCols={2} />
-        </section>
+        </Section>
       )}
     </DashboardShell>
   );

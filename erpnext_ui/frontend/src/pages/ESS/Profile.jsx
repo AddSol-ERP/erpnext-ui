@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { CONTAINER_TIER } from "../../config/containers";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -170,7 +172,7 @@ export default function ESSProfile() {
 
   if (!profile) {
     return (
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col items-center gap-3 py-16 text-center">
+      <div className={`mx-auto flex w-full flex-col items-center gap-3 py-16 text-center ${CONTAINER_TIER.list}`}>
         <div className="flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
           <UserX className="size-7" />
         </div>
@@ -202,7 +204,7 @@ export default function ESSProfile() {
         : "border-border bg-muted text-muted-foreground";
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] pt-4">
+    <div className={cn("mx-auto w-full", CONTAINER_TIER.list)}>
       {/* ── Profile Header Card ── */}
       <Card className="mb-4">
         <CardContent className="flex flex-row items-center gap-4 py-4">

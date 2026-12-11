@@ -1,3 +1,4 @@
+import { CONTAINER_TIER } from "../../../../config/containers";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -1560,7 +1561,7 @@ export default function PurchaseReceiptForm() {
 
   if (createdReceipts.length) {
     return (
-      <section className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 sm:px-6">
+      <section className={`mx-auto flex w-full flex-col gap-4 px-4 pb-6 sm:px-6 ${CONTAINER_TIER.read}`}>
         <div>
           <h1 className="text-xl font-semibold">{t("store.receipt.createdReceiptsTitle")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("store.receipt.createdReceiptsHint")}</p>

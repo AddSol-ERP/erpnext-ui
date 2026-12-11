@@ -99,7 +99,7 @@ export default function ItemTable({ items, currency }) {
     setExpanded((current) => ({ ...current, [key]: !current[key] }));
 
   return (
-    <section className="rounded-xl border border-border p-3">
+    <section className="rounded-none border border-border p-3">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold">
           {t("approvals.preview.itemsCount", { n: rows.length })}
