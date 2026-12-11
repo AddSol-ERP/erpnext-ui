@@ -4548,10 +4548,10 @@ def get_cutting_plan_capability():
 
 
 @frappe.whitelist(allow_guest=False)
-def get_pending_operation_approvals(scope="mine"):
+def get_pending_operation_approvals(scope="mine", project=None):
     from erpnext_ui.operation_approval import pending_approval_queue
 
-    return pending_approval_queue(scope)
+    return pending_approval_queue(scope, project=project)
 
 
 @frappe.whitelist(allow_guest=False, methods=["POST"])

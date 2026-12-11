@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   CheckSquare,
-  ClipboardCheck,
   Cog,
   Package,
   Inbox,
@@ -59,9 +58,7 @@ const STAT_DEFS = [
 export default function Dashboard() {
   const navigate = useNavigate();
   const { setHeader } = useHeader();
-  const { hasModuleAccess, doctypeAccess } = useRole();
-  const canViewOperationApprovals = Boolean(doctypeAccess.capabilities?.operation_approvals);
-  const [operationApprovalCount, setOperationApprovalCount] = useState(null);
+  const { hasModuleAccess } = useRole();
   const { t } = useTranslation();
   const [counts, setCounts] = useState({
     pendingApprovals: 0,
@@ -118,15 +115,6 @@ export default function Dashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (!canViewOperationApprovals) return undefined;
-    let cancelled = false;
-    get("method/erpnext_ui.api.get_pending_operation_approvals", { scope: "mine" })
-      .then((result) => { if (!cancelled) setOperationApprovalCount((result.message || []).length); })
-      .catch(() => { if (!cancelled) setOperationApprovalCount(null); });
-    return () => { cancelled = true; };
-  }, [canViewOperationApprovals]);
-
   const modules = MODULE_DEFS.filter((m) => hasModuleAccess(m.moduleKey)).map(
     (m) => ({
       ...m,
@@ -169,16 +157,6 @@ export default function Dashboard() {
             </Badge>
           </CardContent>
         </Card>
-      )}
-
-      {canViewOperationApprovals && (
-        <button type="button" onClick={() => navigate("/production/operation-approvals")} className="flex w-full items-center justify-between gap-3 rounded-none border border-border bg-card p-3 text-start transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 focus-visible:outline-2 focus-visible:outline-ring">
-          <span className="flex min-w-0 items-center gap-2.5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><ClipboardCheck className="size-5" /></span>
-            <span className="min-w-0"><span className="block truncate text-sm font-semibold">{t("approvals.operationApprovals")}</span><span className="block text-xs text-muted-foreground">{t("approvals.operationApprovalsDescription")}</span></span>
-          </span>
-          <Badge variant="outline" className="shrink-0 tabular-nums">{operationApprovalCount === null ? "—" : operationApprovalCount} {t("approvals.pending")}</Badge>
-        </button>
       )}
 
       <MyTodos />
