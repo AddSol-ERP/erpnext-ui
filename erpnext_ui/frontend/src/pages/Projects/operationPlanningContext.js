@@ -7,7 +7,6 @@ export function operationPlanningBreadcrumbs(t, project) {
     { label: t("common.home"), path: "/" },
     { label: t("projects.title"), path: "/projects" },
     { label: project, path: `/projects/view/${encodeURIComponent(project)}` },
-    { label: t("projects.planningHubTitle"), path: `/projects/view/${encodeURIComponent(project)}/planning` },
   ];
 }
 

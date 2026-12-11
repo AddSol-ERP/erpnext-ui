@@ -526,7 +526,7 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
       title: decodedDoctype,
       subtitle: planningAccess ? (projectContext || t("operationPlanning.sharedMaster")) : t("common.module", { name: hubName }),
       breadcrumbs: [
-        ...(planningAccess ? operationPlanningBreadcrumbs(t, params.project) : [
+        ...(projectContext ? operationPlanningBreadcrumbs(t, projectContext) : [
           { label: t("common.home"), path: "/" },
           { label: hubName, path: `/${hub}` },
         ]),

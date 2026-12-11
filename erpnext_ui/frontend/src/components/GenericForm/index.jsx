@@ -1276,13 +1276,13 @@ export default function GenericFormPage({ embedded, planningAccess }) {
         ? t("common.createNew", { name: decodedDoctype })
         : t("common.editing", { name: decodedDoctype }),
       breadcrumbs: [
-        ...(planningAccess ? operationPlanningBreadcrumbs(t, projectContext) : [
+        ...((planningAccess || (projectContext && decodedDoctype === "PreDesign Cost")) ? operationPlanningBreadcrumbs(t, projectContext) : [
           { label: t("common.home"), path: "/" },
           { label: hubName, path: `/${hub}` },
         ]),
         {
           label: decodedDoctype,
-          path: listPath,
+          path: `${listPath}${projectContextQuery}`,
         },
         { label: isNew ? t("common.new") : docTitle },
       ],
