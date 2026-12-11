@@ -3,7 +3,8 @@ const DEFAULT_COLOR = "var(--brand-primary)";
 /**
  * Premium KPI card used on dashboards and reports.
  * API: { value, label, icon, color?, hint?, loading?, className? }
- * `icon` accepts a lucide component or a bootstrap-icon class string.
+ * `icon` accepts a lucide-react component (the bootstrap-icon class-string
+ * option was removed with the bootstrap-icons dependency).
  * Sharp base — corners injected by parent via gridCorners / card-stack.
  */
 export default function StatCard({ value, label, icon, color, hint, loading, className = "" }) {

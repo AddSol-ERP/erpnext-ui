@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 /**
  * Numbered form stepper header (premium Modulix).
@@ -20,11 +21,12 @@ export default function FormStepper({
   onSelect,
   className,
 }) {
+  const { t } = useTranslation();
   const errors = errorSteps instanceof Set ? errorSteps : new Set(errorSteps || []);
 
   return (
     <nav
-      aria-label="Form steps"
+      aria-label={t("common.formSteps")}
       className={cn(
         "flex w-full items-start gap-1 overflow-x-auto border-b border-border/60 bg-muted/20 px-3 pt-3 pb-0 sm:gap-0 sm:px-4",
         className,
@@ -90,7 +92,7 @@ export default function FormStepper({
                 )}
                 title={step.label || undefined}
               >
-                {step.label || `Step ${i + 1}`}
+                {step.label || t("common.step", { n: i + 1 })}
               </span>
             </button>
             {!isLast && (

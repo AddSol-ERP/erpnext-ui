@@ -25,7 +25,9 @@ function ActionGroup({ actions }) {
             className={map.className}
             onClick={action.onClick}
             disabled={action.disabled}
-            title={action.label}
+            // A disabled action may need a WHY (e.g. "cutting plan
+            // unavailable") rather than repeating its label.
+            title={action.title ?? action.label}
           >
             <ActionIcon icon={action.icon} />
             <span className="truncate">{action.label}</span>

@@ -7,8 +7,9 @@ const DEFAULT_COLOR = "var(--brand-primary)";
 /**
  * Module tile used across hub pages (Dashboard, HR, Sales, ...).
  * API unchanged: { tile: { icon, title, description, color?, badge?, createRoute?, titleKey?, descriptionKey? }, onClick }
- * `tile.icon` accepts either a legacy bootstrap icon class string
- * ("bi-box-seam") or a React component (lucide icons).
+ * `tile.icon` is a lucide-react component (config resolves string names via
+ * PURPOSE_ICONS); string icon classes are no longer supported — the
+ * bootstrap-icons dependency they referred to was removed.
  * Optional `titleKey`/`descriptionKey` resolve through i18next when present.
  * Sharp base — corners injected by parent via gridCorners.
  */

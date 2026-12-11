@@ -53,12 +53,62 @@ export default function ProductionDashboard() {
       .catch(() => { if (active) setCuttingReady(false); });
     return () => { active = false; };
   }, []);
+  // Permission checks resolve to primitives HERE so the setHeader effect below
+  // can depend on them. Depending on `canReadReport` itself would re-run the
+  // effect on every RoleProvider render (fresh closure each time) and, since
+  // setHeader replaces header state, loop forever — the docRef rule from
+  // AGENTS.md §6: volatile context values are read outside the effect, not
+  // listed as its deps.
+  const canManufacturing = canReadReport("manufacturing");
+  const isOpsManager = Boolean(
+    userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role)),
+  );
   useEffect(() => {
-    setHeader({ title: t("nav.production"), subtitle: t("production.subtitle"), breadcrumbs: [
-      { label: t("common.home"), path: "/" }, { label: t("nav.production") },
-    ] });
+    // Page actions belong in the docked bottom PageToolbar per the shell
+    // contract (AppShell.jsx:514-525) — this hub used to render an inline
+    // `justify-end` button row, the one screen whose actions sat in the page
+    // body instead of the toolbar.
+    const outline = "btn-outline-secondary";
+    const actions = [
+      {
+        label: approvalCount !== null
+          ? `${t("production.myApprovals")} (${approvalCount})`
+          : t("production.myApprovals"),
+        variant: outline,
+        onClick: () => navigate("/production/operation-approvals"),
+      },
+      ...(canManufacturing
+        ? [{
+            label: t("production.cuttingPlans"),
+            variant: outline,
+            disabled: !cuttingReady,
+            title: !cuttingReady ? t("production.cuttingPlanUnavailable") : undefined,
+            onClick: () => navigate("/production/Cutting%20Plan"),
+          }]
+        : []),
+      ...(isOpsManager
+        ? [
+            { label: t("production.operations"), variant: outline, onClick: () => navigate("/production/Operation") },
+            { label: t("production.approvalPerspectives"), variant: outline, onClick: () => navigate("/production/UI%20Operation%20Approval%20Perspective") },
+            { label: t("production.approvalInstructions"), variant: outline, onClick: () => navigate("/production/UI%20Operation%20Approval%20Instruction") },
+          ]
+        : []),
+      ...(canManufacturing
+        ? [{ label: t("projects.title"), variant: outline, onClick: () => navigate("/projects") }]
+        : []),
+      { label: t("production.startWork"), icon: Play, onClick: () => { setStartProject(""); setStartOpen(true); } },
+      { label: t("common.refresh"), variant: outline, disabled: loading, onClick: loadData },
+    ];
+    setHeader({
+      title: t("nav.production"),
+      subtitle: t("production.subtitle"),
+      breadcrumbs: [
+        { label: t("common.home"), path: "/" }, { label: t("nav.production") },
+      ],
+      actions,
+    });
     return () => setHeader({});
-  }, [setHeader, t]);
+  }, [setHeader, t, approvalCount, cuttingReady, loading, canManufacturing, isOpsManager, navigate, loadData]);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadData();
@@ -66,18 +116,6 @@ export default function ProductionDashboard() {
   return <DashboardShell>
     <StartWorkModal show={startOpen} project={startProject} onClose={() => setStartOpen(false)} onStarted={() => { setStartOpen(false); loadData(); }} onReviewJobCard={(card, project) => { setStartProject(project); setStartOpen(false); setReviewJob(card); }} onReviewWorkOrder={(order) => { setStartOpen(false); navigate(`/projects/view/${encodeURIComponent(order.project)}/work-order/${encodeURIComponent(order.name)}/review?transfer=1`); }} />
     {reviewJob && <JobCardPreviewModal show doc={reviewJob} onClose={() => { setReviewJob(null); setStartOpen(true); }} onBack onSuccess={loadData} />}
-    <div className="flex flex-wrap justify-end gap-2">
-      <Button size="sm" variant="outline" onClick={() => navigate("/production/operation-approvals")}>My approvals{approvalCount !== null ? ` (${approvalCount})` : ""}</Button>
-      {canReadReport("manufacturing") && <Button size="sm" variant="outline" disabled={!cuttingReady} title={!cuttingReady ? t("production.cuttingPlanUnavailable") : undefined} onClick={() => navigate("/production/Cutting%20Plan")}>{t("production.cuttingPlans")}</Button>}
-      {userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role)) && <>
-        <Button size="sm" variant="outline" onClick={() => navigate("/production/Operation")}>{t("production.operations")}</Button>
-        <Button size="sm" variant="outline" onClick={() => navigate("/production/UI%20Operation%20Approval%20Perspective")}>{t("production.approvalPerspectives")}</Button>
-        <Button size="sm" variant="outline" onClick={() => navigate("/production/UI%20Operation%20Approval%20Instruction")}>{t("production.approvalInstructions")}</Button>
-      </>}
-      {canReadReport("manufacturing") && <Button size="sm" variant="outline" onClick={() => navigate("/projects")}>{t("projects.title")}</Button>}
-      <Button size="sm" onClick={() => { setStartProject(""); setStartOpen(true); }}><Play />{t("production.startWork")}</Button>
-      <Button size="sm" variant="outline" disabled={loading} onClick={loadData}>{t("common.refresh")}</Button>
-    </div>
     {error && <div role="alert" className="border border-border bg-card p-3 text-sm">{t("production.loadFailed")} <Button size="sm" variant="outline" onClick={loadData}>{t("common.retry")}</Button></div>}
     <div className="grid gap-2 md:grid-cols-2">
       {SECTIONS.map((section) => {

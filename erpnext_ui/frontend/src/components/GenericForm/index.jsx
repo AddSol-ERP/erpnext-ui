@@ -121,6 +121,13 @@ export default function GenericFormPage({ embedded }) {
   const { t } = useTranslation();
 
   const [meta, setMeta] = useState(null);
+  // Set when the load() below throws. Without it a failed fetch only fired a
+  // toast and left meta/doc null, so renderTabsTree([]) returned null and the
+  // form body rendered BLANK with no way to recover (ListLayout's list view
+  // already had error+Retry parity; this is the form half of that contract).
+  const [loadError, setLoadError] = useState(null);
+  // Bumped by the error panel's Retry button; the load effect keys on it.
+  const [reloadTick, setReloadTick] = useState(0);
   const [childMeta, setChildMeta] = useState({});
   const [doc, setDoc] = useState({});
   const [dirty, setDirty] = useState(false);
@@ -836,6 +843,7 @@ export default function GenericFormPage({ embedded }) {
   useEffect(() => {
     const load = async () => {
       setLoading(true);
+      setLoadError(null);
       try {
         const metaRes = await get(`resource/DocType/${decodedDoctype}`);
         let bomMeta = null;
@@ -1024,6 +1032,7 @@ export default function GenericFormPage({ embedded }) {
         setSectionOpenOverrides({});
       } catch (e) {
         console.error("Failed to load form:", e);
+        setLoadError(e);
         toast.error(isEmbeddedBom && e.message ? e.message : t("common.failedToLoad", { name: decodedDoctype }));
         if (isNew && decodedDoctype === "BOM" && location.state?.bomSource) {
           navigate(`/projects/view/${encodeURIComponent(location.state.manufacturingProject)}/bom/create`, { replace: true });
@@ -1035,7 +1044,7 @@ export default function GenericFormPage({ embedded }) {
 
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doctype, name]);
+  }, [doctype, name, reloadTick]);
 
   /* ===============================
      HEADER + BOTTOM TOOLBAR ACTIONS
@@ -1608,6 +1617,29 @@ export default function GenericFormPage({ embedded }) {
       <div className="flex flex-col items-center justify-center gap-3 py-16 text-muted-foreground">
         <Spinner className="size-6 text-primary" />
         <div className="text-sm">{t("common.loadingForm")}</div>
+      </div>
+    );
+  }
+
+  // Load failed: never render a blank body. Mirrors ListLayout's error panel
+  // (ListLayout.jsx:123-133) so lists and forms fail the same way.
+  if (loadError) {
+    return (
+      <div
+        role="alert"
+        className="mx-auto flex max-w-md flex-col items-center gap-3 p-6 text-center"
+      >
+        <p className="text-sm font-medium text-destructive">
+          {loadError.message || t("common.failedToLoad", { name: decodedDoctype })}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setReloadTick((tick) => tick + 1)}
+        >
+          {t("common.retry")}
+        </Button>
       </div>
     );
   }

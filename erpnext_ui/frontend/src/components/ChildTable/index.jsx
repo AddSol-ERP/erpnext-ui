@@ -32,7 +32,9 @@ function BomMoneyInput({ value, onChange, ...props }) {
 }
 
 export default function ChildTable({
-  title = "Items",
+  // No "Items" default here: a default parameter runs before the component
+  // body, so it cannot call useTranslation. Resolved below instead.
+  title: titleProp,
   columns = [],
   value = [],
   onChange,
@@ -60,6 +62,7 @@ export default function ChildTable({
   inlineVendorFiles = false,
 }) {
   const { t } = useTranslation();
+  const title = titleProp ?? t("common.items");
   const toast = useToast();
   const [data, setData] = useState(value || []);
   const [editingRow, setEditingRow] = useState(null);

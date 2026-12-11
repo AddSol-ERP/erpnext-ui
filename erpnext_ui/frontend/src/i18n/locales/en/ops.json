@@ -280,6 +280,7 @@
   "tabWaiting": "Waiting",
   "tabCompleted": "Completed",
   "startWork": "Start work",
+  "myApprovals": "My approvals",
   "startWorkTitle": "Start work",
   "startWorkHint": "Select a project to find work ready to start.",
   "nothingToStart": "No work ready to start",

@@ -679,7 +679,7 @@ export default function GenericListPage({ doctypeOverride }) {
   const selection = (name) => (
     <input
       type="checkbox"
-      aria-label={`Select ${name}`}
+      aria-label={t("common.selectRow", { name })}
       checked={selectedQuotations.includes(name)}
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => event.stopPropagation()}
@@ -797,10 +797,10 @@ export default function GenericListPage({ doctypeOverride }) {
                   })
                 }
               >
-                Compare selected ({selectedQuotations.length})
+                {t("common.compareSelected", { count: selectedQuotations.length })}
               </Button>
               <span className="text-sm text-muted-foreground">
-                Select 2 to 20 quotations.
+                {t("common.selectQuotationsHint")}
               </span>
             </div>
           )}
