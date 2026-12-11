@@ -13,6 +13,7 @@ export default function LinkField({
   value,
   onChange,
   placeholder,
+  id,
   disabled = false,
   /**
    * Optional server-side filter, e.g. `{ status: "Active" }` on Serial No.
@@ -316,6 +317,7 @@ export default function LinkField({
     <>
       <div className="relative">
         <Input
+          id={id}
           ref={inputRef}
           type="text"
           value={query}

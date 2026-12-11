@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+
 class Row(dict):
     __getattr__ = dict.get
     __setattr__ = dict.__setitem__
@@ -119,3 +120,35 @@ class ProjectDashboardTests(unittest.TestCase):
             for mode in (None, "BOM-based"):
                 frappe.db.get_value.return_value = mode
                 self.assertIn("boms", module.dashboard("P1")["statistics"])
+
+    def test_planning_counts_match_project_lists_and_omit_unreadable_documents(self):
+        predesign = "PreDesign Cost"
+        schedule = "Operation Schedule Plan"
+        parents = {
+            (predesign, "P1"): ["PDC-1", "DENIED"],
+            (schedule, "P1"): ["OSP-1", "OSP-2"],
+            (schedule, "P2"): ["OSP-3"],
+        }
+
+        def get_list(doctype, *, filters, **kwargs):
+            if doctype not in (predesign, schedule):
+                return []
+            self.assertEqual(filters, {"project": filters["project"]})
+            return [Row(name=name) for name in parents.get((doctype, filters["project"]), [])]
+
+        def get_doc(doctype, name):
+            return Row(name=name, company="C1", project_name=name, docstatus=2 if name == "OSP-2" else 0)
+
+        with (
+            patch.object(frappe.get_list, "side_effect", get_list),
+            patch.object(frappe.get_doc, "side_effect", get_doc),
+            patch.object(frappe.db.get_value, "side_effect", lambda *args: None),
+        ):
+            first = module.dashboard("P1")["statistics"]
+            second = module.dashboard("P2")["statistics"]
+            self.assertEqual(first["predesignCost"]["total"], 1)
+            self.assertEqual(first["operationSchedulePlan"]["total"], 2)
+            self.assertEqual(second["predesignCost"]["total"], 0)
+            self.assertEqual(second["operationSchedulePlan"]["total"], 1)
+            frappe.has_permission.side_effect = lambda doctype, *args, **kwargs: doctype != predesign
+            self.assertNotIn("predesignCost", module.dashboard("P1")["statistics"])

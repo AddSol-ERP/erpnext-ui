@@ -1,17 +1,25 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarClock, CalendarRange, ClipboardList, Factory, Layers, Package, ShoppingCart, Truck } from "lucide-react";
+import { CalendarDays, CalendarRange, ClipboardList, Factory, Layers, Package, ShoppingCart, Truck } from "lucide-react";
 import { get } from "../../services/api";
 import { useHeader } from "../../context/HeaderContext";
 import DashboardShell from "../../components/dashboard/DashboardShell";
 import { Progress } from "@/components/ui/progress";
 import { projectDocumentKinds } from "./projectDocuments";
 import ProjectOperationApprovalTile from "./ProjectOperationApprovalTile";
+import ProjectDashboardTile from "./ProjectDashboardTile";
+import { operationPlanningPath } from "./operationPlanningContext";
 
 const ICONS = { plans: CalendarRange, orders: Factory, boms: Layers, requests: ClipboardList, purchase_orders: ShoppingCart, receipts: Package, stock: Truck };
+const TILE_GRID = "grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+
 export default function ProjectOverview() {
   const { project } = useParams();
+  return <ProjectDashboard key={project} project={project} />;
+}
+
+function ProjectDashboard({ project }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { setHeader } = useHeader();
@@ -27,7 +35,13 @@ export default function ProjectOverview() {
     return () => setHeader({});
   }, [data, project, setHeader, t, navigate]);
   const root = `/projects/view/${encodeURIComponent(project)}`;
-  const tiles = Object.entries(data?.statistics || {});
+  const projectQuery = `?project=${encodeURIComponent(project)}`;
+  const statistics = data?.statistics || {};
+  const tiles = Object.entries(statistics).filter(([key]) => Object.hasOwn(projectDocumentKinds, key));
+  const planningTiles = [
+    { key: "predesignCost", icon: ClipboardList, list: `/sales/PreDesign Cost${projectQuery}` },
+    { key: "operationSchedulePlan", icon: CalendarDays, list: `${operationPlanningPath(project)}/Operation%20Schedule%20Plan` },
+  ].filter(({ key }) => Object.hasOwn(statistics, key));
   const completion = Math.max(0, Math.min(100, Number(data?.project?.percent_complete) || 0));
 
   return <DashboardShell>
@@ -43,7 +57,29 @@ export default function ProjectOverview() {
         </div>
       </section>
       <p className="text-xs text-muted-foreground">{t("projects.visibleStatistics")}</p>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{tiles.map(([key, stats]) => { const Icon = ICONS[key]; return <section key={key} className="group relative space-y-3 rounded-none bg-card p-4 ring-1 ring-border transition-shadow hover:ring-primary/40 focus-within:ring-primary/40"><Link to={`${root}/documents/${key}`} aria-label={t(projectDocumentKinds[key].label)} className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" /><div className="pointer-events-none flex items-center gap-2 font-semibold text-primary"><Icon className="size-4" />{t(projectDocumentKinds[key].label)}</div><p className="pointer-events-none text-sm text-muted-foreground">{t("projects.visibleCount", { total: stats.total })}</p><div className="pointer-events-none relative z-10 flex flex-wrap gap-1">{Object.entries(stats.statuses || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([status, count]) => <button key={status} type="button" className="pointer-events-auto rounded-full bg-muted px-2 py-1 text-xs hover:bg-primary/10 hover:text-primary" onClick={() => navigate(`${root}/documents/${key}?status=${encodeURIComponent(status)}`)}>{status} · {count}</button>)}</div></section>; })}<ProjectOperationApprovalTile project={project} /><Link to={`${root}/planning${data.project.company ? `?company=${encodeURIComponent(data.project.company)}` : ""}`} className="space-y-3 rounded-none bg-card p-4 ring-1 ring-border transition-shadow hover:ring-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><div className="flex items-center gap-2 font-semibold text-primary"><CalendarClock className="size-4" />{t("projects.planningHubTitle")}</div><p className="text-sm text-muted-foreground">{t("projects.planningHubSubtitle")}</p></Link></div>
+      <div className={TILE_GRID}>
+        {tiles.map(([key, stats]) => (
+          <ProjectDashboardTile key={key} to={`${root}/documents/${key}`} title={t(projectDocumentKinds[key].label)}
+            icon={ICONS[key]} total={stats.total}>
+            <div className="pointer-events-none relative z-10 flex flex-wrap gap-1">
+              {Object.entries(stats.statuses || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([status, count]) => (
+                <button key={status} type="button" className="pointer-events-auto rounded-full bg-muted px-2 py-1 text-xs hover:bg-primary/10 hover:text-primary"
+                  onClick={() => navigate(`${root}/documents/${key}?status=${encodeURIComponent(status)}`)}>{status} · {count}</button>
+              ))}
+            </div>
+          </ProjectDashboardTile>
+        ))}
+        <ProjectOperationApprovalTile project={project} />
+      </div>
+      {planningTiles.length > 0 && <section aria-labelledby="project-planning-heading" className="space-y-2">
+        <h2 id="project-planning-heading" className="font-semibold">{t("projects.planningHubTitle")}</h2>
+        <div className={`${TILE_GRID} auto-rows-[minmax(6rem,auto)]`}>
+          {planningTiles.map(({ key, icon, list }) => (
+            <ProjectDashboardTile key={key} to={list} icon={icon}
+              title={t(`sales.costAndSchedule.tiles.${key}.title`)} total={statistics[key].total} />
+          ))}
+        </div>
+      </section>}
     </>}
   </DashboardShell>;
 }

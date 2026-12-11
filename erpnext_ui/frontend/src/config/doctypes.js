@@ -281,6 +281,12 @@ export const DOCTYPE_CONFIG = {
       subtitleField: "customer",
       metaField: "company",
       statusField: "docstatus",
+      planning: {
+        titleField: "name",
+        subtitleField: "project",
+        metaField: "",
+        planningColumns: [["project", "project"]],
+      },
     },
     searchFields: ["name", "project", "customer", "sales_order"],
   },
@@ -302,6 +308,10 @@ export const DOCTYPE_CONFIG = {
       subtitleField: "parent_operation_head",
       metaField: "sort_order",
       statusField: "disabled",
+      planning: {
+        metaHeaderKey: "operationPlanning.sortOrder",
+        planningColumns: [["parent_operation_head", "parentOperationHead"]],
+      },
     },
     searchFields: ["operation_head_name", "parent_operation_head"],
     readOnlyFields: ["operation_head_name"],
@@ -312,6 +322,10 @@ export const DOCTYPE_CONFIG = {
       subtitleField: "resource_source",
       metaField: "assignment_scope",
       statusField: "is_active",
+      planning: {
+        metaHeaderKey: "operationPlanning.assignmentScope",
+        planningColumns: [["resource_source", "resourceSource"]],
+      },
     },
     searchFields: ["resource_type_name", "resource_source"],
     readOnlyFields: ["resource_type_name"],
@@ -322,8 +336,14 @@ export const DOCTYPE_CONFIG = {
       subtitleField: "supplier",
       metaField: "capacity_unit",
       statusField: "is_active",
+      planning: {
+        metaField: "",
+        omitModified: true,
+        planningColumns: [["supplier", "supplier"]],
+      },
     },
-    searchFields: ["team_name", "supplier"],
+    searchFields: ["name", "team_name", "supplier"],
+    form: { titleField: "team_name" },
   },
 
   // ============================

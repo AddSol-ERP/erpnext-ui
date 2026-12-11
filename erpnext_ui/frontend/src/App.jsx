@@ -1,3 +1,4 @@
+import ProjectPlanningRedirect, { OperationPlanningDocument } from "./pages/Projects/OperationPlanning";
 import { lazy, Suspense } from "react";
 import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
@@ -116,8 +117,10 @@ export default function App() {
           <Route path="/projects" element={<ManufacturingGuard><Projects /></ManufacturingGuard>} />
           <Route path="/projects/planning" element={<ManufacturingGuard><CostAndSchedule /></ManufacturingGuard>} />
           <Route path="/projects/planning/reports/:reportKey" element={<ManufacturingGuard><SalesCostingReportRoute /></ManufacturingGuard>} />
-          <Route path="/projects/view/:project/planning" element={<ManufacturingGuard><CostAndSchedule /></ManufacturingGuard>} />
-          <Route path="/projects/view/:project/planning/reports/:reportKey" element={<ManufacturingGuard><SalesCostingReportRoute /></ManufacturingGuard>} />
+          <Route path="/projects/view/:project/operation-planning" element={<ManufacturingGuard><ProjectPlanningRedirect /></ManufacturingGuard>} />
+          <Route path="/projects/view/:project/operation-planning/:doctype" element={<RequireReportAccess reportKey="manufacturing"><OperationPlanningDocument /></RequireReportAccess>} />
+          <Route path="/projects/view/:project/operation-planning/:doctype/:name" element={<RequireReportAccess reportKey="manufacturing"><OperationPlanningDocument form /></RequireReportAccess>} />
+          <Route path="/projects/view/:project/planning" element={<ManufacturingGuard><ProjectPlanningRedirect /></ManufacturingGuard>} />
           <Route path="/projects/view/:project" element={<ManufacturingGuard><ProjectOverview /></ManufacturingGuard>} />
           <Route path="/projects/view/:project/operation-approvals" element={<ManufacturingGuard><OperationApprovals /></ManufacturingGuard>} />
           <Route path="/projects/view/:project/documents/:kind" element={<ManufacturingGuard><ProjectDocumentList /></ManufacturingGuard>} />

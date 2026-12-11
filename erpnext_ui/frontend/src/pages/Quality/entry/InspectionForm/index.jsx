@@ -576,8 +576,8 @@ export default function InspectionForm() {
     // inspection would have failed mandatory validation on a document that was
     // perfectly valid when it was loaded.
     setDoc({
-      name: d.name || name,
       template: d.quality_inspection_template,
+      name: d.name || name,
       item_code: d.item_code,
       inspection_type: d.inspection_type || "",
       reference_type: d.reference_type || "",
@@ -1144,7 +1144,7 @@ export default function InspectionForm() {
   /* ================= UI ================= */
   return (
     <div className="mx-auto w-full max-w-[1100px]">
-      {qcTransferStatus.inspection === name && <div role={qcTransferStatus.status === "error" || qcTransferStatus.status === "unavailable" ? "alert" : "status"} className="mb-3 text-sm">{t(`quality.qcTransfer.status.${qcTransferStatus.status}`)} {qcTransferStatus.request && <button type="button" className="text-primary underline" onClick={() => navigate(`/store/material-request/${encodeURIComponent(qcTransferStatus.request)}`)}>{qcTransferStatus.request}</button>}</div>}
+      {isEdit && qcTransferStatus.inspection === name && <div role={qcTransferStatus.status === "error" || qcTransferStatus.status === "unavailable" ? "alert" : "status"} className="mb-3 text-sm">{t(`quality.qcTransfer.status.${qcTransferStatus.status}`)} {qcTransferStatus.request && <button type="button" className="text-primary underline" onClick={() => navigate(`/store/material-request/${encodeURIComponent(qcTransferStatus.request)}`)}>{qcTransferStatus.request}</button>}</div>}
       <div className="mb-3">
         <ItemQrScanner disabled={Boolean(doc.docstatus)} onScan={async scan => {
           const patch = { item_code: scan.item_code, item_serial_no: scan.serial_no || "", batch_no: scan.batch_no || "" };
