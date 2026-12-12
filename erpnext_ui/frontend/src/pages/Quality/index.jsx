@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useHeader } from "../../context/HeaderContext";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
@@ -14,11 +14,15 @@ import {
   SlidersHorizontal,
   Settings2,
   Wrench,
+  ScanLine,
 } from "lucide-react";
 import DashboardShell from "../../components/dashboard/DashboardShell";
 import ModuleGrid from "../../components/dashboard/ModuleGrid";
 import Section from "../../components/Section";
-import { INSPECTION_TYPES } from "../../lib/inspectionTypes";
+import { INSPECTION_TYPES, REFERENCE_TYPES_BY_INSPECTION_TYPE } from "../../lib/inspectionTypes";
+import { scannedInspectionParams } from "../../lib/scanInspection";
+import { getMethod } from "../../services/api";
+import ItemQrScanner from "../../components/ItemQrScanner";
 
 /**
  * One tile per inspection type.
@@ -57,6 +61,7 @@ export default function QualityDashboard() {
   const navigate = useNavigate();
   const { setHeader } = useHeader();
   const { t } = useTranslation();
+  const [showScanner, setShowScanner] = useState(false);
 
   useEffect(() => {
     setHeader({
@@ -72,7 +77,18 @@ export default function QualityDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleClick = (tile) => navigate(tile.route);
+  const handleClick = (tile) => tile.key === "scan-inspection" ? setShowScanner(true) : navigate(tile.route);
+  const openScannedInspection = async (scan) => {
+    const params = scannedInspectionParams(scan);
+    if (scan.reference_name && REFERENCE_TYPES_BY_INSPECTION_TYPE.Incoming.includes(scan.reference_type)) {
+      const result = await getMethod("method/erpnext_ui.quality_inspection.check_scanned_incoming_duplicate", {
+        reference_type: scan.reference_type, reference_name: scan.reference_name, item_code: scan.item_code,
+        serial_no: scan.serial_no || "", batch_no: scan.batch_no || "",
+      });
+      if (result.duplicate) throw new Error("qr.alreadyInspected");
+    }
+    navigate(`/quality/inspection/new?${params.toString()}`);
+  };
 
   // The hub is three things, not one list of ten: the numbers, the work, and
   // the setup the work is built on. A flat grid made the relationship
@@ -108,6 +124,7 @@ export default function QualityDashboard() {
       title: t("quality.sectionActions"),
       cols: 4,
       items: [
+        { key: "scan-inspection", title: t("quality.scanInspection"), description: t("quality.scanInspectionDesc"), icon: ScanLine },
         // ONE TILE PER INSPECTION TYPE. The type rides in the query string --
         // NOT as a path segment: `/quality/inspection/incoming` would be
         // swallowed by the existing `/quality/inspection/:name` route and read
@@ -189,6 +206,7 @@ export default function QualityDashboard() {
 
   return (
     <DashboardShell>
+      <ItemQrScanner hideTrigger open={showScanner} onOpenChange={setShowScanner} onScan={openScannedInspection} />
       {sections.map((section) => (
         <Section key={section.key} title={section.title}>
           <ModuleGrid

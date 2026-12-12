@@ -164,6 +164,44 @@ def get_completed_incoming_inspections(reference_type, reference_name):
 	}
 
 
+INCOMING_REFERENCE_TYPES = {"Purchase Receipt", "Purchase Invoice", "Subcontracting Receipt"}
+
+
+def _has_submitted_incoming(reference_type, reference_name, item_code, serial_no="", batch_no="", exclude="", lock=False):
+	"""Match the most specific tracking identity, within the source document."""
+	conditions = ["inspection_type = 'Incoming'", "docstatus = 1", "reference_type = %s", "reference_name = %s", "item_code = %s", "name != %s"]
+	values = [reference_type, reference_name, item_code, exclude or ""]
+	if serial_no:
+		conditions.append("item_serial_no = %s")
+		values.append(serial_no)
+	elif batch_no:
+		conditions.extend(["coalesce(item_serial_no, '') = ''", "batch_no = %s"])
+		values.append(batch_no)
+	else:
+		conditions.extend(["coalesce(item_serial_no, '') = ''", "coalesce(batch_no, '') = ''"])
+	query = "select name from `tabQuality Inspection` where " + " and ".join(conditions) + " limit 1"
+	return bool(frappe.db.sql(query + (" for update" if lock else ""), values))
+
+
+@frappe.whitelist(allow_guest=False)
+def check_scanned_incoming_duplicate(reference_type, reference_name, item_code, serial_no="", batch_no=""):
+	if reference_type not in INCOMING_REFERENCE_TYPES or not reference_name or not item_code:
+		frappe.throw(_("A valid incoming reference and item are required."))
+	frappe.has_permission("Quality Inspection", "create", throw=True)
+	frappe.get_doc(reference_type, reference_name).check_permission("read")
+	return {"duplicate": _has_submitted_incoming(reference_type, reference_name, item_code, serial_no, batch_no)}
+
+
+def validate_incoming_duplicate(doc, method=None):
+	if doc.get("inspection_type") != "Incoming" or doc.get("reference_type") not in INCOMING_REFERENCE_TYPES or not doc.get("reference_name") or not doc.get("item_code"):
+		return
+	# Serialize concurrent submissions for the same reference before checking.
+	if not frappe.db.get_value(doc.reference_type, doc.reference_name, "name", for_update=True):
+		frappe.throw(_("The inspection reference no longer exists."))
+	if _has_submitted_incoming(doc.reference_type, doc.reference_name, doc.item_code, doc.get("item_serial_no"), doc.get("batch_no"), doc.name, lock=True):
+		frappe.throw(_("A submitted incoming Quality Inspection already exists for this item and tracking on the reference."))
+
+
 @frappe.whitelist(allow_guest=False)
 def save_quality_inspection_field_config(payload=None, pending_inspection_warehouse=None):
 	"""Save field visibility, requiredness and the pending-inspection warehouse.

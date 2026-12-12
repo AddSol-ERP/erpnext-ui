@@ -256,6 +256,8 @@
   "statusPartiallyTransferred": "आंशिक रूप से स्थानांतरित"
  },
  "quality": {
+  "scanInspection": "निरीक्षण के लिए स्कैन करें",
+  "scanInspectionDesc": "गुणवत्ता निरीक्षण शुरू करने के लिए आइटम का QR कोड स्कैन करें।",
   "serialNoLongerPending": "यह सीरियल इस संदर्भ के लिए लंबित नहीं है। कोई लंबित सीरियल चुनें।",
   "subtitle": "निरीक्षण, गुणवत्ता नियंत्रण और रिपोर्ट",
   "additionalFieldsSettings": "निरीक्षण सेटिंग्स",
