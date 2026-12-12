@@ -1199,13 +1199,34 @@ ok(
 // Three flex children used to claim it at once: search was `sm:w-1/2`, and BOTH
 // the filter row and the action cluster were `flex-1`. The filters got what was
 // left after search took half and actions took half of the remainder.
-
+//
+// Both assertions were written before the responsive pass: every class gained
+// an `sm:` prefix (the row is a GRID on mobile -- `grid-cols-[minmax(0,1fr)_auto]`
+// -- and only becomes flex from `sm` up), the search ternary gained a third
+// `compact` branch, and the cluster is `flex-nowrap` at base with `sm:flex-wrap`
+// above, because a mobile cluster in the grid's second column must not wrap.
+// Exact literals for the old shapes matched nothing.
+//
+// What each gate protects is the PROPERTY, so assert that: the inline slot must
+// be fixed AND non-shrinking (the filters would otherwise squeeze it), and
+// `w-1/2` -- the half that used to be taken out of the filters -- must not
+// appear in the inline branch at all.
+const searchSlot =
+  actionBarSrc.match(/showInline \? "([^"]*)" : [^\n]*/)?.[1] || "";
 ok("toolbar: inline search takes a fixed slot instead of half the row",
-   /showInline \? "w-56 shrink-0" : "w-full sm:w-1\/2 sm:flex-none"/.test(actionBarSrc));
+   /^sm:w-\d+ sm:shrink-0$/.test(searchSlot) &&
+     !/w-1\/2/.test(searchSlot),
+   "five inline filters plus a half-width search do not fit; the half is taken from the filters the inline row exists to give space to");
+// The cluster's own class list is asserted by PROPERTY rather than verbatim:
+// `shrink-0` (never squeezed), `justify-end`, no wrap on mobile, wrap from `sm`.
+const clusterClass =
+  (actionBarSrc.match(/"flex shrink-0 [^"]*justify-end[^"]*"/) || [])[0] || "";
 ok("toolbar: the action cluster yields the slack only when inline",
-   /showInline \? "ml-auto" : "flex-1"/.test(actionBarSrc) &&
-   /"flex shrink-0 flex-wrap items-center justify-end gap-1\.5"/.test(actionBarSrc),
-   "inline: ml-auto lets the filter row grow. NOT inline: flex-1 pins the actions right");
+   /showInline \? "sm:ml-auto" : "sm:flex-1"/.test(actionBarSrc) &&
+     /flex-nowrap/.test(clusterClass) &&
+     /sm:flex-wrap/.test(clusterClass) &&
+     /shrink-0/.test(clusterClass),
+   "inline: sm:ml-auto lets the filter row grow. NOT inline: sm:flex-1 pins the actions right");
 ok("toolbar: the result-count pill never grows",
    /inline-flex h-7 shrink-0 items-center/.test(actionBarSrc));
 ok("toolbar: the filter row may shrink and wraps internally",
