@@ -4225,38 +4225,101 @@ ok(
 // height comes from its icon block and padding, not its text. That is what makes
 // more columns a saving rather than a trade -- narrower clips the label instead
 // of wrapping it. Without it, four columns would make every row taller.
+//
+// The description's CLASS changed in the design pass (`mt-0.5 ... text-sm` ->
+// `text-xs`, margin dropped), so matching the old literal found nothing. What
+// matters is that both strings truncate -- and that each carries a `title=`
+// attribute, because truncating without one hides the value rather than
+// clipping it (AGENTS.md responsive rule: long text may truncate, but the full
+// value must stay reachable).
 ok(
   "tiles have a fixed height, so narrowing a column saves rows rather than adding them",
-  /className="truncate font-semibold"/.test(actionTileSrc) &&
-    /className="mt-0\.5 truncate text-sm text-muted-foreground"/.test(actionTileSrc),
+  /className="truncate font-semibold" title=/.test(actionTileSrc) &&
+    /className="[^"]*truncate[^"]*text-muted-foreground" title=/.test(actionTileSrc),
   "if the description wrapped, four columns would make rows taller and the page scroll more",
 );
+// The grid was REWRITTEN, and both halves of the old assertion are now wrong.
+// Classes come from `COL_CLASSES[count]` joined with `cn(...)`, so there is no
+// single literal to match (`grid grid-cols-1 gap-4 xl:grid-cols-4"`); the
+// intermediate steps are BACK rather than removed (`sm:grid-cols-2` is a
+// deliberate step, so asserting its absence fails); and the gap is 2, not 4.
+//
+// What the section still promises is the two ENDS: four columns at xl, and
+// two-up on mobile -- design language §8 fixes mobile density at 2-up on every
+// hub, which is why `mobileCols` defaults to 2 rather than being passed
+// per-hub. Keep the 2xl exclusion: this build emits no `2xl:` utility.
 ok(
-  "the grid is one column, four from xl",
-  /grid grid-cols-1 gap-4 xl:grid-cols-4"/.test(moduleGridSrc) &&
-    !/sm:grid-cols-2/.test(moduleGridSrc) &&
+  "the grid reaches four columns from xl and is two-up on mobile",
+  /cols = 4, mobileCols = 2/.test(moduleGridSrc) &&
+    /4: "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"/.test(moduleGridSrc) &&
+    /mobile === 2 \? "grid-cols-2" : "grid-cols-1"/.test(moduleGridSrc) &&
     !/2xl:grid-cols-5/.test(moduleGridSrc),
-  "the intermediate steps were removed deliberately; 2xl emits no utility in this build",
+  "design language §8 fixes mobile at 2-up; xl is the four-column step",
 );
-// BREAKPOINTS is passed to `gridCorners`, which is a deliberate NO-OP. An array
-// nothing reads is exactly the thing that rots silently: the day corner rounding
-// is re-enabled it would compute for one density while the CSS used another.
+// `breakpoints` is passed to `gridCorners`, which takes no arguments at all
+// (gridCorners.js: "intentionally a no-op"). An array nothing reads is exactly
+// the thing that rots silently: the day corner rounding is re-enabled it would
+// compute for one density while the CSS used another.
+//
+// Comparing two LISTS could not work any more, because the source no longer
+// has two lists. The densities are now two expressions of one value -- the
+// requested `cols` -- and `breakpoints` is built with the same guards
+// (`count >= 2` -> sm, `>= 3` -> lg, `>= 4` -> xl) that select
+// `COL_CLASSES[count]`. So the check is a CASCADING CURVE comparison: resolve
+// each representation to columns-per-breakpoint and require them to agree for
+// every supported `cols`. Cascade semantics are what make `sm:grid-cols-1` at
+// `cols: 1` -- which has no `breakpoints` step, because `count >= 2` is false --
+// agree rather than differ: CSS inherits the step down, so both read 1 column
+// from sm up. A hand-added `md:` step in COL_CLASSES with no matching guard,
+// or a `cols: 5` in a guard with no matching class, is a divergence.
 ok(
-  "ModuleGrid's BREAKPOINTS match its grid classes, step for step",
+  "ModuleGrid's breakpoints match its grid classes, step for step",
   (() => {
-    // Read each entry's OWN `min`, never its position. Inferring the name from
-    // the index is wrong the moment the steps are not contiguous -- with only
-    // {base, xl} the second entry was being reported as `sm`, so the guard
-    // failed on correct code and would have passed on some wrong combinations.
-    const declared = [...moduleGridSrc.matchAll(/\{([^}]*cols:\s*\d+[^}]*)\}/g)].map((m) => {
-      const min = m[1].match(/min:\s*"([\w-]+)"/);
-      const cols = m[1].match(/cols:\s*(\d+)/);
-      return `${min ? min[1] : "base"}:${cols[1]}`;
+    const ORDER = ["base", "sm", "md", "lg", "xl", "2xl"];
+    const objAt = moduleGridSrc.indexOf("const COL_CLASSES = {");
+    const objEnd = moduleGridSrc.indexOf("\n};", objAt);
+    if (objAt === -1 || objEnd === -1) return false;
+    const classes = {};
+    for (const [, n, cls] of moduleGridSrc
+      .slice(objAt, objEnd)
+      .matchAll(/(\d+):\s*"([^"]+)"/g)) {
+      classes[n] = cls;
+    }
+    const bpAt = moduleGridSrc.indexOf("const breakpoints =");
+    if (bpAt === -1) return false;
+    const steps = [
+      ...moduleGridSrc.slice(bpAt).matchAll(/count >= (\d+) \? \[\{ min: "(\w+)", cols: (\d+) \}/g),
+    ].map(([, at, min, cols]) => ({ at: Number(at), min, cols: Number(cols) }));
+    if (Object.keys(classes).length !== 4 || steps.length !== 3) return false;
+
+    // Both sides take the base from the SAME `mobile` expression, so resolving
+    // it as `count > 1 ? 2 : 1` (the `mobileCols = 2` default) mirrors it.
+    const curve = (pairs) => {
+      const out = {};
+      let cur = null;
+      for (const bp of ORDER) {
+        const hit = pairs.find((p) => p[0] === bp);
+        if (hit) cur = hit[1];
+        if (cur !== null) out[bp] = cur;
+      }
+      return out;
+    };
+    return Object.entries(classes).every(([n, cls]) => {
+      const count = Number(n);
+      const base = count > 1 ? 2 : 1;
+      const css = [
+        ["base", base],
+        ...[...cls.matchAll(/(?:([\w-]+):)?grid-cols-(\d+)/g)].map(([, bp, c]) => [
+          bp || "base",
+          Number(c),
+        ]),
+      ];
+      const bp = [
+        ["base", base],
+        ...steps.filter((s) => count >= s.at).map((s) => [s.min, s.cols]),
+      ];
+      return JSON.stringify(curve(css)) === JSON.stringify(curve(bp));
     });
-    const classes = [...moduleGridSrc.matchAll(/(?:([\w-]+):)?grid-cols-(\d+)/g)].map(
-      ([, bp, cols]) => `${bp || "base"}:${cols}`,
-    );
-    return declared.length > 0 && declared.join(",") === classes.join(",");
   })(),
   "gridCorners is a no-op today, so this array is unverified until it is not",
 );

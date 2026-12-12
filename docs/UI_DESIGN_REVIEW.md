@@ -144,17 +144,17 @@ group — the table above is the Phase 3 snapshot, not the current state:
 | Gate | Baseline at HEAD | Now |
 |---|---|---|
 | `npm run lint` | 20 problems (19 errors, 1 warning) | **19** (18 errors, 1 warning) — one `no-undef` in `rules.jsx` retired with the plate-offcut gate |
-| rules suite | 631 passed / **32 failed** | **660 passed / 10 failed** |
+| rules suite | 631 passed / **32 failed** | **663 passed / 7 failed** |
 | forms SSR | "all forms render" | "all forms render" |
 | store suite | 137 / **3 failed** | 137 / **3 failed** (same three) |
 
 Groups closed: i18n key parity + double-brace placeholders + doctype config
 (`b00837b`), submit/navigation (`fe44196`), plate offcut (`7df6dbc`), upload /
-camera (`9c2344a`), dynamic link (this pass). Each close is recorded in §5's
-resolved table, including which side was wrong — **gate or source** — because
-in most groups the gate was. Only one source line has changed so far: the
-`_attachment_types` docstring in `ui_documents.py`, which described a contract
-the code had already left.
+camera (`9c2344a`), dynamic link (`7c31ad3`), ModuleGrid (this pass). Each
+close is recorded in §5's resolved table, including which side was wrong —
+**gate or source** — because in most groups the gate was. Only one source line
+has changed so far: the `_attachment_types` docstring in `ui_documents.py`,
+which described a contract the code had already left.
 
 A screenshot matrix at 360/768/1440 px × light/dark × LTR/RTL was **still not
 performed** — no browser automation package is installed in this environment
@@ -203,7 +203,7 @@ All of these fail at `420bfea` with the phase's work stashed — proven, not
 assumed. They are **not** part of the design program; they are the next
 correctness queue.
 
-### Resolved 2026-12-12 — rules suite 32 → 10
+### Resolved 2026-12-12 — rules suite 32 → 7
 
 Nine assertions were cleared: **five were real defects in the source** and
 **four were gates failing on correct code** — the latter being the recurring
@@ -223,19 +223,19 @@ assertion before "fixing" working source:
 | plate offcut — list fields vs doctype; estimate refusal banner; detail panel close; dimension input marking | The field list was a **frozen snapshot** of `plate_offcut.json` and went stale: the doctype gained `project`, `consumed_weight_kg`, `consumed_value` (plus 15 more), the list requests them correctly, and the gate failed for three fields that all exist. It now reads the doctype JSON directly — walking up from `process.cwd()`, because the suite is *built* to `out-rules/entry.mjs` so `import.meta.url` points a directory deeper than the source — and keeps the frozen copy only as the fallback when the sibling app is not checked out. The estimate gate budgeted 900 chars for a 967-char block and required `)` straight after `currentRows`; it now slices to `ESTIMATE_DEBOUNCE_MS`. The detail-panel gate guarded a panel that was **deliberately removed** (rows navigate to the full detail page), so it now asserts the invariant behind it: no selection state that could outlive its row. The dimension gate hard-counted 2 inputs; Circle rows added a third (`diameter`), so it now asserts *marked === total* |
 | upload / camera — doctype allowlist; `upload_document` signature; panel staging and camera input separation | **One gate was wrong, one was stale-by-design, one exposed a lying docstring.** The allowlist gate demanded `DOCUMENT_ATTACHMENT_CONFIG.get(doctype)` within 300 chars of `def _attachment_types`; commit `591ffc8` had already moved the boundary to the admin-managed `UI Attachment Rule` row (policy first, then `get(doctype, DEFAULT_DOCUMENT_ATTACHMENT_TYPES)`), so the call both sat past the budget and carried a default argument. The gate now asserts the half that is still load-bearing — a doctype no rule enables returns `None` **before** any config read, and `upload_document` throws on `None` — and the **docstring was rewritten**, because it still claimed "absent from `DOCUMENT_ATTACHMENT_CONFIG` means refused", the exact opposite of the code it documents (the fallback is deliberate: comment above `DEFAULT_DOCUMENT_ATTACHMENT_TYPES`, and a normal user cannot reach it — creating the rule needs admin rights and `_require_write` still gates the record). The signature gate hard-matched five params; the function gained `bom_item=None` for `_validate_bom_item_scope`, so it now requires the four load-bearing ones **in order, each `=None`** and allows trailing optionals. The staging gate counted `capture="environment"` and required exactly 1; there are **two**, one per component — `AttachmentsPanel:381` (`<FilePicker camera>`) and `RequiredAttachmentInput:536` (raw `<input>`) — each beside its own multi-file input. It now extracts every element carrying `capture` and asserts **none is also `multiple`**, which is the real rule: `FilePicker.jsx:9` forwards both props onto one `<input>` |
 | dynamic link — `reference_type` options; type change clears name; name disabled until type chosen | All three indexed on literals the source had legitimately moved or strengthened. `REFERENCE_TYPES` left the form for `src/lib/inspectionTypes.js` (one module for four surfaces), so the gate sliced the form at `indexOf("const REFERENCE_TYPES")`, got an empty array, and compared it against seven entries — **failing on a list that is character-for-character identical to `quality_inspection.json`** (verified against the doctype: the seven options match in order). It now reads the module *and* asserts the form **imports** it rather than declaring a copy, so a hardcoded duplicate cannot slip through. The type-change handler writes four fields one per line, so the old single-line `updateDoc({ reference_type, reference_name: "" })` could never match; it now allows newlines **and** asserts the other three dependents (`item_code`, `item_serial_no`, `batch_no`) are cleared too — same trap one level down. The disabled guard is *stronger* in source (`Boolean(doc.docstatus) \|\| !doc.reference_type`), so the exact literal `disabled={!doc.reference_type}` matched nothing; it now matches any disabled expression containing `!doc.reference_type` |
+| ModuleGrid — fixed tile height; grid is one column then four from `xl`; `BREAKPOINTS` matches grid classes | The **grid was rewritten** rather than edited, and all three gates read the old shape. `ActionTile`'s description class changed in the design pass (`mt-0.5 … text-sm` → `text-xs`), so the literal matched nothing — the check is now that **both** strings truncate *and* carry `title=`, since truncating without one hides the value instead of clipping it. The grid assertion wanted the literal `grid grid-cols-1 gap-4 xl:grid-cols-4"` and asserted `!sm:grid-cols-2`; classes are now built from `COL_CLASSES[count]` via `cn(...)`, the gap is 2, and `sm:grid-cols-2` is a **deliberate step** — so it now asserts the two ends the section still promises: `cols = 4, mobileCols = 2` (design language §8 fixes mobile at 2-up), `COL_CLASSES[4]` ending in `xl:grid-cols-4`, and no `2xl:` step. The `BREAKPOINTS` gate compared two flat lists, but the source no longer *has* two lists: `breakpoints` is derived from the same `count` with the same guards that pick `COL_CLASSES[count]`. It now resolves both to a **cascading columns-per-breakpoint curve** and requires agreement for every `cols` — cascade semantics are what make `cols: 1` (CSS `sm:grid-cols-1`, no `breakpoints` step because `count >= 2` is false) agree rather than differ. Verified non-vacuous: passes on the real source and fails on all four mutations (extra `md:` step, `cols: 4 → 5`, dropped guard, missing entry) |
 
 Also fixed: the `get("method/")` gate itself, which wrapped every `get()` call
 and so flagged `getMethod()`-style unwrapping; it now skips `NO_WRAP` endpoints
 whose response has no `message` key by design.
 
-**Still failing — rules suite — 10:**
+**Still failing — rules suite — 7:**
 
 | Group | Failing assertions |
 |---|---|
 | toolbar | inline search slot; action-cluster slack |
 | purchase receipt | tray Edit button opens the line dialog; pre-submit dialog submits via `onSubmit` |
 | report | batch/serial filters applied before paging |
-| ModuleGrid | tiles have a fixed height; grid is one column then four from `xl`; `BREAKPOINTS` matches grid classes |
 | optional app | gate defaults to denied, cleared on fetch failure |
 | save payload | `expandForSave` builds an explicit literal, so client-only keys cannot reach the document |
 
