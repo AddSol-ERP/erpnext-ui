@@ -5038,15 +5038,29 @@ ok(
     "Stock Entry",
     "Job Card",
   ];
-  const declared = (qiFormSrc.slice(
-    qiFormSrc.indexOf("const REFERENCE_TYPES"),
-    qiFormSrc.indexOf("const REFERENCE_TYPES") + 400,
-  ).match(/"([A-Z][A-Za-z ]+)"/g) || []).map((m) => m.replace(/"/g, ""));
+  // The list MOVED: it now lives in src/lib/inspectionTypes.js (one module,
+  // because four surfaces need these values -- form select, list row label,
+  // list filter, hub tiles), and the form IMPORTS it. Indexing on `const
+  // REFERENCE_TYPES` inside the form source therefore found nothing, and the
+  // assertion compared an empty array against seven entries -- failing on a
+  // list that is character-for-character identical to the doctype's.
+  //
+  // Read it where it is declared, and ALSO check the form takes it from there
+  // rather than declaring a copy: a gate that only read the module would pass
+  // while the form quietly hardcoded its own list.
+  const inspectionTypesSrc = readSrc("../../src/lib/inspectionTypes.js");
+  const refTypesAt = inspectionTypesSrc.indexOf("export const REFERENCE_TYPES = [");
+  const declared = (
+    inspectionTypesSrc.slice(refTypesAt, refTypesAt + 400).match(/"([A-Z][A-Za-z ]+)"/g) || []
+  ).map((m) => m.replace(/"/g, ""));
 
   ok(
     "every reference_type option matches ERPNext's Dynamic Link options exactly",
-    declared.length === ERPNEXT_REFERENCE_TYPES.length &&
-      ERPNEXT_REFERENCE_TYPES.every((t, i) => declared[i] === t),
+    refTypesAt !== -1 &&
+      declared.length === ERPNEXT_REFERENCE_TYPES.length &&
+      ERPNEXT_REFERENCE_TYPES.every((t, i) => declared[i] === t) &&
+      /import \{[^}]*REFERENCE_TYPES[^}]*\} from "[^"]*lib\/inspectionTypes"/.test(qiFormSrc) &&
+      !/const REFERENCE_TYPES\s*=/.test(qiFormSrc),
     "these are posted as values, so a stray character is a link failure naming the document, not the field",
   );
 
@@ -5071,16 +5085,32 @@ ok(
   // THE field that can silently become wrong. reference_name is a Dynamic Link
   // whose target doctype IS reference_type, so a stale name pairs a Purchase
   // Receipt with a Delivery Note and ERPNext reports it as a missing document.
+  //
+  // The handler writes FOUR fields one per line, so the old pattern -- which
+  // demanded `updateDoc({ reference_type, reference_name: "" })` on a single
+  // line -- could never match it. The other three are the same trap one level
+  // down: item_code, item_serial_no and batch_no all key off the reference, so
+  // changing the type and leaving any behind pairs the new doctype with the old
+  // row's item. Assert all four.
+  const refChangeAt = qiFormSrc.indexOf("const handleReferenceTypeChange");
+  const refChange = qiFormSrc.slice(refChangeAt, refChangeAt + 400);
   ok(
     "changing the reference type clears the reference name",
-    /const handleReferenceTypeChange[\s\S]{0,400}updateDoc\(\{ reference_type, reference_name: "" \}\)/.test(
-      qiFormSrc,
-    ),
+    refChangeAt !== -1 &&
+      /updateDoc\(\{\s*reference_type,\s*reference_name: ""/.test(refChange) &&
+      ["item_code", "item_serial_no", "batch_no"].every((f) =>
+        refChange.includes(`${f}: ""`),
+      ),
     "a stale reference is reported as \"Could not find Reference Name\" -- naming the document, so it reads as if it were deleted",
   );
+  // The guard is STRONGER than the old literal: the field is also disabled
+  // once the document is submitted (`Boolean(doc.docstatus) || !...`), so an
+  // exact `disabled={!doc.reference_type}` matched nothing. What matters is
+  // that a chosen reference type is part of the reference name's disabled
+  // expression.
   ok(
     "the reference name field is disabled until a type is chosen",
-    /disabled=\{!doc\.reference_type\}/.test(qiFormSrc),
+    /disabled=\{[^}]*!doc\.reference_type[^}]*\}/.test(qiFormSrc),
     "an empty doctype fires a link search against nothing",
   );
   // AGENTS.md invariant 14: a parent list filtered by a child-table field
