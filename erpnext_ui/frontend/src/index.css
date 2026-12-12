@@ -1,9 +1,19 @@
-@import "tailwindcss";
+/* Tailwind v4 auto-detects sources by default, which swept in `.smoke-tmp/`:
+   those committed test bundles are ~3 MB of generated JS whose strings get
+   scanned for class names. `.order-1`, `.order-2` and `.min-w-7` occur ONLY in
+   `rules.jsx` and were being emitted into production CSS, and because the scan
+   depended on which smoke artifacts happened to be on disk, a fresh checkout
+   could not reproduce the committed bundle. Opt out of auto-detection and name
+   the two real sources instead. */
+@import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/noto-sans-arabic";
 @import "@fontsource-variable/noto-sans-devanagari";
+
+@source "../index.html";
+@source "../src";
 
 /* Use data-theme attribute (set by utils/theme.js) for dark mode utilities.
    Default app mode is light; data-theme="dark" opts into dark. */

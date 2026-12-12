@@ -4849,9 +4849,13 @@ ok(
     /catch \(e\)[\s\S]{0,900}toast\.error\(e\.message \|\|/.test(qiForm),
     "without this the rejection escaped the handler, navigate() never ran, and a Save that failed looked identical to one that did nothing",
   );
+  // The navigate call is a TERNARY (`Incoming ? /quality/inspection/<name> :
+  // /quality/inspection`), so matching the bare literal `navigate("/quality/
+  // inspection");` can never match. What matters is ORDER: navigation sits
+  // inside the try, after saveDocument, and a catch follows it.
   ok(
     "navigation happens only after a successful save",
-    /try \{[\s\S]{0,900}saveDocument[\s\S]{0,900}navigate\("\/quality\/inspection"\);[\s\S]{0,40}\} catch/.test(
+    /try \{[\s\S]{0,900}saveDocument[\s\S]{0,900}navigate\([\s\S]{0,400}\);\s*\} catch/.test(
       qiForm,
     ),
     "navigating on failure hides the document the user still has to fix",
@@ -4968,9 +4972,17 @@ ok(
       /doc: payloadFrom\(current\),/.test(qiFormSrc),
     "two copies meant Submit could post a document Save would refuse",
   );
+  // The submit call is MULTI-LINE and carries a third property
+  // (`initialAttachment`), so a one-line `{ doctype, name }` pattern could
+  // never match it. Match the argument block instead and assert what is
+  // actually POSTed -- the doctype and the stored name -- which is the
+  // invariant, not the line breaking.
+  const submitArgs =
+    (qiFormSrc.match(/submitDocument\(\{([\s\S]*?)\}\s*\)/) || [])[1] || "";
   ok(
     "the Submit action actually submits",
-    /submitDocument\(\{ doctype: "Quality Inspection", name: savedName \}\)/.test(qiFormSrc) &&
+    /doctype:\s*"Quality Inspection"/.test(submitArgs) &&
+      /name:\s*savedName/.test(submitArgs) &&
       /label: t\("common\.submit"\),[\s\S]{0,200}onClick: handleSubmit/.test(qiFormSrc),
     "Submit used to call handleSave -- a second save that reported success and submitted nothing",
   );
@@ -4990,11 +5002,32 @@ ok(
     "a new field added without setDirty would leave Save hidden and the edit unreachable",
   );
 
+  // The old pattern walked a FIXED character budget from `requiredFields(`
+  // to `return;`. The guard block legitimately grew -- it now also carries the
+  // serial-staleness check and a two-line comment -- pushing `return;` to 722
+  // chars against a 400 cap, so the assertion failed on code that was doing
+  // exactly what it asks. Slice the real guard block instead, from the call to
+  // the point where saving begins, and require the four field names and the
+  // early return to be inside it.
+  const guardFrom = qiFormSrc.indexOf(
+    "const errs = requiredFields(",
+    qiFormSrc.indexOf("const handleSubmit"),
+  );
+  const guardTo = qiFormSrc.indexOf("setSaving(true)", guardFrom);
+  const guardBlock =
+    guardFrom === -1 || guardTo === -1
+      ? ""
+      : qiFormSrc.slice(guardFrom, guardTo);
   ok(
     "the four fields are checked before the save is attempted",
-    /const errs = requiredFields\([\s\S]{0,300}inspection_type[\s\S]{0,300}reference_name[\s\S]{0,400}return;/.test(
-      qiFormSrc,
-    ),
+    guardBlock !== "" &&
+      [
+        "inspection_type",
+        "reference_type",
+        "reference_name",
+        "sample_size",
+      ].every((f) => guardBlock.includes(f)) &&
+      /return;/.test(guardBlock),
     "otherwise the server reports all four in one toast with no field marked",
   );
 }
