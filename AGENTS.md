@@ -80,7 +80,7 @@ browser-free:
 # lib/profileFlags, LinkField/searchTerm and config/storePurposes
 SSR_ENTRY=.smoke-tmp/rules.jsx SSR_OUT=.smoke-tmp/out-rules \
   npx vite build --config .smoke-tmp/vite.config.mjs
-node .smoke-tmp/out-rules/entry.mjs        # -> "327 passed, 0 failed"
+node .smoke-tmp/out-rules/entry.mjs        # -> "654 passed, 16 failed"
 
 # SSR render smoke test (Leave/Attendance/Expense forms, GenericForm,
 # DocStatusField, EmployeeDocuments) with fetch and the API stubbed to throw
@@ -98,16 +98,23 @@ node .smoke-tmp/out/entry.mjs              # -> "all forms render"
 # title/children/footer inline. Without it this suite fails 9 assertions.
 SSR_MODAL_STUB=1 SSR_ENTRY=.smoke-tmp/storecheck.jsx SSR_OUT=.smoke-tmp/out-store \
   npx vite build --config .smoke-tmp/vite.config.mjs
-node .smoke-tmp/out-store/entry.mjs        # -> "108 passed, 0 failed"
+node .smoke-tmp/out-store/entry.mjs        # -> "137 passed, 3 failed"
 ```
 
-All three currently pass. All exit `1` on failure.
+None of the three is green. Current: **rules 654 passed / 16 failed**,
+**forms "all forms render"**, **store 137 passed / 3 failed** — all exit `1`
+on failure. The honest gate is *"no new failures against a measured baseline"*,
+not "0 failed": the 16 rules failures and 3 store failures are pre-existing and
+catalogued in `docs/UI_DESIGN_REVIEW.md` §5. Always rebuild a suite before
+running it — the committed `out-rules/entry.mjs` lags `rules.jsx`, so running
+it cold executes a month-old test set.
 
-> ⚠️ **Running these dirties tracked files.** `.smoke-tmp/out/entry.mjs` and
-> `.smoke-tmp/out-rules/entry.mjs` are build artifacts that are **committed to
-> git** (≈2.5 MB). `git checkout -- erpnext_ui/frontend/.smoke-tmp/` after
-> running, and don't commit the churn. (`out-store/` is untracked — just delete
-> it.)
+> ⚠️ **Running these dirties tracked files.** `out-rules/`, `out-store/` and six
+> other `out-*/` directories are **committed to git** (≈3 MB). `out/` is the
+> exception — it is untracked. Restore each one by name
+> (`git checkout -- erpnext_ui/frontend/.smoke-tmp/out-rules`, …) after running,
+> and don't commit the churn. **Do not blanket-checkout `.smoke-tmp/`** — that
+> reverts `rules.jsx` as well and silently discards gate edits.
 
 **The rules suite also audits routing.** It parses every `path=` in `App.jsx` and
 every `navigate()` literal under `src/`, and asserts that each target resolves to

@@ -1,4 +1,8 @@
+/* global process */
+// The suite runs under Node, and locating a sibling app's doctype JSON needs
+// the working directory (see findOffcutDoctype below).
 import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { resolve, dirname } from "node:path";
 import {
   resolveForwardActions,
   resolveDocstatusActions,
@@ -3386,16 +3390,83 @@ ok(
 // ---------------------------------------------------------------------------
 // A bespoke list hand-writes its field array, so nothing meta-validates it.
 // ---------------------------------------------------------------------------
-// Frozen from addsol_nl_custom/.../doctype/plate_offcut/plate_offcut.json, plus
-// the seven standard Frappe columns. If that doctype gains or drops a field,
-// THIS LIST is what has to be updated -- and the assertion below is what says so.
-const PLATE_OFFCUT_FIELDS = new Set([
-  "name", "creation", "modified", "docstatus", "owner", "modified_by", "idx",
-  "source_serial_no", "source_item", "source_batch", "heat_number", "warehouse",
-  "thickness_mm", "source_length_mm", "source_width_mm", "source_weight_kg",
-  "source_cost_per_kg", "ratio", "scrap_weight_kg", "scrap_value", "offcuts",
-  "total_offcut_weight_kg", "total_offcut_value", "stock_entry", "amended_from",
+// Ground truth is the doctype JSON, not a hand-copied snapshot of it.
+//
+// This set WAS frozen and it went stale: addsol_nl_custom gained `project`,
+// `consumed_weight_kg` and `consumed_value`, `cutting-jobs.jsx` began
+// requesting them correctly, and the gate below failed for three fields that
+// all exist -- while 15 further doctype fields had never been copied across at
+// all. A frozen list can only ever be as current as whoever last touched it,
+// so read the file and the two cannot drift apart again.
+//
+// Layout rows (Section/Column/Tab Break, Fold) exist in `tabDocField` but have
+// no column in the table, so they are excluded: requesting one fails the query
+// exactly like a typo would.
+//
+// The frozen copy survives only as the fallback for a checkout that does not
+// have the sibling app, where it degrades to the old behaviour instead of
+// throwing and taking the whole suite down.
+// Located by walking up from the working directory rather than from
+// `import.meta.url`: this source is BUILT to `.smoke-tmp/out-rules/entry.mjs`
+// before it runs, so `import.meta.url` points one level deeper than it does
+// here and a relative URL is resolved against the wrong directory -- silently,
+// because a missing file is indistinguishable from a missing sibling app.
+// AGENTS.md runs the suite from `erpnext_ui/frontend`, so walking up from cwd
+// finds the sibling app at any depth, and degrades to the frozen fallback if
+// it genuinely is not checked out.
+const findOffcutDoctype = () => {
+  const suffix = [
+    "addsol_nl_custom",
+    "addsol_nl_custom",
+    "addsol_nl_custom",
+    "doctype",
+    "plate_offcut",
+    "plate_offcut.json",
+  ].join("/");
+  let dir = process.cwd();
+  for (let i = 0; i < 8; i += 1) {
+    const candidate = resolve(dir, suffix);
+    if (existsSync(candidate)) return candidate;
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return null;
+};
+const OFFCUT_DOCTYPE_PATH = findOffcutDoctype();
+const OFFCUT_LAYOUT_ROWS = new Set([
+  "Section Break",
+  "Tab Break",
+  "Column Break",
+  "Fold",
 ]);
+const OFFCUT_STANDARD_FIELDS = [
+  "name",
+  "creation",
+  "modified",
+  "docstatus",
+  "owner",
+  "modified_by",
+  "idx",
+];
+const PLATE_OFFCUT_FIELDS = (() => {
+  if (OFFCUT_DOCTYPE_PATH) {
+    const meta = JSON.parse(readFileSync(OFFCUT_DOCTYPE_PATH, "utf8"));
+    return new Set([
+      ...OFFCUT_STANDARD_FIELDS,
+      ...meta.fields
+        .filter((f) => !OFFCUT_LAYOUT_ROWS.has(f.fieldtype))
+        .map((f) => f.fieldname),
+    ]);
+  }
+  return new Set([
+    ...OFFCUT_STANDARD_FIELDS,
+    "source_serial_no", "source_item", "source_batch", "heat_number", "warehouse",
+    "thickness_mm", "source_length_mm", "source_width_mm", "source_weight_kg",
+    "source_cost_per_kg", "ratio", "scrap_weight_kg", "scrap_value", "offcuts",
+    "total_offcut_weight_kg", "total_offcut_value", "stock_entry", "amended_from",
+  ]);
+})();
 
 const offcutRequested = [
   ...(offcutListSrc.match(/const FIELDS = \[([\s\S]*?)\];/)?.[1] || "").matchAll(
@@ -3447,8 +3518,19 @@ ok(
 );
 // The regression this guards: routing the refusal into the page-level banner
 // makes a perfectly normal plate look like a broken save.
+// The block's real boundary is the debounce timer it closes with, so slice to
+// that instead of budgeting a character count. The old pattern capped the gap
+// at 900 chars AND required `)` immediately after `currentRows`; the call
+// gained two further arguments (scrap weight, pricing qty) and the block gained
+// the comment explaining why a refusal belongs under the plate field rather
+// than in the red banner -- 967 chars -- so it failed on code doing exactly
+// what it asks.
+const estimateFrom = offcutFormSrc.indexOf("fetchEstimate(serialNo, currentRows");
+const estimateTo = offcutFormSrc.indexOf("ESTIMATE_DEBOUNCE_MS", estimateFrom);
 const estimateBlock =
-  offcutFormSrc.match(/fetchEstimate\(serialNo, currentRows\)[\s\S]{0,900}?ESTIMATE_DEBOUNCE_MS/)?.[0] || "";
+  estimateFrom === -1 || estimateTo === -1
+    ? ""
+    : offcutFormSrc.slice(estimateFrom, estimateTo);
 ok(
   "an estimate refusal never reaches the page-level error banner",
   /setPlateNotice\(/.test(estimateBlock) &&
@@ -3600,11 +3682,21 @@ ok(
   !/window\.location/.test(offcutCode),
   "the router owns the query string; a raw read misses a client-side navigation",
 );
-// An open detail panel naming a piece that is no longer listed reads as a bug.
+// The inline detail panel was DELIBERATELY removed: each row now navigates to
+// the submitted Plate Offcut detail page instead of expanding a panel over the
+// register tabs (doc comment at the top of offcut-stock.jsx). `setSelected` and
+// `res.pieces.some` no longer exist anywhere in the module, so the old guard --
+// "the panel closes when its row leaves the page" -- was asserting a surface
+// that had been replaced, and failed the moment it was.
+//
+// What that rule actually protected is that nothing on this screen can be left
+// naming a piece that is no longer listed. With no selection state at all that
+// holds by construction; the assertion below keeps it that way.
 ok(
-  "the offcut detail panel closes when its row leaves the page",
-  /setSelected\(\(prev\) => \(prev && res\.pieces\.some/.test(offcutStockSrc),
-  "filtering or paging away would otherwise leave a panel describing an absent row",
+  "the offcut register keeps no selection state that could outlive its row",
+  !/setSelected/.test(offcutStockSrc) &&
+    /onRowClick=\{[\s\S]{0,160}navigate\(/.test(offcutStockSrc),
+  "a panel left open across a filter or page change describes a piece that is no longer listed",
 );
 
 // ---------------------------------------------------------------------------
@@ -4065,9 +4157,22 @@ ok(
     /errors\.rows\[row\._rid\] = \["missing"\]/.test(offcutFormSrc),
   "a half-typed row is incomplete, not invalid -- otherwise passing through 25000 to reach 2500 flashes an error",
 );
+// The shape ternary renders ONE dimension input for a Circle (diameter) and
+// TWO for a Rectangle (length + width), so there are three in source and only
+// ever one or two on screen. A hard count of 2 was right before Circle rows
+// existed and failed the moment they were added -- while every input was in
+// fact marked. Assert the rule instead of the tally: the number of marked
+// inputs equals the number of dimension inputs, so whichever branch renders,
+// it is marked.
+const dimensionInputs = (
+  offcutFormSrc.match(/value=\{row\.(diameter_mm|length_mm|width_mm)/g) || []
+).length;
+const markedDimensionInputs = (
+  offcutFormSrc.match(/aria-invalid=\{issues\.length > 0\}/g) || []
+).length;
 ok(
-  "both dimension inputs are marked, since either may be the wrong one",
-  (offcutFormSrc.match(/aria-invalid=\{issues\.length > 0\}/g) || []).length === 2,
+  "every dimension input is marked, since either may be the wrong one",
+  dimensionInputs > 0 && markedDimensionInputs === dimensionInputs,
   "Input already styles aria-invalid, so setting the attribute is the whole job",
 );
 
