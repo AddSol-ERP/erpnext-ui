@@ -316,9 +316,9 @@
     "scannedUnits_zero": "لم يتم مسح أي ملصق",
     "scannedUnits_one": "تم مسح ملصق واحد",
     "scannedUnits_two": "تم مسح ملصقين",
-    "scannedUnits_few": "تم مسح {{count}} ملصقات",
-    "scannedUnits_many": "تم مسح {{count}} ملصقاً",
-    "scannedUnits_other": "تم مسح {{count}} ملصق",
+    "scannedUnits_few": "تم مسح {count} ملصقات",
+    "scannedUnits_many": "تم مسح {count} ملصقاً",
+    "scannedUnits_other": "تم مسح {count} ملصق",
     "useScanner": "استخدم القارئ لإضافة وحدات أخرى إلى هذا الصنف الممسوح."
   },
   "inbox": {

@@ -1227,8 +1227,17 @@ const walk = (dir, out = []) => {
   }
   return out;
 };
+// `${...}` becomes `:p` ONLY at a segment boundary. An interpolation glued to
+// a literal segment is a query/fragment tail, not a path segment:
+// `.../review${transfer ? "?transfer=1" : ""}` is `/.../review` at runtime, but
+// a blanket replace yields the segment `review:p`, which can never match the
+// registered `review` -- and the audit then reported a live route as dead.
+// Dropping the glued ones is safe across all 150 navigate() targets: every one
+// is a `?...`/`#...` tail or a suffix, never text that extends the path.
 const norm = (q) =>
-  q.replace(/\$\{[^}]*\}/g, ":p").split("?")[0].split("#")[0].replace(/\/$/, "") || "/";
+  q.replace(/(^|\/)\$\{[^}]*\}/g, "$1:p")
+    .replace(/\$\{[^}]*\}/g, "")
+    .split("?")[0].split("#")[0].replace(/\/$/, "") || "/";
 const pat = (q) =>
   "^/" + norm(q).split("/").filter(Boolean)
     .map((s) => (s.startsWith(":") ? "[^/]+" : s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
@@ -2651,6 +2660,15 @@ ok(
 const customReportPageSrc = readSrc(
   "../../src/pages/Reports/custom-report/CustomReportPage.jsx",
 );
+// The `countFields` declarations MOVED out of CustomReportPage.jsx into
+// reportPages.js. Reading only the old file yielded an EMPTY key set, and
+// `countLabelKeys.length > 0` then failed this gate with `unresolved: ` -- an
+// empty list, i.e. a gate that had stopped testing anything at all while still
+// reporting red. Both files are scanned so the next move cannot silently
+// disable it again.
+const reportPagesSrc = readSrc(
+  "../../src/pages/Reports/custom-report/reportPages.js",
+);
 const roleContextSrc = readSrc("../../src/context/RoleContext.jsx");
 const storeIndexSrc = readSrc("../../src/pages/Store/index.jsx");
 const doctypesSrc = readSrc("../../src/config/doctypes.js");
@@ -2663,6 +2681,7 @@ const countLabelKeys = [
   ...new Set(
     [
       ...customReportPageSrc.matchAll(/labelKey:\s*"reports\.(\w+)"/g),
+      ...reportPagesSrc.matchAll(/labelKey:\s*"reports\.(\w+)"/g),
     ].map((m) => `reports.${m[1]}`),
   ),
 ];
@@ -5216,9 +5235,33 @@ ok(
 // Guarded by scanning src/ rather than listing the known offenders, because the
 // fix is a shared `getMethod()` helper and the point is that nobody uses `get`
 // for a method call again.
+//
+// Three sites looked like offenders and are NOT, which is why the check reads
+// the whole statement, considers every dereference of the result, and carries
+// an explicit no-wrap list:
+//   - `TransferHistory` unwraps in a chained `.then((r) => r.message)` that a
+//     window starting after the call's closing paren could not see;
+//   - `employeeScope` reads `res?.user || res?.message?.user`, covering both
+//     response shapes deliberately, so its FIRST dereference is not `.message`
+//     even though it is correctly unwrapped;
+//   - `docTransition` reads `.docs` off `frappe.desk.form.load.getdoc`, whose
+//     response genuinely has no wrapper (see NO_WRAP below).
+// A gate that fails on correct code gets edited until it passes, which is how
+// the real four slipped through in the first place -- so the exceptions are
+// named here rather than being discovered by whoever hits them next.
 // ---------------------------------------------------------------------------
 {
   const methodCall = /(?:const|let)\s+(\w+)\s*=\s*await\s+(get|getMethod)\(\s*[`"']method\/[^`"']+[`"']/gs;
+
+  // Endpoints whose response is deliberately NOT wrapped in `message`.
+  //
+  // frappe/handler.py:59-62 only does `frappe.response["message"] = data` when
+  // the whitelisted function actually RETURNS something. `getdoc` returns
+  // None and writes `frappe.response.docs` instead (frappe/desk/form/load.py:
+  // 60-62), which `as_json()` dumps at the TOP level of the body. Reading
+  // `.message` off it would be the bug -- so this call site is correct as
+  // written and must not be "fixed" into one.
+  const NO_WRAP = ["method/frappe.desk.form.load.getdoc"];
 
   const offenders = [];
   // `walk` already exists (it powers the navigate() audit) and yields absolute
@@ -5229,14 +5272,26 @@ ok(
     for (const m of text.matchAll(methodCall)) {
       const [, varName, fn] = m;
       if (fn === "getMethod") continue;
-      // How is the variable consumed just after the call?
-      const tail = text.slice(m.index + m[0].length, m.index + m[0].length + 900);
-      const uses = [...tail.matchAll(new RegExp(`\\b${varName}\\??\\.(\\w+)`, "g"))].map(
-        (u) => u[1],
-      );
-      if (uses.length && !uses.includes("message")) {
-        offenders.push(`${rel}: ${varName}.${uses[0]}`);
-      }
+      if (NO_WRAP.some((endpoint) => m[0].includes(endpoint))) continue;
+
+      // The whole statement, not a fixed window: an unwrap can live in a
+      // chained `.then((r) => r.message)` that sits AFTER the call's closing
+      // paren, and a window starting there misses it.
+      const semi = text.indexOf(";", m.index);
+      const stmt = text.slice(m.index, semi === -1 ? m.index + 400 : semi);
+      // Every dereference of the result, wherever it happens.
+      const derefs = [
+        ...text
+          .slice(m.index + m[0].length, m.index + m[0].length + 900)
+          .matchAll(new RegExp(`\\b${varName}\\??\\.(\\w+)`, "g")),
+      ].map((u) => u[1]);
+
+      // Unwrapped if `.message` is read in the statement itself, or if this
+      // variable is ever dereferenced as `.message`. Both are legitimate:
+      // `res?.user || res?.message?.user` covers both response shapes on
+      // purpose, and `.then((r) => r.message)` unwraps before assignment.
+      if (/\.message\b/.test(stmt) || derefs.includes("message")) continue;
+      if (derefs.length) offenders.push(`${rel}: ${varName}.${derefs[0]}`);
     }
   }
   ok(
@@ -5540,8 +5595,14 @@ ok(
   );
   ok(
     "production: preview and dashboard share one action implementation, so they cannot disagree",
-    /from "\.\.\/\.\.\/jobActions"/.test(jcPreviewSrc) &&
-      /from "\.\.\/jobActions"/.test(woPreviewSrc) &&
+    // Each modal sits in its own folder under `pages/Production/`, so reaching
+    // `pages/Production/jobActions.js` takes TWO levels on both surfaces. The
+    // work-order pattern here used ONE (`../jobActions`), which matches neither
+    // file -- so this gate failed while both surfaces were already correct.
+    // Accept any number of `../` so the assertion tests WHICH module is
+    // imported, not the depth of the folder it happens to live in.
+    /from ["'](?:\.\.\/)+jobActions["']/.test(jcPreviewSrc) &&
+      /from ["'](?:\.\.\/)+jobActions["']/.test(woPreviewSrc) &&
       !/(start_job|pause_job|complete_job)/.test(jcPreviewSrc),
     "each surface must call jobActions.js, not its own endpoint strings",
   );
@@ -5569,10 +5630,19 @@ ok(
       Object.keys(json.production || {}).map((k) => `production.${k}`),
     );
   }
+  // i18next resolves a pluralised key to `<key>_one` / `<key>_other` (plus
+  // `_few`/`_many`/`_zero` for languages that need them) when the call passes
+  // `count`. The bare base key is never stored, so requiring it literally fails
+  // correct code: `t("production.viewItemRequests", { count })` has both
+  // variants present in all three locales and was still reported missing in
+  // all three. Accept the suffix variants as the presence of the key.
+  const PLURAL = ["_zero", "_one", "_two", "_few", "_many", "_other", "_plural"];
+  const hasKey = (set, key) => set.has(key) || PLURAL.some((s) => set.has(key + s));
+
   const missingKeys = [];
   for (const key of usedProdKeys) {
     for (const lang of ["en", "hi", "ar"]) {
-      if (!locales[lang].has(key)) missingKeys.push(`${lang}: ${key}`);
+      if (!hasKey(locales[lang], key)) missingKeys.push(`${lang}: ${key}`);
     }
   }
   ok(

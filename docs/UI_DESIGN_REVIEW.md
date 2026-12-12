@@ -185,23 +185,41 @@ All of these fail at `420bfea` with the phase's work stashed — proven, not
 assumed. They are **not** part of the design program; they are the next
 correctness queue.
 
-**rules suite — 32:**
+### Resolved 2026-12-12 — rules suite 32 → 23
+
+Nine assertions were cleared: **five were real defects in the source** and
+**four were gates failing on correct code** — the latter being the recurring
+failure mode of this suite, recorded here so the next reader checks the
+assertion before "fixing" working source:
+
+| Assertion | What was actually wrong |
+|---|---|
+| `production.*` key parity (×2), `approvals.*` key parity | **Real.** 70 keys genuinely absent from `hi`/`ar`; those labels rendered the raw key. Inserted at their `en` anchor positions — 70 insertions, 0 deletions |
+| every count label has plural forms | Gate read `CustomReportPage.jsx`; the `countFields` declarations had moved to `reportPages.js`, so the key set was **empty**. It failed with `unresolved: ` — a blank list, i.e. an assertion that had stopped testing anything. Now scans both files |
+| no locale uses `{{double-brace}}` | **Real user-visible bug.** `i18n/index.js` sets `prefix: "{"`, so i18next leaves `{{from}}` verbatim — operators saw `Row {{number}}` and `{{count}} labels scanned`. 19 placeholders across 6 files, fixed by rewriting only the `{{word}}` shape (JSON structural braces cannot match it) |
+| every `navigate()` target resolves | `norm()` replaced `${...}` unconditionally, gluing a query tail onto its literal segment: `.../review${transfer ? "?transfer=1" : ""}` became `review:p`, which can never match the registered `review`. An interpolation now becomes `:p` only at a segment boundary; the other 149 targets were checked and none contributes path text |
+| generic `:doctype` names a real doctype | `Cutting Plan`, `Quality Inspection` and `Material Request` are real doctypes but absent from `DOCTYPE_CONFIG`, so they silently took the fallback config. All nine fields named in the new entries were verified against the doctype JSON before use — a field the doctype lacks fails the whole query |
+| no page reads a raw `get("method/")` response | **Two false positives**, both corrected in-source rather than in the gate: `TransferHistory` unwraps in a chained `.then(r => r.message)`, and `docTransition` reads `.docs` off `frappe.desk.form.load.getdoc`, whose response carries no `message` wrapper (`frappe/handler.py:59-62`). The four genuine offenders behind the assertion were fixed earlier |
+| preview/dashboard share `jobActions` | Both modals already imported `"../../jobActions"`; the work-order pattern was `../jobActions` — one level short. Patterns are now depth-agnostic |
+
+Also fixed: the `get("method/")` gate itself, which wrapped every `get()` call
+and so flagged `getMethod()`-style unwrapping; it now skips `NO_WRAP` endpoints
+whose response has no `message` key by design.
+
+**Still failing — rules suite — 23:**
 
 | Group | Failing assertions |
 |---|---|
-| i18n key parity | `production.*` missing from `hi`/`ar` (two assertions: key existence + namespace identity); `approvals.operationApprovals{,Description}` missing from `hi`/`ar`; every count label's plural forms; no locale file uses `{{double-brace}}` placeholders |
-| routing | every `navigate()` target resolves to a registered route; a target matched only by a generic `:doctype` names a real doctype |
-| real bugs | **no page reads properties off a raw `get("method/")` response** — the body is `{message:{…}}`, so `lib/docTransition.js: loaded.docs` and `WorkOrderReview/TransferHistory.jsx: related.entries` always read `undefined` and render empty |
-| production | preview and dashboard must share one action implementation |
 | toolbar | inline search slot; action-cluster slack |
 | plate offcut | list fields vs doctype; estimate refusal banner; detail panel close; dimension input marking |
-| upload / camera | doctype allowlist; `upload_document` signature; panel staging; camera input separation |
+| upload / camera | doctype allowlist; `upload_document` signature; panel staging and camera input separation |
 | purchase receipt | tray Edit button opens the line dialog; pre-submit dialog submits via `onSubmit` |
 | dynamic link | `reference_type` options match ERPNext exactly; type change clears name; name disabled until type chosen |
 | submit | "the Submit action actually submits"; four-field pre-save validation; navigation only after successful save |
 | report | batch/serial filters applied before paging |
 | ModuleGrid | tiles have a fixed height; grid is one column then four from `xl`; `BREAKPOINTS` matches grid classes |
 | optional app | gate defaults to denied, cleared on fetch failure |
+| save payload | `expandForSave` builds an explicit literal, so client-only keys cannot reach the document |
 
 **store suite — 3:** `PO receipt: banner does not claim rate is locked`;
 `dialog: whole-number note sits on the quantity field`;
@@ -216,4 +234,4 @@ are `react-hooks/set-state-in-effect` in
 `Quality/inspection-settings/index.jsx:45` (a `load()` called in an effect) and
 `Production/StartWorkModal.jsx:142` (an unused eslint-disable, the warning).
 None of the three is a design-language issue; they are React-effect hygiene and
-belong with §5's correctness queue.
+belong with the correctness queue above, not with this document's rules.

@@ -477,6 +477,42 @@ export const DOCTYPE_CONFIG = {
     nativeForm: true,
   },
 
+  // Reached from the Production hub and from the Store print action through the
+  // generic `/:hub/print/:doctype/:name` route. The generic route resolves ANY
+  // string, so an undeclared doctype never 404s -- it silently degrades to the
+  // fallback config and the list shows MR-2026-0001 with no hint of whether the
+  // indent was for material, a purchase or a transfer. `material_request_type`
+  // is the field that answers that, and `status` carries ERPNext's own
+  // "Partially Ordered"/"Received" progression.
+  "Material Request": {
+    list: {
+      titleField: "title",
+      subtitleField: "material_request_type",
+      metaField: "transaction_date",
+      statusField: "status",
+    },
+    searchFields: ["title", "material_request_type"],
+  },
+
+  // `/production/Cutting Plan` (hub tile) and `/production/Cutting Plan/new`
+  // (Job Card preview -> "Plan cutting") are both navigate() targets, so this
+  // doctype has to be declared for the route audit to pass.
+  //
+  // The doctype has neither a `status` nor a title field, and it is not
+  // submittable, so `statusField` is empty: GenericList renders a blank badge
+  // for that, which is honest -- naming `docstatus` here would print "Draft"
+  // forever on a document that can never be anything else. `source_serial_no`
+  // is the plate being cut, which is what identifies the row.
+  "Cutting Plan": {
+    list: {
+      titleField: "source_serial_no",
+      subtitleField: "company",
+      metaField: "modified",
+      statusField: "",
+    },
+    searchFields: ["source_serial_no", "company"],
+  },
+
   // NL-only (addsol_nl_custom). A submittable stock document that consumes a
   // source Serial No and, on submit, creates and submits a Repack Stock Entry
   // moving the offcuts back into the same warehouse.
@@ -554,6 +590,20 @@ export const DOCTYPE_CONFIG = {
       statusField: "",
     },
     searchFields: ["quality_procedure_name"],
+  },
+  // ERPNext's stock quality-inspection document, reached from the Quality print
+  // action (`/quality/print/Quality Inspection/<name>`). `status` holds the
+  // verdict -- the doctype's Select is exactly "Accepted"/"Rejected" -- and
+  // `report_date`/`reference_name` come from the doctype's own `search_fields`,
+  // so every column named here is one the server already indexes.
+  "Quality Inspection": {
+    list: {
+      titleField: "item_code",
+      subtitleField: "quality_inspection_template",
+      metaField: "report_date",
+      statusField: "status",
+    },
+    searchFields: ["item_code", "reference_name"],
   },
 };
 

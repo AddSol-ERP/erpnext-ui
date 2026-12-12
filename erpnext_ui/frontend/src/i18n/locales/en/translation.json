@@ -313,8 +313,8 @@
     "duplicate": "This label or serial has already been scanned.",
     "batchMismatch": "This item already contains scans from another batch. Issue each batch separately.",
     "chooseWarehouse": "Select the source warehouse before scanning.",
-    "scannedUnits_one": "{{count}} label scanned",
-    "scannedUnits_other": "{{count}} labels scanned",
+    "scannedUnits_one": "{count} label scanned",
+    "scannedUnits_other": "{count} labels scanned",
     "useScanner": "Use the scanner to add more units to this scanned item."
   },
   "inbox": {
