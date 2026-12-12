@@ -4324,14 +4324,35 @@ ok(
   );
   const fileCreateAt = uploadSrc.indexOf('"doctype": "File"');
 
+  // The allow-list MOVED and this gate did not follow it. It demanded
+  // `DOCUMENT_ATTACHMENT_CONFIG.get(doctype)` within 300 chars of
+  // `def _attachment_types`, which failed twice over: the docstring between
+  // them is longer than the budget, and the call now carries a default
+  // argument (`get(doctype, DEFAULT_DOCUMENT_ATTACHMENT_TYPES)`).
+  //
+  // The reason it moved is that `UI Attachment Rule` -- an admin-managed row,
+  // read by `_attachment_policy` -- became the authorisation boundary, so an
+  // admin can enable a doctype that has no config entry; it then gets
+  // DEFAULT_DOCUMENT_ATTACHMENT_TYPES. That is deliberate (comment above the
+  // constant), and a normal user cannot reach it: creating the rule needs
+  // admin rights, and `upload_document` still calls `_require_write` on the
+  // record. So "absent from the config must refuse" is no longer the contract.
+  //
+  // What is still load-bearing is the FAIL-CLOSED half: a doctype no rule
+  // enables returns None BEFORE any config read, and upload throws on None
+  // rather than falling through to `config = types.get(type_key)`.
+  const attachmentTypesSrc = uiDocsSrc.slice(
+    uiDocsSrc.indexOf("def _attachment_types"),
+    uiDocsSrc.indexOf("def _require_write"),
+  );
   ok(
-    "upload refuses any doctype not in the config",
-    /def _attachment_types[\s\S]{0,300}DOCUMENT_ATTACHMENT_CONFIG\.get\(doctype\)/.test(
-      uiDocsSrc,
-    ) &&
+    "a doctype no policy row enables is refused before its types are read",
+    /if not policy\.get\("enabled"\):\s*\n\s*return None/.test(attachmentTypesSrc) &&
+      attachmentTypesSrc.indexOf("return None") <
+        attachmentTypesSrc.indexOf("DOCUMENT_ATTACHMENT_CONFIG.get") &&
       /types is None/.test(uploadSrc) &&
       /does not support document attachments/.test(uploadSrc),
-    "the config allow-list IS the authorisation boundary, so an unconfigured doctype must refuse rather than fall through",
+    "the UI Attachment Rule row is the boundary; without it the upload must throw, not fall through to a default type list",
   );
   ok(
     "the parent's write permission is checked on the RECORD, not just the doctype",
@@ -4463,7 +4484,15 @@ ok(
 // field: this app adds no custom DocTypes, so there is nowhere else for it.
 ok(
   "upload_document takes an optional name and remark, and keeps the prefix server-owned",
-  /def upload_document\(doctype, docname, type_key, file_name=None, remark=None\)/.test(uiDocsSrc) &&
+  // The signature grew a sixth parameter (`bom_item=None`, feeding
+  // `_validate_bom_item_scope`) and an exact match failed on it. What matters
+  // is that the four load-bearing params are present IN ORDER and each
+  // defaults to None -- so a caller may omit them -- with any further optional
+  // params allowed to trail. The prefix/extension/remark rules below are the
+  // actual contract and are asserted verbatim.
+  /def upload_document\(doctype, docname, type_key, file_name=None, remark=None(?:, [a-z_]+=[A-Za-z_]+)*\)/.test(
+    uiDocsSrc,
+  ) &&
     /_safe_stem\(file_name, original_name, extension\)/.test(uiDocsSrc) &&
     /f"\[\{type_key\}\]\{sequence\}-\{stem\}.\{extension\}"/.test(uiDocsSrc) &&
     /remark_value = \(remark or ""\)\.strip\(\)\[:140\] or None/.test(uiDocsSrc) &&
@@ -4745,11 +4774,22 @@ ok(
 // modal -- the store module's exactly-one-dialog invariant), and nothing
 // uploads on selection alone, because with a multi-select there is no single
 // file the name could belong to.
+// TWO components carry a camera input, so "exactly one capture" was wrong the
+// moment `RequiredAttachmentInput` (the save/submit requirement row) was added
+// beside `AttachmentsPanel`: line 381 uses `<FilePicker camera
+// capture="environment">`, line 536 a raw `<input type="file"
+// capture="environment">`, each with its OWN multi-file input next to it. The
+// rule was never "one in the file" -- it is that no input is BOTH `capture`
+// and `multiple`. FilePicker forwards both props onto a single `<input>`
+// (FilePicker.jsx:9), so a `multiple` camera would fight the multi-select, and
+// every pick must be staged rather than uploaded, because with a multi-select
+// there is no single file a typed name could belong to.
+const cameraInputs =
+  attachPanelSrc.match(/<(?:input|FilePicker)[^>]*capture="environment"[^>]*>/g) || [];
 ok(
   "the panel stages picks for naming, and keeps the camera input separate",
-  /multiple/.test(attachPanelSrc) &&
-    /capture="environment"/.test(attachPanelSrc) &&
-    (attachPanelSrc.match(/capture="environment"/g) || []).length === 1 &&
+  cameraInputs.length >= 1 &&
+    cameraInputs.every((el) => !/\bmultiple\b/.test(el)) &&
     /onChange=\{\(event\) => \{\s*stage\(type, event\.target\.files\);/.test(attachPanelSrc) &&
     !/await uploadAttachment\(\{[^}]*event\.target\.files/s.test(attachPanelSrc),
   "a capture attribute on the multi-file input would fight the multi-select, and uploading straight off selection leaves the typed name with nowhere to go",
