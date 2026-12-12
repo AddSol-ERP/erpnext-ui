@@ -288,6 +288,10 @@
     "deleteConfirm": "Remove {label}?"
   },
   "qr": {
+    "alreadyInspected": "A submitted incoming inspection already exists for this item on this reference.",
+    "scanPhoto": "Scan a photo",
+    "photoFailed": "Could not read a QR code from that photo. Try a clear, well-lit image or restart the camera.",
+    "liveHint": "Keep the whole QR code in view and move the phone until it is in focus.",
     "itemMismatch": "This label is for a different item.",
     "trackingRequired": "Scan a label containing a serial or batch number.",
     "requestTrackingMismatch": "The label does not match the serial or batch required by this request.",

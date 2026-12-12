@@ -256,6 +256,8 @@
   "statusPartiallyTransferred": "تم النقل جزئيًا"
  },
  "quality": {
+  "scanInspection": "مسح للفحص",
+  "scanInspectionDesc": "امسح رمز QR للصنف لبدء فحص الجودة.",
   "serialNoLongerPending": "هذا الرقم التسلسلي غير معلق لهذا المرجع. اختر رقماً تسلسلياً معلقاً.",
   "subtitle": "الفحص ومراقبة الجودة والتقارير",
   "additionalFieldsSettings": "إعدادات الفحص",

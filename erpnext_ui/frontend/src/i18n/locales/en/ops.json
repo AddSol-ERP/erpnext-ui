@@ -290,6 +290,8 @@
   "statusPartiallyTransferred": "Partially Transferred"
  },
  "quality": {
+  "scanInspection": "Scan for inspection",
+  "scanInspectionDesc": "Scan an item QR code to start a quality inspection.",
   "serialNoLongerPending": "This serial is not pending for this reference. Select a pending serial.",
   "subtitle": "Inspection, quality control and reports",
   "additionalFieldsSettings": "Inspection Settings",
