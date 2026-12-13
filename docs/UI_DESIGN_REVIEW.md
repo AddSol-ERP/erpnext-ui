@@ -119,9 +119,9 @@ content below `md`. The forms that do set it (GenericForm, ESS via
 Each phase ends with `npm run lint`, all three `.smoke-tmp` suites, and
 `npm run build`, then **`public/erp_ui/` rebuilt and committed** (AGENTS.md §2).
 
-**The suites are not green and were not green when this review started.** The
-honest gate is *"no new failures against a measured baseline"*, not "0
-failed": `AGENTS.md`'s "all three currently pass" is stale. Baseline proven at
+**The suites were not green when this review started, and are green now.** The
+interim gate was *"no new failures against a measured baseline"*, not "0
+failed" — `AGENTS.md`'s "all three currently pass" was stale. Baseline proven at
 `420bfea` by stashing the phase's work and re-running:
 
 | Gate | Baseline at HEAD | After Phase 3 |
@@ -146,17 +146,19 @@ group — the table above is the Phase 3 snapshot, not the current state:
 | `npm run lint` | 20 problems (19 errors, 1 warning) | **19** (18 errors, 1 warning) — one `no-undef` in `rules.jsx` retired with the plate-offcut gate |
 | rules suite | 631 passed / **32 failed** | **670 passed / 0 failed** ✅ |
 | forms SSR | "all forms render" | "all forms render" |
-| store suite | 137 / **3 failed** | 137 / **3 failed** (same three) |
+| store suite | 137 / **3 failed** | **140 / 0 failed** ✅ |
 
 Groups closed: i18n key parity + double-brace placeholders + doctype config
 (`b00837b`), submit/navigation (`fe44196`), plate offcut (`7df6dbc`), upload /
 camera (`9c2344a`), dynamic link (`7c31ad3`), ModuleGrid (`4fa5910`), toolbar
 (`acda9c1`), receipt picker (`cbfde21`), report paging (`fadcab0`), optional-app
-gate (`a7d9434`), save payload (this pass) — **the rules suite is now green**.
+gate (`a7d9434`), save payload (`70eba01`), then the store suite's three
+(this pass) — **both suites are now green**.
 Each close is recorded in §5's resolved table, including which side was wrong —
-**gate or source** — because in most groups the gate was. Only one source line
-has changed: the `_attachment_types` docstring in `ui_documents.py`, which
-described a contract the code had already left.
+**gate or source** — because in every group the gate was. No application logic
+has changed: the only source edit in the whole campaign is the
+`_attachment_types` docstring in `ui_documents.py`, which described a contract
+the code had already left.
 
 A screenshot matrix at 360/768/1440 px × light/dark × LTR/RTL was **still not
 performed** — no browser automation package is installed in this environment
@@ -198,12 +200,15 @@ and adding one needs approval (AGENTS.md: no new dependencies without asking).
   7. **the dashboard's approval leads are `ActionTile`s**, with no `<Card>`
      and no raw `<button>` left on the page.
 
-## 5. Known failing gates (pre-existing, 2026-12-11)
+## 5. Failing gates — all closed (catalogued 2026-12-11, closed 2026-12-12)
 
 Recorded so a later reader can tell a regression from an inherited failure.
-All of these fail at `420bfea` with the phase's work stashed — proven, not
-assumed. They are **not** part of the design program; they are the next
-correctness queue.
+Every one of these failed at `420bfea` with the phase's work stashed — proven,
+not assumed. They were **not** part of the design program; they were the
+correctness queue, and the two subsections below are its full record: what was
+wrong on each side, and which side it was. **Both suites now exit `0`**, so
+nothing in this section is inherited any more — a failure from here on is a
+regression, and the table tells you which assertion to distrust first.
 
 ### Resolved 2026-12-12 — rules suite 32 → 0
 
@@ -236,11 +241,24 @@ Also fixed: the `get("method/")` gate itself, which wrapped every `get()` call
 and so flagged `getMethod()`-style unwrapping; it now skips `NO_WRAP` endpoints
 whose response has no `message` key by design.
 
-**Still failing — rules suite — none.** 670 passed / 0 failed, exiting `0`.
+### Resolved 2026-12-12 — store suite 3 → 0
 
-**store suite — 3:** `PO receipt: banner does not claim rate is locked`;
-`dialog: whole-number note sits on the quantity field`;
-`ess: leave and expense attach actions are draft-only`.
+All three failed on **correct source**; each anchored on something the UI had
+legitimately stopped rendering.
+
+| Assertion | What was actually wrong |
+|---|---|
+| `PO receipt: banner does not claim rate is locked` | The gate sliced the rendered text at `"Basic Information"` and tested the head for `/rate/i`. But that section is `{!hasPurchaseOrders ? <FormSection title={t("store.form.basics")}` — it renders only when there is **no** purchase order, so on a PO receipt the slice fell through to the whole page and matched the items table's own **"Rate"** column header. The banner itself (`title={t("store.receipt.lockedFromPo")}`) says *"Item, project and unit come from the purchase order."* and mentions no rate. Now scoped to the banner element found by its own `title`, with a missing banner failing rather than passing |
+| `dialog: whole-number note sits on the quantity field` | Anchored on `indexOf("cannot have a fractional") < indexOf("Rejected")`, but the Rejected Qty field no longer exists in the line dialog — `toSavePayload` sets `rejected_qty: 0` because rejected quantity is determined by inspection, not typed before it. `indexOf("Rejected")` returned **-1**, so a note sitting in exactly the right place failed `135 < -1`. Now anchored on the field *after* the quantity (`stockQtyIn`), which keeps the intent and cannot be satisfied by a deleted anchor |
+| `ess: leave and expense attach actions are draft-only` | Demanded `isEdit && !isSubmitted && { label: … }`. The source deliberately keeps the button **after** submit so files stay previewable, and gates the *write* instead with `readOnly={isSubmitted}` on the dialog — which is what actually removes upload/delete (`Attachments/index.jsx:108`, `:149`, `:211`, `:279`). Now asserts the action exists on a saved document **and** the `isEdit` dialog carries `readOnly={isSubmitted}` plus the right doctype. The new regex uses `(?<!!)` because `!isEdit && { label: … }` contains `isEdit && { label: …` as a substring — without the lookbehind the *other* branch satisfies the check and it passes with this one deleted |
+
+Verified non-vacuous: 4 + 5 + 8 = **17 mutations**, all behaving (gate fails on
+its own mutation, passes on real source — including the real rendered HTML for
+the banner and dialog, captured from `renderToString` rather than from source
+text).
+
+**Still failing — rules suite — none.** 670 passed / 0 failed, exiting `0`.
+**store suite — none.** 140 passed / 0 failed, exiting `0`.
 
 **lint — 19** (18 errors, 1 warning), all pre-existing and stable across
 phases: **16 of the 19 are in `.smoke-tmp/`** — the harness deliberately

@@ -146,9 +146,24 @@ for (const page of PAGES) {
         // ERPNext pins item/project/uom to the PO line (purchase_receipt.py:315).
         // The banner must NOT claim rate is held -- rate follows Buying Settings
         // at runtime, and saying otherwise was a copy bug found by this dump.
+        //
+        // Scope the check to the BANNER itself. The old form sliced `text` at
+        // "Basic Information" and tested the head, but that section only renders
+        // when there is NO purchase order (`{!hasPurchaseOrders ? <FormSection
+        // title={t("store.form.basics")}`), so on a PO receipt the slice fell
+        // through to the whole page and matched the items table's own "Rate"
+        // column header. The banner is the element carrying `lockedFromPo` as
+        // its title; missing that element fails rather than passes, so the check
+        // cannot go vacuous by the banner being deleted.
+        const bannerTitle = i18n.t("store.receipt.lockedFromPo");
+        const titleIdx = html.indexOf(`title="${bannerTitle}"`);
+        const bannerStart = titleIdx < 0 ? -1 : html.lastIndexOf("<div", titleIdx);
+        const bannerEnd = titleIdx < 0 ? -1 : html.indexOf("</div>", titleIdx);
+        const banner = bannerStart < 0 ? "" : html.slice(bannerStart, bannerEnd);
         ok(
           "PO receipt: banner does not claim rate is locked",
-          !/rate/i.test(text.split("Basic Information")[0] || ""),
+          titleIdx >= 0 && banner !== "" && !/rate/i.test(banner),
+          titleIdx < 0 ? "banner title missing" : banner.slice(0, 200),
         );
         ok("PO receipt: offers a way to add items", text.includes("Add items"));
       }
@@ -356,8 +371,21 @@ const plainDialog = plainText(
 );
 ok("dialog: matching UOMs offer no measured total", !plainDialog.includes("Total received"));
 ok("dialog: received unit is fixed on a PO row", plainDialog.includes("Fixed by the purchase order"));
-ok("dialog: whole-number note sits on the quantity field",
-   plainDialog.indexOf("cannot have a fractional") < plainDialog.indexOf("Rejected"));
+// The note belongs to the QUANTITY field, so it must sit between the quantity
+// label and the next field's label. The old form anchored on the Rejected Qty
+// field -- that field no longer exists (rejected quantity is set to 0 by
+// toSavePayload and determined by inspection), so indexOf("Rejected") returned
+// -1 and `note < -1` was false for a note that was in the right place all
+// along. Anchoring on the field AFTER the quantity keeps the intent and cannot
+// be satisfied by a deleted anchor.
+{
+  const noteAt = plainDialog.indexOf(i18n.t("store.receipt.wholeNumberNote", { uom: "Nos" }));
+  const qtyAt = plainDialog.indexOf(i18n.t("store.receipt.qtyIn", { uom: "Nos" }));
+  const nextAt = plainDialog.indexOf(i18n.t("store.receipt.stockQtyIn", { uom: "Nos" }));
+  ok("dialog: whole-number note sits on the quantity field",
+     qtyAt >= 0 && noteAt > qtyAt && nextAt > noteAt,
+     `qty=${qtyAt} note=${noteAt} next=${nextAt}`);
+}
 ok("dialog: no conversion-factor input", !/conversion factor/i.test(plainDialog));
 
 // A weighed line: 10 Nos received, 25.4 Kg measured.
@@ -926,18 +954,34 @@ ok("quality: the report page no longer hosts the attach dialog",
    !/AttachDialog/.test(qiReportSrc) && !/setAttachTo/.test(qiReportSrc) &&
      /navigate\(`\/quality\/inspection\/\$\{r\.name\}`\)/.test(qiReportSrc));
 
-// Leave Application and Expense Claim attachments: the header action must be
-// gated on a SAVED, UNSUBMITTED document -- an ESS user's write on their own
-// document ends at submit, so an ungated button can only fail at _require_write.
+// Leave Application and Expense Claim attachments: the header action must exist
+// on a SAVED document, and the WRITE must be gone once it is submitted.
 const leaveFormSrc = readFileSync(
   new URL("../../src/pages/ESS/requests/leave/LeaveApplicationForm.jsx", import.meta.url), "utf8");
 const expenseFormSrc = readFileSync(
   new URL("../../src/pages/ESS/requests/expense/ExpenseClaimForm.jsx", import.meta.url), "utf8");
-ok("ess: leave and expense attach actions are draft-only",
-   /isEdit &&\s*!isSubmitted &&\s*\{\s*label: t\("attachments\.open"\)/.test(leaveFormSrc) &&
-     /isEdit &&\s*!isSubmitted &&\s*\{\s*label: t\("attachments\.open"\)/.test(expenseFormSrc) &&
-     /doctype="Leave Application"/.test(leaveFormSrc) &&
-     /doctype="Expense Claim"/.test(expenseFormSrc));
+// The action must still exist on a SAVED document, but the WRITE is gated in
+// the dialog rather than by hiding the button: an ESS user's own document ends
+// at submit, so an ungated write would only fail at _require_write. The old
+// form demanded `isEdit && !isSubmitted &&` on the action -- the source
+// deliberately keeps the button after submit so files stay PREVIEWABLE, and
+// passes `readOnly={isSubmitted}` to the dialog instead, which is what actually
+// removes upload/delete. Note the lookbehind: `!isEdit && { label: ... }`
+// contains the substring `isEdit && { label: ...`, so without `(?<!!)` the
+// other branch satisfies this and the check passes with this one deleted.
+const essAttachGate = (src, doctype) => {
+  const dialogs = src.match(/<AttachDialog[\s\S]{0,400}?\/>/g) || [];
+  const editDialog = dialogs.find((d) => d.includes("show={isEdit && showAttach}")) || "";
+  return (
+    /(?<!!)isEdit &&\s*\{\s*label: t\("attachments\.open"\)/.test(src) &&
+    editDialog !== "" &&
+    editDialog.includes(`doctype="${doctype}"`) &&
+    editDialog.includes("readOnly={isSubmitted}")
+  );
+};
+ok("ess: leave and expense attach actions are read-only once submitted",
+   essAttachGate(leaveFormSrc, "Leave Application") &&
+     essAttachGate(expenseFormSrc, "Expense Claim"));
 
 
 /* =======================================================================

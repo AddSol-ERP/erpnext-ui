@@ -98,14 +98,15 @@ node .smoke-tmp/out/entry.mjs              # -> "all forms render"
 # title/children/footer inline. Without it this suite fails 9 assertions.
 SSR_MODAL_STUB=1 SSR_ENTRY=.smoke-tmp/storecheck.jsx SSR_OUT=.smoke-tmp/out-store \
   npx vite build --config .smoke-tmp/vite.config.mjs
-node .smoke-tmp/out-store/entry.mjs        # -> "137 passed, 3 failed"
+node .smoke-tmp/out-store/entry.mjs        # -> "140 passed, 0 failed"
 ```
 
-Current: **rules 670 passed / 0 failed** (green), **forms "all forms render"**,
-**store 137 passed / 3 failed**. The rules suite and forms exit `0`; the store
-suite exits `1`. The honest gate for the store suite is *"no new failures
-against a measured baseline"*, not "0 failed": those 3 failures are
-pre-existing and catalogued in `docs/UI_DESIGN_REVIEW.md` §5. Always rebuild a
+All three are green. Current: **rules 670 passed / 0 failed**, **forms "all
+forms render"**, **store 140 passed / 0 failed** — each exits `0`. Before
+2026-12-12 the store suite's three failures and the rules suite's thirty-two
+were pre-existing and gated on *"no new failures against a measured baseline"*;
+both sets are now closed and catalogued in `docs/UI_DESIGN_REVIEW.md` §5. Any
+new failure is therefore a regression, not an inherited one. Always rebuild a
 suite before running it — the committed `out-rules/entry.mjs` lags `rules.jsx`,
 so running it cold executes a month-old test set.
 
