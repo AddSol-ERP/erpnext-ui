@@ -144,7 +144,7 @@ group — the table above is the Phase 3 snapshot, not the current state:
 | Gate | Baseline at HEAD | Now |
 |---|---|---|
 | `npm run lint` | 20 problems (19 errors, 1 warning) | **19** (18 errors, 1 warning) — one `no-undef` in `rules.jsx` retired with the plate-offcut gate |
-| rules suite | 631 passed / **32 failed** | **669 passed / 1 failed** |
+| rules suite | 631 passed / **32 failed** | **670 passed / 0 failed** ✅ |
 | forms SSR | "all forms render" | "all forms render" |
 | store suite | 137 / **3 failed** | 137 / **3 failed** (same three) |
 
@@ -152,10 +152,10 @@ Groups closed: i18n key parity + double-brace placeholders + doctype config
 (`b00837b`), submit/navigation (`fe44196`), plate offcut (`7df6dbc`), upload /
 camera (`9c2344a`), dynamic link (`7c31ad3`), ModuleGrid (`4fa5910`), toolbar
 (`acda9c1`), receipt picker (`cbfde21`), report paging (`fadcab0`), optional-app
-gate (this pass). Each close
-is recorded in §5's resolved table, including which side was wrong — **gate or
-source** — because in most groups the gate was. Only one source line has
-changed so far: the `_attachment_types` docstring in `ui_documents.py`, which
+gate (`a7d9434`), save payload (this pass) — **the rules suite is now green**.
+Each close is recorded in §5's resolved table, including which side was wrong —
+**gate or source** — because in most groups the gate was. Only one source line
+has changed: the `_attachment_types` docstring in `ui_documents.py`, which
 described a contract the code had already left.
 
 A screenshot matrix at 360/768/1440 px × light/dark × LTR/RTL was **still not
@@ -205,7 +205,7 @@ All of these fail at `420bfea` with the phase's work stashed — proven, not
 assumed. They are **not** part of the design program; they are the next
 correctness queue.
 
-### Resolved 2026-12-12 — rules suite 32 → 1
+### Resolved 2026-12-12 — rules suite 32 → 0
 
 Nine assertions were cleared: **five were real defects in the source** and
 **four were gates failing on correct code** — the latter being the recurring
@@ -230,16 +230,13 @@ assertion before "fixing" working source:
 | receipt picker — tray Edit opens the line dialog; pre-submit dialog submits via `onSubmit` | Both stale against deliberate source changes. The Edit button's handler became a **block** (it also opens the workbench on a PO receipt, which is what `show={!!editingRow && !pickerOpen}` then resolves to), so the one-liner literal matched nothing — the gate now anchors on the button's own `aria-label` and accepts **either** arrow shape, because the contract is that it *sets* `editing`, not how the arrow is written. The dialog's mode selector became `const submitAction = !readOnly && onSubmit`, so `onSubmit ?` matched nothing; the gate now asserts the whole footer ternary (pre-submit: Cancel + a Submit that **invokes** `onSubmit`; browse: a single Done that closes, which is correct *there*). It also tightened a real blind spot: each form has **two** `submitNow();` calls (direct path and dialog path), so the old bare check passed even if the dialog's `onSubmit` stopped submitting — now it requires *both* the divert-to-attach handler and `closeAttach(); submitNow();` inside the dialog's `onSubmit`, per form. Verified: fails all five mutations including that one, while accepting a legitimate one-liner simplification |
 | report — batch/serial filters applied before paging | **Gate wrong on the predicate, blind on the ordering.** The source filters with `batch_no in row["batch_no"].split(", ")` because a balance row carries *comma-joined* batch labels (docstring: identifiers "appear on that row"); the gate demanded `==`, which would have failed code that correctly matches a row listing `B-1, B-2`. And the gate ran against the whole of `api.py`, so `payload["total"] = len(rows)` matched **other** endpoints and the ordering check it thought it was making was never scoped to this function. Now sliced to `get_pending_inspection_items` (the same `indexOf("\ndef ")` walk the doctype-JSON gate uses) and asserting: both params, the `in …split(", ")` predicate for batch *and* serial, both filters **before** `page_rows = rows[`, and `total` counting the filtered set. Verified non-vacuous on all six mutations — dropped batch filter, dropped serial filter, predicate reverted to `==`, filters moved after paging, `total` counting the page, `batch_no` param removed |
 | optional app — gate defaults to denied, cleared on fetch failure | **The gate was less complete than the source.** Its failure-path assertion was a hardcoded literal — `setDoctypeAccess({ approvals: {}, reports: {}, apps: {} })` — written before the state gained a `capabilities` key, so it failed a reset that clears *more*, not less. What the assertion actually needs is that **every key the initialiser declares is emptied on the failure path**: a key left out of the reset keeps whatever the last successful fetch granted, and the next network blip would then fail **open** for that slice. The gate now derives the key list from the `useState` initialiser and requires `key: {}` for each inside the `catch` — so adding a fourth slice to the state extends the check automatically instead of silently escaping it. Verified non-vacuous on all eight mutations, including `reset drops capabilities`, `init grants the app by default` and `hasApp defaults to TRUE` |
+| save payload — `expandForSave` builds an explicit literal | **Stale literal against a stronger source.** The gate wanted `const child = { length_mm: …, width_mm: … }`; the function had since grown a **Circle branch** — a circle row saves `diameter_mm` and no length/width — so the single-literal pattern matched nothing while the payload was *safer* than before. The gate now asserts the property instead of one spelling: no `...` anywhere in the function, **every** key written into the child (`shape`, `diameter_mm`, `length_mm`, `width_mm`, `pricing_qty`, `name`) on an allowlist, both shapes still built (dropping the Circle branch would silently save a circle as a rectangle), and the `stripChildRow` pipeline intact. It also no longer stops at `...row`: a wholesale copy that never uses spread syntax (`JSON.parse(JSON.stringify(row))`) now fails too. Verified non-vacuous on all nine mutations |
 
 Also fixed: the `get("method/")` gate itself, which wrapped every `get()` call
 and so flagged `getMethod()`-style unwrapping; it now skips `NO_WRAP` endpoints
 whose response has no `message` key by design.
 
-**Still failing — rules suite — 1:**
-
-| Group | Failing assertions |
-|---|---|
-| save payload | `expandForSave` builds an explicit literal, so client-only keys cannot reach the document |
+**Still failing — rules suite — none.** 670 passed / 0 failed, exiting `0`.
 
 **store suite — 3:** `PO receipt: banner does not claim rate is locked`;
 `dialog: whole-number note sits on the quantity field`;

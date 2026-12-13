@@ -80,7 +80,7 @@ browser-free:
 # lib/profileFlags, LinkField/searchTerm and config/storePurposes
 SSR_ENTRY=.smoke-tmp/rules.jsx SSR_OUT=.smoke-tmp/out-rules \
   npx vite build --config .smoke-tmp/vite.config.mjs
-node .smoke-tmp/out-rules/entry.mjs        # -> "669 passed, 1 failed"
+node .smoke-tmp/out-rules/entry.mjs        # -> "670 passed, 0 failed"
 
 # SSR render smoke test (Leave/Attendance/Expense forms, GenericForm,
 # DocStatusField, EmployeeDocuments) with fetch and the API stubbed to throw
@@ -101,13 +101,13 @@ SSR_MODAL_STUB=1 SSR_ENTRY=.smoke-tmp/storecheck.jsx SSR_OUT=.smoke-tmp/out-stor
 node .smoke-tmp/out-store/entry.mjs        # -> "137 passed, 3 failed"
 ```
 
-None of the three is green. Current: **rules 669 passed / 1 failed**,
-**forms "all forms render"**, **store 137 passed / 3 failed** — all exit `1`
-on failure. The honest gate is *"no new failures against a measured baseline"*,
-not "0 failed": the 1 rules failure and 3 store failures are pre-existing and
-catalogued in `docs/UI_DESIGN_REVIEW.md` §5. Always rebuild a suite before
-running it — the committed `out-rules/entry.mjs` lags `rules.jsx`, so running
-it cold executes a month-old test set.
+Current: **rules 670 passed / 0 failed** (green), **forms "all forms render"**,
+**store 137 passed / 3 failed**. The rules suite and forms exit `0`; the store
+suite exits `1`. The honest gate for the store suite is *"no new failures
+against a measured baseline"*, not "0 failed": those 3 failures are
+pre-existing and catalogued in `docs/UI_DESIGN_REVIEW.md` §5. Always rebuild a
+suite before running it — the committed `out-rules/entry.mjs` lags `rules.jsx`,
+so running it cold executes a month-old test set.
 
 > ⚠️ **Running these dirties tracked files.** `out-rules/`, `out-store/` and six
 > other `out-*/` directories are **committed to git** (≈3 MB). `out/` is the

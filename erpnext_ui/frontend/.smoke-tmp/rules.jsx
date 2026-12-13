@@ -3294,13 +3294,28 @@ ok(
 // concerns. The guarantee comes from `expandForSave`, which builds each child
 // from an EXPLICIT literal rather than spreading the row, so a new client-only
 // key cannot leak into the payload by being forgotten in a delete list.
+//
+// The literal is no longer a single object: a Circle row saves `diameter_mm`
+// instead of `length_mm`/`width_mm`, so there is one literal per branch. The
+// gate therefore asserts the PROPERTY, not the shape -- every key written into
+// the child is a known doctype field, both shapes are still built, and no
+// spread appears anywhere in the function. Checking `...row` alone would miss a
+// wholesale copy that never uses spread syntax (`JSON.parse(JSON.stringify(row))`).
 ok(
   "client-only keys cannot reach the save payload: expandForSave builds an explicit literal",
-  /const child = \{ length_mm: row\.length_mm, width_mm: row\.width_mm \}/.test(offcutCode) &&
-    !/\.\.\.row/.test(
-      offcutCode.match(/function expandForSave[\s\S]{0,700}/)?.[0] || "",
-    ) &&
-    /rows\.flatMap\(expandForSave\)\.map\(\(row\) => stripChildRow\(row\)\)/.test(offcutCode),
+  (() => {
+    const fn = offcutCode.match(/function expandForSave[\s\S]*?\n\}/)?.[0] || "";
+    if (!fn) return false;
+    if (/\.\.\./.test(fn)) return false;
+    const written = [
+      ...[...fn.matchAll(/(\w+):/g)].map((m) => m[1]),
+      ...[...fn.matchAll(/child\.(\w+)\s*=/g)].map((m) => m[1]),
+    ];
+    if (!written.length) return false;
+    if (!written.every((k) => ["shape", "diameter_mm", "length_mm", "width_mm", "pricing_qty", "name"].includes(k))) return false;
+    if (!fn.includes('shape: "Circle"') || !fn.includes('shape: "Rectangle"')) return false;
+    return /rows\.flatMap\(expandForSave\)\.map\(\(row\) => stripChildRow\(row\)\)/.test(offcutCode);
+  })(),
   "a spread of the row would carry _rid and pieces into a document that has neither",
 );
 ok(
