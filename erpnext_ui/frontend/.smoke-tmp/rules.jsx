@@ -1643,9 +1643,27 @@ ok(
   /show=\{!!editingRow && !pickerOpen\}/.test(receiptFormCode),
   "picking a line also sets `editing`, and that must show in the workbench pane",
 );
+// The Edit button's handler is a BLOCK now, not a one-liner: it also opens the
+// workbench on a PO receipt (`setPickerOpen(true)`), because on that purpose
+// the row is edited through the picker rather than the inline dialog -- which
+// is what `show={!!editingRow && !pickerOpen}` then resolves to. Matching
+// `onClick={() => setEditing(row._rid)}` matched nothing.
+//
+// The load-bearing half is that the button SETS the editing row: that state is
+// what renders a surface (the line dialog, or the workbench pane), and a button
+// setting nothing is exactly the dead Edit button the gate above documents.
+// Anchored on the button's own aria-label so the assertion cannot be satisfied
+// by some other handler in the file.
 ok(
   "receipt picker: the tray Edit button opens the line dialog",
-  /onClick=\{\(\) => setEditing\(row\._rid\)\}/.test(receiptFormCode),
+  // `\{?` accepts EITHER handler shape -- a one-liner `() => setEditing(...)` or
+  // the block it is today. The contract is that the button SETS the editing
+  // row, not how the arrow is written; requiring the block would fail a
+  // legitimate simplification back to a one-liner.
+  /aria-label=\{t\("store\.receipt\.editLine"\)\}[^>]*onClick=\{\(\) => \{?[^}]*setEditing\(row\._rid\)/.test(
+    receiptFormCode,
+  ),
+  "setting `editing` is what renders a surface; on a PO receipt the same handler also opens the workbench",
 );
 ok(
   "receipt picker: the workbench has both sections in one render",
@@ -4483,14 +4501,35 @@ ok(
 // step must actually finish it. The OLD footer was Skip ("Submit without
 // attaching") + a prominent Done that only CLOSED the dialog, so the flow
 // looped: Submit -> dialog -> Done -> untouched draft -> Submit -> dialog.
+// The mode selector is `submitAction = !readOnly && onSubmit` now rather than
+// a literal `onSubmit ?`, so that pattern matched nothing. What must hold is
+// the FOOTER: in pre-submit mode the primary button INVOKES onSubmit -- which
+// is what finishes the step -- with Cancel as the way out, and `Done` exists
+// only in browse mode, where closing IS the whole point. Asserting the whole
+// ternary keeps neither half able to drift on its own: a Done that only
+// closes, put back in pre-submit mode, is the loop this replaced.
+// BOTH halves of the flow have to hold, per call site. The submit handler must
+// DIVERT to the attach step for an unsaved draft, and the dialog's own
+// `onSubmit` must come back with `closeAttach(); submitNow();`. The gate used
+// to test a bare `submitNow();` anywhere in the file -- and each form has TWO
+// of them (line 1258 the direct path, line 1615 the dialog's), so it would
+// still pass if the dialog's onSubmit stopped submitting, which is precisely
+// the "Done that only closes" failure the gate exists to prevent.
+const preSubmitFlow = (src) =>
+  /if \(isEdit && [^\n]*docstatus\) \{[\s\S]{0,160}setAttachForSubmit\(true\);[\s\S]{0,80}setShowAttach\(true\);[\s\S]{0,40}return;/.test(
+    src,
+  ) &&
+  /onSubmit=\{\s*attachForSubmit\s*\? \(\) => \{\s*closeAttach\(\);\s*submitNow\(\);/.test(src);
 ok(
   "the pre-submit dialog submits via onSubmit, and Cancel is the way out",
-  /onSubmit \?/.test(attachPanelSrc) &&
+  /submitAction = !readOnly && onSubmit/.test(attachPanelSrc) &&
+    /submitAction \? \([\s\S]*?onClick=\{onSubmit\}[\s\S]*?common\.submit[\s\S]*?\) : \(\s*<Button onClick=\{onClose\}>\s*\{t\("common\.done"\)\}/.test(
+      attachPanelSrc,
+    ) &&
     /t\("common\.cancel"\)/.test(attachPanelSrc) &&
-    /t\("common\.submit"\)/.test(attachPanelSrc) &&
     !/onSkip/.test(attachPanelSrc) &&
-    /submitNow\(\);/.test(prFormSrc) &&
-    /submitNow\(\);/.test(offcutFormSrc),
+    preSubmitFlow(prFormSrc) &&
+    preSubmitFlow(offcutFormSrc),
   "a mandatory file would make a receipt unsubmittable from a phone with no gallery; a Done that only closes is the loop this replaced",
 );
 // The authorisation allow-list is also the UI contract: a doctype missing from
