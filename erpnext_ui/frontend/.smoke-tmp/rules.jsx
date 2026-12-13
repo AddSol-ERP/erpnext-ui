@@ -2796,23 +2796,33 @@ ok(
 // An optional app gate must FAIL CLOSED. `apps` defaults to `{}`, so a site
 // without addsol_nl_custom never shows an NL-only tile -- including before the
 // access fetch resolves, which is the window a null-guard would miss.
+//
 // Read the useState initialiser as a block rather than one strict regex: a
 // comment sits between `reports` and `apps`, so adjacency assertions were the
-// wrong tool and failed on correct code.
+// wrong tool and failed on correct code. The RESET is compared key-by-key for
+// the same reason -- it once carried a hardcoded literal that predated the
+// `capabilities` key, so it failed on a reset which was *more* complete than the
+// gate expected. What matters is that every key the state declares is emptied
+// again on the failure path: a key left out keeps whatever the last successful
+// fetch granted, and a later network blip would then fail OPEN for that slice.
 const accessInitBlock =
   roleContextSrc.match(/useState\(\{([\s\S]*?)\}\);/)?.[1] || "";
+const accessKeys = [...accessInitBlock.matchAll(/(\w+):\s*\{\}/g)].map(
+  (m) => m[1],
+);
+const accessReset =
+  roleContextSrc.match(/catch \(e\) \{[\s\S]*?setDoctypeAccess\((\{[^)]*\})\)/)?.[1] ||
+  "";
 ok(
   "the optional-app gate defaults to denied and is cleared on fetch failure",
-  ["approvals", "reports", "apps"].every(
-    (k) => new RegExp(`${k}:\\s*\\{\\}`).test(accessInitBlock),
+  ["approvals", "capabilities", "reports", "apps"].every((k) =>
+    accessKeys.includes(k),
   ) &&
-    /setDoctypeAccess\(\{ approvals: \{\}, reports: \{\}, apps: \{\} \}\)/.test(
-      roleContextSrc,
-    ) &&
+    accessKeys.every((k) => new RegExp(`${k}:\\s*\\{\\}`).test(accessReset)) &&
     /const hasApp = \(appName\) => Boolean\(doctypeAccess\.apps\?\.\[appName\]\)/.test(
       roleContextSrc,
     ),
-  "a default of {} plus Boolean() means an unknown app is denied",
+  "a default of {} plus Boolean() means an unknown app is denied -- and every key in the initialiser must also be emptied on the failure path, or a stale grant survives the blip",
 );
 
 // DOCTYPE_CONFIG is static, so an NL-only doctype tile MUST be app-gated at the
