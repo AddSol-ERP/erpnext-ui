@@ -5399,13 +5399,22 @@ ok(
   );
 
   const pendingApi = readSrc("../../../api.py");
+  // Scope every check to get_pending_inspection_items: `payload["total"] =
+  // len(rows)` appears in several endpoints, and an ordering check against the
+  // whole file compares unrelated functions.
+  const pendStart = pendingApi.indexOf("def get_pending_inspection_items");
+  const pendFn = pendStart < 0 ? "" :
+    pendingApi.slice(pendStart, pendingApi.indexOf("\ndef ", pendStart + 10) + 1);
   ok(
     "the pending report applies batch/serial filters before paging",
-    /batch_no=None, serial_no=None, start=0, limit=50/.test(pendingApi) &&
-      /if batch_no:\s*\n\s*rows = \[row for row in rows if row\["batch_no"\] == batch_no\]/.test(pendingApi) &&
-      /if serial_no:\s*\n\s*rows = \[row for row in rows if row\["serial_no"\] == serial_no\]/.test(pendingApi) &&
-      /payload\["total"\] = len\(rows\)/.test(pendingApi),
-    "Bin has no batch/serial columns, so filtering after expansion is the only place that can make total, value and rows agree",
+    !!pendFn &&
+      /batch_no=None,/.test(pendFn) && /serial_no=None,/.test(pendFn) &&
+      /if batch_no:\s*\n\s*rows = \[row for row in rows if batch_no in row\["batch_no"\]\.split\(", "\)\]/.test(pendFn) &&
+      /if serial_no:\s*\n\s*rows = \[row for row in rows if serial_no in row\["serial_no"\]\.split\(", "\)\]/.test(pendFn) &&
+      pendFn.indexOf("if batch_no:") < pendFn.indexOf("page_rows = rows[") &&
+      pendFn.indexOf("if serial_no:") < pendFn.indexOf("page_rows = rows[") &&
+      /payload\["total"\] = len\(rows\)/.test(pendFn),
+    "Bin has no batch/serial columns, so filtering after expansion is the only place that can make total, value and rows agree -- and equality would drop a row whose comma-joined labels merely CONTAIN the batch",
   );
 }
 

@@ -144,18 +144,18 @@ group — the table above is the Phase 3 snapshot, not the current state:
 | Gate | Baseline at HEAD | Now |
 |---|---|---|
 | `npm run lint` | 20 problems (19 errors, 1 warning) | **19** (18 errors, 1 warning) — one `no-undef` in `rules.jsx` retired with the plate-offcut gate |
-| rules suite | 631 passed / **32 failed** | **667 passed / 3 failed** |
+| rules suite | 631 passed / **32 failed** | **668 passed / 2 failed** |
 | forms SSR | "all forms render" | "all forms render" |
 | store suite | 137 / **3 failed** | 137 / **3 failed** (same three) |
 
 Groups closed: i18n key parity + double-brace placeholders + doctype config
 (`b00837b`), submit/navigation (`fe44196`), plate offcut (`7df6dbc`), upload /
 camera (`9c2344a`), dynamic link (`7c31ad3`), ModuleGrid (`4fa5910`), toolbar
-(`acda9c1`), receipt picker (this pass). Each close is recorded in §5's
-resolved table, including which side was wrong — **gate or source** — because
-in most groups the gate was. Only one source line has changed so far: the
-`_attachment_types` docstring in `ui_documents.py`, which described a contract
-the code had already left.
+(`acda9c1`), receipt picker (`cbfde21`), report paging (this pass). Each close
+is recorded in §5's resolved table, including which side was wrong — **gate or
+source** — because in most groups the gate was. Only one source line has
+changed so far: the `_attachment_types` docstring in `ui_documents.py`, which
+described a contract the code had already left.
 
 A screenshot matrix at 360/768/1440 px × light/dark × LTR/RTL was **still not
 performed** — no browser automation package is installed in this environment
@@ -204,7 +204,7 @@ All of these fail at `420bfea` with the phase's work stashed — proven, not
 assumed. They are **not** part of the design program; they are the next
 correctness queue.
 
-### Resolved 2026-12-12 — rules suite 32 → 3
+### Resolved 2026-12-12 — rules suite 32 → 2
 
 Nine assertions were cleared: **five were real defects in the source** and
 **four were gates failing on correct code** — the latter being the recurring
@@ -227,16 +227,16 @@ assertion before "fixing" working source:
 | ModuleGrid — fixed tile height; grid is one column then four from `xl`; `BREAKPOINTS` matches grid classes | The **grid was rewritten** rather than edited, and all three gates read the old shape. `ActionTile`'s description class changed in the design pass (`mt-0.5 … text-sm` → `text-xs`), so the literal matched nothing — the check is now that **both** strings truncate *and* carry `title=`, since truncating without one hides the value instead of clipping it. The grid assertion wanted the literal `grid grid-cols-1 gap-4 xl:grid-cols-4"` and asserted `!sm:grid-cols-2`; classes are now built from `COL_CLASSES[count]` via `cn(...)`, the gap is 2, and `sm:grid-cols-2` is a **deliberate step** — so it now asserts the two ends the section still promises: `cols = 4, mobileCols = 2` (design language §8 fixes mobile at 2-up), `COL_CLASSES[4]` ending in `xl:grid-cols-4`, and no `2xl:` step. The `BREAKPOINTS` gate compared two flat lists, but the source no longer *has* two lists: `breakpoints` is derived from the same `count` with the same guards that pick `COL_CLASSES[count]`. It now resolves both to a **cascading columns-per-breakpoint curve** and requires agreement for every `cols` — cascade semantics are what make `cols: 1` (CSS `sm:grid-cols-1`, no `breakpoints` step because `count >= 2` is false) agree rather than differ. Verified non-vacuous: passes on the real source and fails on all four mutations (extra `md:` step, `cols: 4 → 5`, dropped guard, missing entry) |
 | toolbar — inline search slot; action-cluster slack | Both predate the responsive pass, which added an `sm:` prefix to every class (the row is a **grid on mobile**, `grid-cols-[minmax(0,1fr)_auto]`, and only becomes flex from `sm` up), added a third `compact` branch to the search ternary, and made the cluster `flex-nowrap` at base with `sm:flex-wrap` above. Verbatim literals for the old shapes matched nothing. Both now assert the **property** instead: the inline search slot must be fixed *and* `shrink-0` (the filters would otherwise squeeze it) with `w-1/2` — the half that used to come out of the filters — absent from the inline branch; the cluster must be `shrink-0`, `justify-end`, unwrapped on mobile and wrapped from `sm`, alongside `showInline ? "sm:ml-auto" : "sm:flex-1"`. Each fails only its own mutation (inline `w-1/2`, slot without `shrink-0`, actions always `flex-1`, cluster without `shrink-0`, cluster wrapping on mobile) |
 | receipt picker — tray Edit opens the line dialog; pre-submit dialog submits via `onSubmit` | Both stale against deliberate source changes. The Edit button's handler became a **block** (it also opens the workbench on a PO receipt, which is what `show={!!editingRow && !pickerOpen}` then resolves to), so the one-liner literal matched nothing — the gate now anchors on the button's own `aria-label` and accepts **either** arrow shape, because the contract is that it *sets* `editing`, not how the arrow is written. The dialog's mode selector became `const submitAction = !readOnly && onSubmit`, so `onSubmit ?` matched nothing; the gate now asserts the whole footer ternary (pre-submit: Cancel + a Submit that **invokes** `onSubmit`; browse: a single Done that closes, which is correct *there*). It also tightened a real blind spot: each form has **two** `submitNow();` calls (direct path and dialog path), so the old bare check passed even if the dialog's `onSubmit` stopped submitting — now it requires *both* the divert-to-attach handler and `closeAttach(); submitNow();` inside the dialog's `onSubmit`, per form. Verified: fails all five mutations including that one, while accepting a legitimate one-liner simplification |
+| report — batch/serial filters applied before paging | **Gate wrong on the predicate, blind on the ordering.** The source filters with `batch_no in row["batch_no"].split(", ")` because a balance row carries *comma-joined* batch labels (docstring: identifiers "appear on that row"); the gate demanded `==`, which would have failed code that correctly matches a row listing `B-1, B-2`. And the gate ran against the whole of `api.py`, so `payload["total"] = len(rows)` matched **other** endpoints and the ordering check it thought it was making was never scoped to this function. Now sliced to `get_pending_inspection_items` (the same `indexOf("\ndef ")` walk the doctype-JSON gate uses) and asserting: both params, the `in …split(", ")` predicate for batch *and* serial, both filters **before** `page_rows = rows[`, and `total` counting the filtered set. Verified non-vacuous on all six mutations — dropped batch filter, dropped serial filter, predicate reverted to `==`, filters moved after paging, `total` counting the page, `batch_no` param removed |
 
 Also fixed: the `get("method/")` gate itself, which wrapped every `get()` call
 and so flagged `getMethod()`-style unwrapping; it now skips `NO_WRAP` endpoints
 whose response has no `message` key by design.
 
-**Still failing — rules suite — 3:**
+**Still failing — rules suite — 2:**
 
 | Group | Failing assertions |
 |---|---|
-| report | batch/serial filters applied before paging |
 | optional app | gate defaults to denied, cleared on fetch failure |
 | save payload | `expandForSave` builds an explicit literal, so client-only keys cannot reach the document |
 
