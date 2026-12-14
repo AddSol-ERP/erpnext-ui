@@ -81,20 +81,28 @@ export function TopBarNav({ backFallback = "/" }) {
 
   return (
     <div className="flex shrink-0 items-center gap-0.5">
+      {/*
+        `icon-lg`, not `icon-sm`: the top bar is the one row every page shares,
+        so its controls are the app's most-used targets. `icon-sm` is `size-7`
+        and the root font is 14.4px, so it renders 25px tall -- under the 32px
+        floor the screenshot matrix holds every control to. `size-9` renders
+        32.4px and still fits the 50px bar. Measured slack at 360px viewport:
+        87px, and these six controls cost 42px of it.
+      */}
       {TOP_BAR.showBack && (
-        <Button variant="ghost" size="icon-sm" onClick={handleBack} aria-label={t("common.back")}>
+        <Button variant="ghost" size="icon-lg" onClick={handleBack} aria-label={t("common.back")}>
           <ArrowLeft />
         </Button>
       )}
       {TOP_BAR.showHome && (
-        <Button variant="ghost" size="icon-sm" onClick={() => navigate("/")} aria-label={t("common.home")}>
+        <Button variant="ghost" size="icon-lg" onClick={() => navigate("/")} aria-label={t("common.home")}>
           <House />
         </Button>
       )}
       {TOP_BAR.showDesk && (
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon-lg"
           className="hidden sm:inline-flex"
           title="Desk"
           onClick={() => (window.location.href = "/app")}
@@ -200,7 +208,7 @@ export function GlobalTools() {
       {TOP_BAR.showUser && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="max-w-40" title={user || "User"}>
+            <Button variant="outline" size="sm" className="h-9 max-w-40" title={user || "User"}>
               <CircleUser />
               <span className="hidden truncate sm:inline">{user || "User"}</span>
               <ChevronDown className="size-3 opacity-60" />

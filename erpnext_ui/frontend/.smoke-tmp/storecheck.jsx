@@ -142,6 +142,59 @@ for (const page of PAGES) {
         `${page.label}: no untranslated key leaked`,
         !text.includes("store.receipt"),
       );
+
+      /* --- narrow layout (below `lg`) ---------------------------------
+         The items table's intrinsic width is 640px in BOTH locales -- the
+         `min-w-[640px]` is what keeps six columns from collapsing -- against a
+         content area of viewport - 281px of shell chrome, so it only fits from
+         ~921px. Below `lg` a phone would swipe sideways to reach Rate, Amount
+         and the edit/delete buttons, which AGENTS.md forbids for an ordinary
+         table.
+
+         The reflow is CSS on ONE DOM rather than a second card layout: this
+         table also carries the tax rows and a `colSpan` totals footer, and a
+         hand-written duplicate of those would be a second copy of the
+         receipt's arithmetic to keep in sync. So what is assertable is that
+         the breakpoint classes are actually applied to the rendered table,
+         and that every value cell declares the header the stacked layout
+         prints in place of the hidden column header. */
+      const reflowTableAt = html.search(/<table[^>]*max-lg:min-w-0/);
+      const tableTags = [...html.matchAll(/<table[^>]*>/g)].map((m) => m[0]);
+      // React escapes `&` and `>` in attribute values, so the arbitrary-variant
+      // classes arrive as `&amp;` / `&gt;` -- match the escaped spelling.
+      const reflowTag = reflowTableAt < 0 ? "" : html.slice(reflowTableAt, html.indexOf("</table>", reflowTableAt));
+      const reflowOk =
+        reflowTableAt >= 0 &&
+        /max-lg:min-w-0/.test(reflowTag) &&
+        /max-lg:\[&amp;?_thead\]:hidden/.test(reflowTag);
+      ok(
+        `${page.label}: items table reflows below lg`,
+        reflowOk,
+        reflowOk ? "" : `tables present: ${JSON.stringify(tableTags.map((t) => t.slice(0, 200)))}`,
+      );
+      const reflowWrapper = reflowTableAt < 0 ? "" : html.slice(html.lastIndexOf("<div", reflowTableAt), reflowTableAt);
+      ok(
+        `${page.label}: the items table stays keyboard-scrollable at lg+`,
+        /tabindex="0"/.test(reflowWrapper) && /role="region"/.test(reflowWrapper),
+        reflowWrapper || "items table wrapper not found",
+      );
+      if (page.label === "Receipt form (no PO)") {
+        // Source-level: a fresh receipt has no rows and no taxes, so the
+        // rendered table has no value cell to carry a `data-label` and a
+        // render-based count could only ever assert zero.
+        const receiptFormSrc = readFileSync(
+          new URL("../../src/pages/Store/purchase-receipt/form/index.jsx", import.meta.url), "utf8");
+        const dataLabels = (receiptFormSrc.match(/data-label=\{t\(/g) || []).length;
+        ok(
+          "receipt: every value cell declares the header the stacked layout prints",
+          dataLabels >= 6,
+          `found ${dataLabels} data-label attributes, expected at least 6 (4 item + 2 tax)`,
+        );
+        ok(
+          "receipt: empty spacer cells collapse in the stacked layout",
+          /tbody_td:empty\]:hidden/.test(receiptFormSrc),
+        );
+      }
       if (isPo) {
         // ERPNext pins item/project/uom to the PO line (purchase_receipt.py:315).
         // The banner must NOT claim rate is held -- rate follows Buying Settings
@@ -716,6 +769,70 @@ ok(
 ok(
   "balance: the trail closes inside the table, not after it",
   balanceHtmlExpanded.indexOf("Loading") < balanceHtmlExpanded.indexOf("</table>"),
+);
+
+
+/* =======================================================================
+   Narrow layout: the 12-column table is only half the fix.
+
+   Its intrinsic width is 797px (en) / 781px (ar) against a content area of
+   viewport - 281px of shell chrome, so it only fits from ~1078px. Below `xl`
+   a card layout carries the same rows instead of pushing nine of twelve
+   columns off-screen with a sideways scroll, which AGENTS.md forbids for an
+   ordinary table. Both render and a CSS breakpoint picks one.
+
+   Asserted from the rendered DOM: a deleted card layout leaves a perfectly
+   valid table behind, so every balance assertion above still passes and the
+   regression is invisible to the suite.
+   ======================================================================= */
+const cardAt = summaryHtml.indexOf('class="flex flex-col gap-2 xl:hidden"');
+const narrowHtml = cardAt > 0 ? summaryHtml.slice(cardAt) : "";
+const wideHtml = cardAt > 0 ? summaryHtml.slice(0, cardAt) : summaryHtml;
+
+ok(
+  "balance: renders a card layout for viewports below xl",
+  cardAt > 0,
+  cardAt > 0 ? "" : "no element with class 'flex flex-col gap-2 xl:hidden'",
+);
+
+ok(
+  "balance: the 12-column table is gated to xl and above",
+  /class="hidden overflow-x-auto xl:block"/.test(wideHtml),
+  "without the gate the wide table stays on screen and scrolls sideways",
+);
+
+ok(
+  "balance: the table wrapper is keyboard-scrollable",
+  /tabindex="0"[^>]*role="region"[^>]*aria-label=/.test(wideHtml),
+  "an overflow region without tabindex/role cannot be scrolled without a mouse",
+);
+
+// Every header that names a value must reappear as a labelled field on the
+// card: below `xl` there is no column header to read a bare number against,
+// and "1,200" beside "-40" is indistinguishable from two unrelated figures.
+//
+// `slice(1)` drops the item/warehouse header -- the card shows those as its own
+// title rather than as a labelled figure. Equality (not subset) is what catches
+// a dropped field, a copy-pasted duplicate, and an invented one all at once.
+const wideHeaders = [...wideHtml.matchAll(/<th[^>]*>(.*?)<\/th>/gs)]
+  .map((m) => plainText(m[1]))
+  .filter((label) => label && label !== "#" && label !== "Actions");
+const cardFields = [...narrowHtml.matchAll(/text-\[11px\][^>]*>([^<]+)</g)]
+  .map((m) => m[1].trim())
+  .filter(Boolean);
+ok(
+  "balance: the card carries one labelled field per value column",
+  JSON.stringify(cardFields) === JSON.stringify(wideHeaders.slice(1)),
+  `card=[${cardFields.join(", ")}] table=[${wideHeaders.join(", ")}]`,
+);
+
+// The expanded trail is rendered in BOTH layouts on purpose -- it has to sit
+// under its own row in whichever one is showing. One "Loading" each.
+const trailLoads = (balanceHtmlExpanded.match(/Loading/g) || []).length;
+ok(
+  "balance: the expanded trail renders in both layouts",
+  trailLoads >= 2,
+  `found ${trailLoads} loading markers`,
 );
 
 

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 const DEFAULT_COLOR = "var(--brand-primary)";
 
@@ -72,17 +73,23 @@ export default function ActionTile({ tile, onClick, className = "" }) {
           </Badge>
         ) : null}
         {tile.createRoute && (
-          <button
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/85"
+          <Button
+            // `icon-lg` = size-9 -> 32.4px at the 14.4px root font, not the
+            // hand-rolled `size-8` this used to be: 28.8px is under the 32px
+            // touch floor, and going through `ui/button` is what AGENTS.md §4
+            // asks for -- it brings the shared focus ring with it, which the
+            // bare <button> never had.
+            size="icon-lg"
+            className="shrink-0 rounded-full"
             onClick={(e) => {
               e.stopPropagation();
               onClick(tile, true);
             }}
-            aria-label="Create"
+            aria-label={t("common.new")}
             type="button"
           >
             <Plus className="size-4" />
-          </button>
+          </Button>
         )}
       </div>
     </div>

@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 //#region \0rolldown/runtime.js
 var __create = Object.create;
-var __defProp$24 = Object.defineProperty;
+var __defProp$28 = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
@@ -11,24 +11,24 @@ var __esmMin = (fn, res) => () => (fn && (res = fn(fn = 0)), res);
 var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod), cb = null), mod.exports);
 var __exportAll = (all, no_symbols) => {
 	let target = {};
-	for (var name in all) __defProp$24(target, name, {
+	for (var name in all) __defProp$28(target, name, {
 		get: all[name],
 		enumerable: true
 	});
-	if (!no_symbols) __defProp$24(target, Symbol.toStringTag, { value: "Module" });
+	if (!no_symbols) __defProp$28(target, Symbol.toStringTag, { value: "Module" });
 	return target;
 };
 var __copyProps = (to, from, except, desc) => {
 	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
 		key = keys[i];
-		if (!__hasOwnProp.call(to, key) && key !== except) __defProp$24(to, key, {
+		if (!__hasOwnProp.call(to, key) && key !== except) __defProp$28(to, key, {
 			get: ((k) => from[k]).bind(null, key),
 			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
 		});
 	}
 	return to;
 };
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule ? __defProp$24(target, "default", {
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule ? __defProp$28(target, "default", {
 	value: mod,
 	enumerable: true
 }) : target, mod));
@@ -20848,7 +20848,7 @@ function createBrowserURLImpl(to, isAbsolute = false) {
 	if (!isAbsolute && href.startsWith("//")) href = base + href;
 	return new URL(href, base);
 }
-function createContext$5(defaultValue) {
+function createContext$7(defaultValue) {
 	return { defaultValue };
 }
 function isUnsupportedLazyRouteObjectKey(key) {
@@ -24091,7 +24091,7 @@ function useHref(to, { relative } = {}) {
 function useInRouterContext() {
 	return import_react$9.useContext(LocationContext) != null;
 }
-function useLocation() {
+function useLocation$3() {
 	invariant$1(useInRouterContext(), `useLocation() may be used only in the context of a <Router> component.`);
 	return import_react$9.useContext(LocationContext).location;
 }
@@ -24100,7 +24100,7 @@ function useNavigationType() {
 }
 function useMatch(pattern) {
 	invariant$1(useInRouterContext(), `useMatch() may be used only in the context of a <Router> component.`);
-	let { pathname } = useLocation();
+	let { pathname } = useLocation$3();
 	return import_react$9.useMemo(() => matchPath(pattern, decodePath(pathname)), [pathname, pattern]);
 }
 function useIsomorphicLayoutEffect$1(cb) {
@@ -24115,7 +24115,7 @@ function useNavigateUnstable() {
 	let dataRouterContext = import_react$9.useContext(DataRouterContext);
 	let { basename, navigator } = import_react$9.useContext(NavigationContext);
 	let { matches } = import_react$9.useContext(RouteContext);
-	let { pathname: locationPathname } = useLocation();
+	let { pathname: locationPathname } = useLocation$3();
 	let routePathnamesJson = JSON.stringify(getResolveToMatches(matches));
 	let activeRef = import_react$9.useRef(false);
 	useIsomorphicLayoutEffect$1(() => {
@@ -24152,7 +24152,7 @@ function useParams$2() {
 }
 function useResolvedPath(to, { relative } = {}) {
 	let { matches } = import_react$9.useContext(RouteContext);
-	let { pathname: locationPathname } = useLocation();
+	let { pathname: locationPathname } = useLocation$3();
 	let routePathnamesJson = JSON.stringify(getResolveToMatches(matches));
 	return import_react$9.useMemo(() => resolveTo(to, JSON.parse(routePathnamesJson), locationPathname, relative === "path"), [
 		to,
@@ -24179,7 +24179,7 @@ function useRoutesImpl(routes, locationArg, dataRouterOpts) {
 
 Please change the parent <Route path="${parentPath}"> to <Route path="${parentPath === "/" ? "*" : `${parentPath}/*`}">.`);
 	}
-	let locationFromContext = useLocation();
+	let locationFromContext = useLocation$3();
 	let location;
 	if (locationArg) {
 		let parsedLocationArg = typeof locationArg === "string" ? parsePath(locationArg) : locationArg;
@@ -24788,7 +24788,7 @@ function Navigate({ to, replace: replace2, state, relative }) {
 	let { static: isStatic } = import_react$10.useContext(NavigationContext);
 	warning(!isStatic, `<Navigate> must not be used on the initial render in a <StaticRouter>. This is a no-op, but you should modify your code so the <Navigate> is only ever rendered in response to some user interaction or state change.`);
 	let { matches } = import_react$10.useContext(RouteContext);
-	let { pathname: locationPathname } = useLocation();
+	let { pathname: locationPathname } = useLocation$3();
 	let navigate = useNavigate$8();
 	let path = resolveTo(to, getResolveToMatches(matches), locationPathname, relative === "path");
 	let jsonPath = JSON.stringify(path);
@@ -26698,7 +26698,7 @@ function useKeyedPrefetchLinks(matches) {
 	return keyedPrefetchLinks;
 }
 function RSCPrefetchPageLinksImpl({ page, matches: nextMatches, ...linkProps }) {
-	let location = useLocation();
+	let location = useLocation$3();
 	let { future } = useFrameworkContext();
 	let { basename } = useDataRouterContext2();
 	let dataHrefs = import_react$13.useMemo(() => {
@@ -26726,7 +26726,7 @@ function RSCPrefetchPageLinksImpl({ page, matches: nextMatches, ...linkProps }) 
 	})));
 }
 function PrefetchPageLinksImpl({ page, matches: nextMatches, ...linkProps }) {
-	let location = useLocation();
+	let location = useLocation$3();
 	let { future, manifest, routeModules } = useFrameworkContext();
 	let { basename } = useDataRouterContext2();
 	let { loaderData, matches } = useDataRouterStateContext();
@@ -26793,7 +26793,7 @@ function PrefetchPageLinksImpl({ page, matches: nextMatches, ...linkProps }) {
 function Meta() {
 	let { isSpaMode, routeModules } = useFrameworkContext();
 	let { errors, matches: routerMatches, loaderData } = useDataRouterStateContext();
-	let location = useLocation();
+	let location = useLocation$3();
 	let _matches = getActiveMatches(routerMatches, errors, isSpaMode);
 	let error = null;
 	if (errors) error = errors[_matches[_matches.length - 1].route.id];
@@ -27154,7 +27154,7 @@ function HistoryRouter({ basename, children, history, useTransitions }) {
 function ScrollRestoration({ getKey, storageKey, ...props }) {
 	let remixContext = import_react$17.useContext(FrameworkContext);
 	let { basename } = import_react$17.useContext(NavigationContext);
-	let location = useLocation();
+	let location = useLocation$3();
 	let matches = useMatches();
 	useScrollRestoration({
 		getKey,
@@ -27200,7 +27200,7 @@ function useDataRouterState2(hookName) {
 }
 function useLinkClickHandler(to, { target, replace: replaceProp, mask, state, preventScrollReset, relative, viewTransition, defaultShouldRevalidate, useTransitions } = {}) {
 	let navigate = useNavigate$8();
-	let location = useLocation();
+	let location = useLocation$3();
 	let path = useResolvedPath(to, { relative });
 	return import_react$17.useCallback((event) => {
 		if (shouldProcessLinkClick(event, target)) {
@@ -27238,7 +27238,7 @@ function useSearchParams$3(defaultInit) {
 	warning(typeof URLSearchParams !== "undefined", `You cannot use the \`useSearchParams\` hook in a browser that does not support the URLSearchParams API. If you need to support Internet Explorer 11, we recommend you load a polyfill such as https://github.com/ungap/url-search-params.`);
 	let defaultSearchParamsRef = import_react$17.useRef(createSearchParams(defaultInit));
 	let hasSetSearchParamsRef = import_react$17.useRef(false);
-	let location = useLocation();
+	let location = useLocation$3();
 	let searchParams = import_react$17.useMemo(() => getSearchParamsForLocation(location.search, hasSetSearchParamsRef.current ? null : defaultSearchParamsRef.current), [location.search]);
 	let navigate = useNavigate$8();
 	return [searchParams, import_react$17.useCallback((nextInit, navigateOptions) => {
@@ -27290,7 +27290,7 @@ function useFormAction(action, { relative } = {}) {
 	invariant$1(routeContext, "useFormAction must be used inside a RouteContext");
 	let [match] = routeContext.matches.slice(-1);
 	let path = { ...useResolvedPath(action ? action : ".", { relative }) };
-	let location = useLocation();
+	let location = useLocation$3();
 	if (action == null) {
 		path.search = location.search;
 		let params = new URLSearchParams(path.search);
@@ -27395,7 +27395,7 @@ function useScrollRestoration({ getKey, storageKey } = {}) {
 	let { router } = useDataRouterContext3("useScrollRestoration");
 	let { restoreScrollPosition, preventScrollReset } = useDataRouterState2("useScrollRestoration");
 	let { basename } = import_react$17.useContext(NavigationContext);
-	let location = useLocation();
+	let location = useLocation$3();
 	let matches = useMatches();
 	let navigation = useNavigation();
 	import_react$17.useEffect(() => {
@@ -27721,7 +27721,7 @@ function encodeLocation(to) {
 		hash: encoded.hash
 	};
 }
-var import_react$8, import_react$9, import_react$10, import_react$11, import_react$12, import_react$13, import_react$14, import_react$15, import_react$16, import_react$17, import_react$18, __typeError, __accessCheck, __privateGet, __privateAdd, __privateSet, Action, PopStateEventType, _map, RouterContextProvider, unsupportedLazyRouteObjectKeys, unsupportedLazyRouteFunctionKeys, paramRe, dynamicSegmentValue, indexRouteValue, emptySegmentValue, staticSegmentValue, splatPenalty, isSplat, ABSOLUTE_URL_REGEX, isAbsoluteUrl, removeDoubleSlashes, joinPaths, removeTrailingSlash, normalizePathname, normalizeSearch, normalizeHash, DataWithResponseInit, redirect, redirectDocument, replace, ErrorResponseImpl, isBrowser, UninstrumentedSymbol, objectProtoNames, validMutationMethodsArr, validMutationMethods, validRequestMethodsArr, validRequestMethods, redirectStatusCodes, redirectPreserveMethodStatusCodes, IDLE_NAVIGATION, IDLE_FETCHER, IDLE_BLOCKER, defaultMapRouteProperties, TRANSITIONS_STORAGE_KEY, ResetLoaderDataSymbol, _routes, _branches, _hmrRoutes, _hmrBranches, DataRoutes, lazyRoutePropertyCache, loadLazyRouteProperty, lazyRouteFunctionCache, invalidProtocols, DataRouterContext, DataRouterStateContext, RSCRouterContext, ViewTransitionContext, FetchersContext, AwaitContext, AwaitContextProvider, NavigationContext, LocationContext, RouteContext, RouteErrorContext, ERROR_DIGEST_BASE, ERROR_DIGEST_REDIRECT, ERROR_DIGEST_ROUTE_ERROR_RESPONSE, navigateEffectWarning, OutletContext, defaultErrorElement, RenderErrorBoundary, errorRedirectHandledMap, blockerId, alreadyWarned$1, alreadyWarned2, useOptimisticImpl, stableUseOptimisticSetter, hydrationRouteProperties, Deferred, MemoizedDataRoutes, AwaitErrorBoundary, createRoutesFromElements, defaultMethod, defaultEncType, _formDataSupportsSubmitter, supportedFormEncTypes, HOLE, NAN, NEGATIVE_INFINITY, NEGATIVE_ZERO, NULL, POSITIVE_INFINITY, UNDEFINED, TYPE_BIGINT, TYPE_DATE, TYPE_ERROR, TYPE_MAP, TYPE_NULL_OBJECT, TYPE_PROMISE, TYPE_REGEXP, TYPE_SET, TYPE_SYMBOL, TYPE_URL, TYPE_PREVIOUS_RESOLVED, SUPPORTED_ERROR_TYPES, Deferred2, TIME_LIMIT_MS, getNow, yieldToMain, objectProtoNames2, globalObj, ESCAPE_LOOKUP, ESCAPE_REGEX, SingleFetchRedirectSymbol, SingleFetchNoResultError, NO_BODY_STATUS_CODES, _isPreloadSupported, nextPaths$1, discoveredPathsMaxSize$1, discoveredPaths$1, MANIFEST_VERSION_STORAGE_KEY, FrameworkContext, CRITICAL_CSS_DATA_ATTRIBUTE, isHydrated, RemixErrorBoundary, isBrowser2, ABSOLUTE_URL_REGEX2, Link, NavLink, Form, fetcherId, getUniqueFetcherId, SCROLL_RESTORATION_STORAGE_KEY, savedScrollPositions, ABSOLUTE_URL_REGEX3;
+var import_react$8, import_react$9, import_react$10, import_react$11, import_react$12, import_react$13, import_react$14, import_react$15, import_react$16, import_react$17, import_react$18, __typeError, __accessCheck, __privateGet, __privateAdd, __privateSet, Action, PopStateEventType, _map, RouterContextProvider, unsupportedLazyRouteObjectKeys, unsupportedLazyRouteFunctionKeys, paramRe, dynamicSegmentValue, indexRouteValue, emptySegmentValue, staticSegmentValue, splatPenalty, isSplat, ABSOLUTE_URL_REGEX, isAbsoluteUrl, removeDoubleSlashes, joinPaths, removeTrailingSlash, normalizePathname, normalizeSearch, normalizeHash, DataWithResponseInit, redirect, redirectDocument, replace, ErrorResponseImpl, isBrowser, UninstrumentedSymbol, objectProtoNames, validMutationMethodsArr, validMutationMethods, validRequestMethodsArr, validRequestMethods, redirectStatusCodes, redirectPreserveMethodStatusCodes, IDLE_NAVIGATION, IDLE_FETCHER, IDLE_BLOCKER, defaultMapRouteProperties, TRANSITIONS_STORAGE_KEY, ResetLoaderDataSymbol, _routes, _branches, _hmrRoutes, _hmrBranches, DataRoutes, lazyRoutePropertyCache, loadLazyRouteProperty, lazyRouteFunctionCache, invalidProtocols, DataRouterContext, DataRouterStateContext, RSCRouterContext, ViewTransitionContext, FetchersContext, AwaitContext, AwaitContextProvider, NavigationContext, LocationContext, RouteContext, RouteErrorContext, ERROR_DIGEST_BASE, ERROR_DIGEST_REDIRECT, ERROR_DIGEST_ROUTE_ERROR_RESPONSE, navigateEffectWarning, OutletContext, defaultErrorElement, RenderErrorBoundary, errorRedirectHandledMap, blockerId, alreadyWarned$1, alreadyWarned2, useOptimisticImpl, stableUseOptimisticSetter, hydrationRouteProperties, Deferred, MemoizedDataRoutes, AwaitErrorBoundary, createRoutesFromElements, defaultMethod, defaultEncType, _formDataSupportsSubmitter, supportedFormEncTypes, HOLE, NAN, NEGATIVE_INFINITY, NEGATIVE_ZERO, NULL, POSITIVE_INFINITY, UNDEFINED, TYPE_BIGINT, TYPE_DATE, TYPE_ERROR, TYPE_MAP, TYPE_NULL_OBJECT, TYPE_PROMISE, TYPE_REGEXP, TYPE_SET, TYPE_SYMBOL, TYPE_URL, TYPE_PREVIOUS_RESOLVED, SUPPORTED_ERROR_TYPES, Deferred2, TIME_LIMIT_MS, getNow, yieldToMain, objectProtoNames2, globalObj, ESCAPE_LOOKUP, ESCAPE_REGEX, SingleFetchRedirectSymbol, SingleFetchNoResultError, NO_BODY_STATUS_CODES, _isPreloadSupported, nextPaths$1, discoveredPathsMaxSize$1, discoveredPaths$1, MANIFEST_VERSION_STORAGE_KEY, FrameworkContext, CRITICAL_CSS_DATA_ATTRIBUTE, isHydrated, RemixErrorBoundary, isBrowser2, ABSOLUTE_URL_REGEX2, Link$1, NavLink, Form, fetcherId, getUniqueFetcherId, SCROLL_RESTORATION_STORAGE_KEY, savedScrollPositions, ABSOLUTE_URL_REGEX3;
 var init_chunk_5KNZJZUH = __esmMin((() => {
 	import_react$8 = /* @__PURE__ */ __toESM(require_react(), 1);
 	import_react$9 = /* @__PURE__ */ __toESM(require_react(), 1);
@@ -28257,13 +28257,13 @@ var init_chunk_5KNZJZUH = __esmMin((() => {
 	} catch (e) {}
 	HistoryRouter.displayName = "unstable_HistoryRouter";
 	ABSOLUTE_URL_REGEX2 = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
-	Link = import_react$17.forwardRef(function LinkWithRef({ onClick, discover = "render", prefetch = "none", relative, reloadDocument, replace: replace2, mask, state, target, to, preventScrollReset, viewTransition, defaultShouldRevalidate, ...rest }, forwardedRef) {
+	Link$1 = import_react$17.forwardRef(function LinkWithRef({ onClick, discover = "render", prefetch = "none", relative, reloadDocument, replace: replace2, mask, state, target, to, preventScrollReset, viewTransition, defaultShouldRevalidate, ...rest }, forwardedRef) {
 		let { basename, navigator, useTransitions } = import_react$17.useContext(NavigationContext);
 		let isAbsolute = typeof to === "string" && ABSOLUTE_URL_REGEX2.test(to);
 		let parsed = parseToInfo(to, basename);
 		to = parsed.to;
 		let href = useHref(to, { relative });
-		let location = useLocation();
+		let location = useLocation$3();
 		let maskedHref = null;
 		if (mask) {
 			let resolved = resolveTo(mask, [], location.mask ? location.mask.pathname : "/", true);
@@ -28298,10 +28298,10 @@ var init_chunk_5KNZJZUH = __esmMin((() => {
 		});
 		return shouldPrefetch && !isAbsolute ? /* @__PURE__ */ import_react$17.createElement(import_react$17.Fragment, null, link, /* @__PURE__ */ import_react$17.createElement(PrefetchPageLinks, { page: href })) : link;
 	});
-	Link.displayName = "Link";
+	Link$1.displayName = "Link";
 	NavLink = import_react$17.forwardRef(function NavLinkWithRef({ "aria-current": ariaCurrentProp = "page", caseSensitive = false, className: classNameProp = "", end = false, style: styleProp, to, viewTransition, children, ...rest }, ref) {
 		let path = useResolvedPath(to, { relative: rest.relative });
-		let location = useLocation();
+		let location = useLocation$3();
 		let routerState = import_react$17.useContext(DataRouterStateContext);
 		let { navigator, basename } = import_react$17.useContext(NavigationContext);
 		let isTransitioning = routerState != null && useViewTransitionState(path) && viewTransition === true;
@@ -28332,7 +28332,7 @@ var init_chunk_5KNZJZUH = __esmMin((() => {
 			isTransitioning ? "transitioning" : null
 		].filter(Boolean).join(" ");
 		let style = typeof styleProp === "function" ? styleProp(renderProps) : styleProp;
-		return /* @__PURE__ */ import_react$17.createElement(Link, {
+		return /* @__PURE__ */ import_react$17.createElement(Link$1, {
 			...rest,
 			"aria-current": ariaCurrent,
 			className,
@@ -31158,7 +31158,7 @@ var init_dom_export = __esmMin((() => {
 	ssrInfo = null;
 	router = null;
 	defaultManifestPath = "/__manifest";
-	renderedRoutesContext = createContext$5();
+	renderedRoutesContext = createContext$7();
 	nextPaths = /* @__PURE__ */ new Set();
 	discoveredPathsMaxSize = 1e3;
 	discoveredPaths = /* @__PURE__ */ new Set();
@@ -31183,7 +31183,7 @@ var development_exports = /* @__PURE__ */ __exportAll({
 	IDLE_BLOCKER: () => IDLE_BLOCKER,
 	IDLE_FETCHER: () => IDLE_FETCHER,
 	IDLE_NAVIGATION: () => IDLE_NAVIGATION,
-	Link: () => Link,
+	Link: () => Link$1,
 	Links: () => Links,
 	MemoryRouter: () => MemoryRouter$1,
 	Meta: () => Meta,
@@ -31240,7 +31240,7 @@ var development_exports = /* @__PURE__ */ __exportAll({
 	UNSAFE_withErrorBoundaryProps: () => withErrorBoundaryProps,
 	UNSAFE_withHydrateFallbackProps: () => withHydrateFallbackProps,
 	createBrowserRouter: () => createBrowserRouter,
-	createContext: () => createContext$5,
+	createContext: () => createContext$7,
 	createCookie: () => createCookie,
 	createCookieSessionStorage: () => createCookieSessionStorage,
 	createHashRouter: () => createHashRouter,
@@ -31288,7 +31288,7 @@ var development_exports = /* @__PURE__ */ __exportAll({
 	useInRouterContext: () => useInRouterContext,
 	useLinkClickHandler: () => useLinkClickHandler,
 	useLoaderData: () => useLoaderData,
-	useLocation: () => useLocation,
+	useLocation: () => useLocation$3,
 	useMatch: () => useMatch,
 	useMatches: () => useMatches,
 	useNavigate: () => useNavigate$8,
@@ -34039,18 +34039,25 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 var HeaderContext = (0, import_react.createContext)();
 /**
 * header: page title/breadcrumbs/actions/status via setHeader (unchanged).
-* shellMode: "default" | "list" — ListLayout sets "list" so AppShell
+* shellMode: "default" | "list" | "tabbed-form" — ListLayout sets "list" so AppShell
 * suppresses bottom-bar actions (they render inside ActionBar instead).
 */
 var HeaderProvider = ({ children }) => {
 	const [header, setHeader] = (0, import_react.useState)({});
 	const [shellMode, setShellMode] = (0, import_react.useState)("default");
+	const [listToolbars, setListToolbars] = (0, import_react.useState)([]);
+	const registerListToolbar = (0, import_react.useCallback)((id) => {
+		setListToolbars((current) => current.includes(id) ? current : [...current, id]);
+		return () => setListToolbars((current) => current.filter((item) => item !== id));
+	}, []);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HeaderContext.Provider, {
 		value: {
 			header,
 			setHeader,
 			shellMode,
-			setShellMode
+			setShellMode,
+			listToolbarOwner: listToolbars[0],
+			registerListToolbar
 		},
 		children
 	});
@@ -34509,7 +34516,7 @@ function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$67 = {
+var __iconData$72 = {
 	name: "arrow-down-left",
 	size: 24,
 	node: [["path", {
@@ -34520,8 +34527,29 @@ var __iconData$67 = {
 		key: "1org7z"
 	}]]
 };
-__iconData$67.node;
-var ArrowDownLeft = createLucideIcon(__iconData$67);
+__iconData$72.node;
+var ArrowDownLeft = createLucideIcon(__iconData$72);
+//#endregion
+//#region node_modules/lucide-react/dist/esm/icons/arrow-down.mjs
+/**
+* @license lucide-react v1.47.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var __iconData$71 = {
+	name: "arrow-down",
+	size: 24,
+	node: [["path", {
+		d: "M12 5v14",
+		key: "s699le"
+	}], ["path", {
+		d: "m19 12-7 7-7-7",
+		key: "1idqje"
+	}]]
+};
+__iconData$71.node;
+var ArrowDown = createLucideIcon(__iconData$71);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/arrow-left-right.mjs
 /**
@@ -34530,7 +34558,7 @@ var ArrowDownLeft = createLucideIcon(__iconData$67);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$66 = {
+var __iconData$70 = {
 	name: "arrow-left-right",
 	size: 24,
 	node: [
@@ -34552,8 +34580,8 @@ var __iconData$66 = {
 		}]
 	]
 };
-__iconData$66.node;
-var ArrowLeftRight = createLucideIcon(__iconData$66);
+__iconData$70.node;
+var ArrowLeftRight = createLucideIcon(__iconData$70);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/arrow-left.mjs
 /**
@@ -34562,7 +34590,7 @@ var ArrowLeftRight = createLucideIcon(__iconData$66);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$65 = {
+var __iconData$69 = {
 	name: "arrow-left",
 	size: 24,
 	node: [["path", {
@@ -34573,8 +34601,8 @@ var __iconData$65 = {
 		key: "x3x0zl"
 	}]]
 };
-__iconData$65.node;
-var ArrowLeft = createLucideIcon(__iconData$65);
+__iconData$69.node;
+var ArrowLeft = createLucideIcon(__iconData$69);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/arrow-right.mjs
 /**
@@ -34583,7 +34611,7 @@ var ArrowLeft = createLucideIcon(__iconData$65);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$64 = {
+var __iconData$68 = {
 	name: "arrow-right",
 	size: 24,
 	node: [["path", {
@@ -34594,8 +34622,8 @@ var __iconData$64 = {
 		key: "xquz4c"
 	}]]
 };
-__iconData$64.node;
-var ArrowRight = createLucideIcon(__iconData$64);
+__iconData$68.node;
+var ArrowRight = createLucideIcon(__iconData$68);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/arrow-up-right.mjs
 /**
@@ -34604,7 +34632,7 @@ var ArrowRight = createLucideIcon(__iconData$64);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$63 = {
+var __iconData$67 = {
 	name: "arrow-up-right",
 	size: 24,
 	node: [["path", {
@@ -34615,8 +34643,29 @@ var __iconData$63 = {
 		key: "1vkiza"
 	}]]
 };
-__iconData$63.node;
-var ArrowUpRight = createLucideIcon(__iconData$63);
+__iconData$67.node;
+var ArrowUpRight = createLucideIcon(__iconData$67);
+//#endregion
+//#region node_modules/lucide-react/dist/esm/icons/arrow-up.mjs
+/**
+* @license lucide-react v1.47.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var __iconData$66 = {
+	name: "arrow-up",
+	size: 24,
+	node: [["path", {
+		d: "m5 12 7-7 7 7",
+		key: "hav0vg"
+	}], ["path", {
+		d: "M12 19V5",
+		key: "x0mq9r"
+	}]]
+};
+__iconData$66.node;
+var ArrowUp = createLucideIcon(__iconData$66);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/badge-check.mjs
 /**
@@ -34625,7 +34674,7 @@ var ArrowUpRight = createLucideIcon(__iconData$63);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$62 = {
+var __iconData$65 = {
 	name: "badge-check",
 	size: 24,
 	node: [["path", {
@@ -34637,8 +34686,8 @@ var __iconData$62 = {
 	}]],
 	aliases: ["verified"]
 };
-__iconData$62.node;
-var BadgeCheck = createLucideIcon(__iconData$62);
+__iconData$65.node;
+var BadgeCheck = createLucideIcon(__iconData$65);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/book-open.mjs
 /**
@@ -34647,7 +34696,7 @@ var BadgeCheck = createLucideIcon(__iconData$62);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$61 = {
+var __iconData$64 = {
 	name: "book-open",
 	size: 24,
 	node: [["path", {
@@ -34658,8 +34707,8 @@ var __iconData$61 = {
 		key: "1fyvmf"
 	}]]
 };
-__iconData$61.node;
-var BookOpen = createLucideIcon(__iconData$61);
+__iconData$64.node;
+var BookOpen = createLucideIcon(__iconData$64);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/boxes.mjs
 /**
@@ -34668,7 +34717,7 @@ var BookOpen = createLucideIcon(__iconData$61);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$60 = {
+var __iconData$63 = {
 	name: "boxes",
 	size: 24,
 	node: [
@@ -34722,8 +34771,8 @@ var __iconData$60 = {
 		}]
 	]
 };
-__iconData$60.node;
-var Boxes = createLucideIcon(__iconData$60);
+__iconData$63.node;
+var Boxes = createLucideIcon(__iconData$63);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/calendar-check.mjs
 /**
@@ -34732,7 +34781,7 @@ var Boxes = createLucideIcon(__iconData$60);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$59 = {
+var __iconData$62 = {
 	name: "calendar-check",
 	size: 24,
 	node: [
@@ -34762,8 +34811,8 @@ var __iconData$59 = {
 		}]
 	]
 };
-__iconData$59.node;
-var CalendarCheck = createLucideIcon(__iconData$59);
+__iconData$62.node;
+var CalendarCheck = createLucideIcon(__iconData$62);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/calendar-clock.mjs
 /**
@@ -34772,7 +34821,7 @@ var CalendarCheck = createLucideIcon(__iconData$59);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$58 = {
+var __iconData$61 = {
 	name: "calendar-clock",
 	size: 24,
 	node: [
@@ -34804,8 +34853,8 @@ var __iconData$58 = {
 		}]
 	]
 };
-__iconData$58.node;
-var CalendarClock = createLucideIcon(__iconData$58);
+__iconData$61.node;
+var CalendarClock = createLucideIcon(__iconData$61);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/calendar-days.mjs
 /**
@@ -34814,7 +34863,7 @@ var CalendarClock = createLucideIcon(__iconData$58);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$57 = {
+var __iconData$60 = {
 	name: "calendar-days",
 	size: 24,
 	node: [
@@ -34864,8 +34913,8 @@ var __iconData$57 = {
 		}]
 	]
 };
-__iconData$57.node;
-var CalendarDays = createLucideIcon(__iconData$57);
+__iconData$60.node;
+var CalendarDays = createLucideIcon(__iconData$60);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/camera.mjs
 /**
@@ -34874,7 +34923,7 @@ var CalendarDays = createLucideIcon(__iconData$57);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$56 = {
+var __iconData$59 = {
 	name: "camera",
 	size: 24,
 	node: [["path", {
@@ -34887,8 +34936,8 @@ var __iconData$56 = {
 		key: "1vg3eu"
 	}]]
 };
-__iconData$56.node;
-var Camera = createLucideIcon(__iconData$56);
+__iconData$59.node;
+var Camera = createLucideIcon(__iconData$59);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/chart-column.mjs
 /**
@@ -34897,7 +34946,7 @@ var Camera = createLucideIcon(__iconData$56);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$55 = {
+var __iconData$58 = {
 	name: "chart-column",
 	size: 24,
 	node: [
@@ -34920,8 +34969,8 @@ var __iconData$55 = {
 	],
 	aliases: ["bar-chart-3"]
 };
-__iconData$55.node;
-var ChartColumn = createLucideIcon(__iconData$55);
+__iconData$58.node;
+var ChartColumn = createLucideIcon(__iconData$58);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/chart-pie.mjs
 /**
@@ -34930,7 +34979,7 @@ var ChartColumn = createLucideIcon(__iconData$55);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$54 = {
+var __iconData$57 = {
 	name: "chart-pie",
 	size: 24,
 	node: [["path", {
@@ -34942,8 +34991,8 @@ var __iconData$54 = {
 	}]],
 	aliases: ["pie-chart"]
 };
-__iconData$54.node;
-var ChartPie = createLucideIcon(__iconData$54);
+__iconData$57.node;
+var ChartPie = createLucideIcon(__iconData$57);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/check.mjs
 /**
@@ -34952,7 +35001,7 @@ var ChartPie = createLucideIcon(__iconData$54);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$53 = {
+var __iconData$56 = {
 	name: "check",
 	size: 24,
 	node: [["path", {
@@ -34960,8 +35009,8 @@ var __iconData$53 = {
 		key: "1gmf2c"
 	}]]
 };
-__iconData$53.node;
-var Check = createLucideIcon(__iconData$53);
+__iconData$56.node;
+var Check = createLucideIcon(__iconData$56);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/chevron-down.mjs
 /**
@@ -34970,7 +35019,7 @@ var Check = createLucideIcon(__iconData$53);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$52 = {
+var __iconData$55 = {
 	name: "chevron-down",
 	size: 24,
 	node: [["path", {
@@ -34978,8 +35027,8 @@ var __iconData$52 = {
 		key: "qrunsl"
 	}]]
 };
-__iconData$52.node;
-var ChevronDown = createLucideIcon(__iconData$52);
+__iconData$55.node;
+var ChevronDown = createLucideIcon(__iconData$55);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/chevron-left.mjs
 /**
@@ -34988,7 +35037,7 @@ var ChevronDown = createLucideIcon(__iconData$52);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$51 = {
+var __iconData$54 = {
 	name: "chevron-left",
 	size: 24,
 	node: [["path", {
@@ -34996,8 +35045,8 @@ var __iconData$51 = {
 		key: "1wnfg3"
 	}]]
 };
-__iconData$51.node;
-var ChevronLeft = createLucideIcon(__iconData$51);
+__iconData$54.node;
+var ChevronLeft = createLucideIcon(__iconData$54);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/chevron-right.mjs
 /**
@@ -35006,7 +35055,7 @@ var ChevronLeft = createLucideIcon(__iconData$51);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$50 = {
+var __iconData$53 = {
 	name: "chevron-right",
 	size: 24,
 	node: [["path", {
@@ -35014,8 +35063,8 @@ var __iconData$50 = {
 		key: "mthhwq"
 	}]]
 };
-__iconData$50.node;
-var ChevronRight = createLucideIcon(__iconData$50);
+__iconData$53.node;
+var ChevronRight = createLucideIcon(__iconData$53);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/chevron-up.mjs
 /**
@@ -35024,7 +35073,7 @@ var ChevronRight = createLucideIcon(__iconData$50);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$49 = {
+var __iconData$52 = {
 	name: "chevron-up",
 	size: 24,
 	node: [["path", {
@@ -35032,8 +35081,8 @@ var __iconData$49 = {
 		key: "153udz"
 	}]]
 };
-__iconData$49.node;
-var ChevronUp = createLucideIcon(__iconData$49);
+__iconData$52.node;
+var ChevronUp = createLucideIcon(__iconData$52);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/circle-alert.mjs
 /**
@@ -35042,7 +35091,7 @@ var ChevronUp = createLucideIcon(__iconData$49);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$48 = {
+var __iconData$51 = {
 	name: "circle-alert",
 	size: 24,
 	node: [
@@ -35069,8 +35118,8 @@ var __iconData$48 = {
 	],
 	aliases: ["alert-circle"]
 };
-__iconData$48.node;
-var CircleAlert = createLucideIcon(__iconData$48);
+__iconData$51.node;
+var CircleAlert = createLucideIcon(__iconData$51);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/circle-check.mjs
 /**
@@ -35079,7 +35128,7 @@ var CircleAlert = createLucideIcon(__iconData$48);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$47 = {
+var __iconData$50 = {
 	name: "circle-check",
 	size: 24,
 	node: [["circle", {
@@ -35093,8 +35142,8 @@ var __iconData$47 = {
 	}]],
 	aliases: ["check-circle-2"]
 };
-__iconData$47.node;
-var CircleCheck = createLucideIcon(__iconData$47);
+__iconData$50.node;
+var CircleCheck = createLucideIcon(__iconData$50);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/circle-x.mjs
 /**
@@ -35103,7 +35152,7 @@ var CircleCheck = createLucideIcon(__iconData$47);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$46 = {
+var __iconData$49 = {
 	name: "circle-x",
 	size: 24,
 	node: [
@@ -35124,8 +35173,8 @@ var __iconData$46 = {
 	],
 	aliases: ["x-circle"]
 };
-__iconData$46.node;
-var CircleX = createLucideIcon(__iconData$46);
+__iconData$49.node;
+var CircleX = createLucideIcon(__iconData$49);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/clipboard-check.mjs
 /**
@@ -35134,7 +35183,7 @@ var CircleX = createLucideIcon(__iconData$46);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$45 = {
+var __iconData$48 = {
 	name: "clipboard-check",
 	size: 24,
 	node: [
@@ -35157,8 +35206,8 @@ var __iconData$45 = {
 		}]
 	]
 };
-__iconData$45.node;
-var ClipboardCheck = createLucideIcon(__iconData$45);
+__iconData$48.node;
+var ClipboardCheck = createLucideIcon(__iconData$48);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/clipboard-list.mjs
 /**
@@ -35167,7 +35216,7 @@ var ClipboardCheck = createLucideIcon(__iconData$45);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$44 = {
+var __iconData$47 = {
 	name: "clipboard-list",
 	size: 24,
 	node: [
@@ -35202,8 +35251,8 @@ var __iconData$44 = {
 		}]
 	]
 };
-__iconData$44.node;
-var ClipboardList = createLucideIcon(__iconData$44);
+__iconData$47.node;
+var ClipboardList = createLucideIcon(__iconData$47);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/clock.mjs
 /**
@@ -35212,7 +35261,7 @@ var ClipboardList = createLucideIcon(__iconData$44);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$43 = {
+var __iconData$46 = {
 	name: "clock",
 	size: 24,
 	node: [["circle", {
@@ -35225,8 +35274,8 @@ var __iconData$43 = {
 		key: "mmk7yg"
 	}]]
 };
-__iconData$43.node;
-var Clock = createLucideIcon(__iconData$43);
+__iconData$46.node;
+var Clock = createLucideIcon(__iconData$46);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/download.mjs
 /**
@@ -35235,7 +35284,7 @@ var Clock = createLucideIcon(__iconData$43);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$42 = {
+var __iconData$45 = {
 	name: "download",
 	size: 24,
 	node: [
@@ -35253,8 +35302,8 @@ var __iconData$42 = {
 		}]
 	]
 };
-__iconData$42.node;
-var Download = createLucideIcon(__iconData$42);
+__iconData$45.node;
+var Download = createLucideIcon(__iconData$45);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/ellipsis.mjs
 /**
@@ -35263,7 +35312,7 @@ var Download = createLucideIcon(__iconData$42);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$41 = {
+var __iconData$44 = {
 	name: "ellipsis",
 	size: 24,
 	node: [
@@ -35288,8 +35337,8 @@ var __iconData$41 = {
 	],
 	aliases: ["more-horizontal"]
 };
-__iconData$41.node;
-var Ellipsis = createLucideIcon(__iconData$41);
+__iconData$44.node;
+var Ellipsis = createLucideIcon(__iconData$44);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/factory.mjs
 /**
@@ -35298,7 +35347,7 @@ var Ellipsis = createLucideIcon(__iconData$41);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$40 = {
+var __iconData$43 = {
 	name: "factory",
 	size: 24,
 	node: [
@@ -35320,8 +35369,8 @@ var __iconData$40 = {
 		}]
 	]
 };
-__iconData$40.node;
-var Factory = createLucideIcon(__iconData$40);
+__iconData$43.node;
+var Factory = createLucideIcon(__iconData$43);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/file-text.mjs
 /**
@@ -35330,7 +35379,7 @@ var Factory = createLucideIcon(__iconData$40);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$39 = {
+var __iconData$42 = {
 	name: "file-text",
 	size: 24,
 	node: [
@@ -35356,8 +35405,40 @@ var __iconData$39 = {
 		}]
 	]
 };
-__iconData$39.node;
-var FileText = createLucideIcon(__iconData$39);
+__iconData$42.node;
+var FileText = createLucideIcon(__iconData$42);
+//#endregion
+//#region node_modules/lucide-react/dist/esm/icons/folder-kanban.mjs
+/**
+* @license lucide-react v1.47.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var __iconData$41 = {
+	name: "folder-kanban",
+	size: 24,
+	node: [
+		["path", {
+			d: "M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z",
+			key: "1fr9dc"
+		}],
+		["path", {
+			d: "M8 10v4",
+			key: "tgpxqk"
+		}],
+		["path", {
+			d: "M12 10v2",
+			key: "hh53o1"
+		}],
+		["path", {
+			d: "M16 10v6",
+			key: "1d6xys"
+		}]
+	]
+};
+__iconData$41.node;
+var FolderKanban = createLucideIcon(__iconData$41);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/funnel.mjs
 /**
@@ -35366,7 +35447,7 @@ var FileText = createLucideIcon(__iconData$39);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$38 = {
+var __iconData$40 = {
 	name: "funnel",
 	size: 24,
 	node: [["path", {
@@ -35375,8 +35456,8 @@ var __iconData$38 = {
 	}]],
 	aliases: ["filter"]
 };
-__iconData$38.node;
-var Funnel = createLucideIcon(__iconData$38);
+__iconData$40.node;
+var Funnel = createLucideIcon(__iconData$40);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/hand-helping.mjs
 /**
@@ -35385,7 +35466,7 @@ var Funnel = createLucideIcon(__iconData$38);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$37 = {
+var __iconData$39 = {
 	name: "hand-helping",
 	size: 24,
 	node: [
@@ -35404,8 +35485,8 @@ var __iconData$37 = {
 	],
 	aliases: ["helping-hand"]
 };
-__iconData$37.node;
-var HandHelping = createLucideIcon(__iconData$37);
+__iconData$39.node;
+var HandHelping = createLucideIcon(__iconData$39);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/hash.mjs
 /**
@@ -35414,7 +35495,7 @@ var HandHelping = createLucideIcon(__iconData$37);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$36 = {
+var __iconData$38 = {
 	name: "hash",
 	size: 24,
 	node: [
@@ -35448,8 +35529,8 @@ var __iconData$36 = {
 		}]
 	]
 };
-__iconData$36.node;
-var Hash = createLucideIcon(__iconData$36);
+__iconData$38.node;
+var Hash = createLucideIcon(__iconData$38);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/hourglass.mjs
 /**
@@ -35458,7 +35539,7 @@ var Hash = createLucideIcon(__iconData$36);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$35 = {
+var __iconData$37 = {
 	name: "hourglass",
 	size: 24,
 	node: [
@@ -35480,8 +35561,8 @@ var __iconData$35 = {
 		}]
 	]
 };
-__iconData$35.node;
-var Hourglass = createLucideIcon(__iconData$35);
+__iconData$37.node;
+var Hourglass = createLucideIcon(__iconData$37);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/info.mjs
 /**
@@ -35490,7 +35571,7 @@ var Hourglass = createLucideIcon(__iconData$35);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$34 = {
+var __iconData$36 = {
 	name: "info",
 	size: 24,
 	node: [
@@ -35510,8 +35591,8 @@ var __iconData$34 = {
 		}]
 	]
 };
-__iconData$34.node;
-var Info = createLucideIcon(__iconData$34);
+__iconData$36.node;
+var Info = createLucideIcon(__iconData$36);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/layout-list.mjs
 /**
@@ -35520,7 +35601,7 @@ var Info = createLucideIcon(__iconData$34);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$33 = {
+var __iconData$35 = {
 	name: "layout-list",
 	size: 24,
 	node: [
@@ -35558,8 +35639,29 @@ var __iconData$33 = {
 		}]
 	]
 };
-__iconData$33.node;
-var LayoutList = createLucideIcon(__iconData$33);
+__iconData$35.node;
+var LayoutList = createLucideIcon(__iconData$35);
+//#endregion
+//#region node_modules/lucide-react/dist/esm/icons/link.mjs
+/**
+* @license lucide-react v1.47.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var __iconData$34 = {
+	name: "link",
+	size: 24,
+	node: [["path", {
+		d: "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71",
+		key: "1cjeqo"
+	}], ["path", {
+		d: "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
+		key: "19qd67"
+	}]]
+};
+__iconData$34.node;
+var Link = createLucideIcon(__iconData$34);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/list-plus.mjs
 /**
@@ -35568,7 +35670,7 @@ var LayoutList = createLucideIcon(__iconData$33);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$32 = {
+var __iconData$33 = {
 	name: "list-plus",
 	size: 24,
 	node: [
@@ -35594,8 +35696,8 @@ var __iconData$32 = {
 		}]
 	]
 };
-__iconData$32.node;
-var ListPlus = createLucideIcon(__iconData$32);
+__iconData$33.node;
+var ListPlus = createLucideIcon(__iconData$33);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/loader-circle.mjs
 /**
@@ -35604,7 +35706,7 @@ var ListPlus = createLucideIcon(__iconData$32);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$31 = {
+var __iconData$32 = {
 	name: "loader-circle",
 	size: 24,
 	node: [["path", {
@@ -35613,8 +35715,8 @@ var __iconData$31 = {
 	}]],
 	aliases: ["loader-2"]
 };
-__iconData$31.node;
-var LoaderCircle = createLucideIcon(__iconData$31);
+__iconData$32.node;
+var LoaderCircle = createLucideIcon(__iconData$32);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/lock.mjs
 /**
@@ -35623,7 +35725,7 @@ var LoaderCircle = createLucideIcon(__iconData$31);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$30 = {
+var __iconData$31 = {
 	name: "lock",
 	size: 24,
 	node: [["rect", {
@@ -35639,8 +35741,8 @@ var __iconData$30 = {
 		key: "fwvmzm"
 	}]]
 };
-__iconData$30.node;
-var Lock = createLucideIcon(__iconData$30);
+__iconData$31.node;
+var Lock = createLucideIcon(__iconData$31);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/message-square-plus.mjs
 /**
@@ -35649,7 +35751,7 @@ var Lock = createLucideIcon(__iconData$30);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$29 = {
+var __iconData$30 = {
 	name: "message-square-plus",
 	size: 24,
 	node: [
@@ -35667,8 +35769,8 @@ var __iconData$29 = {
 		}]
 	]
 };
-__iconData$29.node;
-var MessageSquarePlus = createLucideIcon(__iconData$29);
+__iconData$30.node;
+var MessageSquarePlus = createLucideIcon(__iconData$30);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/minus.mjs
 /**
@@ -35677,7 +35779,7 @@ var MessageSquarePlus = createLucideIcon(__iconData$29);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$28 = {
+var __iconData$29 = {
 	name: "minus",
 	size: 24,
 	node: [["path", {
@@ -35685,8 +35787,8 @@ var __iconData$28 = {
 		key: "1ays0h"
 	}]]
 };
-__iconData$28.node;
-var Minus = createLucideIcon(__iconData$28);
+__iconData$29.node;
+var Minus = createLucideIcon(__iconData$29);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/package-open.mjs
 /**
@@ -35695,7 +35797,7 @@ var Minus = createLucideIcon(__iconData$28);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$27 = {
+var __iconData$28 = {
 	name: "package-open",
 	size: 24,
 	node: [
@@ -35717,8 +35819,8 @@ var __iconData$27 = {
 		}]
 	]
 };
-__iconData$27.node;
-var PackageOpen = createLucideIcon(__iconData$27);
+__iconData$28.node;
+var PackageOpen = createLucideIcon(__iconData$28);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/package-plus.mjs
 /**
@@ -35727,7 +35829,7 @@ var PackageOpen = createLucideIcon(__iconData$27);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$26 = {
+var __iconData$27 = {
 	name: "package-plus",
 	size: 24,
 	node: [
@@ -35757,8 +35859,8 @@ var __iconData$26 = {
 		}]
 	]
 };
-__iconData$26.node;
-var PackagePlus = createLucideIcon(__iconData$26);
+__iconData$27.node;
+var PackagePlus = createLucideIcon(__iconData$27);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/package.mjs
 /**
@@ -35767,7 +35869,7 @@ var PackagePlus = createLucideIcon(__iconData$26);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$25 = {
+var __iconData$26 = {
 	name: "package",
 	size: 24,
 	node: [
@@ -35789,8 +35891,8 @@ var __iconData$25 = {
 		}]
 	]
 };
-__iconData$25.node;
-var Package = createLucideIcon(__iconData$25);
+__iconData$26.node;
+var Package = createLucideIcon(__iconData$26);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/pencil.mjs
 /**
@@ -35799,7 +35901,7 @@ var Package = createLucideIcon(__iconData$25);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$24 = {
+var __iconData$25 = {
 	name: "pencil",
 	size: 24,
 	node: [["path", {
@@ -35810,8 +35912,8 @@ var __iconData$24 = {
 		key: "1mk7zo"
 	}]]
 };
-__iconData$24.node;
-var Pencil = createLucideIcon(__iconData$24);
+__iconData$25.node;
+var Pencil = createLucideIcon(__iconData$25);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/plus.mjs
 /**
@@ -35820,7 +35922,7 @@ var Pencil = createLucideIcon(__iconData$24);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$23 = {
+var __iconData$24 = {
 	name: "plus",
 	size: 24,
 	node: [["path", {
@@ -35831,8 +35933,8 @@ var __iconData$23 = {
 		key: "s699le"
 	}]]
 };
-__iconData$23.node;
-var Plus = createLucideIcon(__iconData$23);
+__iconData$24.node;
+var Plus = createLucideIcon(__iconData$24);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/printer.mjs
 /**
@@ -35841,7 +35943,7 @@ var Plus = createLucideIcon(__iconData$23);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$22 = {
+var __iconData$23 = {
 	name: "printer",
 	size: 24,
 	node: [
@@ -35863,8 +35965,8 @@ var __iconData$22 = {
 		}]
 	]
 };
-__iconData$22.node;
-var Printer = createLucideIcon(__iconData$22);
+__iconData$23.node;
+var Printer = createLucideIcon(__iconData$23);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/qr-code.mjs
 /**
@@ -35873,7 +35975,7 @@ var Printer = createLucideIcon(__iconData$22);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$21 = {
+var __iconData$22 = {
 	name: "qr-code",
 	size: 24,
 	node: [
@@ -35939,8 +36041,8 @@ var __iconData$21 = {
 		}]
 	]
 };
-__iconData$21.node;
-var QrCode = createLucideIcon(__iconData$21);
+__iconData$22.node;
+var QrCode = createLucideIcon(__iconData$22);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/receipt.mjs
 /**
@@ -35949,7 +36051,7 @@ var QrCode = createLucideIcon(__iconData$21);
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var __iconData$20 = {
+var __iconData$21 = {
 	name: "receipt",
 	size: 24,
 	node: [
@@ -35967,8 +36069,40 @@ var __iconData$20 = {
 		}]
 	]
 };
+__iconData$21.node;
+var Receipt = createLucideIcon(__iconData$21);
+//#endregion
+//#region node_modules/lucide-react/dist/esm/icons/refresh-ccw.mjs
+/**
+* @license lucide-react v1.47.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var __iconData$20 = {
+	name: "refresh-ccw",
+	size: 24,
+	node: [
+		["path", {
+			d: "M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8",
+			key: "14sxne"
+		}],
+		["path", {
+			d: "M3 3v5h5",
+			key: "1xhq8a"
+		}],
+		["path", {
+			d: "M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16",
+			key: "1hlbsb"
+		}],
+		["path", {
+			d: "M16 16h5v5",
+			key: "ccwih5"
+		}]
+	]
+};
 __iconData$20.node;
-var Receipt = createLucideIcon(__iconData$20);
+var RefreshCcw = createLucideIcon(__iconData$20);
 //#endregion
 //#region node_modules/lucide-react/dist/esm/icons/ruler.mjs
 /**
@@ -36583,6 +36717,15 @@ var X = createLucideIcon(__iconData);
 * To grant/revoke access, simply edit the roles array for any module.
 */
 var MODULE_ACCESS = {
+	Projects: {
+		roles: ["*"],
+		gatedBy: "reports",
+		permissionKeys: ["manufacturing"],
+		icon: FolderKanban,
+		color: "#2563eb",
+		label: "Projects",
+		description: "Projects, bills of materials and production planning"
+	},
 	HR: {
 		roles: [
 			"HR Manager",
@@ -36710,7 +36853,8 @@ function applyDoctypeAccess(modules, access) {
 		if (!gate) return true;
 		const permissions = access?.[gate];
 		if (!permissions || typeof permissions !== "object") return false;
-		return Object.values(permissions).some(Boolean);
+		const keys = MODULE_ACCESS[key]?.permissionKeys;
+		return keys ? keys.some((permissionKey) => Boolean(permissions[permissionKey])) : Object.values(permissions).some(Boolean);
 	});
 }
 //#endregion
@@ -36756,6 +36900,7 @@ function RoleProvider({ children }) {
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [doctypeAccess, setDoctypeAccess] = (0, import_react.useState)({
 		approvals: {},
+		capabilities: {},
 		reports: {},
 		apps: {}
 	});
@@ -36764,6 +36909,7 @@ function RoleProvider({ children }) {
 			const [session, accessRes] = await Promise.all([getCurrentUser(get), get("method/erpnext_ui.api.get_ui_access")]);
 			const access = {
 				approvals: accessRes?.message?.approvals || {},
+				capabilities: accessRes?.message?.capabilities || {},
 				reports: accessRes?.message?.reports || {},
 				apps: accessRes?.message?.apps || {}
 			};
@@ -36780,6 +36926,7 @@ function RoleProvider({ children }) {
 			console.error("Failed to load user roles:", e);
 			setDoctypeAccess({
 				approvals: {},
+				capabilities: {},
 				reports: {},
 				apps: {}
 			});
@@ -38104,10 +38251,19 @@ var Browser = class {
 Browser.type = "languageDetector";
 var translation_default$2 = {
 	common: {
+		"moreActions": "More actions",
 		"appName": "Addsol UI",
 		"save": "Save",
 		"cancel": "Cancel",
 		"close": "Close",
+		"selectRow": "Select {name}",
+		"formSteps": "Form steps",
+		"items": "Items",
+		"compareSelected": "Compare selected ({count})",
+		"selectQuotationsHint": "Select 2 to 20 quotations.",
+		"unsavedChangesTitle": "Unsaved changes",
+		"unsavedChangesClose": "You have unsaved changes. Close this form and discard them?",
+		"discardChanges": "Discard changes",
 		"back": "Back",
 		"search": "Search",
 		"apply": "Apply",
@@ -38124,6 +38280,15 @@ var translation_default$2 = {
 		"next": "Next",
 		"previous": "Previous",
 		"view": "View",
+		"viewAndSort": "View and sort options",
+		"listView": "List view",
+		"kanbanView": "Kanban view",
+		"sortBy": "Sort by",
+		"sortDirection": "Sort direction",
+		"ascending": "Ascending",
+		"descending": "Descending",
+		"records": "Records",
+		"noStatus": "No status",
 		"new": "New",
 		"filter": "Filter",
 		"clear": "Clear",
@@ -38133,6 +38298,11 @@ var translation_default$2 = {
 		"retry": "Retry",
 		"all": "All",
 		"name": "Name",
+		"description": "Description",
+		"dueDate": "Due Date",
+		"priority": "Priority",
+		"assignedBy": "Assigned By",
+		"referenceDocument": "Reference Document",
 		"status": "Status",
 		"date": "Date",
 		"time": "Time",
@@ -38171,6 +38341,8 @@ var translation_default$2 = {
 		"created": "Created",
 		"modified": "Modified",
 		"owner": "Owner",
+		"metadata": "Metadata",
+		"details": "Details",
 		"module": "{name} module",
 		"createNew": "Create a new {name}",
 		"editing": "Editing {name}",
@@ -38258,7 +38430,14 @@ var translation_default$2 = {
 		"mode": "Mode",
 		"brandColor": "Brand color",
 		"secondaryColor": "Secondary color",
-		"language": "Language"
+		"language": "Language",
+		"textSize": "Text size",
+		"fontSize": {
+			"extraSmall": "Extra small",
+			"small": "Small",
+			"medium": "Medium",
+			"extraLarge": "Extra large"
+		}
 	},
 	language: {
 		"en": "English",
@@ -38317,7 +38496,29 @@ var translation_default$2 = {
 		"openRequests": "Open Requests",
 		"pendingApprovals": "Pending Approvals",
 		"activeJobs": "Active Jobs",
-		"qcPending": "QC Pending"
+		"qcPending": "QC Pending",
+		"atAGlance": "At a glance",
+		"modulesTitle": "Modules",
+		"myTodos": {
+			"title": "My To-Dos",
+			"subtitle": "Open tasks assigned to you",
+			"taskType": "Task Type",
+			"actionNeeded": "Action Needed",
+			"forInformation": "For Information",
+			"emptySection": "No tasks in this section.",
+			"viewAll": "View all",
+			"helpButton": "My To-Dos help",
+			"helpTitle": "My To-Dos Help and User Guide",
+			"loading": "Loading your To-Dos",
+			"loadFailed": "Could not load your To-Dos. Please try again later.",
+			"emptyTitle": "You’re all caught up",
+			"emptyDescription": "New tasks assigned to you will show up here.",
+			"due": "Due {date}",
+			"priority": {
+				"high": "High",
+				"low": "Low"
+			}
+		}
 	},
 	userMenu: {
 		"profile": "Profile",
@@ -38325,6 +38526,10 @@ var translation_default$2 = {
 		"logout": "Logout"
 	},
 	attachments: {
+		"addLink": "Add link",
+		"linkUrl": "Link URL",
+		"linkName": "Link name (optional)",
+		"invalidLink": "Enter a valid HTTP or HTTPS link.",
 		"dialogTitle": "Documents — {doctype}",
 		"none": "No documents attached yet.",
 		"addFiles": "Add files",
@@ -38359,17 +38564,38 @@ var translation_default$2 = {
 		"duplicate": "This label or serial has already been scanned.",
 		"batchMismatch": "This item already contains scans from another batch. Issue each batch separately.",
 		"chooseWarehouse": "Select the source warehouse before scanning.",
-		"scannedUnits_one": "{{count}} label scanned",
-		"scannedUnits_other": "{{count}} labels scanned",
+		"scannedUnits_one": "{count} label scanned",
+		"scannedUnits_other": "{count} labels scanned",
 		"useScanner": "Use the scanner to add more units to this scanned item."
+	},
+	inbox: {
+		"title": "Notifications",
+		"markAll": "Mark all read",
+		"empty": "No notifications yet.",
+		"error": "Unable to load notifications.",
+		"enableSound": "Enable sound",
+		"mute": "Mute sound",
+		"newer": "Newer",
+		"older": "Older",
+		"audioError": "Sound is blocked. Enable sound again or check your browser settings.",
+		"loadNew": "New notifications available — refresh"
 	}
 };
 var translation_default$1 = {
 	common: {
+		"moreActions": "अन्य कार्रवाइयाँ",
 		"appName": "ऐडसॉल यूआई",
 		"save": "सहेजें",
 		"cancel": "रद्द करें",
 		"close": "बंद करें",
+		"selectRow": "चुनें {name}",
+		"formSteps": "फ़ॉर्म चरण",
+		"items": "आइटम",
+		"compareSelected": "तुलना करें (चयनित: {count})",
+		"selectQuotationsHint": "2 से 20 कोटेशन चुनें।",
+		"unsavedChangesTitle": "सहेजे नहीं गए बदलाव",
+		"unsavedChangesClose": "आपके बदलाव अभी सहेजे नहीं गए हैं। क्या आप फ़ॉर्म बंद करके उन्हें छोड़ना चाहते हैं?",
+		"discardChanges": "बदलाव छोड़ें",
 		"back": "वापस",
 		"search": "खोजें",
 		"apply": "लागू करें",
@@ -38386,6 +38612,15 @@ var translation_default$1 = {
 		"next": "अगला",
 		"previous": "पिछला",
 		"view": "देखें",
+		"viewAndSort": "दृश्य और क्रम विकल्प",
+		"listView": "सूची दृश्य",
+		"kanbanView": "कानबन दृश्य",
+		"sortBy": "क्रमबद्ध करें",
+		"sortDirection": "क्रम दिशा",
+		"ascending": "आरोही",
+		"descending": "अवरोही",
+		"records": "रिकॉर्ड",
+		"noStatus": "कोई स्थिति नहीं",
 		"new": "नया",
 		"filter": "फ़िल्टर",
 		"clear": "साफ़ करें",
@@ -38395,6 +38630,11 @@ var translation_default$1 = {
 		"retry": "पुनः प्रयास करें",
 		"all": "सभी",
 		"name": "नाम",
+		"description": "विवरण",
+		"dueDate": "अंतिम तिथि",
+		"priority": "प्राथमिकता",
+		"assignedBy": "सौंपने वाला",
+		"referenceDocument": "संदर्भ दस्तावेज़",
 		"status": "स्थिति",
 		"date": "तिथि",
 		"time": "समय",
@@ -38433,6 +38673,8 @@ var translation_default$1 = {
 		"created": "निर्माण",
 		"modified": "अंतिम संशोधन",
 		"owner": "स्वामी",
+		"metadata": "मेटाडेटा",
+		"details": "विवरण",
 		"module": "{name} मॉड्यूल",
 		"createNew": "नया {name} बनाएँ",
 		"editing": "{name} संपादित कर रहे हैं",
@@ -38520,7 +38762,14 @@ var translation_default$1 = {
 		"mode": "मोड",
 		"brandColor": "ब्रांड रंग",
 		"secondaryColor": "द्वितीयक रंग",
-		"language": "भाषा"
+		"language": "भाषा",
+		"textSize": "पाठ का आकार",
+		"fontSize": {
+			"extraSmall": "बहुत छोटा",
+			"small": "छोटा",
+			"medium": "मध्यम",
+			"extraLarge": "बहुत बड़ा"
+		}
 	},
 	language: {
 		"en": "English",
@@ -38579,7 +38828,29 @@ var translation_default$1 = {
 		"openRequests": "खुले अनुरोध",
 		"pendingApprovals": "लंबित अनुमोदन",
 		"activeJobs": "सक्रिय जॉब",
-		"qcPending": "क्यूसी लंबित"
+		"qcPending": "क्यूसी लंबित",
+		"atAGlance": "एक नज़र में",
+		"modulesTitle": "मॉड्यूल",
+		"myTodos": {
+			"title": "मेरे कार्य",
+			"subtitle": "आपको सौंपे गए खुले कार्य",
+			"taskType": "कार्य का प्रकार",
+			"actionNeeded": "कार्रवाई आवश्यक",
+			"forInformation": "केवल जानकारी के लिए",
+			"emptySection": "इस अनुभाग में कोई कार्य नहीं है।",
+			"viewAll": "सभी देखें",
+			"helpButton": "मेरे कार्यों की सहायता",
+			"helpTitle": "मेरे कार्यों की सहायता और उपयोगकर्ता मार्गदर्शिका",
+			"loading": "आपके कार्य लोड हो रहे हैं",
+			"loadFailed": "आपके कार्य लोड नहीं हो सके। कृपया बाद में फिर प्रयास करें।",
+			"emptyTitle": "अभी कोई लंबित कार्य नहीं है",
+			"emptyDescription": "आपको सौंपे गए नए कार्य यहाँ दिखाई देंगे।",
+			"due": "अंतिम तिथि {date}",
+			"priority": {
+				"high": "उच्च",
+				"low": "कम"
+			}
+		}
 	},
 	userMenu: {
 		"profile": "प्रोफ़ाइल",
@@ -38587,6 +38858,10 @@ var translation_default$1 = {
 		"logout": "लॉग आउट"
 	},
 	attachments: {
+		"addLink": "लिंक जोड़ें",
+		"linkUrl": "लिंक URL",
+		"linkName": "लिंक का नाम (वैकल्पिक)",
+		"invalidLink": "मान्य HTTP या HTTPS लिंक दर्ज करें।",
 		"dialogTitle": "दस्तावेज़ — {doctype}",
 		"none": "अभी तक कोई दस्तावेज़ संलग्न नहीं है।",
 		"addFiles": "फ़ाइलें जोड़ें",
@@ -38621,17 +38896,38 @@ var translation_default$1 = {
 		"duplicate": "यह लेबल या सीरियल पहले स्कैन किया जा चुका है।",
 		"batchMismatch": "इस आइटम में दूसरे बैच के स्कैन हैं। प्रत्येक बैच अलग जारी करें।",
 		"chooseWarehouse": "स्कैन करने से पहले स्रोत गोदाम चुनें।",
-		"scannedUnits_one": "{{count}} लेबल स्कैन किया गया",
-		"scannedUnits_other": "{{count}} लेबल स्कैन किए गए",
+		"scannedUnits_one": "{count} लेबल स्कैन किया गया",
+		"scannedUnits_other": "{count} लेबल स्कैन किए गए",
 		"useScanner": "इस स्कैन किए गए आइटम में और इकाइयाँ जोड़ने के लिए स्कैनर उपयोग करें।"
+	},
+	inbox: {
+		"title": "सूचनाएं",
+		"markAll": "सभी पढ़ी हुई चिह्नित करें",
+		"empty": "अभी कोई सूचना नहीं है।",
+		"error": "सूचनाएं लोड नहीं हो सकीं।",
+		"enableSound": "ध्वनि चालू करें",
+		"mute": "ध्वनि बंद करें",
+		"newer": "नई",
+		"older": "पुरानी",
+		"audioError": "ध्वनि अवरुद्ध है। ध्वनि फिर से चालू करें या ब्राउज़र की सेटिंग जांचें।",
+		"loadNew": "नई सूचनाएं उपलब्ध हैं — रीफ़्रेश करें"
 	}
 };
 var translation_default = {
 	common: {
+		"moreActions": "المزيد من الإجراءات",
 		"appName": "واجهة أديسول",
 		"save": "حفظ",
 		"cancel": "إلغاء",
 		"close": "إغلاق",
+		"selectRow": "اختر {name}",
+		"formSteps": "خطوات النموذج",
+		"items": "العناصر",
+		"compareSelected": "قارن المحدد ({count})",
+		"selectQuotationsHint": "اختر من 2 إلى 20 عرض سعر.",
+		"unsavedChangesTitle": "تغييرات غير محفوظة",
+		"unsavedChangesClose": "لديك تغييرات غير محفوظة. هل تريد إغلاق النموذج والتخلص منها؟",
+		"discardChanges": "تجاهل التغييرات",
 		"back": "رجوع",
 		"search": "بحث",
 		"apply": "تطبيق",
@@ -38648,6 +38944,15 @@ var translation_default = {
 		"next": "التالي",
 		"previous": "السابق",
 		"view": "عرض",
+		"viewAndSort": "خيارات العرض والترتيب",
+		"listView": "عرض القائمة",
+		"kanbanView": "عرض كانبان",
+		"sortBy": "ترتيب حسب",
+		"sortDirection": "اتجاه الترتيب",
+		"ascending": "تصاعدي",
+		"descending": "تنازلي",
+		"records": "السجلات",
+		"noStatus": "بلا حالة",
 		"new": "جديد",
 		"filter": "تصفية",
 		"clear": "مسح",
@@ -38657,6 +38962,11 @@ var translation_default = {
 		"retry": "إعادة المحاولة",
 		"all": "الكل",
 		"name": "الاسم",
+		"description": "الوصف",
+		"dueDate": "تاريخ الاستحقاق",
+		"priority": "الأولوية",
+		"assignedBy": "أُسند بواسطة",
+		"referenceDocument": "المستند المرجعي",
 		"status": "الحالة",
 		"date": "التاريخ",
 		"time": "الوقت",
@@ -38695,6 +39005,8 @@ var translation_default = {
 		"created": "تاريخ الإنشاء",
 		"modified": "آخر تعديل",
 		"owner": "المالك",
+		"metadata": "البيانات الوصفية",
+		"details": "التفاصيل",
 		"module": "وحدة {name}",
 		"createNew": "إنشاء {name} جديد",
 		"editing": "تحرير {name}",
@@ -38782,7 +39094,14 @@ var translation_default = {
 		"mode": "الوضع",
 		"brandColor": "لون العلامة التجارية",
 		"secondaryColor": "اللون الثانوي",
-		"language": "اللغة"
+		"language": "اللغة",
+		"textSize": "حجم النص",
+		"fontSize": {
+			"extraSmall": "صغير جدًا",
+			"small": "صغير",
+			"medium": "متوسط",
+			"extraLarge": "كبير جدًا"
+		}
 	},
 	language: {
 		"en": "English",
@@ -38841,7 +39160,29 @@ var translation_default = {
 		"openRequests": "الطلبات المفتوحة",
 		"pendingApprovals": "الموافقات المعلقة",
 		"activeJobs": "الوظائف النشطة",
-		"qcPending": "فحص الجودة معلق"
+		"qcPending": "فحص الجودة معلق",
+		"atAGlance": "لمحة سريعة",
+		"modulesTitle": "الوحدات",
+		"myTodos": {
+			"title": "المهام الخاصة بي",
+			"subtitle": "المهام المفتوحة المسندة إليك",
+			"taskType": "نوع المهمة",
+			"actionNeeded": "يتطلب إجراءً",
+			"forInformation": "للعلم فقط",
+			"emptySection": "لا توجد مهام في هذا القسم.",
+			"viewAll": "عرض الكل",
+			"helpButton": "مساعدة مهامي",
+			"helpTitle": "مساعدة المهام ودليل المستخدم",
+			"loading": "جارٍ تحميل مهامك",
+			"loadFailed": "تعذر تحميل مهامك. يرجى المحاولة مرة أخرى لاحقًا.",
+			"emptyTitle": "لا توجد مهام معلقة",
+			"emptyDescription": "ستظهر هنا المهام الجديدة المسندة إليك.",
+			"due": "تاريخ الاستحقاق {date}",
+			"priority": {
+				"high": "عالية",
+				"low": "منخفضة"
+			}
+		}
 	},
 	userMenu: {
 		"profile": "الملف الشخصي",
@@ -38849,6 +39190,10 @@ var translation_default = {
 		"logout": "تسجيل الخروج"
 	},
 	attachments: {
+		"addLink": "إضافة رابط",
+		"linkUrl": "عنوان الرابط",
+		"linkName": "اسم الرابط (اختياري)",
+		"invalidLink": "أدخل رابط HTTP أو HTTPS صالحًا.",
 		"dialogTitle": "المستندات — {doctype}",
 		"none": "لا توجد مستندات مرفقة بعد.",
 		"addFiles": "إضافة ملفات",
@@ -38886,14 +39231,28 @@ var translation_default = {
 		"scannedUnits_zero": "لم يتم مسح أي ملصق",
 		"scannedUnits_one": "تم مسح ملصق واحد",
 		"scannedUnits_two": "تم مسح ملصقين",
-		"scannedUnits_few": "تم مسح {{count}} ملصقات",
-		"scannedUnits_many": "تم مسح {{count}} ملصقاً",
-		"scannedUnits_other": "تم مسح {{count}} ملصق",
+		"scannedUnits_few": "تم مسح {count} ملصقات",
+		"scannedUnits_many": "تم مسح {count} ملصقاً",
+		"scannedUnits_other": "تم مسح {count} ملصق",
 		"useScanner": "استخدم القارئ لإضافة وحدات أخرى إلى هذا الصنف الممسوح."
+	},
+	inbox: {
+		"title": "الإشعارات",
+		"markAll": "تحديد الكل كمقروء",
+		"empty": "لا توجد إشعارات بعد.",
+		"error": "تعذر تحميل الإشعارات.",
+		"enableSound": "تفعيل الصوت",
+		"mute": "كتم الصوت",
+		"newer": "الأحدث",
+		"older": "الأقدم",
+		"audioError": "الصوت محظور. فعّل الصوت مجددًا أو تحقق من إعدادات المتصفح.",
+		"loadNew": "توجد إشعارات جديدة — تحديث"
 	}
 };
 var approvals_default$2 = { approvals: {
 	"subtitle": "Review and approve requests",
+	"operationApprovals": "Operation Approvals",
+	"operationApprovalsDescription": "Review approvals assigned to your roles",
 	"noAccessTitle": "No approval permissions",
 	"noAccessHint": "None of your roles can read the documents you would approve here. Contact your administrator if you believe this is wrong.",
 	"pending": "Pending",
@@ -38973,7 +39332,48 @@ var approvals_default$2 = { approvals: {
 		"dueDate": "Due Date",
 		"portion": "Portion",
 		"amount": "Amount",
-		"discount": "Discount"
+		"discount": "Discount",
+		"financialSummary": "Financial Summary",
+		"netTotal": "Net Total",
+		"taxesAndCharges": "Taxes & Charges",
+		"additionalDiscount": "Additional Discount",
+		"roundingAdjustment": "Rounding Adjustment",
+		"grandTotal": "Grand Total",
+		"roundedTotal": "Rounded Total",
+		"validTill": "Valid Till",
+		"quotationDate": "Quotation Date",
+		"orderType": "Order Type",
+		"incoterm": "Incoterm",
+		"requiredBy": "Required By",
+		"transactionDate": "Transaction Date",
+		"company": "Company",
+		"projectHeader": "Project",
+		"orderConfirmation": "Order Confirmation",
+		"itemColumn": "Item",
+		"qtyColumn": "Qty",
+		"rate": "Rate",
+		"itemsCount": "Items ({n})",
+		"totalQty": "Total Qty: {qty}",
+		"noItems": "No items",
+		"free": "Free",
+		"projectLabel": "Project",
+		"expandDescription": "Show item description",
+		"collapseDescription": "Hide item description",
+		"noPaymentTerms": "No payment terms specified.",
+		"noPaymentSchedule": "No payment schedule generated for this template.",
+		"noTerms": "No terms and conditions specified.",
+		"expired": "Expired",
+		"loadFailed": "Could not load this document.",
+		"received": "Received",
+		"billed": "Billed"
+	},
+	"rejectConfirmTitle": "Reject {name}?",
+	"rejectConfirmBody": "This sends the document back to the submitter. It can only be resubmitted, not undone.",
+	"details": {
+		"commercial": "Commercial",
+		"people": "People & Templates",
+		"audit": "Audit",
+		"noExtraInfo": "No additional information."
 	}
 } };
 var ess_default$2 = {
@@ -39065,6 +39465,9 @@ var ess_default$2 = {
 			"reason": "Reason",
 			"noApprover": "No Leave Approver assigned for this employee",
 			"approverFetchFailed": "Unable to fetch approver",
+			"approverSetupHelp": "No leave approver is configured. Contact HR to set one up.",
+			"approverLookupHelp": "Could not load leave approvers. Try again or contact HR.",
+			"approverErrorDetails": "Show details",
 			"loadFailed": "Failed to load",
 			"validationRequired": "All required fields must be filled",
 			"validationApprover": "Leave approver is required",
@@ -39099,6 +39502,7 @@ var ess_default$2 = {
 			"remark": "Remark",
 			"noApprover": "No Expense Approver found. Contact HR.",
 			"approverFetchFailed": "Failed to fetch approver",
+			"approverUnavailable": "Unable to load an expense approver. Contact HR or try again.",
 			"loadFailed": "Failed to load",
 			"validationRequired": "Employee, Company and Approver required",
 			"validationApprover": "Expense Approver is required",
@@ -39305,83 +39709,10 @@ var ess_default$2 = {
 		}
 	}
 };
-var store_default$2 = { store: /* @__PURE__ */ JSON.parse("{\"hub\":{\"subtitle\":\"Raise a request, hand over material, or check what is in stock\"},\"purposes\":{\"indent\":{\"title\":\"Raise an Indent\",\"description\":\"Ask the store for material you need for a job\"},\"purchase\":{\"title\":\"Ask Purchase to Buy\",\"description\":\"Request something the store does not have\"},\"transfer\":{\"title\":\"Move Stock Between Stores\",\"description\":\"Shift material from one store to another\"},\"production\":{\"title\":\"For Production\",\"description\":\"Request material to manufacture against a bill of materials\"},\"customerProvided\":{\"title\":\"Customer's Material\",\"description\":\"Material supplied by a customer for our work\"}},\"purposeGroupRequester\":\"I need something\",\"purposeGroupStore\":\"I keep the stock\",\"purposeGroupLookup\":\"Lookups\",\"purposeGroupReports\":\"Reports\",\"scopes\":{\"all\":\"All\",\"project\":\"Project indents\",\"general\":\"General indents\"},\"giveItems\":{\"title\":\"Give Items\",\"description\":\"Hand over material for indents raised by others\",\"empty\":\"No indents are waiting for material\",\"outstanding\":\"Still to give\",\"requested\":\"Requested\",\"issued\":\"Already given\",\"giveNow\":\"Give this\",\"giveAll\":\"Give everything outstanding\",\"partialHint\":\"Change a quantity to hand over part of an indent now and the rest later\",\"noWarehouse\":\"This request has no warehouse, so we cannot work out where the stock comes from\",\"nothingToGive\":\"Enter a quantity to hand over first.\",\"given\":\"Stock Entry {name} created and submitted.\"},\"getItems\":{\"title\":\"Get Items\",\"searchItem\":\"Search for an item by name or code\",\"selfHint\":\"Type a code and press Add. This is the quickest way when you know exactly what arrived.\",\"addItem\":\"Add Item\",\"willAdd\":\"Will add {count} item(s):\",\"useThese\":\"Use these\",\"nothingToPick\":\"Nothing to pick from right now\",\"sources\":{\"indent\":{\"title\":\"From a pending indent\",\"description\":\"Material someone asked the store for\"},\"workOrder\":{\"title\":\"From a work order\",\"description\":\"Material a production job still needs\"},\"self\":{\"title\":\"I know the items\",\"description\":\"Add them one at a time\"}}},\"receipt\":{\"title\":\"Receive Material\",\"subtitle\":\"Receive what a supplier has delivered into the store\",\"description\":\"Receive what a supplier has delivered\",\"newTitle\":\"New Receipt\",\"supplier\":\"Supplier\",\"currency\":\"Currency\",\"selectSupplier\":\"Select a supplier to see outstanding purchase orders\",\"supplierStepTitle\":\"Start by selecting a supplier\",\"supplierStepHint\":\"Choose the supplier who delivered the goods. Their outstanding purchase orders will appear here.\",\"supplierSelected\":\"Receiving against supplier\",\"supplierSelectedHint\":\"Outstanding purchase orders for this supplier are listed below.\",\"chooseSupplier\":\"Choose supplier\",\"changeSupplier\":\"Change supplier\",\"supplierPickerTitle\":\"Choose a supplier\",\"supplierPickerHint\":\"Select the supplier for this delivery. We’ll then show purchase orders with items still to receive.\",\"supplierPickerPlaceholder\":\"Search suppliers by name\",\"showPurchaseOrders\":\"Show purchase orders\",\"truckNetWeight\":\"Truck net weight (Kg)\",\"truckNetWeightHint\":\"Enter the weighbridge net load to allocate it across weighed items by estimated weight.\",\"allocateTruckWeight\":\"Allocate truck weight\",\"transportDetails\":\"Transport and document details\",\"printItemLabels\":\"Print item labels\",\"preparingLabels\":\"Preparing item labels…\",\"itemLabelsTitle\":\"Item labels — {name}\",\"labelPopupBlocked\":\"Allow pop-ups to open the item label print page.\",\"noItemsForLabels\":\"This receipt has no item rows to print.\",\"labelPrintFailed\":\"Could not prepare item labels.\",\"receiptLabel\":\"Purchase Receipt\",\"quantityLabel\":\"Received\",\"labelUnit\":\"Unit\",\"deliveryChallanNo\":\"Delivery challan number\",\"transporterName\":\"Transporter name\",\"vehicleNumber\":\"Vehicle number\",\"invoiceDriverRemarks\":\"Supplier invoice ID, driver details, or other remarks\",\"invoiceDriverRemarksHint\":\"Enter the supplier invoice reference and driver details here.\",\"truckWeightAllocationError\":\"Enter a truck net weight and add weighed items with estimated weights before allocating.\",\"truckWeightAllocationMismatch\":\"Allocated weighbridge weights must add up to the truck net weight.\",\"supplierWeightOptional\":\"Prefilled from the estimated weight. Correct it to the supplier's stated weight, or use the weighbridge reading when available.\",\"postingDate\":\"Date\",\"acceptedWarehouse\":\"Accepted Warehouse\",\"rejectedWarehouse\":\"Rejected Warehouse\",\"purchaseOrder\":\"Purchase Order\",\"purchaseOrdersInReceipt\":\"Purchase orders in this receipt\",\"referencePurchaseOrder\":\"Show items from purchase order\",\"addPurchaseOrder\":\"Add Purchase Order\",\"addingPurchaseOrder\":\"Adding…\",\"purchaseOrderPickerTitle\":\"Add another purchase order\",\"purchaseOrderPickerHint\":\"Choose another outstanding order from this supplier. Its remaining items will be added to the same receipt.\",\"purchaseOrderPickerPlaceholder\":\"Search purchase orders\",\"purchaseOrderAlreadyAdded\":\"{po} is already included in this receipt.\",\"purchaseOrderHasNoOutstandingItems\":\"{po} has no items left to receive.\",\"purchaseOrderAddFailed\":\"Could not add this purchase order. Please try again.\",\"receivedSoFar\":\"Received\",\"receive\":\"Receive\",\"noOrders\":\"No purchase orders are waiting to be received\",\"withoutOrder\":\"Receive without a Purchase Order\",\"withoutOrderHint\":\"Use this when material arrives without an order. Add the items yourself.\",\"draftReceipts\":\"Saved receipt drafts\",\"draftReceiptsHint\":\"Continue a receipt you saved but have not submitted.\",\"noDraftReceipts\":\"No saved receipt drafts.\",\"resumeDraft\":\"Continue\",\"lockedFromPo\":\"Item, project and unit come from the purchase order.\",\"nothingOutstanding\":\"Nothing is outstanding on {po}. Everything ordered has already been received.\",\"items\":\"Items\",\"noItems\":\"No items yet\",\"acceptedQty\":\"Accepted Qty\",\"rejectedQty\":\"Rejected Qty\",\"attemptQualityInspection\":\"Attempt Quality Inspection\",\"qualityInspectionComplete\":\"Quality inspection complete\",\"serialNumbers\":\"Serial numbers ({count} × {uom})\",\"batchNumberLabel\":\"Batch No.\",\"serialNumberLabel\":\"Serial No.\",\"serialAuto\":\"{count} serial numbers will be created automatically. Nothing to type.\",\"serialTyped\":\"One serial number per line, {count} in total.\",\"serialWillGenerate\":\"Created from the series {series}.\",\"serialPlaceholder\":\"One serial number per line ({count} lines)\",\"serialProgress\":\"{entered} of {expected} entered\",\"perSerialWeight\":\"Weight per serial\",\"perSerialValue\":\"Value per serial\",\"batchNo\":\"Batch\",\"batchAuto\":\"Created from the series {series}.\",\"batchWillGenerate\":\"A batch number will be created automatically.\",\"batchPlaceholder\":\"Batch number\",\"rate\":\"Rate\",\"plateDetails\":\"Plate receipt details\",\"supplierWeight\":\"Supplier weight (Kg)\",\"theoreticalWeightPerPlate\":\"Theoretical weight per plate (Kg)\",\"estimatedWeight\":\"Estimated weight (Kg)\",\"weightVariance\":\"Variance %\",\"tolerance\":\"limit {value}%\",\"acceptedWeight\":\"Accepted weight (Kg)\",\"weightPerPlate\":\"Weight per plate (Kg)\",\"standardRate\":\"Rate (INR)\",\"lineAmount\":\"Amount (INR)\",\"weightDecision\":\"Weight decision\",\"chooseWeightDecision\":\"Choose how to accept the weight\",\"acceptSupplierWeight\":\"Accept supplier weight\",\"acceptEstimatedWeight\":\"Accept estimated weight\",\"acceptWeighbridgeWeight\":\"Accept weighbridge weight\",\"weighbridgeWeight\":\"Weighbridge weight (Kg)\",\"weightApprovalRequired\":\"Weight is outside tolerance. An authorized approver must review this line before submission.\",\"ratePerKg\":\"Rate per Kg\",\"ratePerKgHint\":\"Prefilled from the purchase order. Change it if the received material has a different agreed rate.\",\"heatNumber\":\"Heat number\",\"mtcNumber\":\"MTC number (optional)\",\"rateDiffers\":\"Ordered at {rate}\",\"stockUom\":\"{qty} {uom}\",\"inStockUom\":\"In stock\",\"factor\":\"factor\",\"validation\":{\"totalRequired\":\"Enter the total {uom} you received\",\"totalInvalid\":\"Enter a valid total {uom}\",\"supplierRequired\":\"Choose a supplier\",\"dateRequired\":\"Enter a date\",\"dateFuture\":\"The date cannot be in the future\",\"addItem\":\"Add at least one item\",\"pickItem\":\"Pick an item on every row\",\"duplicatePoRow\":\"The same purchase order line appears twice\",\"rateRequired\":\"Enter a rate on every row\",\"plateSupplierWeightRequired\":\"Enter a supplier weight or weighbridge weight for every weighed item before submitting.\",\"plateHeatRequired\":\"Enter the heat number for every plate line\",\"plateRateRequired\":\"Enter a rate per Kg for every plate line\",\"plateDecisionRequired\":\"Choose a weight decision for every plate line outside tolerance\",\"plateApproverRequired\":\"An authorized weight approver must decide this line\",\"plateWeighbridgeRequired\":\"Enter the weighbridge weight for this decision\",\"plateLookupFailed\":\"Could not verify whether this item uses plate weight rules. Retry before submitting.\",\"warehouseRequired\":\"Choose a warehouse on every row\",\"rejectedWarehouseRequired\":\"Choose a rejected warehouse when rejected quantity is entered\",\"serialNeedsQty\":\"Enter the total weight so the serial count can be worked out.\",\"serialNeedsPositiveQty\":\"Total weight must be more than zero to create serials.\",\"serialWholeStockQty\":\"A serialised item needs a whole total weight — one serial per {uom}, and a fraction of a {uom} cannot have its own serial. Round to the nearest whole {uom}.\",\"serialCountMismatch\":\"Enter {expected} serial numbers, one per line ({entered} so far).\",\"serialDuplicate\":\"A serial number is listed twice. Each must be unique.\",\"batchRequired\":\"This item is batched, so a batch number is required.\",\"wholeNumberUom\":\"{uom} must be a whole number\"},\"picker\":{\"pickFirst\":\"Pick a line to complete it\",\"title\":\"Add items to receive\",\"search\":\"Search by item name, code or warehouse\",\"count\":\"{shown} of {total} lines shown\",\"added\":\"Added\",\"noMatch\":\"No matching line\",\"itemSubtitle\":\"{name}\"},\"receivedUom\":\"Received in\",\"uomFromPo\":\"Must match the purchase order. Raise the order in the unit you want to count in.\",\"conversion\":\"Conversion ({from} to {to})\",\"oneOf\":\"1 {from}\",\"equals\":\"= {factor} {to}\",\"thisDelivery\":\"This delivery\",\"uomPickHint\":\"The unit you are counting in\",\"qtyIn\":\"Quantity ({uom})\",\"receivingOf\":\"Receiving {qty} of {pending} {uom} still outstanding — the rest stays open on the order.\",\"receivingAll\":\"Receiving the full {pending} {uom} outstanding. Reduce it to receive part.\",\"driftWarning\":\"That is {factor}x the rate this purchase order was raised at. Check the weight is for THIS line only, not the whole delivery.\",\"totalIn\":\"Total received ({uom})\",\"totalHint\":\"Weigh or measure the whole delivery, then we divide it\",\"basisMeasured\":\"from your measured weight\",\"basisPo\":\"from the purchase order\",\"basisUnresolved\":\"no conversion rate yet\",\"totalInOptional\":\"Total received ({uom}, optional)\",\"totalHintOptional\":\"Leave blank to use the purchase order rate of {factor} {uom}. Weigh it only if the delivery differs.\",\"stockQtyIn\":\"Stock quantity ({uom})\",\"perEach\":\"= {factor} {uom} each\",\"rateFromPo\":\"Fixed by the purchase order\",\"wholeNumberNote\":\"{uom} cannot have a fractional quantity\",\"progress\":\"{picked} of {total} received\",\"addedLines\":\"Items in this receipt\",\"noLinesYet\":\"Nothing added yet. Pick the items you are receiving.\",\"addFromPo\":\"Add items\",\"editLine\":\"Edit\",\"uomLookupFailed\":\"Could not load unit information\",\"deleteDraftTitle\":\"Delete receipt draft?\",\"submittedReceipts\":\"Submitted purchase receipts\",\"submittedReceiptsHint\":\"Open a submitted receipt to review its details.\",\"noSubmittedReceipts\":\"No submitted purchase receipts.\",\"viewReceipt\":\"View\",\"submittedReceiptReadOnly\":\"Submitted receipt {name} · read only.\",\"totalEstimatedWeight\":\"Total estimated weight (Kg)\",\"totalAcceptedWeight\":\"Total accepted weight (Kg)\",\"receiveQueueTab\":\"To Receive\",\"draftsTab\":\"Drafts\",\"submittedTab\":\"Submitted\",\"purchaseOrderDataMissing\":\"The mapped data for {po} is missing.\",\"purchaseReceiptCreateFailed\":\"Could not create a Purchase Receipt for {po}.\",\"createdReceiptsTitle\":\"Purchase Receipts created\",\"createdReceiptsHint\":\"A separate draft receipt was created for each purchase order with selected items.\",\"receiptForPurchaseOrder\":\"From Purchase Order {po}\",\"openReceipt\":\"Open receipt\",\"backToReceipts\":\"Back to Purchase Receipts\",\"receivedQty\":\"Received quantity\",\"uom\":\"UOM\",\"receivedQtyMustBeWithinPending\":\"Accepted quantity plus rejected quantity must be greater than zero and no more than the remaining {pending} {uom}.\",\"chargeableQty\":\"Chargeable qty ({uom})\",\"chargeableQtyOutsideTolerance\":\"Chargeable qty {entered} {uom} deviates by {deviationPct}% ({deviationQty} {uom}) from the calculated {baseline} {uom} -- outside the allowed {min}% - {max}% range.\",\"calculatedChargeableQty\":\"Calculated (estimated) qty\"},\"projectItems\":{\"title\":\"Items for {project}\",\"chooseProject\":\"Choose a project\",\"chooseBom\":\"Choose an item\",\"noBom\":\"No bill of materials is linked to {project} yet. Link one from Bill of Materials in the Store module, or clear the project to pick items yourself.\",\"filledFromBom\":\"Filled {added} of {total} items from the bill of materials for {project}.\",\"allPresent\":\"Every item in the bill of materials for {project} is already on this indent.\",\"noBomShort\":\"No bill of materials linked\",\"required\":\"Required\",\"requestedQty\":\"Already asked for\",\"outstanding\":\"Still needed\",\"loadFailed\":\"Could not read the bill of materials for this project\",\"hint\":\"The project and required-by date at the top apply to every line. Change either on a row to override it there. In a production request, choosing a project also fills items from its bill of materials.\"},\"movements\":{\"title\":\"Stock Movements\",\"subtitle\":\"Every kind of stock movement, grouped by what you are doing\",\"groups\":{\"everyday\":\"Everyday store\",\"manufacturing\":\"Manufacturing\",\"correction\":\"Corrections & outsourcing\"},\"purposes\":{\"issue\":{\"title\":\"Issue Material\",\"description\":\"Hand stock out to a person, job or site\"},\"receipt\":{\"title\":\"Receive Material\",\"description\":\"Bring material into a store\"},\"transfer\":{\"title\":\"Move Between Stores\",\"description\":\"Shift stock from one store to another\"},\"transferForManufacture\":{\"title\":\"Send to Production\",\"description\":\"Move raw material into the work-in-progress store\"},\"consumption\":{\"title\":\"Use in Production\",\"description\":\"Record raw material used up in a job\"},\"manufacture\":{\"title\":\"Record Production\",\"description\":\"Take raw material in and book finished goods out\"},\"repack\":{\"title\":\"Repack\",\"description\":\"Change how an item is packed without changing its quantity\"},\"disassemble\":{\"title\":\"Disassemble\",\"description\":\"Break an assembly back into its parts\"},\"subcontractor\":{\"title\":\"Send to Subcontractor\",\"description\":\"Send material out for outside processing\"}}},\"labels\":{\"purpose\":\"Purpose\",\"requiredBy\":\"Required By\",\"conversionFactor\":\"Conversion Factor\",\"sourceWarehouse\":\"Source Warehouse\",\"targetWarehouse\":\"Target Warehouse\",\"targetWarehouseAll\":\"Target Warehouse for All Items\",\"item\":\"Item\",\"items\":\"Items\",\"project\":\"Project\",\"projectOptional\":\"Project (optional)\",\"workOrder\":\"Work Order\"},\"tiles\":{\"stockEntry\":{\"title\":\"Stock Entry\",\"description\":\"Material Issue, Receipt, Transfer\"},\"materialRequest\":{\"title\":\"Material Request\",\"description\":\"Request raw materials\"},\"delivery\":{\"title\":\"Delivery / Dispatch\",\"description\":\"Manage outgoing materials\"},\"stockBalance\":{\"title\":\"Stock Balance\",\"description\":\"View stock availability\"},\"itemMaster\":{\"title\":\"Item Master\",\"description\":\"Manage items & variants\"},\"warehouse\":{\"title\":\"Warehouse\",\"description\":\"Manage warehouses\"},\"stockReconciliation\":{\"title\":\"Stock Reconciliation\",\"description\":\"Reconcile stock quantities\"},\"bom\":{\"title\":\"Bill of Materials\",\"description\":\"Link a bill of materials to a project\"},\"plateOffcut\":{\"title\":\"Plate Offcut\",\"description\":\"Cut a plate into offcuts; posts a Repack Stock Entry\"}},\"mr\":{\"title\":\"Material Requests\",\"subtitle\":\"Track and manage all material requests\",\"tiles\":{\"purchase\":{\"title\":\"Purchase Request\",\"description\":\"Request items for purchase\"},\"transfer\":{\"title\":\"Material Transfer\",\"description\":\"Move stock between warehouses\"},\"issue\":{\"title\":\"Material Issue\",\"description\":\"Issue material for usage\"},\"receipt\":{\"title\":\"Material Receipt\",\"description\":\"Receive materials\"},\"customerProvided\":{\"title\":\"Customer Provided\",\"description\":\"Customer supplied materials\"}},\"listTitle\":\"{type} Requests\",\"listSubtitle\":\"Track and manage requests\",\"empty\":\"No material requests found\",\"newTitle\":\"New Material Request\",\"subtitleSubmitted\":\"{type} • Submitted\",\"subtitleDraft\":\"{type} • Draft\",\"readOnlySubmitted\":\"This material request has been submitted. Details are read-only.\",\"createSubtitle\":\"Create {type}\",\"form\":{\"project\":\"Project\",\"items\":\"Items\",\"select\":\"Select\",\"remark\":\"Remark\"},\"supplierEmail\":{\"action\":\"Request Supplier Quotes\",\"title\":\"Request Quotes from Suppliers\",\"supplier\":\"Supplier\",\"chooseSupplier\":\"Choose a supplier\",\"addSupplier\":\"Add Supplier\",\"selectedSuppliers\":\"Selected suppliers\",\"noSuppliers\":\"Add one or more suppliers to receive this request.\",\"printFormat\":\"Material Request Print Format\",\"preview\":\"Print Preview\",\"loadingPreview\":\"Loading preview…\",\"previewFailed\":\"Could not load the print preview.\",\"previewPopupBlocked\":\"Allow pop-ups to open the print preview.\",\"subject\":\"Email Subject\",\"message\":\"Email Message\",\"send\":\"Create RFQ and Send\",\"defaultSubject\":\"Request for Quotation — {name}\",\"defaultMessage\":\"Dear Supplier,\\n\\nPlease provide your best rates for the items listed in the attached Request for Quotation. Include your delivery timeline and quote validity.\\n\\nPlease share your quotation at your earliest convenience.\\n\\nRegards,\\nPurchase Team\",\"result\":\"RFQ {rfq} created. Emails sent: {sent}; failed: {failed}.\",\"failed\":\"Could not send the supplier quotation request.\",\"contactsTitle\":\"Supplier contacts\",\"resolvingContacts\":\"Resolving contact…\",\"noContactEmail\":\"No contact email\",\"contactsFailed\":\"Could not resolve supplier contacts\",\"contactsBlocked\":\"Every selected supplier needs a contact with a valid email before sending.\",\"trackingTitle\":\"Invitations\",\"trackingHint\":\"Track who has been sent a link and what they answered\",\"trackingLoadFailed\":\"Could not load invitations\",\"refresh\":\"Refresh\",\"noInvitations\":\"No invitations have been sent for this request yet.\",\"resultSummary\":\"Sent {sent}, failed {failed}.\",\"sentOn\":\"Sent {value}\",\"notSent\":\"Not sent\",\"notification\":\"Notification: {value}\",\"resend\":\"Resend\",\"resent\":\"Invitation resent\",\"revoke\":\"Revoke\",\"revoked\":\"Invitation revoked\",\"revokeConfirm\":\"Revoke this link?\",\"reopen\":\"Reopen\",\"reopened\":\"Invitation reopened and link sent\",\"retryNotification\":\"Retry notification\",\"retried\":\"Response notification sent\",\"actionFailed\":\"Could not complete that action\"},\"unknownPurpose\":\"That request type is not available.\",\"allTitle\":\"All requests\"},\"status\":{\"draft\":\"Draft\",\"submitted\":\"Submitted\",\"cancelled\":\"Cancelled\",\"completed\":\"Completed\",\"toBill\":\"To Bill\",\"stopped\":\"Stopped\"},\"filters\":{\"customer\":\"Customer\",\"company\":\"Company\",\"item\":\"Item\",\"warehouse\":\"Warehouse\",\"fromDate\":\"From date\",\"toDate\":\"To date\"},\"types\":{\"purchase\":\"Purchase\",\"transfer\":\"Transfer\",\"materialIssue\":\"Material Issue\",\"materialReceipt\":\"Material Receipt\",\"customerProvided\":\"Customer Provided\"},\"form\":{\"type\":\"Type\",\"company\":\"Company\",\"customer\":\"Customer\",\"scheduleDate\":\"Schedule Date\",\"item\":\"Item\",\"qty\":\"Qty\",\"uom\":\"UOM\",\"stockUom\":\"Stock UOM\",\"conv\":\"Conv\",\"source\":\"Source\",\"warehouse\":\"Warehouse\",\"schedule\":\"Schedule\",\"postingDate\":\"Posting Date\",\"defaultWarehouse\":\"Default Warehouse\",\"driver\":\"Driver\",\"vehicleNo\":\"Vehicle No\",\"transporter\":\"Transporter\",\"lrNumber\":\"LR Number\",\"items\":\"Items\",\"getItems\":\"Get Items\",\"dispatch\":\"Dispatch\",\"basics\":\"Basic Information\",\"purpose\":\"Purpose\",\"requiredBy\":\"Required By\",\"rate\":\"Rate\",\"ratePerUom\":\"Rate per {uom}\",\"ratePerUomHint\":\"Rate is per {uom}. Standard rate is derived from it.\",\"actualChargeableQty\":\"Actual chargeable qty in {uom}\",\"actualChargeableQtyHint\":\"The quantity actually received or measured in the pricing UOM -- for example, from a weighbridge reading or supplier slip. Leave blank to use the calculated estimate shown below.\",\"estimatedChargeableQty\":\"Estimated quantity ({uom})\",\"estimatedPricingAmount\":\"Estimated amount\",\"noFormulaEstimate\":\"No formula estimate\",\"estimateLoading\":\"Calculating estimate…\",\"estimateFailed\":\"Could not calculate the Item estimate.\",\"estimateFromItem\":\"Based on the Item formula and document quantity; unaffected by the actual chargeable quantity.\"},\"validation\":{\"typeRequired\":\"Type is required\",\"companyRequired\":\"Company required\",\"customerRequired\":\"Customer is required\",\"uomRequired\":\"UOM required\",\"scheduleDateRequired\":\"Required By date is required for every item\",\"invalidConversion\":\"Invalid conversion factor\",\"addAtLeastOneItem\":\"Add at least one item\",\"addItems\":\"Add items\",\"fillItemRows\":\"Fill item rows\",\"fillAllRows\":\"Fill all item rows\",\"purchaseRemarkRequired\":\"Enter a remark on every purchase item row\",\"qtyGtZero\":\"Qty must be > 0\",\"fromToWarehouseRequired\":\"From & To warehouse required\",\"sameWarehouse\":\"Source and target warehouse cannot be same\",\"warehouseRequired\":\"Warehouse required\"},\"dn\":{\"title\":\"Delivery Notes\",\"subtitle\":\"Dispatch & delivery tracking\",\"empty\":\"No delivery notes found\",\"editTitle\":\"Delivery {name}\",\"newTitle\":\"New Delivery\",\"formSubtitle\":\"Dispatch goods\"},\"balance\":{\"title\":\"Stock Balance\",\"subtitle\":\"Real-time inventory status\",\"empty\":\"No stock available\",\"value\":\"Value\",\"fromDate\":\"From date\",\"toDate\":\"To date\",\"opening\":\"Opening\",\"inQty\":\"In\",\"outQty\":\"Out\",\"closing\":\"Balance\",\"reserved\":\"Reserved\",\"free\":\"Free\",\"rate\":\"Rate\",\"projected\":\"Projected\",\"valuationAsOf\":\"Value is shown as of today\",\"performanceWarning\":\"Narrow this with an item or warehouse filter — the full list covers every ledger row ever written.\",\"trail\":\"Movement history\",\"noMovements\":\"No movements in this period\",\"showTrail\":\"Show where this stock came from\",\"incomingRate\":\"In rate\",\"outgoingRate\":\"Out rate\",\"runningBalance\":\"Balance after\",\"balanceQty\":\"Balance\",\"serial\":\"Serial\",\"batch\":\"Batch\",\"batchPermission\":\"Batch and serial details need permission on Serial and Batch Entry\",\"noBatchOnThisLine\":\"Not batch or serial tracked\",\"truncated\":\"More movements exist — narrow the dates to see the rest\"},\"source\":{\"loadItems\":\"Load Items\",\"load\":\"Load\",\"selectSourceType\":\"Select Source Type\",\"searchDocument\":\"Search document...\",\"selectTypeFirst\":\"Select type first\",\"noCustomer\":\"No customer\",\"salesOrder\":\"Sales Order\",\"pickList\":\"Pick List\",\"materialRequest\":\"Material Request\",\"purchaseReceipt\":\"Purchase Receipt\",\"bom\":\"Bill of Materials\",\"bomShort\":\"BOM\",\"purchaseInvoice\":\"Purchase Invoice\",\"itemMaster\":\"Item Master\",\"onlyQcPassed\":\"Only QC Passed Items\",\"qcDone\":\"QC Done\",\"sourceType\":\"Source Type\",\"selectDocument\":\"Select Document\"},\"entry\":{\"title\":\"Stock Entry\",\"subtitleDefault\":\"Fast inventory operations\",\"subtitleReceipt\":\"Incoming → {warehouse}\",\"subtitleIssue\":\"Outgoing ← {warehouse}\",\"subtitleTransfer\":\"{from} → {to}\",\"subtitleTransferMfg\":\"{from} → {to} (MFG)\",\"subtitleManufacture\":\"Manufacture @ {warehouse}\",\"subtitleRepack\":\"Repack @ {warehouse}\",\"subtitleConsume\":\"Consume ← {warehouse}\",\"selectWarehouse\":\"Select warehouse\",\"from\":\"From\",\"to\":\"To\",\"actions\":{\"getItems\":\"Get Items\",\"clear\":\"Clear\"},\"basicConfig\":\"Basic Configuration\",\"collapse\":\"Collapse\",\"expand\":\"Expand\",\"entryDate\":\"Entry Date\",\"entryTime\":\"Entry Time\",\"items\":\"Items\",\"get\":\"Get\",\"entryType\":\"Entry Type\",\"selectEntryType\":\"Select Entry Type\",\"fromWarehouse\":\"From Warehouse\",\"toWarehouse\":\"To Warehouse\",\"selectFromWarehouse\":\"Select From Warehouse\",\"selectToWarehouse\":\"Select To Warehouse\",\"scanPlaceholder\":\"Scan or enter item\",\"totalQty\":\"Total Qty\",\"submitEntry\":\"Submit Entry\",\"modes\":{\"incoming\":\"Incoming\",\"outgoing\":\"Outgoing\",\"transfer\":\"Transfer\",\"adjustment\":\"Adjustment\"},\"createdToast\":\"Stock Entry created: {name}\",\"failedToast\":\"Stock Entry failed\"},\"entryTypes\":{\"materialIssue\":\"Material Issue\",\"materialReceipt\":\"Material Receipt\",\"materialTransfer\":\"Material Transfer\",\"manufacture\":\"Manufacture\",\"repack\":\"Repack\",\"disassemble\":\"Disassemble\",\"sendToSubcontractor\":\"Send to Subcontractor\",\"materialTransferForMfg\":\"Material Transfer for Manufacture\",\"materialConsumptionForMfg\":\"Material Consumption for Manufacture\"},\"item\":{\"outOfStock\":\"Out of stock\",\"exceedsStock\":\"Exceeds stock\",\"lowStock\":\"Low stock\",\"available\":\"Available\",\"willBeRemoved\":\"Will be removed\",\"willAdjust\":\"Will adjust to {qty}\",\"emptyList\":\"No items added\",\"itemName\":\"Item {code}\",\"increase\":\"Increase quantity\",\"decrease\":\"Decrease quantity\",\"remove\":\"Remove item\"},\"fix\":{\"title\":\"Stock Issue\",\"outOfStock\":\"{count} items are out of stock.\",\"more\":\"+ {n} more...\",\"removeItems\":\"Remove Items\",\"adjustQty\":\"Adjust Qty\"},\"submitModal\":{\"title\":\"Confirm Stock Entry\",\"project\":\"Project\",\"workOrder\":\"Work Order\",\"searchProject\":\"Search Project\",\"searchWorkOrder\":\"Search Work Order\"},\"demo\":{\"title\":\"Universal Form\",\"subtitle\":\"All field types demo\",\"sections\":{\"basic\":\"Basic Fields\",\"text\":\"Text Fields\",\"dateTime\":\"Date & Time\",\"selection\":\"Selection\",\"attachments\":\"Attachments\"},\"age\":\"Age\",\"salary\":\"Salary\",\"description\":\"Description\",\"datetime\":\"Datetime\",\"time\":\"Time\",\"pending\":\"Pending\",\"closed\":\"Closed\",\"department\":\"Department (Link)\",\"searchDepartment\":\"Search department...\",\"active\":\"Active\",\"uploadFile\":\"Upload File\",\"chooseFile\":\"Choose File\",\"noFileSelected\":\"No file selected\",\"itemCode\":\"Item Code\",\"rate\":\"Rate\"},\"returnStock\":{\"title\":\"Return material to stock\",\"action\":\"Return this material to stock\",\"explainer\":\"Material left over from a job goes back into Stores as one Stock Entry. Nothing is saved until you confirm.\",\"whichItem\":\"What is coming back?\",\"useSameItem\":\"Use this item\",\"useSameItemHint\":\"Goes back under its own code\",\"createNewItem\":\"Create a new item\",\"createNewItemHint\":\"The leftover is a different specification\",\"itemName\":\"Item name\",\"batch\":\"Batch\",\"serial\":\"Serial No.\",\"inspect\":\"Inspect\",\"itemGroup\":\"Item group\",\"trackBatch\":\"Track batches\",\"trackSerial\":\"Track serial numbers\",\"fromWarehouse\":\"From (where it is now)\",\"toWarehouse\":\"To (where it goes back)\",\"qty\":\"How much ({uom})\",\"batchNumber\":\"Batch number\",\"serialNumbers\":\"Serial numbers\",\"serialNumbersHint\":\"One per line, or separated by commas\",\"serialPlaceholder\":\"SN001\\nSN002\",\"autoBatch\":\"A new batch number will be generated automatically for this item.\",\"remarks\":\"Note (optional)\",\"makesEntry\":\"Creates a Stock Entry: {from} to {to}\",\"confirm\":\"Return to stock\",\"done\":\"{item} is back in stock ({qty}).\",\"autoSerial\":\"Serial numbers will be generated automatically for this item.\"},\"plateOffcut\":{\"title\":\"Plate Offcut\",\"subtitle\":\"Choose a plate, enter the cut sizes, and the weights are priced for you\",\"newTitle\":\"New Plate Offcut\",\"number\":\"Offcut No.\",\"emptyTitle\":\"No plate offcuts yet\",\"emptyDescription\":\"Cut a plate into offcuts to see them listed here.\",\"sourceSerial\":\"Plate (Serial No)\",\"sourceSerialHint\":\"Only active plates held in a warehouse can be cut\",\"project\":\"Project\",\"errNoProject\":\"Choose the Project that will receive the remaining plate material.\",\"scrapWeight\":\"Scrap Weight (Kg)\",\"scrapHint\":\"Enter the scrap weight. The remaining plate weight will be issued to the Project.\",\"errScrapNegative\":\"Enter a valid scrap weight of zero or more.\",\"sourceItem\":\"Source Item\",\"batch\":\"Batch\",\"heatNumber\":\"Heat Number\",\"warehouse\":\"Warehouse\",\"plateSize\":\"Size (mm)\",\"offcutsTitle\":\"Offcuts\",\"addOffcut\":\"Add Offcut\",\"noOffcutsYet\":\"Add at least one offcut. A plate booked straight to scrap is not a cutting.\",\"length\":\"Length (mm)\",\"width\":\"Width (mm)\",\"shape\":\"Shape\",\"shapeRectangle\":\"Rectangle\",\"shapeCircle\":\"Circle\",\"dimensions\":\"Dimensions (mm)\",\"diameter\":\"Diameter (mm)\",\"lengthShort\":\"Length\",\"widthShort\":\"Width\",\"pieces\":\"Pieces\",\"weightEach\":\"Kg / piece\",\"rowWeight\":\"Row Weight\",\"rowValue\":\"Row Value\",\"totalPieces\":\"Total Pieces\",\"totalOffcutWeight\":\"Offcut Weight\",\"totalOffcutValue\":\"Offcut Value\",\"scrap\":\"Scrap\",\"scrapValue\":\"Scrap Value\",\"projectRemainderWeight\":\"Project Remainder Weight\",\"projectRemainderValue\":\"Project Remainder Value\",\"canvasTitle\":\"Plate Layout\",\"canvasIndicative\":\"Indicative layout — not a cut plan\",\"canvasNoGeometry\":\"Choose a plate to see the cut layout.\",\"overBy\":\"Offcuts and scrap exceed the plate weight by {kg} kg. Reduce the entered weights before saving.\",\"errNoSerial\":\"Choose the plate you are cutting.\",\"errNoOffcuts\":\"Add at least one offcut.\",\"errRowSize\":\"Enter both a length and a width.\",\"submittedReadOnly\":\"{name} is submitted and cannot be changed.\",\"backToList\":\"Back to list\",\"submitTitle\":\"Submit this offcut?\",\"submitMessage\":\"Submitting creates stock for the {pieces} offcut(s), records {scrap} kg of scrap, and issues the remaining plate material to Project {project}. A Repack and Material Issue will be posted.\",\"serial\":\"Plate\",\"sourceWeight\":\"Weight (Kg)\",\"canCut\":\"Ready to cut\",\"cannotCut\":\"Cannot cut\",\"noAvailablePlates\":\"No plates waiting to be cut\",\"noAvailablePlatesHint\":\"Every weighed plate in stock has already been cut, or none has a recorded weight.\",\"offcutSerial\":\"Offcut serial\",\"offcutSize\":\"Offcut size (mm)\",\"fromPlate\":\"From plate\",\"grade\":\"Grade\",\"theoreticalWeight\":\"Theoretical (Kg)\",\"noOffcutStock\":\"No offcuts in stock yet\",\"noOffcutStockHint\":\"Submit a Plate Offcut and the pieces it produces will appear here.\",\"offcutDetails\":\"Offcut details\",\"openCuttingJob\":\"Open cutting job\",\"printQrLabels\":\"Print QR labels\",\"printWindowBlocked\":\"Allow pop-ups to print offcut labels.\",\"offcutLabelsUnavailable\":\"Could not load all offcut QR labels. Please try again.\",\"hubSubtitle\":\"Cut plates, and see what came off them\",\"canvasSummary\":\"{placed} placed, {overflow} will not fit\",\"canvasOverflow\":\"{count} piece(s) too large for this plate\",\"tab\":{\"available\":\"Available to cut\",\"stock\":\"Offcut stock\",\"jobs\":\"Cutting jobs\"},\"pieces_one\":\"{count} piece\",\"pieces_other\":\"{count} pieces\",\"canvasSummary_one\":\"{plate} · {pieces} piece\",\"canvasSummary_other\":\"{plate} · {pieces} pieces\",\"canvasOverflow_one\":\"{count} piece does not fit\",\"canvasOverflow_other\":\"{count} pieces do not fit\",\"plateCount\":\"Plates\",\"warehouseCount_one\":\"{count} warehouse\",\"warehouseCount_other\":\"{count} warehouses\",\"heatCount_one\":\"{count} heat\",\"heatCount_other\":\"{count} heats\",\"someCannotCut_one\":\"1 cannot be cut\",\"someCannotCut_other\":\"{count} cannot be cut\",\"warehouseCount\":\"{count} warehouses\",\"heatCount\":\"{count} heats\",\"someCannotCut\":\"{count} cannot be cut\",\"errRowTooBig\":\"{length} x {width} mm does not fit inside the {plate} plate.\",\"errRowTooSmall\":\"{length} x {width} mm is too small to keep — it becomes scrap.\",\"errCircleDiameter\":\"Enter a diameter.\",\"errCircleTooBig\":\"A circle with diameter {diameter} mm does not fit inside the {plate} plate.\",\"errCircleTooSmall\":\"A circle with diameter {diameter} mm is too small to keep — it becomes scrap.\",\"pricingBalance\":\"Chargeable balance ({uom}): source {source}, offcuts {offcuts}, remainder {remainder}.\",\"pricingOverage\":\"Offcuts and scrap exceed the source by {qty} {uom}.\",\"scrapPricingQty\":\"Scrap chargeable quantity ({uom})\",\"piecePricingQty\":\"Chargeable quantity per piece ({uom})\"},\"supplierQuotationSettings\":{\"title\":\"Supplier Quote Settings\",\"subtitle\":\"Control what suppliers can see and change when they answer a quote request\",\"noAccessTitle\":\"System Manager only\",\"noAccessHint\":\"This screen changes a guest-facing form and email templates. Ask a System Manager if you need access.\",\"loadFailed\":\"Could not load supplier quote settings\",\"saveFailed\":\"Could not save supplier quote settings\",\"saved\":\"Supplier quote settings saved\",\"rescan\":\"Rescan fields\",\"rescanned\":\"Fields refreshed: {added} added, {updated} updated\",\"rescanFailed\":\"Could not refresh the field list\",\"generalTitle\":\"General\",\"generalHint\":\"Behaviour of the public supplier response page\",\"enabled\":\"Accept supplier responses\",\"enabledHint\":\"When off, no new invitation links are issued. Existing links stop working.\",\"brandName\":\"Brand name\",\"brandNamePlaceholder\":\"Shown at the top of the supplier page\",\"brandColor\":\"Brand colour\",\"defaultPrintFormat\":\"Material Request print format\",\"attachPrintFormat\":\"Attach the Material Request PDF to invitations\",\"enableResponseHooks\":\"Run Supplier Quotation validation hooks on submit\",\"responseHooksHint\":\"Leave on unless a customisation needs raw responses. Turning this off skips ERPNext validations.\",\"fieldsTitle\":\"Supplier response fields\",\"fieldsHint\":\"{count} fields are editable by suppliers\",\"searchFields\":\"Search fields\",\"fieldsLegend\":\"Turn a field on to show it read-only to suppliers. Mark it editable to accept a value.\",\"scopeItem\":\"Item fields\",\"scopeDocument\":\"Quotation fields\",\"custom\":\"Custom\",\"contextOnly\":\"Context only\",\"showToSupplier\":\"Show\",\"supplierEditable\":\"Editable\",\"mandatory\":\"Required\",\"order\":\"Order\",\"helpText\":\"Help text\",\"helpTextPlaceholder\":\"Shown under the input\",\"noFields\":\"No fields match this search.\",\"emailsTitle\":\"Emails\",\"emailsHint\":\"Placeholders are replaced when the message is sent\",\"invitationSubject\":\"Invitation subject\",\"responseSubject\":\"Response notification subject\",\"invitationMessage\":\"Invitation message\",\"responseMessage\":\"Response notification message\",\"acknowledgementSubject\":\"Supplier acknowledgement subject\",\"acknowledgementMessage\":\"Supplier acknowledgement message\",\"acknowledgementMessageHint\":\"Shown in the email; the submitted quotation is attached as a PDF\",\"quotationEmailSubject\":\"Supplier quotation email subject\",\"quotationEmailMessage\":\"Supplier quotation email message\",\"quotationEmailMessageHint\":\"Used by the Email Supplier button on the ERPNext form. Available: {supplier}, {supplier_name}, {supplier_quotation}, {company}, {contact}, {brand}\",\"acknowledgementPrintFormat\":\"Supplier quotation email print format\",\"acknowledgementPrintFormatHint\":\"Used by both the automatic acknowledgement and the manual Email Supplier action. The PDF is only as complete as the selected format; Standard may omit custom fields such as Supplier Remark.\",\"placeholdersHint\":\"Available: {material_request}, {supplier}, {supplier_name}, {supplier_quotation}, {company}, {contact}, {brand}, {link}, {material_request_link}, {supplier_quotation_link}\",\"securityTitle\":\"Security and limits\",\"securityHint\":\"These limits are enforced on the server for every public request\",\"otpExpiry\":\"OTP validity (minutes)\",\"otpAttempts\":\"OTP attempts\",\"otpThrottle\":\"Resend wait (minutes)\",\"invitationExpiry\":\"Invitation validity (days)\",\"sessionMinutes\":\"Response session (minutes)\",\"maxSuppliers\":\"Maximum suppliers per request\",\"recipientsTitle\":\"Internal response recipients\",\"recipientsHint\":\"These addresses are notified when a supplier answers\",\"addRecipient\":\"Add recipient\",\"recipientPlaceholder\":\"name@company.com\",\"recipientEnabled\":\"Notify\",\"noRecipients\":\"No internal recipients yet. Suppliers can still respond.\"},\"inspectionPending\":{\"title\":\"Inspection Pending\",\"subtitle\":\"Stock awaiting quality inspection across warehouses you can access\",\"tileDescription\":\"See every item still held for quality inspection\",\"warehouse\":\"Warehouse (optional)\",\"allWarehouses\":\"All accessible warehouses\",\"warehouseHint\":\"Leave warehouse blank to use the configured pending inspection warehouse, or select a warehouse to filter. Stock remains listed while it is in that warehouse and disappears after QC moves it elsewhere. Quantities are calculated as of the selected date.\",\"asOfDate\":\"As of date\",\"batch\":\"Batch\",\"serial\":\"Serial No.\",\"inspect\":\"Inspect\",\"itemGroup\":\"Item group\",\"quantity\":\"Quantity\",\"uom\":\"UOM\",\"stockValue\":\"Stock value\",\"linesPending\":\"lines pending\",\"empty\":\"No stock is waiting for quality inspection.\",\"multipleCurrencies\":\"Multiple currencies\",\"noWarehouseTitle\":\"No accessible warehouses found\",\"noWarehouseHint\":\"Check your warehouse permissions and try again.\",\"loadFailedTitle\":\"Could not load pending inspection stock\",\"loadFailedHint\":\"Check your permissions and try again.\",\"configure\":\"Configure\"},\"directIssue\":{\"title\":\"Direct Issue\",\"description\":\"Scan and issue items to a user without an indent\",\"requestedUser\":\"Requested User\",\"scanHint\":\"Choose a warehouse, scan items and issue. Other details are optional; each line can override the global defaults.\",\"quantity\":\"Quantity\",\"overrideHint\":\"Line values inherit global details until edited. Clear an optional value to leave it blank.\",\"resetDefaults\":\"Use global details\",\"issue\":\"Issue items\",\"globalDetails\":\"Global details\"}}") };
+var store_default$2 = { store: /* @__PURE__ */ JSON.parse("{\"hub\":{\"subtitle\":\"Raise a request, hand over material, or check what is in stock\"},\"purposes\":{\"indent\":{\"title\":\"Raise an Indent\",\"description\":\"Ask the store for material you need for a job\"},\"purchase\":{\"title\":\"Ask Purchase to Buy\",\"description\":\"Request something the store does not have\"},\"transfer\":{\"title\":\"Move Stock Between Stores\",\"description\":\"Shift material from one store to another\"},\"production\":{\"title\":\"For Production\",\"description\":\"Request material to manufacture against a bill of materials\"},\"customerProvided\":{\"title\":\"Customer's Material\",\"description\":\"Material supplied by a customer for our work\"}},\"purposeGroupRequester\":\"I need something\",\"purposeGroupStore\":\"I keep the stock\",\"purposeGroupLookup\":\"Lookups\",\"purposeGroupReports\":\"Reports\",\"scopes\":{\"all\":\"All\",\"project\":\"Project indents\",\"general\":\"General indents\"},\"giveItems\":{\"defaultQuantities\":\"All outstanding items are included by default. Set a quantity to zero to leave it out.\",\"itemCount\":\"{count} items\",\"selectItems\":\"Select items\",\"reviewRequest\":\"Select items · {name}\",\"filterItems\":\"Filter items or warehouses\",\"invalidQuantity\":\"Enter a quantity between zero and the outstanding quantity for each item.\",\"noMatchingItems\":\"No items match this filter.\",\"itemLabel\":\"Item\",\"warehouseLabel\":\"Warehouse\",\"pendingTitle\":\"Pending issues and transfers\",\"queueHelp\":\"Review submitted requests awaiting stock, then prepare a Stock Entry for issue or transfer.\",\"searchQueue\":\"Search request, item, job, project or warehouse\",\"requestType\":\"Request type\",\"customerProvided\":\"Customer provided\",\"queueCount\":\"{count} requests shown\",\"noMatches\":\"No pending requests match these filters.\",\"reviewEntry\":\"Review stock entry\",\"title\":\"Give Items\",\"description\":\"Hand over material for indents raised by others\",\"empty\":\"No indents are waiting for material\",\"outstanding\":\"Still to give\",\"requested\":\"Requested\",\"issued\":\"Already given\",\"giveNow\":\"Give this\",\"giveAll\":\"Give everything outstanding\",\"partialHint\":\"Change a quantity to hand over part of an indent now and the rest later\",\"noWarehouse\":\"This request has no warehouse, so we cannot work out where the stock comes from\",\"nothingToGive\":\"Enter a quantity to hand over first.\",\"given\":\"Stock Entry {name} created and submitted.\"},\"getItems\":{\"title\":\"Get Items\",\"searchItem\":\"Search for an item by name or code\",\"selfHint\":\"Type a code and press Add. This is the quickest way when you know exactly what arrived.\",\"addItem\":\"Add Item\",\"willAdd\":\"Will add {count} item(s):\",\"useThese\":\"Use these\",\"nothingToPick\":\"Nothing to pick from right now\",\"sources\":{\"indent\":{\"title\":\"From a pending indent\",\"description\":\"Material someone asked the store for\"},\"workOrder\":{\"title\":\"From a work order\",\"description\":\"Material a production job still needs\"},\"self\":{\"title\":\"I know the items\",\"description\":\"Add them one at a time\"}}},\"receipt\":{\"title\":\"Receive Material\",\"subtitle\":\"Receive what a supplier has delivered into the store\",\"description\":\"Receive what a supplier has delivered\",\"newTitle\":\"New Receipt\",\"supplier\":\"Supplier\",\"currency\":\"Currency\",\"selectSupplier\":\"Select a supplier to see outstanding purchase orders\",\"supplierStepTitle\":\"Start by selecting a supplier\",\"supplierStepHint\":\"Choose the supplier who delivered the goods. Their outstanding purchase orders will appear here.\",\"supplierSelected\":\"Receiving against supplier\",\"supplierSelectedHint\":\"Outstanding purchase orders for this supplier are listed below.\",\"chooseSupplier\":\"Choose supplier\",\"changeSupplier\":\"Change supplier\",\"supplierPickerTitle\":\"Choose a supplier\",\"supplierPickerHint\":\"Select the supplier for this delivery. We’ll then show purchase orders with items still to receive.\",\"supplierPickerPlaceholder\":\"Search suppliers by name\",\"showPurchaseOrders\":\"Show purchase orders\",\"truckNetWeight\":\"Truck net weight (Kg)\",\"truckNetWeightHint\":\"Enter the weighbridge net load to allocate it across weighed items by estimated weight.\",\"allocateTruckWeight\":\"Allocate truck weight\",\"transportDetails\":\"Transport and document details\",\"printItemLabels\":\"Print item labels\",\"preparingLabels\":\"Preparing item labels…\",\"itemLabelsTitle\":\"Item labels — {name}\",\"labelPopupBlocked\":\"Allow pop-ups to open the item label print page.\",\"noItemsForLabels\":\"This receipt has no item rows to print.\",\"labelPrintFailed\":\"Could not prepare item labels.\",\"receiptLabel\":\"Purchase Receipt\",\"quantityLabel\":\"Received\",\"labelUnit\":\"Unit\",\"deliveryChallanNo\":\"Delivery challan number\",\"transporterName\":\"Transporter name\",\"vehicleNumber\":\"Vehicle number\",\"invoiceDriverRemarks\":\"Supplier invoice ID, driver details, or other remarks\",\"invoiceDriverRemarksHint\":\"Enter the supplier invoice reference and driver details here.\",\"truckWeightAllocationError\":\"Enter a truck net weight and add weighed items with estimated weights before allocating.\",\"truckWeightAllocationMismatch\":\"Allocated weighbridge weights must add up to the truck net weight.\",\"supplierWeightOptional\":\"Prefilled from the estimated weight. Correct it to the supplier's stated weight, or use the weighbridge reading when available.\",\"postingDate\":\"Date\",\"acceptedWarehouse\":\"Accepted Warehouse\",\"rejectedWarehouse\":\"Rejected Warehouse\",\"purchaseOrder\":\"Purchase Order\",\"purchaseOrdersInReceipt\":\"Purchase orders in this receipt\",\"referencePurchaseOrder\":\"Show items from purchase order\",\"addPurchaseOrder\":\"Add Purchase Order\",\"addingPurchaseOrder\":\"Adding…\",\"purchaseOrderPickerTitle\":\"Add another purchase order\",\"purchaseOrderPickerHint\":\"Choose another outstanding order from this supplier. Its remaining items will be added to the same receipt.\",\"purchaseOrderPickerPlaceholder\":\"Search purchase orders\",\"purchaseOrderAlreadyAdded\":\"{po} is already included in this receipt.\",\"purchaseOrderHasNoOutstandingItems\":\"{po} has no items left to receive.\",\"purchaseOrderAddFailed\":\"Could not add this purchase order. Please try again.\",\"receivedSoFar\":\"Received\",\"receive\":\"Receive\",\"noOrders\":\"No purchase orders are waiting to be received\",\"withoutOrder\":\"Receive without a Purchase Order\",\"withoutOrderHint\":\"Use this when material arrives without an order. Add the items yourself.\",\"draftReceipts\":\"Saved receipt drafts\",\"draftReceiptsHint\":\"Continue a receipt you saved but have not submitted.\",\"noDraftReceipts\":\"No saved receipt drafts.\",\"resumeDraft\":\"Continue\",\"lockedFromPo\":\"Item, project and unit come from the purchase order.\",\"nothingOutstanding\":\"Nothing is outstanding on {po}. Everything ordered has already been received.\",\"items\":\"Items\",\"noItems\":\"No items yet\",\"acceptedQty\":\"Accepted Qty\",\"rejectedQty\":\"Rejected Qty\",\"attemptQualityInspection\":\"Attempt Quality Inspection\",\"inspectionStatusUnavailable\":\"Inspection status unavailable. Reload or check access.\",\"qualityInspectionComplete\":\"Quality inspection complete\",\"serialNumbers\":\"Serial numbers ({count} × {uom})\",\"batchNumberLabel\":\"Batch No.\",\"serialNumberLabel\":\"Serial No.\",\"viewSerialNumbers\":\"View serial numbers ({count})\",\"serialAuto\":\"{count} serial numbers will be created automatically. Nothing to type.\",\"serialTyped\":\"One serial number per line, {count} in total.\",\"serialWillGenerate\":\"Created from the series {series}.\",\"serialPlaceholder\":\"One serial number per line ({count} lines)\",\"serialProgress\":\"{entered} of {expected} entered\",\"perSerialWeight\":\"Weight per serial\",\"perSerialValue\":\"Value per serial\",\"batchNo\":\"Batch\",\"batchAuto\":\"Created from the series {series}.\",\"batchWillGenerate\":\"A batch number will be created automatically.\",\"batchPlaceholder\":\"Batch number\",\"rate\":\"Rate\",\"plateDetails\":\"Plate receipt details\",\"supplierWeight\":\"Supplier weight (Kg)\",\"theoreticalWeightPerPlate\":\"Theoretical weight per plate (Kg)\",\"estimatedWeight\":\"Estimated weight (Kg)\",\"weightVariance\":\"Variance %\",\"tolerance\":\"limit {value}%\",\"acceptedWeight\":\"Accepted weight (Kg)\",\"weightPerPlate\":\"Weight per plate (Kg)\",\"standardRate\":\"Rate (INR)\",\"lineAmount\":\"Amount (INR)\",\"weightDecision\":\"Weight decision\",\"chooseWeightDecision\":\"Choose how to accept the weight\",\"acceptSupplierWeight\":\"Accept supplier weight\",\"acceptEstimatedWeight\":\"Accept estimated weight\",\"acceptWeighbridgeWeight\":\"Accept weighbridge weight\",\"weighbridgeWeight\":\"Weighbridge weight (Kg)\",\"weightApprovalRequired\":\"Weight is outside tolerance. An authorized approver must review this line before submission.\",\"ratePerKg\":\"Rate per Kg\",\"ratePerKgHint\":\"Prefilled from the purchase order. Change it if the received material has a different agreed rate.\",\"heatNumber\":\"Heat number\",\"mtcNumber\":\"MTC number (optional)\",\"rateDiffers\":\"Ordered at {rate}\",\"stockUom\":\"{qty} {uom}\",\"inStockUom\":\"In stock\",\"factor\":\"factor\",\"validation\":{\"totalRequired\":\"Enter the total {uom} you received\",\"totalInvalid\":\"Enter a valid total {uom}\",\"supplierRequired\":\"Choose a supplier\",\"dateRequired\":\"Enter a date\",\"dateFuture\":\"The date cannot be in the future\",\"addItem\":\"Add at least one item\",\"pickItem\":\"Pick an item on every row\",\"duplicatePoRow\":\"The same purchase order line appears twice\",\"rateRequired\":\"Enter a rate on every row\",\"plateSupplierWeightRequired\":\"Enter a supplier weight or weighbridge weight for every weighed item before submitting.\",\"plateHeatRequired\":\"Enter the heat number for every plate line\",\"plateRateRequired\":\"Enter a rate per Kg for every plate line\",\"plateDecisionRequired\":\"Choose a weight decision for every plate line outside tolerance\",\"plateApproverRequired\":\"An authorized weight approver must decide this line\",\"plateWeighbridgeRequired\":\"Enter the weighbridge weight for this decision\",\"plateLookupFailed\":\"Could not verify whether this item uses plate weight rules. Retry before submitting.\",\"warehouseRequired\":\"Choose a warehouse on every row\",\"rejectedWarehouseRequired\":\"Choose a rejected warehouse when rejected quantity is entered\",\"serialNeedsQty\":\"Enter the total weight so the serial count can be worked out.\",\"serialNeedsPositiveQty\":\"Total weight must be more than zero to create serials.\",\"serialWholeStockQty\":\"A serialised item needs a whole total weight — one serial per {uom}, and a fraction of a {uom} cannot have its own serial. Round to the nearest whole {uom}.\",\"serialCountMismatch\":\"Enter {expected} serial numbers, one per line ({entered} so far).\",\"serialDuplicate\":\"A serial number is listed twice. Each must be unique.\",\"batchRequired\":\"This item is batched, so a batch number is required.\",\"wholeNumberUom\":\"{uom} must be a whole number\"},\"picker\":{\"pickFirst\":\"Pick a line to complete it\",\"title\":\"Add items to receive\",\"search\":\"Search by item name, code or warehouse\",\"count\":\"{shown} of {total} lines shown\",\"added\":\"Added\",\"noMatch\":\"No matching line\",\"itemSubtitle\":\"{name}\"},\"receivedUom\":\"Received in\",\"uomFromPo\":\"Must match the purchase order. Raise the order in the unit you want to count in.\",\"conversion\":\"Conversion ({from} to {to})\",\"oneOf\":\"1 {from}\",\"equals\":\"= {factor} {to}\",\"thisDelivery\":\"This delivery\",\"uomPickHint\":\"The unit you are counting in\",\"qtyIn\":\"Quantity ({uom})\",\"receivingOf\":\"Receiving {qty} of {pending} {uom} still outstanding — the rest stays open on the order.\",\"receivingAll\":\"Receiving the full {pending} {uom} outstanding. Reduce it to receive part.\",\"driftWarning\":\"That is {factor}x the rate this purchase order was raised at. Check the weight is for THIS line only, not the whole delivery.\",\"totalIn\":\"Total received ({uom})\",\"totalHint\":\"Weigh or measure the whole delivery, then we divide it\",\"basisMeasured\":\"from your measured weight\",\"basisPo\":\"from the purchase order\",\"basisUnresolved\":\"no conversion rate yet\",\"totalInOptional\":\"Total received ({uom}, optional)\",\"totalHintOptional\":\"Leave blank to use the purchase order rate of {factor} {uom}. Weigh it only if the delivery differs.\",\"stockQtyIn\":\"Stock quantity ({uom})\",\"perEach\":\"= {factor} {uom} each\",\"rateFromPo\":\"Fixed by the purchase order\",\"wholeNumberNote\":\"{uom} cannot have a fractional quantity\",\"progress\":\"{picked} of {total} received\",\"addedLines\":\"Items in this receipt\",\"noLinesYet\":\"Nothing added yet. Pick the items you are receiving.\",\"addFromPo\":\"Add items\",\"editLine\":\"Edit\",\"uomLookupFailed\":\"Could not load unit information\",\"deleteDraftTitle\":\"Delete receipt draft?\",\"submittedReceipts\":\"Submitted purchase receipts\",\"submittedReceiptsHint\":\"Open a submitted receipt to review its details.\",\"noSubmittedReceipts\":\"No submitted purchase receipts.\",\"viewReceipt\":\"View\",\"submittedReceiptReadOnly\":\"Submitted receipt {name} · read only.\",\"totalEstimatedWeight\":\"Total estimated weight (Kg)\",\"totalAcceptedWeight\":\"Total accepted weight (Kg)\",\"receiveQueueTab\":\"To Receive\",\"draftsTab\":\"Drafts\",\"submittedTab\":\"Submitted\",\"purchaseOrderDataMissing\":\"The mapped data for {po} is missing.\",\"purchaseReceiptCreateFailed\":\"Could not create a Purchase Receipt for {po}.\",\"createdReceiptsTitle\":\"Purchase Receipts created\",\"createdReceiptsHint\":\"A separate draft receipt was created for each purchase order with selected items.\",\"receiptForPurchaseOrder\":\"From Purchase Order {po}\",\"openReceipt\":\"Open receipt\",\"backToReceipts\":\"Back to Purchase Receipts\",\"receivedQty\":\"Received quantity\",\"uom\":\"UOM\",\"receivedQtyMustBeWithinPending\":\"Accepted quantity plus rejected quantity must be greater than zero and no more than the remaining {pending} {uom}.\",\"chargeableQty\":\"Chargeable qty ({uom})\",\"chargeableQtyOutsideTolerance\":\"Chargeable qty {entered} {uom} deviates by {deviationPct}% ({deviationQty} {uom}) from the calculated {baseline} {uom} -- outside the allowed {min}% - {max}% range.\",\"calculatedChargeableQty\":\"Calculated (estimated) qty\",\"taxes\":{\"title\":\"Taxes and Other Charges\",\"hint\":\"Review the supplier defaults and enter the taxes and charges shown on the supplier invoice.\",\"account\":\"Account\",\"description\":\"Description\",\"type\":\"Calculation type\",\"amount\":\"Amount\",\"rate\":\"Rate\",\"referenceRow\":\"Previous row number\",\"appliesTo\":\"Affects\",\"direction\":\"Add or deduct\",\"included\":\"Included in item rate\",\"remove\":\"Remove charge\",\"calculatedAmount\":\"Calculated amount\",\"add\":\"Add charge\",\"unavailable\":\"Calculation or defaults unavailable\",\"netTotal\":\"Item net total\",\"taxTotal\":\"Taxes and charges\",\"grandTotal\":\"Receipt total\",\"defaultError\":\"Could not load supplier tax defaults.\",\"previewError\":\"Could not calculate receipt total.\",\"incompatibleOrder\":\"Purchase orders must have the same supplier, company, currency, and subcontracting details.\",\"types\":{\"Actual\":\"Fixed amount\",\"On Net Total\":\"Percentage of net total\",\"On Previous Row Amount\":\"Percentage of previous row amount\",\"On Previous Row Total\":\"Percentage of previous row total\",\"On Item Quantity\":\"Per item quantity\"},\"categories\":{\"Total\":\"Total\",\"Valuation\":\"Stock valuation\",\"Valuation and Total\":\"Stock valuation and total\"},\"directions\":{\"Add\":\"Add\",\"Deduct\":\"Deduct\"},\"defaultsLoading\":\"Loading supplier tax defaults. Please wait.\",\"discountBasis\":\"Invoice discount applies to\",\"discountPercentage\":\"Invoice discount (%)\",\"discountAmount\":\"Invoice discount amount\",\"discountHint\":\"The invoice discount applies to all selected items. Review it when combining purchase orders.\",\"costCenter\":\"Cost center\",\"roundedTotal\":\"Rounded total\",\"automaticRows\":\"ERPNext added tax rows from the item tax settings. Review them against the invoice.\",\"previewHint\":\"Preview only; ERPNext recalculates the final amounts when the receipt is saved.\",\"editCharges\":\"Add / Edit Charges\",\"apply\":\"Apply\",\"exchangeRate\":\"Exchange rate (1 {from} in {to})\",\"exchangeRateRequired\":\"Enter an exchange rate greater than zero.\",\"companyCurrencyError\":\"Company currency could not be loaded. Check the exchange rate before saving.\",\"companyTotal\":\"Total in {currency}\",\"itemOrCharge\":\"Item / charge\",\"quantity\":\"Quantity\",\"actions\":\"Actions\",\"chargeableColumn\":\"Chargeable qty\",\"chargeableVariance\":\"Variance vs estimate\",\"rowNumber\":\"Row {number}\",\"moveUp\":\"Move charge up\",\"moveDown\":\"Move charge down\",\"selectPreviousRow\":\"Select a previous row\",\"orderHint\":\"To tax items plus a charge, place the charge first, set the tax calculation type to “Percentage of previous row total”, and select the charge row. That total also includes any other preceding amounts included in the receipt total.\",\"invalidReference\":\"Select a valid earlier row for each percentage based on a previous row.\",\"dependencyError\":\"This change would break a tax row reference. Change or remove the dependent reference first.\"}},\"projectItems\":{\"title\":\"Items for {project}\",\"chooseProject\":\"Choose a project\",\"chooseBom\":\"Choose an item\",\"noBom\":\"No bill of materials is linked to {project} yet. Link one from Bill of Materials in the Store module, or clear the project to pick items yourself.\",\"filledFromBom\":\"Filled {added} of {total} items from the bill of materials for {project}.\",\"allPresent\":\"Every item in the bill of materials for {project} is already on this indent.\",\"noBomShort\":\"No bill of materials linked\",\"required\":\"Required\",\"requestedQty\":\"Already asked for\",\"outstanding\":\"Still needed\",\"loadFailed\":\"Could not read the bill of materials for this project\",\"hint\":\"The project and required-by date at the top apply to every line. Change either on a row to override it there. In a production request, choosing a project also fills items from its bill of materials.\"},\"movements\":{\"title\":\"Stock Movements\",\"subtitle\":\"Every kind of stock movement, grouped by what you are doing\",\"groups\":{\"everyday\":\"Everyday store\",\"manufacturing\":\"Manufacturing\",\"correction\":\"Corrections & outsourcing\"},\"purposes\":{\"issue\":{\"title\":\"Issue Material\",\"description\":\"Hand stock out to a person, job or site\"},\"receipt\":{\"title\":\"Receive Material\",\"description\":\"Bring material into a store\"},\"transfer\":{\"title\":\"Move Between Stores\",\"description\":\"Shift stock from one store to another\"},\"transferForManufacture\":{\"title\":\"Send to Production\",\"description\":\"Move raw material into the work-in-progress store\"},\"consumption\":{\"title\":\"Use in Production\",\"description\":\"Record raw material used up in a job\"},\"manufacture\":{\"title\":\"Record Production\",\"description\":\"Take raw material in and book finished goods out\"},\"repack\":{\"title\":\"Repack\",\"description\":\"Change how an item is packed without changing its quantity\"},\"disassemble\":{\"title\":\"Disassemble\",\"description\":\"Break an assembly back into its parts\"},\"subcontractor\":{\"title\":\"Send to Subcontractor\",\"description\":\"Send material out for outside processing\"}}},\"labels\":{\"purpose\":\"Purpose\",\"requiredBy\":\"Required By\",\"conversionFactor\":\"Conversion Factor\",\"sourceWarehouse\":\"Source Warehouse\",\"targetWarehouse\":\"Target Warehouse\",\"targetWarehouseAll\":\"Target Warehouse for All Items\",\"item\":\"Item\",\"items\":\"Items\",\"project\":\"Project\",\"projectOptional\":\"Project (optional)\",\"workOrder\":\"Work Order\"},\"tiles\":{\"stockEntry\":{\"title\":\"Stock Entry\",\"description\":\"Material Issue, Receipt, Transfer\"},\"materialRequest\":{\"title\":\"Material Request\",\"description\":\"Request raw materials\"},\"delivery\":{\"title\":\"Delivery / Dispatch\",\"description\":\"Manage outgoing materials\"},\"stockBalance\":{\"title\":\"Stock Balance\",\"description\":\"View stock availability\"},\"itemMaster\":{\"title\":\"Item Master\",\"description\":\"Manage items & variants\"},\"warehouse\":{\"title\":\"Warehouse\",\"description\":\"Manage warehouses\"},\"stockReconciliation\":{\"title\":\"Stock Reconciliation\",\"description\":\"Reconcile stock quantities\"},\"bom\":{\"title\":\"Bill of Materials\",\"description\":\"Link a bill of materials to a project\"},\"plateOffcut\":{\"title\":\"Plate Offcut\",\"description\":\"Cut a plate into offcuts; posts a Repack Stock Entry\"}},\"mr\":{\"title\":\"Material Requests\",\"subtitle\":\"Track and manage all material requests\",\"tiles\":{\"purchase\":{\"title\":\"Purchase Request\",\"description\":\"Request items for purchase\"},\"transfer\":{\"title\":\"Material Transfer\",\"description\":\"Move stock between warehouses\"},\"issue\":{\"title\":\"Material Issue\",\"description\":\"Issue material for usage\"},\"receipt\":{\"title\":\"Material Receipt\",\"description\":\"Receive materials\"},\"customerProvided\":{\"title\":\"Customer Provided\",\"description\":\"Customer supplied materials\"}},\"listTitle\":\"{type} Requests\",\"listSubtitle\":\"Track and manage requests\",\"empty\":\"No material requests found\",\"newTitle\":\"New Material Request\",\"subtitleSubmitted\":\"{type} • Submitted\",\"subtitleDraft\":\"{type} • Draft\",\"readOnlySubmitted\":\"This material request has been submitted. Details are read-only.\",\"createSubtitle\":\"Create {type}\",\"form\":{\"project\":\"Project\",\"items\":\"Items\",\"select\":\"Select\",\"remark\":\"Remark\"},\"supplierEmail\":{\"action\":\"Request Supplier Quotes\",\"title\":\"Request Quotes from Suppliers\",\"supplier\":\"Supplier\",\"chooseSupplier\":\"Choose a supplier\",\"addSupplier\":\"Add Supplier\",\"selectedSuppliers\":\"Selected suppliers\",\"noSuppliers\":\"Add one or more suppliers to receive this request.\",\"printFormat\":\"Material Request Print Format\",\"preview\":\"Print Preview\",\"loadingPreview\":\"Loading preview…\",\"previewFailed\":\"Could not load the print preview.\",\"previewPopupBlocked\":\"Allow pop-ups to open the print preview.\",\"subject\":\"Email Subject\",\"message\":\"Email Message\",\"send\":\"Create RFQ and Send\",\"defaultSubject\":\"Request for Quotation — {name}\",\"defaultMessage\":\"Dear Supplier,\\n\\nPlease provide your best rates for the items listed in the attached Request for Quotation. Include your delivery timeline and quote validity.\\n\\nPlease share your quotation at your earliest convenience.\\n\\nRegards,\\nPurchase Team\",\"result\":\"RFQ {rfq} created. Emails sent: {sent}; failed: {failed}.\",\"failed\":\"Could not send the supplier quotation request.\",\"contactsTitle\":\"Supplier contacts\",\"resolvingContacts\":\"Resolving contact…\",\"noContactEmail\":\"No contact email\",\"contactsFailed\":\"Could not resolve supplier contacts\",\"contactsBlocked\":\"Every selected supplier needs a contact with a valid email before sending.\",\"trackingTitle\":\"Invitations\",\"trackingHint\":\"Track who has been sent a link and what they answered\",\"trackingLoadFailed\":\"Could not load invitations\",\"refresh\":\"Refresh\",\"noInvitations\":\"No invitations have been sent for this request yet.\",\"resultSummary\":\"Sent {sent}, failed {failed}.\",\"sentOn\":\"Sent {value}\",\"notSent\":\"Not sent\",\"notification\":\"Notification: {value}\",\"resend\":\"Resend\",\"resent\":\"Invitation resent\",\"revoke\":\"Revoke\",\"revoked\":\"Invitation revoked\",\"revokeConfirm\":\"Revoke this link?\",\"reopen\":\"Reopen\",\"reopened\":\"Invitation reopened and link sent\",\"retryNotification\":\"Retry notification\",\"retried\":\"Response notification sent\",\"actionFailed\":\"Could not complete that action\"},\"unknownPurpose\":\"That request type is not available.\",\"allTitle\":\"All requests\"},\"status\":{\"draft\":\"Draft\",\"submitted\":\"Submitted\",\"cancelled\":\"Cancelled\",\"completed\":\"Completed\",\"toBill\":\"To Bill\",\"stopped\":\"Stopped\"},\"filters\":{\"customer\":\"Customer\",\"company\":\"Company\",\"item\":\"Item\",\"warehouse\":\"Warehouse\",\"fromDate\":\"From date\",\"toDate\":\"To date\"},\"types\":{\"purchase\":\"Purchase\",\"transfer\":\"Transfer\",\"materialIssue\":\"Material Issue\",\"materialReceipt\":\"Material Receipt\",\"customerProvided\":\"Customer Provided\"},\"form\":{\"type\":\"Type\",\"company\":\"Company\",\"customer\":\"Customer\",\"scheduleDate\":\"Schedule Date\",\"item\":\"Item\",\"qty\":\"Qty\",\"uom\":\"UOM\",\"stockUom\":\"Stock UOM\",\"conv\":\"Conv\",\"source\":\"Source\",\"warehouse\":\"Warehouse\",\"schedule\":\"Schedule\",\"postingDate\":\"Posting Date\",\"defaultWarehouse\":\"Default Warehouse\",\"driver\":\"Driver\",\"vehicleNo\":\"Vehicle No\",\"transporter\":\"Transporter\",\"lrNumber\":\"LR Number\",\"items\":\"Items\",\"getItems\":\"Get Items\",\"dispatch\":\"Dispatch\",\"basics\":\"Basic Information\",\"purpose\":\"Purpose\",\"requiredBy\":\"Required By\",\"rate\":\"Rate\",\"ratePerUom\":\"Rate per {uom}\",\"ratePerUomHint\":\"Rate is per {uom}. Standard rate is derived from it.\",\"actualChargeableQty\":\"Actual chargeable qty in {uom}\",\"actualChargeableQtyHint\":\"The quantity actually received or measured in the pricing UOM -- for example, from a weighbridge reading or supplier slip. Leave blank to use the calculated estimate shown below.\",\"estimatedChargeableQty\":\"Estimated quantity ({uom})\",\"estimatedPricingAmount\":\"Estimated amount\",\"chargeablePricingAmount\":\"Amount based on chargeable quantity\",\"noFormulaEstimate\":\"No formula estimate\",\"estimateLoading\":\"Calculating estimate…\",\"estimateFailed\":\"Could not calculate the Item estimate.\",\"estimateFromItem\":\"Based on the Item formula and document quantity; unaffected by the actual chargeable quantity.\"},\"validation\":{\"typeRequired\":\"Type is required\",\"companyRequired\":\"Company required\",\"customerRequired\":\"Customer is required\",\"uomRequired\":\"UOM required\",\"scheduleDateRequired\":\"Required By date is required for every item\",\"invalidConversion\":\"Invalid conversion factor\",\"addAtLeastOneItem\":\"Add at least one item\",\"addItems\":\"Add items\",\"fillItemRows\":\"Fill item rows\",\"fillAllRows\":\"Fill all item rows\",\"purchaseRemarkRequired\":\"Enter a remark on every purchase item row\",\"qtyGtZero\":\"Qty must be > 0\",\"fromToWarehouseRequired\":\"From & To warehouse required\",\"sameWarehouse\":\"Source and target warehouse cannot be same\",\"warehouseRequired\":\"Warehouse required\"},\"dn\":{\"title\":\"Delivery Notes\",\"subtitle\":\"Dispatch & delivery tracking\",\"empty\":\"No delivery notes found\",\"editTitle\":\"Delivery {name}\",\"newTitle\":\"New Delivery\",\"formSubtitle\":\"Dispatch goods\"},\"balance\":{\"title\":\"Stock Balance\",\"subtitle\":\"Real-time inventory status\",\"empty\":\"No stock available\",\"value\":\"Value\",\"fromDate\":\"From date\",\"toDate\":\"To date\",\"opening\":\"Opening\",\"inQty\":\"In\",\"outQty\":\"Out\",\"closing\":\"Balance\",\"reserved\":\"Reserved\",\"free\":\"Free\",\"rate\":\"Rate\",\"projected\":\"Projected\",\"valuationAsOf\":\"Value is shown as of today\",\"performanceWarning\":\"Narrow this with an item or warehouse filter — the full list covers every ledger row ever written.\",\"trail\":\"Movement history\",\"noMovements\":\"No movements in this period\",\"showTrail\":\"Show where this stock came from\",\"incomingRate\":\"In rate\",\"outgoingRate\":\"Out rate\",\"runningBalance\":\"Balance after\",\"balanceQty\":\"Balance\",\"serial\":\"Serial\",\"batch\":\"Batch\",\"batchPermission\":\"Batch and serial details need permission on Serial and Batch Entry\",\"noBatchOnThisLine\":\"Not batch or serial tracked\",\"truncated\":\"More movements exist — narrow the dates to see the rest\"},\"source\":{\"loadItems\":\"Load Items\",\"load\":\"Load\",\"selectSourceType\":\"Select Source Type\",\"searchDocument\":\"Search document...\",\"selectTypeFirst\":\"Select type first\",\"noCustomer\":\"No customer\",\"salesOrder\":\"Sales Order\",\"pickList\":\"Pick List\",\"materialRequest\":\"Material Request\",\"purchaseReceipt\":\"Purchase Receipt\",\"bom\":\"Bill of Materials\",\"bomShort\":\"BOM\",\"purchaseInvoice\":\"Purchase Invoice\",\"itemMaster\":\"Item Master\",\"onlyQcPassed\":\"Only QC Passed Items\",\"qcDone\":\"QC Done\",\"sourceType\":\"Source Type\",\"selectDocument\":\"Select Document\"},\"entry\":{\"title\":\"Stock Entry\",\"subtitleDefault\":\"Fast inventory operations\",\"subtitleReceipt\":\"Incoming → {warehouse}\",\"subtitleIssue\":\"Outgoing ← {warehouse}\",\"subtitleTransfer\":\"{from} → {to}\",\"subtitleTransferMfg\":\"{from} → {to} (MFG)\",\"subtitleManufacture\":\"Manufacture @ {warehouse}\",\"subtitleRepack\":\"Repack @ {warehouse}\",\"subtitleConsume\":\"Consume ← {warehouse}\",\"selectWarehouse\":\"Select warehouse\",\"from\":\"From\",\"to\":\"To\",\"actions\":{\"getItems\":\"Get Items\",\"clear\":\"Clear\"},\"basicConfig\":\"Basic Configuration\",\"collapse\":\"Collapse\",\"expand\":\"Expand\",\"entryDate\":\"Entry Date\",\"entryTime\":\"Entry Time\",\"items\":\"Items\",\"get\":\"Get\",\"entryType\":\"Entry Type\",\"selectEntryType\":\"Select Entry Type\",\"fromWarehouse\":\"From Warehouse\",\"toWarehouse\":\"To Warehouse\",\"selectFromWarehouse\":\"Select From Warehouse\",\"selectToWarehouse\":\"Select To Warehouse\",\"scanPlaceholder\":\"Scan or enter item\",\"totalQty\":\"Total Qty\",\"submitEntry\":\"Submit Entry\",\"modes\":{\"incoming\":\"Incoming\",\"outgoing\":\"Outgoing\",\"transfer\":\"Transfer\",\"adjustment\":\"Adjustment\"},\"createdToast\":\"Stock Entry created: {name}\",\"failedToast\":\"Stock Entry failed\"},\"entryTypes\":{\"materialIssue\":\"Material Issue\",\"materialReceipt\":\"Material Receipt\",\"materialTransfer\":\"Material Transfer\",\"manufacture\":\"Manufacture\",\"repack\":\"Repack\",\"disassemble\":\"Disassemble\",\"sendToSubcontractor\":\"Send to Subcontractor\",\"materialTransferForMfg\":\"Material Transfer for Manufacture\",\"materialConsumptionForMfg\":\"Material Consumption for Manufacture\"},\"item\":{\"outOfStock\":\"Out of stock\",\"exceedsStock\":\"Exceeds stock\",\"lowStock\":\"Low stock\",\"available\":\"Available\",\"willBeRemoved\":\"Will be removed\",\"willAdjust\":\"Will adjust to {qty}\",\"emptyList\":\"No items added\",\"itemName\":\"Item {code}\",\"increase\":\"Increase quantity\",\"decrease\":\"Decrease quantity\",\"remove\":\"Remove item\"},\"fix\":{\"title\":\"Stock Issue\",\"outOfStock\":\"{count} items are out of stock.\",\"more\":\"+ {n} more...\",\"removeItems\":\"Remove Items\",\"adjustQty\":\"Adjust Qty\"},\"submitModal\":{\"title\":\"Confirm Stock Entry\",\"project\":\"Project\",\"workOrder\":\"Work Order\",\"searchProject\":\"Search Project\",\"searchWorkOrder\":\"Search Work Order\"},\"demo\":{\"title\":\"Universal Form\",\"subtitle\":\"All field types demo\",\"sections\":{\"basic\":\"Basic Fields\",\"text\":\"Text Fields\",\"dateTime\":\"Date & Time\",\"selection\":\"Selection\",\"attachments\":\"Attachments\"},\"age\":\"Age\",\"salary\":\"Salary\",\"description\":\"Description\",\"datetime\":\"Datetime\",\"time\":\"Time\",\"pending\":\"Pending\",\"closed\":\"Closed\",\"department\":\"Department (Link)\",\"searchDepartment\":\"Search department...\",\"active\":\"Active\",\"uploadFile\":\"Upload File\",\"chooseFile\":\"Choose File\",\"noFileSelected\":\"No file selected\",\"itemCode\":\"Item Code\",\"rate\":\"Rate\"},\"returnStock\":{\"title\":\"Return material to stock\",\"action\":\"Return this material to stock\",\"explainer\":\"Material left over from a job goes back into Stores as one Stock Entry. Nothing is saved until you confirm.\",\"whichItem\":\"What is coming back?\",\"useSameItem\":\"Use this item\",\"useSameItemHint\":\"Goes back under its own code\",\"createNewItem\":\"Create a new item\",\"createNewItemHint\":\"The leftover is a different specification\",\"itemName\":\"Item name\",\"batch\":\"Batch\",\"serial\":\"Serial No.\",\"inspect\":\"Inspect\",\"itemGroup\":\"Item group\",\"trackBatch\":\"Track batches\",\"trackSerial\":\"Track serial numbers\",\"fromWarehouse\":\"From (where it is now)\",\"toWarehouse\":\"To (where it goes back)\",\"qty\":\"How much ({uom})\",\"batchNumber\":\"Batch number\",\"serialNumbers\":\"Serial numbers\",\"serialNumbersHint\":\"One per line, or separated by commas\",\"serialPlaceholder\":\"SN001\\nSN002\",\"autoBatch\":\"A new batch number will be generated automatically for this item.\",\"remarks\":\"Note (optional)\",\"makesEntry\":\"Creates a Stock Entry: {from} to {to}\",\"confirm\":\"Return to stock\",\"done\":\"{item} is back in stock ({qty}).\",\"autoSerial\":\"Serial numbers will be generated automatically for this item.\"},\"plateOffcut\":{\"title\":\"Plate Offcut\",\"subtitle\":\"Choose a plate, enter the cut sizes, and the weights are priced for you\",\"newTitle\":\"New Plate Offcut\",\"number\":\"Offcut No.\",\"emptyTitle\":\"No plate offcuts yet\",\"emptyDescription\":\"Cut a plate into offcuts to see them listed here.\",\"sourceSerial\":\"Plate (Serial No)\",\"sourceSerialHint\":\"Only active plates held in a warehouse can be cut\",\"project\":\"Project\",\"errNoProject\":\"Choose the Project that will receive the remaining plate material.\",\"scrapWeight\":\"Scrap Weight (Kg)\",\"scrapHint\":\"Enter the scrap weight. The remaining plate weight will be issued to the Project.\",\"errScrapNegative\":\"Enter a valid scrap weight of zero or more.\",\"sourceItem\":\"Source Item\",\"batch\":\"Batch\",\"heatNumber\":\"Heat Number\",\"warehouse\":\"Warehouse\",\"plateSize\":\"Size (mm)\",\"offcutsTitle\":\"Offcuts\",\"addOffcut\":\"Add Offcut\",\"noOffcutsYet\":\"Add at least one offcut. A plate booked straight to scrap is not a cutting.\",\"length\":\"Length (mm)\",\"width\":\"Width (mm)\",\"shape\":\"Shape\",\"shapeRectangle\":\"Rectangle\",\"shapeCircle\":\"Circle\",\"dimensions\":\"Dimensions (mm)\",\"diameter\":\"Diameter (mm)\",\"lengthShort\":\"Length\",\"widthShort\":\"Width\",\"pieces\":\"Pieces\",\"weightEach\":\"Kg / piece\",\"rowWeight\":\"Row Weight\",\"rowValue\":\"Row Value\",\"totalPieces\":\"Total Pieces\",\"totalOffcutWeight\":\"Offcut Weight\",\"totalOffcutValue\":\"Offcut Value\",\"scrap\":\"Scrap\",\"scrapValue\":\"Scrap Value\",\"projectRemainderWeight\":\"Project Remainder Weight\",\"projectRemainderValue\":\"Project Remainder Value\",\"canvasTitle\":\"Plate Layout\",\"canvasIndicative\":\"Indicative layout — not a cut plan\",\"canvasNoGeometry\":\"Choose a plate to see the cut layout.\",\"overBy\":\"Offcuts and scrap exceed the plate weight by {kg} kg. Reduce the entered weights before saving.\",\"errNoSerial\":\"Choose the plate you are cutting.\",\"errNoOffcuts\":\"Add at least one offcut.\",\"errRowSize\":\"Enter both a length and a width.\",\"submittedReadOnly\":\"{name} is submitted and cannot be changed.\",\"backToList\":\"Back to list\",\"submitTitle\":\"Submit this offcut?\",\"submitMessage\":\"Submitting creates stock for the {pieces} offcut(s), records {scrap} kg of scrap, and issues the remaining plate material to Project {project}. A Repack and Material Issue will be posted.\",\"serial\":\"Plate\",\"sourceWeight\":\"Weight (Kg)\",\"canCut\":\"Ready to cut\",\"cannotCut\":\"Cannot cut\",\"noAvailablePlates\":\"No plates waiting to be cut\",\"noAvailablePlatesHint\":\"Every weighed plate in stock has already been cut, or none has a recorded weight.\",\"offcutSerial\":\"Offcut serial\",\"offcutSize\":\"Offcut size (mm)\",\"fromPlate\":\"From plate\",\"grade\":\"Grade\",\"theoreticalWeight\":\"Theoretical (Kg)\",\"noOffcutStock\":\"No offcuts in stock yet\",\"noOffcutStockHint\":\"Submit a Plate Offcut and the pieces it produces will appear here.\",\"offcutDetails\":\"Offcut details\",\"openCuttingJob\":\"Open cutting job\",\"printQrLabels\":\"Print QR labels\",\"printWindowBlocked\":\"Allow pop-ups to print offcut labels.\",\"offcutLabelsUnavailable\":\"Could not load all offcut QR labels. Please try again.\",\"hubSubtitle\":\"Cut plates, and see what came off them\",\"canvasSummary\":\"{placed} placed, {overflow} will not fit\",\"canvasOverflow\":\"{count} piece(s) too large for this plate\",\"tab\":{\"available\":\"Available to cut\",\"stock\":\"Offcut stock\",\"jobs\":\"Cutting jobs\"},\"pieces_one\":\"{count} piece\",\"pieces_other\":\"{count} pieces\",\"canvasSummary_one\":\"{plate} · {pieces} piece\",\"canvasSummary_other\":\"{plate} · {pieces} pieces\",\"canvasOverflow_one\":\"{count} piece does not fit\",\"canvasOverflow_other\":\"{count} pieces do not fit\",\"plateCount\":\"Plates\",\"warehouseCount_one\":\"{count} warehouse\",\"warehouseCount_other\":\"{count} warehouses\",\"heatCount_one\":\"{count} heat\",\"heatCount_other\":\"{count} heats\",\"someCannotCut_one\":\"1 cannot be cut\",\"someCannotCut_other\":\"{count} cannot be cut\",\"warehouseCount\":\"{count} warehouses\",\"heatCount\":\"{count} heats\",\"someCannotCut\":\"{count} cannot be cut\",\"errRowTooBig\":\"{length} x {width} mm does not fit inside the {plate} plate.\",\"errRowTooSmall\":\"{length} x {width} mm is too small to keep — it becomes scrap.\",\"errCircleDiameter\":\"Enter a diameter.\",\"errCircleTooBig\":\"A circle with diameter {diameter} mm does not fit inside the {plate} plate.\",\"errCircleTooSmall\":\"A circle with diameter {diameter} mm is too small to keep — it becomes scrap.\",\"pricingBalance\":\"Chargeable balance ({uom}): source {source}, offcuts {offcuts}, remainder {remainder}.\",\"pricingOverage\":\"Offcuts and scrap exceed the source by {qty} {uom}.\",\"scrapPricingQty\":\"Scrap chargeable quantity ({uom})\",\"piecePricingQty\":\"Chargeable quantity per piece ({uom})\"},\"supplierQuotationSettings\":{\"title\":\"Supplier Quote Settings\",\"subtitle\":\"Control what suppliers can see and change when they answer a quote request\",\"noAccessTitle\":\"System Manager only\",\"noAccessHint\":\"This screen changes a guest-facing form and email templates. Ask a System Manager if you need access.\",\"loadFailed\":\"Could not load supplier quote settings\",\"saveFailed\":\"Could not save supplier quote settings\",\"saved\":\"Supplier quote settings saved\",\"rescan\":\"Rescan fields\",\"rescanned\":\"Fields refreshed: {added} added, {updated} updated\",\"rescanFailed\":\"Could not refresh the field list\",\"generalTitle\":\"General\",\"generalHint\":\"Behaviour of the public supplier response page\",\"enabled\":\"Accept supplier responses\",\"enabledHint\":\"When off, no new invitation links are issued. Existing links stop working.\",\"brandName\":\"Brand name\",\"brandNamePlaceholder\":\"Shown at the top of the supplier page\",\"brandColor\":\"Brand colour\",\"defaultPrintFormat\":\"Material Request print format\",\"attachPrintFormat\":\"Attach the Material Request PDF to invitations\",\"enableResponseHooks\":\"Run Supplier Quotation validation hooks on submit\",\"responseHooksHint\":\"Leave on unless a customisation needs raw responses. Turning this off skips ERPNext validations.\",\"fieldsTitle\":\"Supplier response fields\",\"fieldsHint\":\"{count} fields are editable by suppliers\",\"searchFields\":\"Search fields\",\"fieldsLegend\":\"Turn a field on to show it read-only to suppliers. Mark it editable to accept a value.\",\"scopeItem\":\"Item fields\",\"scopeDocument\":\"Quotation fields\",\"custom\":\"Custom\",\"contextOnly\":\"Context only\",\"showToSupplier\":\"Show\",\"supplierEditable\":\"Editable\",\"mandatory\":\"Required\",\"order\":\"Order\",\"helpText\":\"Help text\",\"helpTextPlaceholder\":\"Shown under the input\",\"noFields\":\"No fields match this search.\",\"emailsTitle\":\"Emails\",\"emailsHint\":\"Placeholders are replaced when the message is sent\",\"invitationSubject\":\"Invitation subject\",\"responseSubject\":\"Response notification subject\",\"invitationMessage\":\"Invitation message\",\"responseMessage\":\"Response notification message\",\"acknowledgementSubject\":\"Supplier acknowledgement subject\",\"acknowledgementMessage\":\"Supplier acknowledgement message\",\"acknowledgementMessageHint\":\"Shown in the email; the submitted quotation is attached as a PDF\",\"quotationEmailSubject\":\"Supplier quotation email subject\",\"quotationEmailMessage\":\"Supplier quotation email message\",\"quotationEmailMessageHint\":\"Used by the Email Supplier button on the ERPNext form. Available: {supplier}, {supplier_name}, {supplier_quotation}, {company}, {contact}, {brand}\",\"acknowledgementPrintFormat\":\"Supplier quotation email print format\",\"acknowledgementPrintFormatHint\":\"Used by both the automatic acknowledgement and the manual Email Supplier action. The PDF is only as complete as the selected format; Standard may omit custom fields such as Supplier Remark.\",\"placeholdersHint\":\"Available: {material_request}, {supplier}, {supplier_name}, {supplier_quotation}, {company}, {contact}, {brand}, {link}, {material_request_link}, {supplier_quotation_link}\",\"securityTitle\":\"Security and limits\",\"securityHint\":\"These limits are enforced on the server for every public request\",\"otpExpiry\":\"OTP validity (minutes)\",\"otpAttempts\":\"OTP attempts\",\"otpThrottle\":\"Resend wait (minutes)\",\"invitationExpiry\":\"Invitation validity (days)\",\"sessionMinutes\":\"Response session (minutes)\",\"maxSuppliers\":\"Maximum suppliers per request\",\"recipientsTitle\":\"Internal response recipients\",\"recipientsHint\":\"These addresses are notified when a supplier answers\",\"addRecipient\":\"Add recipient\",\"recipientPlaceholder\":\"name@company.com\",\"recipientEnabled\":\"Notify\",\"noRecipients\":\"No internal recipients yet. Suppliers can still respond.\"},\"inspectionPending\":{\"title\":\"Inspection Pending\",\"subtitle\":\"Stock awaiting quality inspection across warehouses you can access\",\"tileDescription\":\"See every item still held for quality inspection\",\"warehouse\":\"Warehouse (optional)\",\"allWarehouses\":\"All accessible warehouses\",\"warehouseHint\":\"Leave warehouse blank to use the configured pending inspection warehouse, or select a warehouse to filter. Stock remains listed while it is in that warehouse and disappears after QC moves it elsewhere. Quantities are calculated as of the selected date.\",\"asOfDate\":\"As of date\",\"batch\":\"Batch\",\"serial\":\"Serial No.\",\"inspect\":\"Inspect\",\"itemGroup\":\"Item group\",\"quantity\":\"Quantity\",\"uom\":\"UOM\",\"stockValue\":\"Stock value\",\"linesPending\":\"lines pending\",\"empty\":\"No stock is waiting for quality inspection.\",\"multipleCurrencies\":\"Multiple currencies\",\"noWarehouseTitle\":\"No accessible warehouses found\",\"noWarehouseHint\":\"Check your warehouse permissions and try again.\",\"loadFailedTitle\":\"Could not load pending inspection stock\",\"loadFailedHint\":\"Check your permissions and try again.\",\"configure\":\"Configure\"},\"directIssue\":{\"title\":\"Direct Issue\",\"description\":\"Scan and issue items to a user without an indent\",\"requestedUser\":\"Requested User\",\"scanHint\":\"Choose a warehouse, scan items and issue. Other details are optional; each line can override the global defaults.\",\"quantity\":\"Quantity\",\"overrideHint\":\"Line values inherit global details until edited. Clear an optional value to leave it blank.\",\"resetDefaults\":\"Use global details\",\"issue\":\"Issue items\",\"globalDetails\":\"Global details\"}}") };
 var ops_default$2 = {
-	production: {
-		"subtitle": "Work orders, job cards & manufacturing",
-		"workOrder": "Work Order",
-		"workOrders": "Work Orders",
-		"workOrderDesc": "Manage Work Orders",
-		"workOrdersSubtitle": "Track and manage production jobs",
-		"jobCards": "Job Cards",
-		"jobCardsDesc": "Manage work orders & job cards",
-		"jobCardsSubtitle": "Track and control shop floor operations",
-		"jobSubtitle": "{operation} · WO: {work_order}",
-		"emptyWorkOrders": "No Work Orders found",
-		"emptyJobCards": "No Job Cards found",
-		"searching": "Searching: \"{query}\"",
-		"operation": "Operation",
-		"item": "Item",
-		"statusCompleted": "Completed",
-		"statusInProgress": "In Progress",
-		"statusUnknown": "Unknown",
-		"jobCardTitle": "Job Card · {name}",
-		"startJob": "Start Job",
-		"pauseJob": "Pause",
-		"completeJob": "Complete",
-		"processing": "Processing...",
-		"actionFailed": "Action failed",
-		"progress": "Progress",
-		"jobInProgress": "Job in progress...",
-		"workOrderTitle": "Work Order · {name}",
-		"woQty": "Qty: {produced} / {total}",
-		"operations": "Operations",
-		"workstation": "Workstation: {name}",
-		"projectFilter": "Project",
-		"allProjects": "All projects",
-		"clearProject": "Clear",
-		"ongoingJobCards": "Ongoing Job Cards",
-		"ongoingWorkOrders": "Ongoing Work Orders",
-		"browseAll": "Browse all",
-		"emptyOngoingJobCards": "No ongoing job cards",
-		"emptyOngoingWorkOrders": "No ongoing work orders",
-		"statusOnHold": "On Hold",
-		"statusStopped": "Stopped",
-		"statusClosed": "Closed",
-		"resumeJob": "Resume",
-		"stopOrder": "Stop",
-		"reopenOrder": "Re-open",
-		"startNextJob": "Start next job",
-		"noJobCardReady": "No job card is ready to start on this Work Order",
-		"startedCardToast": "Started {name}",
-		"jobStartedToast": "Job started",
-		"jobPausedToast": "Job paused",
-		"jobResumedToast": "Job resumed",
-		"jobCompletedToast": "Job completed",
-		"woStoppedToast": "Work Order stopped",
-		"woReopenedToast": "Work Order re-opened",
-		"completeJobTitle": "Complete job",
-		"completeJobFor": "Job Card {name}",
-		"completedQty": "Completed quantity",
-		"outstandingQty": "Outstanding: {qty}",
-		"completeConfirm": "Complete job",
-		"invalidQty": "Enter a valid quantity",
-		"loadFailed": "Could not load production data",
-		"overviewAnalysis": "{orders} work orders and {jobs} job cards are ongoing. {waitingOrders} work orders and {waitingJobs} job cards are waiting. Open either page to review and manage its queue.",
-		"tabOngoing": "Ongoing",
-		"tabWaiting": "Waiting",
-		"tabCompleted": "Completed",
-		"startWork": "Start work",
-		"startWorkTitle": "Start work",
-		"startWorkHint": "Select a project to find work ready to start.",
-		"nothingToStart": "No work ready to start",
-		"readyJobCards": "Ready job cards",
-		"readyWorkOrders": "Ready work orders",
-		"statusSubmitted": "Submitted",
-		"statusMaterialTransferred": "Material Transferred",
-		"statusPartiallyTransferred": "Partially Transferred"
-	},
-	quality: /* @__PURE__ */ JSON.parse("{\"subtitle\":\"Inspection, quality control and reports\",\"additionalFieldsSettings\":\"Inspection Settings\",\"additionalFieldsSettingsHint\":\"Configure additional inspection fields and the pending-inspection warehouse\",\"additionalFieldsSection\":\"Quality Inspection fields\",\"additionalFieldsInstructions\":\"Choose which custom fields from this site's Quality Inspection DocType appear in the UI. Add fields first through Customize Form, then refresh this page.\",\"additionalFieldsLoadFailed\":\"Could not load Quality Inspection field configuration\",\"settingsSaved\":\"Settings saved\",\"pendingInspectionSection\":\"Pending inspection\",\"pendingInspectionWarehouse\":\"Pending inspection warehouse\",\"pendingInspectionWarehouseHint\":\"Stock in this warehouse is shown in the Store > Inspection Pending report. Leave empty to choose a warehouse on the report.\",\"additionalFieldLabel\":\"Field\",\"additionalFieldType\":\"Type\",\"additionalFieldVisible\":\"Show\",\"additionalFieldRequired\":\"Required\",\"additionalFieldOrder\":\"Order\",\"noAdditionalFields\":\"No eligible custom fields found on Quality Inspection.\",\"toggleFieldVisible\":\"Show {label} on Quality Inspection\",\"toggleFieldRequired\":\"Require {label} on Quality Inspection\",\"fieldDisplayOrder\":\"Display order for {label}\",\"selectAdditionalField\":\"Select {label}\",\"inspectionParameters\":\"Inspection Parameters\",\"inspectionParametersDesc\":\"Define inspection standards\",\"qualityTemplates\":\"Quality Templates\",\"qualityTemplatesDesc\":\"Configure inspection templates\",\"qualityInspection\":\"Quality Inspection\",\"qualityInspectionDesc\":\"Perform inspections\",\"nonConformance\":\"Non-Conformance\",\"nonConformanceDesc\":\"Track quality issues\",\"correctiveAction\":\"Corrective Action\",\"correctiveActionDesc\":\"Manage CAPA\",\"qualityProcedure\":\"Quality Procedure\",\"qualityProcedureDesc\":\"Quality procedures & docs\",\"reportsDesc\":\"Analyze quality data\",\"inspections\":\"Inspections\",\"inspectionsSubtitle\":\"Monitor and manage quality inspection records\",\"newInspection\":\"New Inspection\",\"inspectionTitle\":\"Inspection {name}\",\"emptyInspections\":\"No inspections found\",\"statusPass\":\"PASS\",\"statusFail\":\"FAIL\",\"statusDraft\":\"Draft\",\"result\":\"Result\",\"template\":\"Template\",\"item\":\"Item\",\"inspectionEditSubtitle\":\"Review and update inspection results\",\"inspectionNewSubtitle\":\"Create a new quality inspection\",\"reading\":\"Reading {n}\",\"addReading\":\"Add Reading\",\"avg\":\"Avg\",\"dev\":\"Dev\",\"rangeTolerance\":\"{min} → {max} | Tol: {tol}%\",\"finalResult\":\"Final Result\",\"statusAccepted\":\"Accepted\",\"statusRejected\":\"Rejected\",\"statusPending\":\"Pending\",\"parametersSubtitle\":\"Define measurable criteria for quality inspection\",\"create\":\"Create\",\"emptyParameters\":\"No parameters found\",\"noGroup\":\"No Group\",\"newParameter\":\"New Parameter\",\"parameterTitle\":\"Parameter {name}\",\"parameterEditSubtitle\":\"Update inspection parameter\",\"parameterNewSubtitle\":\"Create a measurable parameter for quality inspection\",\"parameter\":\"Parameter\",\"parameterGroup\":\"Parameter Group\",\"parameterGroups\":\"Parameter Groups\",\"parameterGroupsDesc\":\"Organise inspection parameters into groups\",\"parameterGroupsSubtitle\":\"Group the parameters used in quality inspections\",\"emptyParameterGroups\":\"No parameter groups found\",\"newParameterGroup\":\"New Parameter Group\",\"parameterGroupTitle\":\"Parameter Group {name}\",\"parameterGroupEditSubtitle\":\"Rename, inspect or delete this parameter group\",\"parameterGroupNewSubtitle\":\"Create a group for inspection parameters\",\"parameterGroupName\":\"Parameter Group Name\",\"parameterGroupNamePlaceholder\":\"e.g. Dimensional\",\"parameterGroupNameRequired\":\"Parameter group name is required\",\"parameterGroupNameImmutable\":\"The group name is the document's identity, so it cannot be edited. Use Rename instead.\",\"parameterGroupSameName\":\"The new name is the same as the current one\",\"parameterGroupSaved\":\"Parameter group saved\",\"parameterGroupRenamed\":\"Parameter group renamed\",\"parameterGroupRenameFailed\":\"Failed to rename the parameter group\",\"parameterGroupDeleted\":\"Parameter group deleted\",\"parameterGroupDeleteConfirm\":\"Delete the parameter group \\\"{name}\\\"? This cannot be undone.\",\"parameterGroupLoadFailed\":\"Failed to load the parameter group\",\"parameterGroupInUse\":\"{count} parameter(s) use this group, so it cannot be deleted.\",\"parameterGroupMoreParameters\":\"and {count} more\",\"parameterGroupUsageUnknown\":\"Could not check which parameters use this group, so deleting it is unavailable.\",\"parametersInGroup\":\"Parameters in this group\",\"noParametersInGroup\":\"No parameters use this group.\",\"rename\":\"Rename\",\"description\":\"Description\",\"basicDetails\":\"Basic Details\",\"parameterRequired\":\"Parameter is required\",\"loadFailed\":\"Failed to load parameter\",\"saveFailed\":\"Save failed\",\"savedSuccess\":\"Saved successfully\",\"templatesSubtitle\":\"Define and manage inspection criteria\",\"templatesBreadcrumb\":\"Templates\",\"emptyTemplates\":\"No templates found\",\"newTemplate\":\"New Template\",\"templateTitle\":\"Template {name}\",\"templateEditSubtitle\":\"Update inspection parameters\",\"templateNewSubtitle\":\"Create a template for quality inspection\",\"basicInfo\":\"Basic Info\",\"templateName\":\"Template Name\",\"templateNameRequired\":\"Template name required\",\"addOneParameter\":\"Add at least one parameter\",\"add\":\"Add\",\"remove\":\"Remove\",\"type\":\"Type\",\"typeRange\":\"Range\",\"typeValue\":\"Value\",\"typeFormula\":\"Formula\",\"responseType\":\"Response Type\",\"defaultResponseType\":\"Default Response Type\",\"responseTypes\":{\"numeric_range\":\"Number within range\",\"yes_no\":\"Yes / No\",\"ok_not_ok\":\"OK / Not OK\",\"pass_fail\":\"Pass / Failed\",\"choices\":\"Configured choices\",\"free_text\":\"Free text with decision\",\"formula_numeric\":\"Formula using numeric readings\",\"formula_text\":\"Formula using text result\",\"exact_value\":\"Exact value\"},\"responseTypeHints\":{\"numeric_range\":\"The inspector enters a number, which must fall between the minimum and the maximum.\",\"exact_value\":\"The inspector enters a number, which must equal the expected value.\",\"yes_no\":\"The inspector answers Yes or No.\",\"ok_not_ok\":\"The inspector answers OK or Not OK.\",\"pass_fail\":\"The inspector answers Pass or Failed.\",\"choices\":\"The inspector picks one of the choices you configure.\",\"free_text\":\"The inspector types an observation, and the result is decided manually.\",\"formula_numeric\":\"The inspector enters up to ten readings, and a formula decides the result.\",\"formula_text\":\"The inspector types one result, and a formula decides the result.\"},\"sectionReports\":\"Reports\",\"sectionActions\":\"Actions\",\"sectionMasterConfig\":\"Master configuration\",\"inspectionReceiving\":\"Receiving Inspection\",\"inspectionReceivingDesc\":\"Check material as it arrives\",\"inspectionFinal\":\"Final Inspection\",\"inspectionFinalDesc\":\"Final check before goods leave\",\"inspectionInProcess\":\"In-Process Inspection\",\"inspectionInProcessDesc\":\"Check work while it is being made\",\"startInspection\":\"Start inspection\",\"completeDetailsFirst\":\"Fill in the details above to start the inspection.\",\"continueInspection\":\"Continue inspection\",\"startNewInspection\":\"Start a new one\",\"inspectionInProgress\":\"Inspection in progress\",\"inspectionDetails\":\"Inspection details\",\"detailsNeeded\":\"Details needed\",\"jumpToQuestion\":\"Jump to a question\",\"question\":\"Question {n}\",\"questionOf\":\"Question {current} of {total}\",\"questionCount\":\"Questions\",\"answered\":\"Answered\",\"notAnswered\":\"Not answered\",\"stillToDo\":\"Still to do\",\"stillToDoCount\":\"{count} question(s) still need an answer\",\"reviewAnswers\":\"Review your answers\",\"reviewHint\":\"Check each answer before submitting. Tap a question to go back and change it.\",\"backToQuestions\":\"Back to the questions\",\"submitInspection\":\"Submit inspection\",\"mustBeBetween\":\"Must be between {min} and {max}\",\"mustBeValue\":\"Must be {value}\",\"changeTemplateTitle\":\"Change the template?\",\"changeTemplateWarning\":\"The template decides which questions are asked, so changing it discards the answers you have entered.\",\"changeTemplateAnyway\":\"Change template\",\"inspectionProgress\":\"{done} of {total} complete\",\"inspectionRemaining\":\"{count} remaining\",\"nextToDo\":\"Next to do\",\"noParametersYet\":\"Choose a template to load its inspection parameters.\",\"addRemark\":\"Add a remark\",\"hideRemark\":\"Hide remark\",\"formulaAppliesToReadings\":\"Applied to the readings below:\",\"formulaAppliesToResult\":\"Compared with the result you enter below:\",\"formulaExample\":\"Example:\",\"formulaHintNumeric\":\"A Python expression evaluated on the readings the inspector enters. Use reading_1 to reading_10 for the individual readings (an empty one counts as 0) and mean for their average. The reading is Accepted when the expression is true, and Rejected when it is false.\",\"formulaHintText\":\"A Python expression evaluated on the result the inspector types. The only value available is reading_value — the text entered in the Reading Value field. The reading is Accepted when the expression is true, and Rejected when it is false.\",\"formulaExampleNumeric\":\"reading_1 > 0.2 and reading_1 < 0.5\",\"formulaExampleText\":\"reading_value in ('Grade A', 'Grade B', 'Grade C')\",\"formulaUnknownVariableNumeric\":\"Not available in a formula over numeric readings: {names}. A numeric formula can use reading_1 to reading_10 and mean.\",\"formulaUnknownVariableText\":\"Not available in a formula over a text result: {names}. A text formula can use reading_value only.\",\"possibleChoices\":\"Possible choices and outcomes\",\"addChoice\":\"Add choice\",\"choiceValue\":\"Choice {n}\",\"choiceValuePlaceholder\":\"Enter a choice\",\"removeChoice\":\"Remove choice\",\"freeTextTemplateHint\":\"Inspectors enter an observation and choose Accepted or Rejected.\",\"formulaShownOnTemplate\":\"Enter readings for the formula configured on the template.\",\"enterObservation\":\"Enter observation\",\"readingValue\":\"Result\",\"enterResult\":\"Enter result\",\"chooseResult\":\"Choose a result\",\"manualDecision\":\"Decision\",\"parameterRemarks\":\"Parameter Remarks\",\"parameterRemarksHint\":\"Add context or explain this result\",\"inspectionRemarks\":\"Inspection Remarks\",\"completeAllParameters\":\"Complete every parameter before submitting the inspection.\",\"validRangeRequired\":\"Enter a valid minimum and maximum, with minimum no greater than maximum.\",\"expectedValueRequired\":\"Enter the expected exact value.\",\"formulaRequired\":\"Enter the acceptance formula.\",\"choiceRequired\":\"Add at least one possible choice.\",\"acceptedChoiceRequired\":\"Mark at least one choice as Accepted.\",\"min\":\"Min\",\"max\":\"Max\",\"value\":\"Value\",\"expectedValue\":\"Expected\",\"formula\":\"Formula\",\"loadFailedTemplate\":\"Failed to load template\",\"dashboardTitle\":\"Quality Dashboard\",\"dashboardSubtitle\":\"Inspection analytics, trends and quality insights\",\"applyFilters\":\"Apply Filters\",\"fromDate\":\"From Date\",\"toDate\":\"To Date\",\"allTypes\":\"All Types\",\"typeIncoming\":\"Incoming\",\"typeInProcess\":\"In Process\",\"typeOutgoing\":\"Outgoing\",\"passRate\":\"Pass Rate\",\"dailyTrend\":\"Daily Trend\",\"topFailingItems\":\"Top Failing Items\",\"inspectionTypes\":\"Inspection Types\",\"recentFailures\":\"Recent Failures\",\"fail\":\"Fail\",\"passCount\":\"P: {n}\",\"failCount\":\"F: {n}\",\"chartPass\":\"Pass\",\"chartFail\":\"Fail\",\"chartCount\":\"Count\",\"chartNoData\":\"No data for the selected filters\",\"chartLegend\":\"Legend\",\"inspectionType\":\"Inspection Type\",\"selectType\":\"Select…\",\"referenceType\":\"Reference Type\",\"referenceName\":\"Reference Document\",\"referenceNameHint\":\"The document this inspection is raised against.\",\"noItemsForReference\":\"No items were found on this reference document.\",\"allReferenceItemsInspected\":\"All tracked items on this reference already have a submitted Incoming Quality Inspection.\",\"referenceItemsLoadFailed\":\"Could not load items from this reference document.\",\"batchNo\":\"Batch number\",\"selectBatch\":\"Select a batch…\",\"serialNo\":\"Serial number\",\"selectSerial\":\"Select a serial number…\",\"chooseReferenceTypeFirst\":\"Choose a reference type first\",\"selectReference\":\"Select a document…\",\"sampleSize\":\"Sample Size\"}"),
+	production: /* @__PURE__ */ JSON.parse("{\"relatedTransferUnavailable\":\"Job Card transfers are unavailable or you do not have access.\",\"jobCardTransfer\":\"Job Card request\",\"manufactureTransfer\":\"Manufacture transfer\",\"transferredMaterials\":\"Transferred materials\",\"transferMaterialAction\":\"Transfer material\",\"transferMaterialHistoryHelp\":\"Shows manufacture transfers and linked Job Card requests. Drafts and returns are labelled. Combined printing covers manufacture transfers.\",\"searchTransferredMaterials\":\"Search item, warehouse or Stock Entry\",\"noMatchingTransferredMaterials\":\"No matching transfer lines.\",\"transferWarehouses\":\"From → To\",\"releaseWorkOrder\":\"Release work order\",\"confirmReleaseWorkOrder\":\"Create Job Cards for this Work Order?\",\"confirmRelease\":\"Confirm release\",\"workOrderReleased\":\"Work Order released; Job Cards created.\",\"jobCardsAfterRelease\":\"Job Cards can be created after submitting and releasing the Work Order.\",\"jobProgressTitle\":\"Job Card progress · {name}\",\"viewJobProgress\":\"View job progress\",\"jobProgressHelp\":\"Progress is based on completed quantity. The timeline compares planned dates with recorded work.\",\"jobCardsCompleted\":\"{completed} / {total} completed\",\"workTab\":\"Work\",\"viewItemRequests_other\":\"View {count} requests\",\"viewItemRequests_one\":\"View {count} request\",\"requestsForItem\":\"Requests for {item}\",\"showAllRequests\":\"Show all requests\",\"jobCardSubmitted\":\"Job Card updated successfully.\",\"materialRequestsTab\":\"Material requests\",\"requestOtherMaterial\":\"Request other material\",\"filterMaterials\":\"Filter items or operation\",\"noMatchingMaterials\":\"No matching materials.\",\"noRequestsForItem\":\"No requests for this item.\",\"cuttingPiecesTab\":\"Cutting\",\"cuttingPiecesHelp\":\"These pieces are planned for this Job Card. They have not necessarily been produced or transferred.\",\"noCuttingPieces\":\"No planned cutting pieces assigned to this Job Card.\",\"cuttingPlanned\":\"Planned\",\"cuttingSourceSerial\":\"Source serial\",\"cuttingWarehouse\":\"Cutting warehouse\",\"cuttingShape\":\"Shape\",\"cuttingDimensions\":\"Dimensions\",\"cuttingPieceCount\":\"Pieces\",\"cuttingEstimatedWeight\":\"Estimated weight per piece\",\"cuttingEstimatedQuantity\":\"Estimated quantity per piece\",\"cuttingPiecesLoadFailed\":\"Could not load cutting pieces.\",\"cuttingAttachmentTitle\":\"Attach a cutting document\",\"cuttingAttachmentRequired\":\"A drawing or supporting document is required before saving (up to 20 MB).\",\"cuttingSourceDetailsFailed\":\"Could not load the source serial details.\",\"cuttingCompanyMismatch\":\"The source warehouse belongs to a different company than the selected job cards.\",\"cuttingPlanUnavailable\":\"Cutting plans are unavailable. Update and migrate the ERP UI app, then reload.\",\"cuttingSession\":\"Cutting session\",\"cuttingSessionHelp\":\"Start the selected job cards after Store's source transfer is acknowledged. Stopping pauses the session's job logs without completing the cards.\",\"cuttingSessionActive\":\"Started by {user} at {date}.\",\"startCuttingSession\":\"Start cutting session\",\"stopCuttingSession\":\"Stop cutting session\",\"cuttingSessionStarted\":\"Cutting session started.\",\"cuttingSessionStopped\":\"Cutting session stopped. Job cards are on hold.\",\"cuttingSessionFailed\":\"Could not update the cutting session.\",\"resolveCuttingSession\":\"Close if logs already stopped\",\"cuttingSessionResolved\":\"Session closed; its time logs were already stopped.\",\"cuttingAcknowledge\":\"Acknowledge receipt\",\"cuttingReceived\":\"Receipt recorded by {user} at {date}. This records handover and does not reserve stock.\",\"cuttingReceiptFailed\":\"Could not acknowledge the source material.\",\"cuttingSourceRequest\":\"Source material\",\"cuttingSourceRequestHelp\":\"Request the selected serial from Store for the cutting warehouse. The request does not reserve or move stock; Store must issue it.\",\"cuttingSaveFirst\":\"Save changes before requesting material.\",\"cuttingRequestAction\":\"Request source from Store\",\"cuttingRequestFailed\":\"Could not request the source material.\",\"cuttingRequestLoadFailed\":\"Could not load the source request\",\"planCutting\":\"Plan cutting\",\"cuttingPlans\":\"Cutting plans\",\"cuttingPlanHelp\":\"Create a cutting plan for one or more job cards. Saving a plan does not reserve stock or start jobs; use the session action after receiving material.\",\"cuttingRequired\":\"Cutting required\",\"markCutting\":\"Mark for cutting\",\"removeCutting\":\"Remove cutting mark\",\"queueReview\":\"Review job\",\"chooseWorkstation\":\"Choose a workstation to see its job cards\",\"noWorkstations\":\"No workstations available.\",\"workstationJobsHelp\":\"Job cards assigned to this workstation\",\"reviewAndStart\":\"Review and start\",\"reviewAndResume\":\"Review and resume\",\"materialsTab\":\"Materials\",\"requestMaterial\":\"Request material\",\"requestMaterialHelp\":\"Store will transfer the requested stock item to the work order's work-in-progress warehouse. Enter quantity in the item's stock unit. This transfer does not update the work order's BOM transfer totals.\",\"requestQuantity\":\"Quantity (stock unit)\",\"requestSource\":\"Source warehouse\",\"requestDate\":\"Needed by\",\"materialRequestCreated\":\"Material request {name} submitted to Store.\",\"materialRequestFailed\":\"Could not submit the material request.\",\"materialRequestsTitle\":\"Job card material requests\",\"materialRequestsLoadFailed\":\"Could not load material requests\",\"noJobMaterialRequests\":\"No material requests are linked to this job card.\",\"materialsLoadFailed\":\"Could not load work order materials\",\"noMaterialWorkOrder\":\"This job card has no work order.\",\"workOrderMaterialsHelp\":\"These quantities are for the entire work order. The operation column shows any material assigned to an operation.\",\"noWorkOrderMaterials\":\"This work order has no required materials.\",\"materialItem\":\"Item\",\"materialRequired\":\"Required\",\"materialTransferred\":\"Transferred\",\"materialOutstanding\":\"Not transferred\",\"workstationsTitle\":\"Workstations\",\"workstationsHelp\":\"Review active job cards by workstation\",\"workstationFilter\":\"Workstation\",\"allWorkstations\":\"All workstations\",\"unassignedWorkstation\":\"Unassigned\",\"noWorkstationJobs\":\"No active job cards found.\",\"approvalHistory\":\"Approval history\",\"approvalHistoryError\":\"Could not load approval history\",\"noApprovalHistory\":\"No approval transactions recorded yet. Earlier approvals, if any, appear on their rules above.\",\"approvalTransactionNote\":\"Approval note (optional)\",\"viewApprovals\":\"View approvals\",\"approvalAttachmentRequired\":\"Attachment required\",\"approvalAttachmentHelp\":\"Attach evidence before approving this rule.\",\"approvalAttachment\":\"Approval attachment\",\"operationDetails\":\"Operation details\",\"existingLegacyApproval\":\"Existing approval requirement (still enforced)\",\"approvalFieldsMissing\":\"Approval rules are not available on this site yet. Ask your administrator to migrate and restart the ERPNext app.\",\"operationApprovals\":\"Approval rules\",\"operationApprovalsHelp\":\"Add approvals required before this operation starts or after the work is recorded.\",\"addApprovalRule\":\"Add rule\",\"noApprovalRules\":\"No approval rules for this operation.\",\"saveRepeatedOperations\":\"Save the document before adding rules to repeated operations.\",\"approvalRuleNumber\":\"Rule {number}\",\"removeApprovalRule\":\"Remove approval rule\",\"approvalPoint\":\"Approval point\",\"approvalPerspective\":\"Perspective\",\"approvalInstruction\":\"Instruction\",\"approvalNote\":\"Note (optional)\",\"operations\":\"Operations\",\"approvalPerspectives\":\"Approval perspectives\",\"approvalInstructions\":\"Approval instructions\",\"releaseOperation\":\"Release operation\",\"selectOperation\":\"Select operation\",\"awaitingOperationApproval\":\"Work recorded · awaiting approval\",\"approvalPending\":\"Approval pending\",\"approvalGranted\":\"Approval granted\",\"approvalRole\":\"Approver role\",\"approvedBy\":\"Approved by\",\"approveOperation\":\"Approve operation\",\"subtitle\":\"Work orders, job cards & manufacturing\",\"workOrder\":\"Work Order\",\"workOrders\":\"Work Orders\",\"workOrderDesc\":\"Manage Work Orders\",\"workOrdersSubtitle\":\"Track and manage production jobs\",\"jobCards\":\"Job Cards\",\"backToJobCards\":\"Back to job cards\",\"jobCardsDesc\":\"Manage work orders & job cards\",\"jobCardsSubtitle\":\"Track and control shop floor operations\",\"jobSubtitle\":\"{operation} · WO: {work_order}\",\"emptyWorkOrders\":\"No Work Orders found\",\"emptyJobCards\":\"No Job Cards found\",\"searching\":\"Searching: \\\"{query}\\\"\",\"operation\":\"Operation\",\"item\":\"Item\",\"statusCompleted\":\"Completed\",\"statusInProgress\":\"In Progress\",\"statusUnknown\":\"Unknown\",\"jobCardTitle\":\"Job Card · {name}\",\"startJob\":\"Start Job\",\"pauseJob\":\"Pause\",\"completeJob\":\"Complete\",\"processing\":\"Processing...\",\"actionFailed\":\"Action failed\",\"progress\":\"Progress\",\"jobInProgress\":\"Job in progress...\",\"workOrderTitle\":\"Work Order · {name}\",\"woQty\":\"Qty: {produced} / {total}\",\"workstation\":\"Workstation: {name}\",\"projectFilter\":\"Project\",\"allProjects\":\"All projects\",\"clearProject\":\"Clear\",\"ongoingJobCards\":\"Ongoing Job Cards\",\"ongoingWorkOrders\":\"Ongoing Work Orders\",\"browseAll\":\"Browse all\",\"emptyOngoingJobCards\":\"No ongoing job cards\",\"emptyOngoingWorkOrders\":\"No ongoing work orders\",\"statusOnHold\":\"On Hold\",\"statusStopped\":\"Stopped\",\"statusClosed\":\"Closed\",\"resumeJob\":\"Resume\",\"stopOrder\":\"Stop\",\"reopenOrder\":\"Re-open\",\"startNextJob\":\"Start next job\",\"startWorkOrder\":\"Start work order\",\"transferQuantity\":\"Quantity to manufacture\",\"reviewTransfer\":\"Review material transfer\",\"transferReview\":\"Material transfer\",\"transferUnsaved\":\"Transfer ready for review\",\"transferDraft\":\"Draft · save any changes before submitting.\",\"transferSubmitted\":\"Submitted · material transfer completed.\",\"transferSavedToast\":\"Stock Entry {name} saved as draft.\",\"transferActionSaved\":\"Stock Entry action completed.\",\"transferResult\":\"Submitted material transfer\",\"transferHistory\":\"WIP transfer history\",\"printCombinedTransfers\":\"Print combined transfers\",\"combinedTransfers\":\"Work order material transfers\",\"transferReportNote\":\"Submitted WIP transfers only; this is not a record of materials consumed.\",\"noTransferHistory\":\"No WIP transfers found.\",\"stockEntry\":\"Stock Entry\",\"transferDate\":\"Posting date\",\"transferReturn\":\"Return\",\"historySubmitted\":\"Submitted\",\"historyDraft\":\"Draft\",\"printPopupBlocked\":\"Allow pop-ups to print the transfer report.\",\"transferHistoryChanged\":\"Transfer history changed. Refresh the work order and try again.\",\"printTransfer\":\"Print Stock Entry\",\"assignedTracking\":\"Assigned batch and serial numbers\",\"serialNumber\":\"Serial number\",\"trackingDetailsUnavailable\":\"Could not load tracking details for these bundles\",\"transferReviewBeforeSave\":\"Review the materials and save the transfer as a draft.\",\"trackingBundle\":\"Serial and batch bundle: {name}\",\"trackingHelp\":\"Enter the allocation for this material before submitting.\",\"transferBatch\":\"Batch number\",\"transferSerials\":\"Serial numbers (one per line)\",\"scanOrSelectSerial\":\"Scan or enter serial, then press Enter\",\"selectSerial\":\"Select serial\",\"serialNotAvailable\":\"Serial not available for this item, warehouse and batch.\",\"scanBatch\":\"Scan batch, press Enter\",\"selectTracking\":\"Select batch / serials\",\"selectedTracking\":\"Selected batch and serial numbers\",\"trackingType\":\"Type\",\"trackingNumber\":\"Number\",\"trackingAction\":\"Action\",\"noTrackingSelected\":\"No batch or serial numbers selected.\",\"projectDetails\":\"Project details\",\"projectCompany\":\"Company\",\"openProject\":\"Open project\",\"workOrderProjectMismatch\":\"This work order does not belong to the selected project.\",\"reviewWorkOrder\":\"Review work order\",\"trackingRequired\":\"Required: {qty} {uom}\",\"trackingLimit\":\"The number of serials cannot exceed the required quantity.\",\"duplicateSerial\":\"A serial number can only be selected once in this transfer.\",\"batchInsufficient\":\"This batch does not have enough stock for this row. Splitting across batches is not yet supported.\",\"batchNotAvailable\":\"Batch not available for this item and warehouse.\",\"transferReviewHelp\":\"Select Start work order to check materials and prepare a transfer to work in progress.\",\"sourceWarehouse\":\"Default source warehouse\",\"wipWarehouse\":\"Work in progress warehouse\",\"transferMaterials\":\"Materials to transfer\",\"materialsAvailableTab\":\"Available\",\"materialsUnavailableTab\":\"Unavailable\",\"partialMaterialTabsHelp\":\"Partial stock appears in both tabs. Review all transfer quantities.\",\"noAvailableMaterials\":\"No material currently available in the source warehouses.\",\"noUnavailableMaterials\":\"No material shortages found.\",\"materialAvailable\":\"No material shortages found for this transfer.\",\"materialShortage\":\"Insufficient material in the source warehouse\",\"shortageHelp\":\"Receive missing stock or reduce the quantity. Stock is checked on submission.\",\"shortageExistingDraft\":\"An existing transfer draft was checked. Review its quantities and warehouses; ERPNext validates stock when it is submitted.\",\"stockShortageDetail\":\"Required {required}, available {available} {uom}\",\"materialAndWarehouse\":\"Material / source warehouse\",\"stockRequired\":\"Required\",\"stockAvailable\":\"Available\",\"stockMissing\":\"Shortage\",\"continueDespiteShortage\":\"Continue to transfer review\",\"jobProgress\":\"Completed / quantity\",\"jobCardsAfterSubmit\":\"Job cards are created when the work order is submitted.\",\"noWorkOrderJobCards\":\"No job cards found for this work order.\",\"noJobCardReady\":\"No job card is ready to start on this Work Order\",\"startedCardToast\":\"Started {name}\",\"jobStartedToast\":\"Job started\",\"jobPausedToast\":\"Job paused\",\"jobResumedToast\":\"Job resumed\",\"jobCompletedToast\":\"Job completed\",\"woStoppedToast\":\"Work Order stopped\",\"woReopenedToast\":\"Work Order re-opened\",\"completeJobTitle\":\"Complete job\",\"completeJobFor\":\"Job Card {name}\",\"completedQty\":\"Completed quantity\",\"outstandingQty\":\"Outstanding: {qty}\",\"completeConfirm\":\"Complete job\",\"invalidQty\":\"Enter a valid quantity\",\"loadFailed\":\"Could not load production data\",\"overviewAnalysis\":\"{orders} work orders and {jobs} job cards are ongoing. {waitingOrders} work orders and {waitingJobs} job cards are waiting. Open either page to review and manage its queue.\",\"tabOngoing\":\"Ongoing\",\"tabWaiting\":\"Waiting\",\"tabCompleted\":\"Completed\",\"startWork\":\"Start work\",\"myApprovals\":\"My approvals\",\"startWorkTitle\":\"Start work\",\"startWorkHint\":\"Select a project to find work ready to start.\",\"nothingToStart\":\"No work ready to start\",\"readyJobCards\":\"Ready job cards\",\"readyWorkOrders\":\"Ready work orders\",\"statusSubmitted\":\"Submitted\",\"statusMaterialTransferred\":\"Material Transferred\",\"statusPartiallyTransferred\":\"Partially Transferred\"}"),
+	quality: /* @__PURE__ */ JSON.parse("{\"serialNoLongerPending\":\"This serial is not pending for this reference. Select a pending serial.\",\"subtitle\":\"Inspection, quality control and reports\",\"additionalFieldsSettings\":\"Inspection Settings\",\"additionalFieldsSettingsHint\":\"Configure additional inspection fields and the pending-inspection warehouse\",\"additionalFieldsSection\":\"Quality Inspection fields\",\"additionalFieldsInstructions\":\"Choose which custom fields from this site's Quality Inspection DocType appear in the UI. Add fields first through Customize Form, then refresh this page.\",\"additionalFieldsLoadFailed\":\"Could not load Quality Inspection field configuration\",\"settingsSaved\":\"Settings saved\",\"pendingInspectionSection\":\"Pending inspection\",\"pendingInspectionWarehouse\":\"Pending inspection warehouse\",\"pendingInspectionWarehouseHint\":\"Stock in this warehouse is shown in the Store > Inspection Pending report. Leave empty to choose a warehouse on the report.\",\"additionalFieldLabel\":\"Field\",\"additionalFieldType\":\"Type\",\"additionalFieldVisible\":\"Show\",\"additionalFieldRequired\":\"Required\",\"additionalFieldOrder\":\"Order\",\"noAdditionalFields\":\"No eligible custom fields found on Quality Inspection.\",\"toggleFieldVisible\":\"Show {label} on Quality Inspection\",\"toggleFieldRequired\":\"Require {label} on Quality Inspection\",\"fieldDisplayOrder\":\"Display order for {label}\",\"selectAdditionalField\":\"Select {label}\",\"inspectionParameters\":\"Inspection Parameters\",\"inspectionParametersDesc\":\"Define inspection standards\",\"qualityTemplates\":\"Quality Templates\",\"qualityTemplatesDesc\":\"Configure inspection templates\",\"qualityInspection\":\"Quality Inspection\",\"qualityInspectionDesc\":\"Perform inspections\",\"nonConformance\":\"Non-Conformance\",\"nonConformanceDesc\":\"Track quality issues\",\"correctiveAction\":\"Corrective Action\",\"correctiveActionDesc\":\"Manage CAPA\",\"qualityProcedure\":\"Quality Procedure\",\"qualityProcedureDesc\":\"Quality procedures & docs\",\"reportsDesc\":\"Analyze quality data\",\"inspections\":\"Inspections\",\"inspectionsSubtitle\":\"Monitor and manage quality inspection records\",\"newInspection\":\"New Inspection\",\"qcTransfer\":{\"title\":\"Request QC stock transfer\",\"hint\":\"Enter the actual quantities to move. The Store team will transfer them after the request is submitted. Quantities use the item’s stock unit.\",\"source\":\"QC warehouse\",\"acceptedQty\":\"Accepted quantity\",\"acceptedWarehouse\":\"Accepted warehouse\",\"rejectedQty\":\"Rejected quantity\",\"rejectedWarehouse\":\"Rejected warehouse\",\"create\":\"Create transfer request\",\"failed\":\"Could not create the transfer request.\"},\"inspectionTitle\":\"Inspection {name}\",\"emptyInspections\":\"No inspections found\",\"statusPass\":\"PASS\",\"statusFail\":\"FAIL\",\"statusDraft\":\"Draft\",\"result\":\"Result\",\"template\":\"Template\",\"item\":\"Item\",\"inspectionEditSubtitle\":\"Review and update inspection results\",\"inspectionNewSubtitle\":\"Create a new quality inspection\",\"reading\":\"Reading {n}\",\"addReading\":\"Add Reading\",\"avg\":\"Avg\",\"dev\":\"Dev\",\"rangeTolerance\":\"{min} → {max} | Tol: {tol}%\",\"finalResult\":\"Final Result\",\"statusAccepted\":\"Accepted\",\"statusRejected\":\"Rejected\",\"statusPending\":\"Pending\",\"parametersSubtitle\":\"Define measurable criteria for quality inspection\",\"create\":\"Create\",\"emptyParameters\":\"No parameters found\",\"noGroup\":\"No Group\",\"newParameter\":\"New Parameter\",\"parameterTitle\":\"Parameter {name}\",\"parameterEditSubtitle\":\"Update inspection parameter\",\"parameterNewSubtitle\":\"Create a measurable parameter for quality inspection\",\"parameter\":\"Parameter\",\"parameterGroup\":\"Parameter Group\",\"parameterGroups\":\"Parameter Groups\",\"parameterGroupsDesc\":\"Organise inspection parameters into groups\",\"parameterGroupsSubtitle\":\"Group the parameters used in quality inspections\",\"emptyParameterGroups\":\"No parameter groups found\",\"newParameterGroup\":\"New Parameter Group\",\"parameterGroupTitle\":\"Parameter Group {name}\",\"parameterGroupEditSubtitle\":\"Rename, inspect or delete this parameter group\",\"parameterGroupNewSubtitle\":\"Create a group for inspection parameters\",\"parameterGroupName\":\"Parameter Group Name\",\"parameterGroupNamePlaceholder\":\"e.g. Dimensional\",\"parameterGroupNameRequired\":\"Parameter group name is required\",\"parameterGroupNameImmutable\":\"The group name is the document's identity, so it cannot be edited. Use Rename instead.\",\"parameterGroupSameName\":\"The new name is the same as the current one\",\"parameterGroupSaved\":\"Parameter group saved\",\"parameterGroupRenamed\":\"Parameter group renamed\",\"parameterGroupRenameFailed\":\"Failed to rename the parameter group\",\"parameterGroupDeleted\":\"Parameter group deleted\",\"parameterGroupDeleteConfirm\":\"Delete the parameter group \\\"{name}\\\"? This cannot be undone.\",\"parameterGroupLoadFailed\":\"Failed to load the parameter group\",\"parameterGroupInUse\":\"{count} parameter(s) use this group, so it cannot be deleted.\",\"parameterGroupMoreParameters\":\"and {count} more\",\"parameterGroupUsageUnknown\":\"Could not check which parameters use this group, so deleting it is unavailable.\",\"parametersInGroup\":\"Parameters in this group\",\"noParametersInGroup\":\"No parameters use this group.\",\"rename\":\"Rename\",\"description\":\"Description\",\"basicDetails\":\"Basic Details\",\"parameterRequired\":\"Parameter is required\",\"loadFailed\":\"Failed to load parameter\",\"saveFailed\":\"Save failed\",\"savedSuccess\":\"Saved successfully\",\"templatesSubtitle\":\"Define and manage inspection criteria\",\"templatesBreadcrumb\":\"Templates\",\"emptyTemplates\":\"No templates found\",\"newTemplate\":\"New Template\",\"templateTitle\":\"Template {name}\",\"templateEditSubtitle\":\"Update inspection parameters\",\"templateNewSubtitle\":\"Create a template for quality inspection\",\"basicInfo\":\"Basic Info\",\"templateName\":\"Template Name\",\"templateNameRequired\":\"Template name required\",\"addOneParameter\":\"Add at least one parameter\",\"add\":\"Add\",\"remove\":\"Remove\",\"type\":\"Type\",\"typeRange\":\"Range\",\"typeValue\":\"Value\",\"typeFormula\":\"Formula\",\"responseType\":\"Response Type\",\"defaultResponseType\":\"Default Response Type\",\"responseTypes\":{\"numeric_range\":\"Number within range\",\"yes_no\":\"Yes / No\",\"ok_not_ok\":\"OK / Not OK\",\"pass_fail\":\"Pass / Failed\",\"choices\":\"Configured choices\",\"free_text\":\"Free text with decision\",\"formula_numeric\":\"Formula using numeric readings\",\"formula_text\":\"Formula using text result\",\"exact_value\":\"Exact value\"},\"responseTypeHints\":{\"numeric_range\":\"The inspector enters a number, which must fall between the minimum and the maximum.\",\"exact_value\":\"The inspector enters a number, which must equal the expected value.\",\"yes_no\":\"The inspector answers Yes or No.\",\"ok_not_ok\":\"The inspector answers OK or Not OK.\",\"pass_fail\":\"The inspector answers Pass or Failed.\",\"choices\":\"The inspector picks one of the choices you configure.\",\"free_text\":\"The inspector types an observation, and the result is decided manually.\",\"formula_numeric\":\"The inspector enters up to ten readings, and a formula decides the result.\",\"formula_text\":\"The inspector types one result, and a formula decides the result.\"},\"sectionReports\":\"Reports\",\"sectionActions\":\"Actions\",\"sectionMasterConfig\":\"Master configuration\",\"inspectionReceiving\":\"Receiving Inspection\",\"inspectionReceivingDesc\":\"Check material as it arrives\",\"inspectionFinal\":\"Final Inspection\",\"inspectionFinalDesc\":\"Final check before goods leave\",\"inspectionInProcess\":\"In-Process Inspection\",\"inspectionInProcessDesc\":\"Check work while it is being made\",\"startInspection\":\"Start inspection\",\"completeDetailsFirst\":\"Fill in the details above to start the inspection.\",\"continueInspection\":\"Continue inspection\",\"startNewInspection\":\"Start a new one\",\"inspectionInProgress\":\"Inspection in progress\",\"inspectionDetails\":\"Inspection details\",\"detailsNeeded\":\"Details needed\",\"jumpToQuestion\":\"Jump to a question\",\"question\":\"Question {n}\",\"questionOf\":\"Question {current} of {total}\",\"questionCount\":\"Questions\",\"answered\":\"Answered\",\"notAnswered\":\"Not answered\",\"stillToDo\":\"Still to do\",\"stillToDoCount\":\"{count} question(s) still need an answer\",\"reviewAnswers\":\"Review your answers\",\"reviewHint\":\"Check each answer before submitting. Tap a question to go back and change it.\",\"backToQuestions\":\"Back to the questions\",\"submitInspection\":\"Submit inspection\",\"mustBeBetween\":\"Must be between {min} and {max}\",\"mustBeValue\":\"Must be {value}\",\"changeTemplateTitle\":\"Change the template?\",\"changeTemplateWarning\":\"The template decides which questions are asked, so changing it discards the answers you have entered.\",\"changeTemplateAnyway\":\"Change template\",\"inspectionProgress\":\"{done} of {total} complete\",\"inspectionRemaining\":\"{count} remaining\",\"nextToDo\":\"Next to do\",\"noParametersYet\":\"Choose a template to load its inspection parameters.\",\"addRemark\":\"Add a remark\",\"hideRemark\":\"Hide remark\",\"formulaAppliesToReadings\":\"Applied to the readings below:\",\"formulaAppliesToResult\":\"Compared with the result you enter below:\",\"formulaExample\":\"Example:\",\"formulaHintNumeric\":\"A Python expression evaluated on the readings the inspector enters. Use reading_1 to reading_10 for the individual readings (an empty one counts as 0) and mean for their average. The reading is Accepted when the expression is true, and Rejected when it is false.\",\"formulaHintText\":\"A Python expression evaluated on the result the inspector types. The only value available is reading_value — the text entered in the Reading Value field. The reading is Accepted when the expression is true, and Rejected when it is false.\",\"formulaExampleNumeric\":\"reading_1 > 0.2 and reading_1 < 0.5\",\"formulaExampleText\":\"reading_value in ('Grade A', 'Grade B', 'Grade C')\",\"formulaUnknownVariableNumeric\":\"Not available in a formula over numeric readings: {names}. A numeric formula can use reading_1 to reading_10 and mean.\",\"formulaUnknownVariableText\":\"Not available in a formula over a text result: {names}. A text formula can use reading_value only.\",\"possibleChoices\":\"Possible choices and outcomes\",\"addChoice\":\"Add choice\",\"choiceValue\":\"Choice {n}\",\"choiceValuePlaceholder\":\"Enter a choice\",\"removeChoice\":\"Remove choice\",\"freeTextTemplateHint\":\"Inspectors enter an observation and choose Accepted or Rejected.\",\"formulaShownOnTemplate\":\"Enter readings for the formula configured on the template.\",\"enterObservation\":\"Enter observation\",\"readingValue\":\"Result\",\"enterResult\":\"Enter result\",\"chooseResult\":\"Choose a result\",\"manualDecision\":\"Decision\",\"parameterRemarks\":\"Parameter Remarks\",\"parameterRemarksHint\":\"Add context or explain this result\",\"inspectionRemarks\":\"Inspection Remarks\",\"completeAllParameters\":\"Complete every parameter before submitting the inspection.\",\"validRangeRequired\":\"Enter a valid minimum and maximum, with minimum no greater than maximum.\",\"expectedValueRequired\":\"Enter the expected exact value.\",\"formulaRequired\":\"Enter the acceptance formula.\",\"choiceRequired\":\"Add at least one possible choice.\",\"acceptedChoiceRequired\":\"Mark at least one choice as Accepted.\",\"min\":\"Min\",\"max\":\"Max\",\"value\":\"Value\",\"expectedValue\":\"Expected\",\"formula\":\"Formula\",\"loadFailedTemplate\":\"Failed to load template\",\"dashboardTitle\":\"Quality Dashboard\",\"dashboardSubtitle\":\"Inspection analytics, trends and quality insights\",\"applyFilters\":\"Apply Filters\",\"fromDate\":\"From Date\",\"toDate\":\"To Date\",\"allTypes\":\"All Types\",\"typeIncoming\":\"Incoming\",\"typeInProcess\":\"In Process\",\"typeOutgoing\":\"Outgoing\",\"passRate\":\"Pass Rate\",\"dailyTrend\":\"Daily Trend\",\"topFailingItems\":\"Top Failing Items\",\"inspectionTypes\":\"Inspection Types\",\"recentFailures\":\"Recent Failures\",\"fail\":\"Fail\",\"passCount\":\"P: {n}\",\"failCount\":\"F: {n}\",\"chartPass\":\"Pass\",\"chartFail\":\"Fail\",\"chartCount\":\"Count\",\"chartNoData\":\"No data for the selected filters\",\"chartLegend\":\"Legend\",\"inspectionType\":\"Inspection Type\",\"selectType\":\"Select…\",\"referenceType\":\"Reference Type\",\"referenceName\":\"Reference Document\",\"referenceNameHint\":\"The document this inspection is raised against.\",\"noItemsForReference\":\"No items were found on this reference document.\",\"allReferenceItemsInspected\":\"All tracked items on this reference already have a submitted Incoming Quality Inspection.\",\"referenceItemsLoadFailed\":\"Could not load items from this reference document.\",\"batchNo\":\"Batch number\",\"selectBatch\":\"Select a batch…\",\"serialNo\":\"Serial number\",\"selectSerial\":\"Select a serial number…\",\"chooseReferenceTypeFirst\":\"Choose a reference type first\",\"selectReference\":\"Select a document…\",\"sampleSize\":\"Sample Size\"}"),
 	reports: {
 		"subtitle": "View analytics, insights and operational reports",
 		"attendance": "Attendance Report",
@@ -39476,12 +39807,378 @@ var ops_default$2 = {
 		"csvLeaveType": "Leave Type"
 	},
 	print: {
+		"configureInErpnext": "Configure in ERPNext",
+		"defaultFormatHelp": "Uses the default print format for this DocType. Open a format in ERPNext and choose Set as Default (requires permission). Reload this preview after changing it.",
 		"previewTitle": "Print Preview",
 		"downloadPdf": "Download PDF",
 		"missingParams": "Missing doctype or document name in the URL.",
 		"notAvailable": "Document Not Available",
 		"loadError": "This document does not exist or you do not have permission to view it.",
 		"goBack": "Go back"
+	},
+	manufacturing: {
+		"bomUnavailable": "This draft BOM is unavailable for this project or you do not have access.",
+		"productionItem": "Production item",
+		"productionQuantity": "Production quantity (stock UOM)",
+		"orderedQuantity": "Sales Order {order}: {qty} {uom} ordered. You can plan a smaller quantity.",
+		"quantityWithinOrder": "Enter a quantity greater than zero and no more than {qty} {uom}.",
+		"orderQuantityUnavailable": "The Sales Order quantity in stock units could not be loaded. Refresh and try again.",
+		"noRequestItems": "No outstanding production items were found for this project.",
+		"steps": {
+			"bom": "BOM setup",
+			"setup": "Setup",
+			"materials": "Materials review",
+			"plans": "Production plans",
+			"orders": "Work orders",
+			"timeline": "Timeline"
+		},
+		"title": "Project manufacturing",
+		"subtitle": "Plan production and track execution by project",
+		"project": "Project",
+		"newProject": "New project",
+		"projectDetails": "Project details",
+		"createBom": "Create BOM",
+		"plan": "Plan production",
+		"planningMode": "Manufacturing planning mode",
+		"creationDetailsDraftHelp": "To review material requirements or planning options, complete the fields below. The selected action will first create a draft plan.",
+		"bomBasedMode": "BOM-based",
+		"directPlanningHelp": "Choose a finished item and quantity. The system will create a BOM from this company's direct planning settings; request actual materials separately.",
+		"directPlanningCostReview": "Verify actual material consumption and finished-goods valuation for this workflow before production use.",
+		"orderQuantity": "Sales order quantity: {qty} {uom}",
+		"pendingProductionQuantity": "Pending production: {qty} {uom}",
+		"pendingSalesItem": "Pending sales order item",
+		"directPlanningUnavailable": "Direct planning is configured for this company, but creating new plans in this mode is not available yet. Existing plans and work orders remain accessible.",
+		"source": "Plan from",
+		"chooseSource": "Choose how to start",
+		"productsToMake": "Products to manufacture",
+		"addProduct": "Add another product",
+		"duplicateBom": "Select each BOM only once; adjust its quantity instead.",
+		"previewBomMismatch": "The preview did not include all selected BOMs and quantities. Refresh and check that the server supports multi-BOM planning.",
+		"planInputsChanged": "Planning details changed. Check them and save again.",
+		"planSaveMissingName": "The saved Production Plan name was not returned. Refresh before retrying.",
+		"draftBoms": "Existing draft BOMs for this project",
+		"draftPlans": "Draft production plans",
+		"submittedPlans": "Submitted production plans",
+		"continueOrders": "Continue work orders",
+		"allWorkOrders": "All work orders",
+		"workOrderSections": "Work order sections",
+		"operationScheduleHelp": "Edit an operation to set its preferred start and target end. ERPNext schedules it using its duration, operation sequence and workstation availability; the final times may be later.",
+		"operationEndLate": "{operation} is scheduled to end at {actual}, after its preferred end of {preferred}.",
+		"plannedStart": "Planned start",
+		"plannedEnd": "Planned end",
+		"noOperations": "No operations are listed on this work order.",
+		"operationCompleted": "Completed quantity: {qty}",
+		"noVisibleJobCards": "No accessible job cards are available for this work order.",
+		"currentWorkOrder": "Work order",
+		"switchWorkOrder": "Switch work order",
+		"saveBeforeSwitch": "Save changes before switching work orders.",
+		"orderUnavailable": "This work order is unavailable for this project or you do not have access to it.",
+		"resumePlan": "Resume draft",
+		"resumePlanHelp": "Select a draft to continue reviewing or editing it.",
+		"planUnavailable": "This production plan is unavailable for this project or you do not have access to it.",
+		"allPlans": "All plans",
+		"resumeBom": "Resume draft",
+		"chooseBomDraft": "Select materials or resume an existing draft to configure a BOM.",
+		"newSourceHelp": "Create and submit a BOM with the finished item, materials and production operations, then return here and select it to plan production.",
+		"selectMaterialsHelp": "Select the raw materials and quantities needed for this production. Quantities use each item's stock unit. You can review them and add the finished item and operations in the next step.",
+		"materialQty": "Quantity",
+		"stockUom": "Stock UOM",
+		"addMaterial": "Add material",
+		"duplicateItem": "This item is already selected. Change or remove the duplicate.",
+		"duplicateMaterials": "Remove or change duplicate materials before continuing.",
+		"chooseMaterials": "Select materials",
+		"findMaterials": "Find materials",
+		"searchMaterials": "Search by item code or name",
+		"materialLoadError": "Could not load materials. Please try again.",
+		"alreadyAdded": "Already added",
+		"noSelectedMaterials": "Select materials from the list to add them here.",
+		"selectedMaterials_one": "{count} material selected",
+		"selectedMaterials_other": "{count} materials selected",
+		"continueBom": "Continue to production details",
+		"sourceDocument": "Source document",
+		"select": "Select a document",
+		"qty": "Production quantity",
+		"start": "Planned start",
+		"sourceWarehouse": "Raw material warehouse",
+		"wipWarehouse": "Work in progress warehouse",
+		"fgWarehouse": "Finished goods warehouse",
+		"materialHelp": "Select a submitted BOM or a material request and enter the production planning details.",
+		"preview": "Preview items and materials",
+		"item": "Item",
+		"bom": "BOM",
+		"rawMaterials": "Raw materials required",
+		"requirementsSummary": "Review products and material requirements",
+		"required": "Required (stock UOM)",
+		"available": "Available (stock UOM)",
+		"plannedPurchase": "Planned request quantity",
+		"uom": "Request UOM",
+		"savePlan": "Save draft plan and review",
+		"plans": "Production plans",
+		"noPlans": "No production plans yet.",
+		"createOrders": "Create draft work orders",
+		"prepareOrders": "Create work orders from submitted plans",
+		"orderWarehouseHelp": "Select the raw material, work in progress and finished goods warehouses before creating work orders.",
+		"orders": "Work orders and materials",
+		"transferHelp": "Starting a project job transfers all remaining raw materials into WIP automatically. For serial/batch items or stock approval workflows, prepare and submit the transfer first. Saved drafts do not move stock.",
+		"transfer": "Prepare WIP transfer",
+		"timeline": "Work orders and job cards — Gantt timeline",
+		"timelineLegend": "Planned: blue · Actual: green",
+		"execution": "Completion · Execution time",
+		"noOrders": "No work orders yet.",
+		"unscheduled": "Not scheduled",
+		"minutes": "min",
+		"sources": {
+			"new": "Start without a BOM or manufacture request",
+			"Sales Order": "Project sales order",
+			"BOM": "Existing BOM",
+			"Material Request": "Manufacture material request"
+		}
+	},
+	projects: {
+		"health": {
+			"title": "Project health",
+			"cost": "Cost",
+			"quality": "Quality",
+			"schedule": "Schedule",
+			"noData": "No data",
+			"status": {
+				"green": "On track",
+				"orange": "Warning",
+				"red": "Critical",
+				"no_data": "No data"
+			},
+			"overBudget": "{percent}% over budget",
+			"qualityCounts": "{accepted} passed · {rejected} rejected · {pending} pending",
+			"daysLate": "{days} days late",
+			"settingsTitle": "Project health thresholds",
+			"settingsDescription": "Set the warning and critical thresholds used by Project cards.",
+			"settingsLoadFailed": "Could not load Project health thresholds.",
+			"settingsSaved": "Project health thresholds saved.",
+			"costSettingsHelp": "Cost compares the submitted PreDesign budget with committed purchase orders and actual invoices. Commitments and invoices are not added together.",
+			"costWarning": "Warning threshold (% over budget)",
+			"costWarningHelp": "Show orange at or above this cost overrun percentage.",
+			"costCritical": "Critical threshold (% over budget)",
+			"costCriticalHelp": "Show red at or above this percentage. Must be greater than the warning threshold.",
+			"scheduleSettingsHelp": "Schedule uses the latest planned finish and actual finish from operation schedules, or the Project due date when no operation plan exists.",
+			"scheduleWarning": "Warning threshold (days late)",
+			"scheduleWarningHelp": "Show orange at or above this number of late days.",
+			"scheduleCritical": "Critical threshold (days late)",
+			"scheduleCriticalHelp": "Show red at or above this number. Must be greater than the warning threshold.",
+			"qualitySettingsHelp": "Quality counts submitted Quality Inspections linked to Work Orders or Job Cards. Draft inspections count as pending; no linked inspections shows No data.",
+			"pendingWarning": "Pending inspections before warning",
+			"pendingWarningHelp": "Show orange when pending inspection count reaches this number.",
+			"rejectedCritical": "Rejected inspections before critical",
+			"rejectedCriticalHelp": "Show red at this count; any rejected inspections below it show orange."
+		},
+		"createPermissionDenied": "You do not have permission to create this document.",
+		"newProductionPlan": "New production plan",
+		"planCreateDenied": "You do not have permission to create Production Plans.",
+		"planCreateUnavailable": "Creation permissions could not be confirmed. Reload the page.",
+		"newMaterialRequest": "New material request",
+		"newPurchaseOrder": "New purchase order",
+		"newPurchaseReceipt": "New purchase receipt",
+		"newStockMovement": "New stock movement",
+		"viewFinishedGoods": "View finished goods ({count})",
+		"finishedGoodsTitle": "Finished goods · {name}",
+		"viewProjectItems": "View items ({count})",
+		"projectItemsTitle": "Project items · {name}",
+		"projectItemsHelp": "Only items belonging to this project are shown.",
+		"searchProjectItems": "Search item code, name or description",
+		"noMatchingProjectItems": "No matching items.",
+		"itemCode": "Item code",
+		"itemDescription": "Item name / description",
+		"itemQuantity": "Quantity",
+		"receivedLabel": "Received",
+		"quickActions": "Quick actions",
+		"visibleCount": "{total} visible documents",
+		"receivedQuantity": "Received: {qty}",
+		"projectRequests": "Material Requests",
+		"projectPurchaseOrders": "Purchase Orders",
+		"projectReceipts": "Purchase Receipts",
+		"projectStock": "Stock Movements",
+		"projectTileStats": "{total} visible · {draft} draft · {submitted} submitted",
+		"visibleStatistics": "Statistics show records visible to you.",
+		"newPurchaseRequest": "New purchase request",
+		"newTransferRequest": "New transfer request",
+		"noProjectDocuments": "No project documents found.",
+		"projectId": "Project ID",
+		"completionShort": "Done",
+		"noCustomer": "No customer",
+		"noDueDate": "No due date",
+		"title": "Projects",
+		"subtitle": "Manage projects, bills of materials and production planning",
+		"planningHubTitle": "Planning",
+		"planningHubSubtitle": "Manage estimates, operation schedules, resources, and cost reports",
+		"active": "Active",
+		"inactive": "Inactive",
+		"activity": "Project activity",
+		"search": "Search by project name or ID",
+		"emptyActive": "No active projects found.",
+		"emptyInactive": "No inactive projects found.",
+		"due": "Due date",
+		"completion": "Completion",
+		"overview": "Project overview",
+		"edit": "Edit project",
+		"boms": "Bills of materials",
+		"bomHelp": "Create and maintain the materials needed for this project.",
+		"planning": "Production planning",
+		"planningHelp": "Plan production from a BOM or manufacture request, then manage work orders and track execution.",
+		"startPlanning": "Start production planning",
+		"noBoms": "No BOMs are linked to this project yet.",
+		"backToProject": "Back to project"
+	},
+	planningReview: {
+		"title": "Review before saving",
+		"prompt": "Check whether these details are needed before you continue.",
+		"reviewOptions": "Review if needed",
+		"detailsAdded": "Details added",
+		"noneAdded": "None added"
+	},
+	productionPlanForm: {
+		"goToWorkOrder": "Go to Work Order",
+		"saveAndSubmit": "Save and submit",
+		"saveSubmitUnavailable": "Submission is unavailable or requires a workflow action. Save the plan and use its approval action.",
+		"savedSubmitFailed": "Plan {name} was saved, but submission did not complete: {error}",
+		"materialOptions": "Material options",
+		"noProducts": "No products have been added to this production plan.",
+		"plannedQuantity": "Planned quantity",
+		"plannedStart": "Planned start",
+		"plannedEnd": "Planned end",
+		"deliveryDate": "Delivery date",
+		"itemDetailsUnavailable": "Item details are unavailable.",
+		"navigation": "Production plan sections",
+		"submitRequired": "Submit this production plan, or complete its approval workflow, before creating draft work orders. Save any changes first.",
+		"overview": "Plan details",
+		"products": "Products to manufacture",
+		"materials": "Material requirements",
+		"subassemblies": "Subassemblies",
+		"additional": "Additional details"
+	},
+	bomPlanning: {
+		"product": "Finished product",
+		"materials": "Raw materials",
+		"operations": "Production operations",
+		"extras": "Scrap and vendors",
+		"review": "Review",
+		"navigation": "BOM setup steps",
+		"saveDraft": "Save BOM draft",
+		"productRequired": "Select the finished product.",
+		"quantityPositive": "Enter a production quantity greater than zero.",
+		"inspectionTemplateRequired": "Select a quality inspection template when inspection is required.",
+		"companyCurrencyMissing": "The project company's default currency could not be loaded.",
+		"materialRequired": "Add at least one raw material.",
+		"operationRequired": "Add at least one production operation.",
+		"reviewHelp": "Review the BOM details before saving or submitting. Use the steps to make changes.",
+		"operationCount_one": "{count} production operation",
+		"operationCount_other": "{count} production operations"
+	},
+	workOrderForm: {
+		"moreItemDetails": "More item details",
+		"details": "Work order details",
+		"additional": "Additional details"
+	},
+	bomReview: {
+		"considerSectionsWithVendors": "Before saving, consider whether operations, scrap or an approved vendor list are needed. Review exploded items after saving.",
+		"vendorNotEnabled": "Approved vendor list not enabled",
+		"vendorFiles_one": "{count} vendor file added",
+		"vendorFiles_other": "{count} vendor files added",
+		"usePriceList": "Use a buying price list (optional)",
+		"added": "Added",
+		"lastSaved": "Last saved",
+		"generatedAfterSave": "Generated on save",
+		"noSavedItems": "No saved items",
+		"checkIfNeeded": "Review if needed",
+		"considerSections": "Before saving, consider whether operations or scrap apply. Review exploded items after the BOM is saved.",
+		"loadingCurrency": "Loading the company currency…",
+		"currencyError": "Could not load the selected company’s default currency. Check the company configuration and retry.",
+		"retry": "Retry",
+		"qualityInspection": "Quality inspection",
+		"needsAttention": "Needs attention",
+		"title": "Review BOM before saving",
+		"help": "Check the following details before saving. Open a section to make changes.",
+		"confirmSave": "Confirm and save",
+		"check": "Check",
+		"requiredDetails": "Required details",
+		"operationRows_one": "{count} operation entered",
+		"operationRows_other": "{count} operations entered",
+		"operationsDisabled": "Operations are not enabled",
+		"scrapRows_one": "{count} scrap item entered",
+		"scrapRows_other": "{count} scrap items entered",
+		"explodedRows_one": "{count} item in the last saved explosion",
+		"explodedRows_other": "{count} items in the last saved explosion",
+		"explodedAfterSave": "Calculated by ERPNext when the BOM is saved"
+	},
+	bomForm: {
+		"precisionUnavailable": "Could not load the configured BOM precision. Refresh to display amounts.",
+		"approvedVendors": "Approved Vendor List",
+		"details": "BOM details",
+		"materials": "Raw materials",
+		"explodedItems": "Exploded Items",
+		"totalAmount": "Total amount",
+		"totalPurchaseAmount": "Total purchase amount",
+		"operations": "Operations",
+		"scrap": "Scrap and process loss",
+		"costing": "Costing and currency",
+		"additional": "Additional details"
+	},
+	bomCreation: {
+		"buyingPriceListRequired": "Select a buying price list to calculate BOM material rates.",
+		"uomConversionMissing": "The item UOM conversion is unavailable or still loading. Check the UOM and try again.",
+		"allProductsHaveBom": "All available sales-order items already have a draft or submitted BOM in this project.",
+		"changeProduct": "Change",
+		"searchProducts": "Search item code, name, description or sales order",
+		"noMatchingProducts": "No matching sales-order items.",
+		"productDetails": "View finished product details",
+		"selectProjectFirst": "Select a project first to see its sales order items.",
+		"selectProjectItem": "Select an item from the project's sales orders",
+		"projectItemsLoadFailed": "Could not load items from the project's sales orders.",
+		"existingItemOutsideOrders": "The current item is not on an open submitted sales order for this project. It will be kept unless you change it.",
+		"selectedCount": "{selected} of {total} selected",
+		"searchComponents": "Search by code, name or item group",
+		"noMatchingComponents": "No components match your search.",
+		"continuePackage": "Continue",
+		"selectComponents": "Design components",
+		"componentsHelp": "Choose the components for this package. Spare-kit BOMs use their own packaging component.",
+		"selectAll": "Select all",
+		"clearAll": "Clear all",
+		"editDefaults": "Component Configuration",
+		"defaultsHelp": "Changes apply to future packages for this company; existing Items and BOMs are not changed.",
+		"designRouting": "Transformer routing",
+		"componentCode": "Component code",
+		"componentName": "Item name",
+		"componentGroup": "Item group",
+		"componentQty": "Quantity",
+		"removeComponent": "Remove",
+		"addComponent": "Add component",
+		"saveDefaults": "Save configuration",
+		"designPackage": "Design package",
+		"designPackageHelp": "Create project items and draft BOMs for eligible items on a submitted sales order.",
+		"salesOrder": "Sales Order",
+		"selectOrder": "Select a sales order",
+		"noOrders": "No accessible open, submitted sales orders found for this project.",
+		"packageCreated": "Draft BOMs created:",
+		"packageNoNew": "No new BOMs were created. Existing drafts are reused; ineligible items are skipped.",
+		"createPackage": "Create design package",
+		"creatingPackage": "Creating…",
+		"choose": "Choose how to create your BOM",
+		"help": "Select a starting point, then review and save your BOM.",
+		"template": "Predefined template",
+		"templateHelp": "Reuse a saved template of materials and operations.",
+		"copy": "Copy existing BOM",
+		"copyHelp": "Start with materials and operations from another BOM.",
+		"fresh": "Fresh BOM",
+		"freshHelp": "Add the finished item, materials and operations yourself.",
+		"source": "Source BOM",
+		"copyHint": "Select a BOM in this company. The original remains unchanged.",
+		"continue": "Continue to BOM",
+		"templateHint": "Select an enabled template in this company. Review quantities before saving.",
+		"manageTemplates": "Manage templates",
+		"newTemplate": "New template",
+		"fromSalesOrder": "Select from project sales orders",
+		"noSalesItems": "No eligible finished products found in accessible submitted sales orders for this project.",
+		"fetchingRates": "Fetching material rates…",
+		"refreshRates": "Fetch material rates",
+		"deliveryDate": "Delivery date"
 	}
 };
 var commercial_default$2 = {
@@ -39566,10 +40263,120 @@ var commercial_default$2 = {
 			"item": {
 				"title": "Item",
 				"description": "Manage products & services"
+			},
+			"costAndSchedule": {
+				"title": "Planning",
+				"description": "Manage estimates, operation schedules, resources, and cost reports"
 			}
+		},
+		"costAndSchedule": {
+			"title": "Planning",
+			"documents": "Estimates and Plans",
+			"masters": "Masters",
+			"reports": "Reports",
+			"help": "Tools and Help",
+			"totalCost": "Total Cost",
+			"ratingDescription": "Rating Description",
+			"formTabs": {
+				"header": "Header",
+				"details": "Details"
+			},
+			"validation": { "endBeforeStart": "End Date in row {row} cannot be earlier than Start Date." },
+			"tiles": {
+				"predesignCost": {
+					"title": "PreDesign Cost",
+					"description": "Create and manage material, service, and overhead estimates"
+				},
+				"operationSchedulePlan": {
+					"title": "Operation Schedule Plan",
+					"description": "Plan operation dates by operation head"
+				},
+				"costHead": {
+					"title": "Cost Head",
+					"description": "Group material and service costs"
+				},
+				"operationHead": {
+					"title": "Operation Head",
+					"description": "Group manufacturing operations"
+				},
+				"resourceType": {
+					"title": "Resource Type",
+					"description": "Configure resource sources and assignment scope"
+				},
+				"outsourcedTeam": {
+					"title": "Outsourced Team",
+					"description": "Maintain supplier-linked teams and default capacity"
+				},
+				"predesignCostSettings": {
+					"title": "PreDesign Cost Settings",
+					"description": "Configure Cost Head enforcement and estimate rules"
+				},
+				"predesignCostVariance": {
+					"title": "PreDesign Cost Variance",
+					"description": "Compare estimate, BOM, purchase commitments, and invoices by project"
+				},
+				"predesignCostVarianceSummary": {
+					"title": "PreDesign Cost Variance Summary",
+					"description": "Compare cost layers across sales orders"
+				},
+				"operationCostSchedule": {
+					"title": "Operation Cost and Schedule",
+					"description": "Compare planned and actual operation effort, cost, and dates"
+				},
+				"operationCostScheduleSummary": {
+					"title": "Operation Cost Schedule Summary",
+					"description": "Review operation schedule and cost status by project"
+				},
+				"itemsWithoutCostHead": {
+					"title": "Items Without Cost Head",
+					"description": "Find missing Item Cost Heads and use the bulk assignment tool"
+				},
+				"operationHeadBackfill": {
+					"title": "Operation Head Backfill",
+					"description": "Preview blank mappings and apply safe backfills"
+				},
+				"planningUserManual": {
+					"title": "Planning User Manual",
+					"description": "Read guidance for estimates, resources, and schedules"
+				}
+			},
+			"reportTitles": {
+				"predesignCostVariance": "PreDesign Cost Variance",
+				"predesignCostVarianceSummary": "PreDesign Cost Variance Summary",
+				"operationCostSchedule": "Operation Cost and Schedule",
+				"operationCostScheduleSummary": "Operation Cost Schedule Summary"
+			},
+			"reportDescriptions": {
+				"predesignCostVariance": "Compare the approved estimate with BOM estimates, purchase orders, and invoices.",
+				"predesignCostVarianceSummary": "Compare the four project cost layers across sales orders.",
+				"operationCostSchedule": "Review operation cost and schedule performance by project or work order.",
+				"operationCostScheduleSummary": "Review planned and actual operation dates and effort by project."
+			},
+			"filters": {
+				"company": "Company",
+				"project": "Project",
+				"workOrder": "Work Order",
+				"costHead": "Cost Head",
+				"operationHead": "Operation Head",
+				"showItemDetail": "Show Item Detail",
+				"includeLandedCost": "Include Landed Cost",
+				"fromDate": "From SO Date",
+				"toDate": "To SO Date",
+				"customer": "Customer"
+			},
+			"selectFiltersTitle": "Choose report filters",
+			"selectFiltersHint": "Set the filters above, then apply them to load the report.",
+			"selectOperationScopeHint": "Choose a company and a project or work order, then apply the filters."
 		}
 	},
 	purchase: {
+		"tools": {
+			"title": "Tools",
+			"quotationComparison": {
+				"title": "Supplier Quotation Comparison",
+				"description": "Select supplier quotations to compare prices and terms"
+			}
+		},
 		"header": {
 			"title": "Purchase",
 			"subtitle": "Manage suppliers, request quotes, place orders, receive goods, and process invoices"
@@ -39766,8 +40573,81 @@ var reports_default$2 = { reports: {
 	"itemCount_one": "{count} item",
 	"itemCount_other": "{count} items"
 } };
+var esslImport_default$2 = { esslImport: {
+	"title": "eSSL Attendance Import",
+	"subtitle": "Import monthly attendance and checkins from an eSSL report",
+	"noAccess": "You do not have permission to import attendance.",
+	"instructions": "Upload the monthly Detailed Work Duration .xls report, review employee matches, then validate before importing. Shifts come from ERPNext. Days without valid IN and OUT punches are skipped entirely.",
+	"company": "Company",
+	"file": "eSSL report (.xls)",
+	"selectSource": "Select a company and choose a report first.",
+	"fileLimit": "Choose a binary .xls report smaller than 5 MB.",
+	"submit": "Submit created Attendance",
+	"draftHint": "Attendance is created as drafts by default. Submission requires permission and is disabled when Attendance has an approval workflow.",
+	"preview": "Preview / validate",
+	"import": "Import",
+	"running": "Import {status}. This page updates when the background worker finishes.",
+	"job": {
+		"Queued": "queued",
+		"Running": "running"
+	},
+	"result": "Import result",
+	"totals": "{attendance} Attendance created · {created} Checkins created · {reused} Checkins reused · {skipped} days skipped · {failed} failed or invalid days",
+	"mapping": "Employee mapping",
+	"skipEmployee": "Skip this biometric user",
+	"mappingHint": "Suggestions compare employee codes/numbers and exact names, never device IDs. Correct matches as needed; changes require a fresh preview. For test users without an ERPNext Employee, select Skip this biometric user. All their days are excluded; the choice is remembered and can be changed later.",
+	"code": "Report code",
+	"name": "Report name",
+	"employee": "ERPNext Employee",
+	"match": "Match",
+	"previewTotals": "{total} days · {eligible} to create · {skipped} skipped or unresolved",
+	"blocked": "Resolve employee mappings and errors, then validate again.",
+	"date": "Date",
+	"status": "Status",
+	"in": "IN time",
+	"out": "OUT time",
+	"hours": "Work hours",
+	"shift": "ERPNext shift",
+	"notes": "Action / notes",
+	"previous": "Previous",
+	"next": "Next",
+	"rememberHint": "Reviewed mappings are saved for your company when you import. You can also save them without importing.",
+	"saveMappings": "Save mappings",
+	"mappingSaved": "Saved {count} employee mappings for future imports.",
+	"savedMatch": "Saved mapping",
+	"needsMapping": "Select an employee",
+	"editedMatch": "Edited — validate or save",
+	"source": "Report & import settings",
+	"employeesCount": "Employees",
+	"unmappedCount": "Needs mapping",
+	"daysCount": "Report days",
+	"readyCount": "Ready to import",
+	"reviewTabs": "Import review",
+	"attendancePreview": "Attendance preview",
+	"searchEmployees": "Search code, name or employee",
+	"unmappedOnly": "Unmapped employees only",
+	"allMapped": "No unresolved matches. Uncheck the filter to review or change mapped employees.",
+	"noResults": "No matching records.",
+	"searchDays": "Search employee, date or status",
+	"filterDays": "Filter attendance days",
+	"filters": {
+		"all": "All days",
+		"eligible": "Ready to import",
+		"skipped": "Skipped / unresolved",
+		"attention": "Warnings / errors"
+	},
+	"sourceErrors": "Source issues: {count}",
+	"matrixHint": "P = Present · ½P = Half Day. Cells show report status and work hours. Click a day for punches and notes.",
+	"noReportDay": "No report entry for this day; no attendance will be created.",
+	"filteredDay": "This day is hidden by the current filter.",
+	"dayDetails": "Day details",
+	"closeDetails": "Close details",
+	"editMappings": "Edit employee mappings"
+} };
 var approvals_default$1 = { approvals: {
 	"subtitle": "अनुरोधों की समीक्षा करें और स्वीकृत करें",
+	"operationApprovals": "ऑपरेशन अनुमोदन",
+	"operationApprovalsDescription": "आपकी भूमिकाओं को सौंपे गए अनुमोदनों की समीक्षा करें",
 	"noAccessTitle": "अनुमति नहीं है",
 	"noAccessHint": "आपकी किसी भी भूमिका में यहाँ दिखने वाले दस्तावेज़ पढ़ने की अनुमति नहीं है। यदि आपको लगता है कि यह गलती है तो अपने प्रशासक से संपर्क करें।",
 	"pending": "लंबित",
@@ -39847,7 +40727,48 @@ var approvals_default$1 = { approvals: {
 		"dueDate": "देय तिथि",
 		"portion": "प्रतिशत",
 		"amount": "राशि",
-		"discount": "छूट"
+		"discount": "छूट",
+		"financialSummary": "वित्तीय सारांश",
+		"netTotal": "शुद्ध योग",
+		"taxesAndCharges": "कर और शुल्क",
+		"additionalDiscount": "अतिरिक्त छूट",
+		"roundingAdjustment": "पूर्णांकन समायोजन",
+		"grandTotal": "कुल योग",
+		"roundedTotal": "पूर्णांकित कुल",
+		"validTill": "वैधता समाप्ति",
+		"quotationDate": "कोटेशन तिथि",
+		"orderType": "ऑर्डर प्रकार",
+		"incoterm": "इनकोटर्म",
+		"requiredBy": "आवश्यक तिथि",
+		"transactionDate": "लेनदेन तिथि",
+		"company": "कंपनी",
+		"projectHeader": "परियोजना",
+		"orderConfirmation": "ऑर्डर पुष्टि",
+		"itemColumn": "आइटम",
+		"qtyColumn": "मात्रा",
+		"rate": "दर",
+		"itemsCount": "आइटम ({n})",
+		"totalQty": "कुल मात्रा: {qty}",
+		"noItems": "कोई आइटम नहीं",
+		"free": "निःशुल्क",
+		"projectLabel": "परियोजना",
+		"expandDescription": "आइटम विवरण दिखाएँ",
+		"collapseDescription": "आइटम विवरण छिपाएँ",
+		"noPaymentTerms": "कोई भुगतान शर्तें निर्धारित नहीं हैं।",
+		"noPaymentSchedule": "इस टेम्पलेट के लिए कोई भुगतान अनुसूची नहीं बनी है।",
+		"noTerms": "कोई नियम और शर्तें निर्धारित नहीं हैं।",
+		"expired": "समाप्त",
+		"loadFailed": "यह दस्तावेज़ लोड नहीं हो सका।",
+		"received": "प्राप्त",
+		"billed": "बिल किया गया"
+	},
+	"rejectConfirmTitle": "{name} अस्वीकार करें?",
+	"rejectConfirmBody": "इससे दस्तावेज़ अनुरोधकर्ता को वापस भेज दिया जाएगा। इसे केवल दोबारा सबमिट किया जा सकता है, वापस नहीं लिया जा सकता।",
+	"details": {
+		"commercial": "वाणिज्यिक",
+		"people": "व्यक्ति और टेम्पलेट",
+		"audit": "ऑडिट",
+		"noExtraInfo": "कोई अतिरिक्त जानकारी नहीं।"
 	}
 } };
 var ess_default$1 = {
@@ -39939,6 +40860,9 @@ var ess_default$1 = {
 			"reason": "कारण",
 			"noApprover": "इस कर्मचारी के लिए कोई अवकाश स्वीकर्ता नियुक्त नहीं है",
 			"approverFetchFailed": "स्वीकर्ता प्राप्त करने में असमर्थ",
+			"approverSetupHelp": "अवकाश स्वीकर्ता निर्धारित नहीं है। इसे सेट करने के लिए HR से संपर्क करें।",
+			"approverLookupHelp": "अवकाश स्वीकर्ता लोड नहीं हो सके। पुनः प्रयास करें या HR से संपर्क करें।",
+			"approverErrorDetails": "विवरण दिखाएं",
 			"loadFailed": "लोड करने में विफल",
 			"validationRequired": "सभी आवश्यक फ़ील्ड भरने होंगे",
 			"validationApprover": "अवकाश स्वीकर्ता आवश्यक है",
@@ -39973,6 +40897,7 @@ var ess_default$1 = {
 			"remark": "टिप्पणी",
 			"noApprover": "कोई व्यय स्वीकर्ता नहीं मिला। HR से संपर्क करें।",
 			"approverFetchFailed": "स्वीकर्ता प्राप्त करने में विफल",
+			"approverUnavailable": "व्यय स्वीकर्ता लोड नहीं हो सका। HR से संपर्क करें या पुनः प्रयास करें।",
 			"loadFailed": "लोड करने में विफल",
 			"validationRequired": "कर्मचारी, कंपनी और स्वीकर्ता आवश्यक हैं",
 			"validationApprover": "व्यय स्वीकर्ता आवश्यक है",
@@ -40179,83 +41104,10 @@ var ess_default$1 = {
 		}
 	}
 };
-var store_default$1 = { store: /* @__PURE__ */ JSON.parse("{\"hub\":{\"subtitle\":\"अनुरोध दर्ज करें, सामान दें, या स्टॉक देखें\"},\"purposes\":{\"indent\":{\"title\":\"इंडेंट दर्ज करें\",\"description\":\"किसी काम के लिए स्टोर से सामान मांगें\"},\"purchase\":{\"title\":\"खरीद से मंगवाएं\",\"description\":\"जो सामान स्टोर में नहीं है, उसके लिए अनुरोध करें\"},\"transfer\":{\"title\":\"स्टोर के बीच सामान भेजें\",\"description\":\"एक स्टोर से दूसरे स्टोर में सामान ले जाएं\"},\"production\":{\"title\":\"उत्पादन के लिए\",\"description\":\"बिल ऑफ मटेरियल के आधार पर सामान मांगें\"},\"customerProvided\":{\"title\":\"ग्राहक का सामान\",\"description\":\"हमारे काम के लिए ग्राहक द्वारा दिया गया सामान\"}},\"purposeGroupRequester\":\"मुझे कुछ चाहिए\",\"purposeGroupStore\":\"मेरे पास स्टोर है\",\"purposeGroupLookup\":\"सूची देखें\",\"purposeGroupReports\":\"रिपोर्ट\",\"scopes\":{\"all\":\"सभी\",\"project\":\"प्रोजेक्ट इंडेंट\",\"general\":\"सामान्य इंडेंट\"},\"giveItems\":{\"title\":\"सामान दें\",\"description\":\"दूसरों के इंडेंट के लिए सामान दें\",\"empty\":\"सामान देने के लिए कोई इंडेंट नहीं है\",\"outstanding\":\"देना बाकी\",\"requested\":\"मांगा गया\",\"issued\":\"पहले दिया जा चुका\",\"giveNow\":\"यह दें\",\"giveAll\":\"बाकी सब एक साथ दें\",\"partialHint\":\"मात्रा बदलकर इंडेंट का कुछ हिस्सा अभी और बाकी बाद में दे सकते हैं\",\"noWarehouse\":\"इस अनुरोध में वेयरहाउस नहीं है, इसलिए सामान कहाँ से आएगा यह तय नहीं हो सका\",\"nothingToGive\":\"पहले देने के लिए मात्रा भरें।\",\"given\":\"स्टॉक एंट्री {name} बनाई और सबमिट की गई।\"},\"getItems\":{\"title\":\"सामान लें\",\"searchItem\":\"सामान का नाम या कोड खोजें\",\"selfHint\":\"कोड लिखकर Add दबाएं। जब आपको ठीक-ठीक पता हो तो यह सबसे तेज़ तरीका है।\",\"addItem\":\"आइटम जोड़ें\",\"willAdd\":\"{count} सामान जोड़े जाएंगे:\",\"useThese\":\"इन्हें लें\",\"nothingToPick\":\"अभी लेने के लिए कुछ नहीं है\",\"sources\":{\"indent\":{\"title\":\"बकाया इंडेंट से\",\"description\":\"जिस सामान की मांग स्टोर के पास लंबित है\"},\"workOrder\":{\"title\":\"वर्क ऑर्डर से\",\"description\":\"जो सामान उत्पादन काम को अभी चाहिए\"},\"self\":{\"title\":\"मुझे सामान पता है\",\"description\":\"एक-एक करके जोड़ें\"}}},\"receipt\":{\"title\":\"सामान प्राप्त करें\",\"subtitle\":\"आपूर्तिकर्ता द्वारा भेजा गया सामान स्टोर में दर्ज करें\",\"description\":\"आपूर्तिकर्ता द्वारा भेजा गया सामान प्राप्त करें\",\"newTitle\":\"नई रसीद\",\"supplier\":\"आपूर्तिकर्ता\",\"currency\":\"मुद्रा\",\"selectSupplier\":\"बकाया खरीद ऑर्डर देखने के लिए आपूर्तिकर्ता चुनें\",\"supplierStepTitle\":\"पहले आपूर्तिकर्ता चुनें\",\"supplierStepHint\":\"जिस आपूर्तिकर्ता ने सामान भेजा है उसे चुनें। उसके बकाया खरीद ऑर्डर यहाँ दिखेंगे।\",\"supplierSelected\":\"इस आपूर्तिकर्ता के विरुद्ध प्राप्ति\",\"supplierSelectedHint\":\"इस आपूर्तिकर्ता के बकाया खरीद ऑर्डर नीचे दिख रहे हैं।\",\"chooseSupplier\":\"आपूर्तिकर्ता चुनें\",\"changeSupplier\":\"आपूर्तिकर्ता बदलें\",\"supplierPickerTitle\":\"आपूर्तिकर्ता चुनें\",\"supplierPickerHint\":\"इस डिलीवरी का आपूर्तिकर्ता चुनें। फिर जिन खरीद ऑर्डर के आइटम प्राप्त होने बाकी हैं वे दिखेंगे।\",\"supplierPickerPlaceholder\":\"आपूर्तिकर्ता का नाम खोजें\",\"showPurchaseOrders\":\"खरीद ऑर्डर दिखाएँ\",\"truckNetWeight\":\"ट्रक का शुद्ध वजन (Kg)\",\"truckNetWeightHint\":\"तौले जाने वाले आइटमों में अनुमानित वजन के अनुपात में बाँटने के लिए शुद्ध वजन दर्ज करें।\",\"allocateTruckWeight\":\"ट्रक का वजन बाँटें\",\"transportDetails\":\"परिवहन और दस्तावेज़ विवरण\",\"printItemLabels\":\"आइटम लेबल प्रिंट करें\",\"preparingLabels\":\"आइटम लेबल तैयार हो रहे हैं…\",\"itemLabelsTitle\":\"आइटम लेबल — {name}\",\"labelPopupBlocked\":\"आइटम लेबल प्रिंट पेज खोलने के लिए पॉप-अप की अनुमति दें।\",\"noItemsForLabels\":\"इस रसीद में प्रिंट करने के लिए कोई आइटम नहीं है।\",\"labelPrintFailed\":\"आइटम लेबल तैयार नहीं हो सके।\",\"receiptLabel\":\"खरीद रसीद\",\"quantityLabel\":\"प्राप्त मात्रा\",\"labelUnit\":\"इकाई\",\"deliveryChallanNo\":\"डिलीवरी चालान नंबर\",\"transporterName\":\"ट्रांसपोर्टर का नाम\",\"vehicleNumber\":\"वाहन नंबर\",\"invoiceDriverRemarks\":\"आपूर्तिकर्ता इनवॉइस आईडी, ड्राइवर विवरण या अन्य टिप्पणी\",\"invoiceDriverRemarksHint\":\"आपूर्तिकर्ता इनवॉइस संदर्भ और ड्राइवर विवरण यहाँ दर्ज करें।\",\"truckWeightAllocationError\":\"वजन बाँटने से पहले ट्रक का शुद्ध वजन और अनुमानित वजन वाले आइटम दर्ज करें।\",\"truckWeightAllocationMismatch\":\"बाँटे गए तौल के वजन का योग ट्रक के शुद्ध वजन के बराबर होना चाहिए।\",\"supplierWeightOptional\":\"यह अनुमानित वजन से भरा है। आपूर्तिकर्ता के बताए वजन के अनुसार इसे बदलें, या उपलब्ध होने पर तौल-कांटे का वजन दर्ज करें।\",\"postingDate\":\"दिनांक\",\"acceptedWarehouse\":\"स्वीकृत वेयरहाउस\",\"rejectedWarehouse\":\"अस्वीकृत वेयरहाउस\",\"purchaseOrder\":\"खरीद ऑर्डर\",\"purchaseOrdersInReceipt\":\"इस रसीद में खरीद ऑर्डर\",\"referencePurchaseOrder\":\"इस खरीद ऑर्डर के आइटम दिखाएँ\",\"addPurchaseOrder\":\"खरीद ऑर्डर जोड़ें\",\"addingPurchaseOrder\":\"जोड़ा जा रहा है…\",\"purchaseOrderPickerTitle\":\"एक और खरीद ऑर्डर जोड़ें\",\"purchaseOrderPickerHint\":\"इस सप्लायर का एक और लंबित ऑर्डर चुनें। उसकी बाकी वस्तुएँ इसी रसीद में जुड़ेंगी।\",\"purchaseOrderPickerPlaceholder\":\"खरीद ऑर्डर खोजें\",\"purchaseOrderAlreadyAdded\":\"{po} पहले से इस रसीद में शामिल है।\",\"purchaseOrderHasNoOutstandingItems\":\"{po} में प्राप्त करने के लिए कोई वस्तु बाकी नहीं है।\",\"purchaseOrderAddFailed\":\"खरीद ऑर्डर नहीं जोड़ा जा सका। फिर से प्रयास करें।\",\"receivedSoFar\":\"प्राप्त\",\"receive\":\"प्राप्त करें\",\"noOrders\":\"प्राप्त करने के लिए कोई खरीद ऑर्डर शेष नहीं है\",\"withoutOrder\":\"बिना खरीद ऑर्डर के सामान प्राप्त करें\",\"withoutOrderHint\":\"जब सामान बिना ऑर्डर के आए तो इसका उपयोग करें और सामान स्वयं जोड़ें।\",\"draftReceipts\":\"सहेजे गए प्राप्ति ड्राफ्ट\",\"draftReceiptsHint\":\"सहेजी गई लेकिन जमा न की गई प्राप्ति जारी रखें।\",\"noDraftReceipts\":\"कोई सहेजा हुआ प्राप्ति ड्राफ्ट नहीं है।\",\"resumeDraft\":\"जारी रखें\",\"lockedFromPo\":\"आइटम, प्रोजेक्ट और इकाई खरीद आदेश से ली जाती है।\",\"nothingOutstanding\":\"{po} पर कुछ शेष नहीं है। जो मंगाया गया था वह सब प्राप्त हो चुका है।\",\"items\":\"सामान\",\"noItems\":\"अभी कोई सामान नहीं\",\"acceptedQty\":\"स्वीकृत मात्रा\",\"rejectedQty\":\"अस्वीकृत मात्रा\",\"attemptQualityInspection\":\"गुणवत्ता निरीक्षण करें\",\"qualityInspectionComplete\":\"गुणवत्ता निरीक्षण पूरा हुआ\",\"serialNumbers\":\"सीरियल नंबर ({count} × {uom})\",\"batchNumberLabel\":\"बैच नंबर\",\"serialNumberLabel\":\"सीरियल नंबर\",\"serialAuto\":\"{count} सीरियल नंबर स्वतः बन जाएँगे। कुछ नहीं भरना है।\",\"serialTyped\":\"प्रति पंक्ति एक सीरियल नंबर, कुल {count}।\",\"serialWillGenerate\":\"श्रृंखला {series} से बनाया जाएगा।\",\"serialPlaceholder\":\"प्रति पंक्ति एक सीरियल नंबर ({count} पंक्तियाँ)\",\"serialProgress\":\"{expected} में से {entered} दर्ज\",\"perSerialWeight\":\"प्रति सीरियल वज़न\",\"perSerialValue\":\"प्रति सीरियल मूल्य\",\"batchNo\":\"बैच\",\"batchAuto\":\"श्रृंखला {series} से बनाया जाएगा।\",\"batchWillGenerate\":\"बैच नंबर स्वतः बन जाएगा।\",\"batchPlaceholder\":\"बैच नंबर\",\"rate\":\"दर\",\"plateDetails\":\"प्लेट प्राप्ति विवरण\",\"supplierWeight\":\"आपूर्तिकर्ता का वजन (Kg)\",\"theoreticalWeightPerPlate\":\"प्रति प्लेट सैद्धांतिक वजन (Kg)\",\"estimatedWeight\":\"अनुमानित वजन (Kg)\",\"weightVariance\":\"अंतर %\",\"tolerance\":\"सीमा {value}%\",\"acceptedWeight\":\"स्वीकृत वजन (Kg)\",\"weightPerPlate\":\"प्रति प्लेट वजन (Kg)\",\"standardRate\":\"दर (INR)\",\"lineAmount\":\"राशि (INR)\",\"weightDecision\":\"वजन का निर्णय\",\"chooseWeightDecision\":\"वजन स्वीकार करने का तरीका चुनें\",\"acceptSupplierWeight\":\"आपूर्तिकर्ता का वजन स्वीकार करें\",\"acceptEstimatedWeight\":\"अनुमानित वजन स्वीकार करें\",\"acceptWeighbridgeWeight\":\"वेब्रिज का वजन स्वीकार करें\",\"weighbridgeWeight\":\"वेब्रिज का वजन (Kg)\",\"weightApprovalRequired\":\"वजन निर्धारित सीमा से बाहर है। जमा करने से पहले अधिकृत अनुमोदक की समीक्षा आवश्यक है।\",\"ratePerKg\":\"प्रति Kg दर\",\"ratePerKgHint\":\"यह खरीद ऑर्डर की दर से भरा है। प्राप्त सामग्री की दर अलग हो तो इसे बदलें।\",\"heatNumber\":\"हीट नंबर\",\"mtcNumber\":\"MTC नंबर (वैकल्पिक)\",\"rateDiffers\":\"आदेशित दर {rate} थी\",\"stockUom\":\"{qty} {uom}\",\"inStockUom\":\"स्टॉक में\",\"factor\":\"गुणक\",\"validation\":{\"totalRequired\":\"प्राप्त कुल {uom} दर्ज करें\",\"totalInvalid\":\"मान्य कुल {uom} दर्ज करें\",\"supplierRequired\":\"आपूर्तिकर्ता चुनें\",\"dateRequired\":\"दिनांक भरें\",\"dateFuture\":\"दिनांक भविष्य की नहीं हो सकती\",\"addItem\":\"कम से कम एक सामान जोड़ें\",\"pickItem\":\"हर पंक्ति में सामान चुनें\",\"duplicatePoRow\":\"एक ही खरीद ऑर्डर पंक्ति दो बार आई है\",\"rateRequired\":\"हर पंक्ति में दर भरें\",\"plateSupplierWeightRequired\":\"सबमिट करने से पहले हर तौले गए आइटम के लिए आपूर्तिकर्ता का वजन या तौल-कांटे का वजन दर्ज करें।\",\"plateHeatRequired\":\"हर प्लेट पंक्ति के लिए हीट नंबर दर्ज करें\",\"plateRateRequired\":\"हर प्लेट पंक्ति के लिए प्रति Kg दर दर्ज करें\",\"plateDecisionRequired\":\"सीमा से बाहर हर प्लेट पंक्ति के लिए वजन निर्णय चुनें\",\"plateApproverRequired\":\"इस पंक्ति का निर्णय अधिकृत अनुमोदक को करना होगा\",\"plateWeighbridgeRequired\":\"इस निर्णय के लिए वेब्रिज का वजन दर्ज करें\",\"plateLookupFailed\":\"यह जाँचा नहीं जा सका कि इस आइटम पर प्लेट वजन नियम लागू हैं या नहीं। जमा करने से पहले पुनः प्रयास करें।\",\"warehouseRequired\":\"हर पंक्ति में वेयरहाउस चुनें\",\"rejectedWarehouseRequired\":\"अस्वीकृत मात्रा दर्ज करने पर अस्वीकृत वेयरहाउस चुनें\",\"serialNeedsQty\":\"सीरियल संख्या की गणना करने के लिए कुल वज़न दर्ज करें।\",\"serialNeedsPositiveQty\":\"सीरियल बनाने के लिए कुल वज़न शून्य से अधिक होना चाहिए।\",\"serialWholeStockQty\":\"सीरियल वाली वस्तु के लिए कुल वज़न पूर्ण होना चाहिए — प्रति {uom} एक सीरियल, और {uom} का भिन्नांक अपना सीरियल नहीं रख सकता। निकटतम पूर्ण {uom} तो लगाएँ।\",\"serialCountMismatch\":\"{expected} सीरियल नंबर दर्ज करें, प्रति पंक्ति एक ({entered} अभी तक)।\",\"serialDuplicate\":\"एक सीरियल नंबर दो बार लिखा गया है। हर एक अलग होना चाहिए।\",\"batchRequired\":\"यह वस्तु बैच वाली है, इसलिए बैच नंबर आवश्यक है।\",\"wholeNumberUom\":\"{uom} पूर्ण संख्या होनी चाहिए\"},\"picker\":{\"pickFirst\":\"पूरा करने के लिए एक पंक्ति चुनें\",\"title\":\"प्राप्त करने के लिए सामान जोड़ें\",\"search\":\"सामान के नाम, कोड या गोदाम से खोजें\",\"count\":\"{total} में से {shown} पंक्तियाँ दिखाई गईं\",\"added\":\"जोड़ा गया\",\"noMatch\":\"कोई मेल खाती पंक्ति नहीं\",\"itemSubtitle\":\"{name}\"},\"receivedUom\":\"किस इकाई में प्राप्त\",\"uomFromPo\":\"खरीद आदेश से मेल खाना चाहिए। जिस इकाई में गिनना है उसी में आदेश बनाएँ।\",\"conversion\":\"रूपांतरण ({from} से {to})\",\"oneOf\":\"1 {from}\",\"equals\":\"= {factor} {to}\",\"thisDelivery\":\"यह डिलीवरी\",\"uomPickHint\":\"जिस इकाई में आप गिन रहे हैं\",\"qtyIn\":\"मात्रा ({uom})\",\"receivingOf\":\"{pending} {uom} में से {qty} प्राप्त कर रहे हैं — शेष आदेश पर खुला रहेगा।\",\"receivingAll\":\"पूरी {pending} {uom} प्राप्त कर रहे हैं। आंशिक लेने के लिए घटाएँ।\",\"driftWarning\":\"यह खरीद आदेश की दर से {factor} गुना है। जाँचें कि वज़न केवल इस पंक्ति का है, पूरी डिलीवरी का नहीं।\",\"totalIn\":\"कुल प्राप्त ({uom})\",\"totalHint\":\"पूरी खेप तौलें या मापें, हम उसे बाँट देंगे\",\"basisMeasured\":\"आपके तौले गए वज़न से\",\"basisPo\":\"खरीद आदेश से\",\"basisUnresolved\":\"अभी कोई रूपांतरण दर नहीं\",\"totalInOptional\":\"कुल प्राप्त ({uom}, वैकल्पिक)\",\"totalHintOptional\":\"खाली छोड़ने पर खरीद आदेश की दर {factor} {uom} उपयोग होगी। केवल तभी भरें जब डिलीवरी अलग हो।\",\"stockQtyIn\":\"स्टॉक मात्रा ({uom})\",\"perEach\":\"= प्रत्येक {factor} {uom}\",\"rateFromPo\":\"खरीद आदेश से तय\",\"wholeNumberNote\":\"{uom} में भिन्न मात्रा नहीं हो सकती\",\"progress\":\"{total} में से {picked} प्राप्त\",\"addedLines\":\"इस रसीद के सामान\",\"noLinesYet\":\"अभी कुछ नहीं जोड़ा। जो सामान प्राप्त कर रहे हैं वह चुनें।\",\"addFromPo\":\"सामान जोड़ें\",\"editLine\":\"संपादित करें\",\"uomLookupFailed\":\"इकाई की जानकारी लोड नहीं हो सकी\",\"deleteDraftTitle\":\"प्राप्ति ड्राफ्ट हटाएँ?\",\"submittedReceipts\":\"जमा की गई खरीद रसीदें\",\"submittedReceiptsHint\":\"विवरण देखने के लिए जमा की गई रसीद खोलें।\",\"noSubmittedReceipts\":\"कोई जमा की गई खरीद रसीद नहीं है।\",\"viewReceipt\":\"देखें\",\"submittedReceiptReadOnly\":\"जमा की गई रसीद {name} · केवल पढ़ने के लिए।\",\"totalEstimatedWeight\":\"कुल अनुमानित वज़न (Kg)\",\"totalAcceptedWeight\":\"कुल स्वीकृत वज़न (Kg)\",\"receiveQueueTab\":\"प्राप्ति के लिए\",\"draftsTab\":\"ड्राफ्ट\",\"submittedTab\":\"जमा\",\"purchaseOrderDataMissing\":\"{po} के लिए मैप किया गया डेटा उपलब्ध नहीं है।\",\"purchaseReceiptCreateFailed\":\"{po} के लिए खरीद रसीद नहीं बनाई जा सकी।\",\"createdReceiptsTitle\":\"खरीद रसीदें बनाई गईं\",\"createdReceiptsHint\":\"चुनी गई वस्तुओं वाले प्रत्येक खरीद ऑर्डर के लिए अलग ड्राफ्ट रसीद बनाई गई।\",\"receiptForPurchaseOrder\":\"खरीद ऑर्डर {po} से\",\"openReceipt\":\"रसीद खोलें\",\"backToReceipts\":\"खरीद रसीदों पर वापस जाएँ\",\"receivedQty\":\"प्राप्त मात्रा\",\"uom\":\"इकाई\",\"receivedQtyMustBeWithinPending\":\"स्वीकृत और अस्वीकृत मात्रा का योग शून्य से अधिक और शेष {pending} {uom} से कम या बराबर होना चाहिए।\",\"chargeableQty\":\"चार्ज योग्य मात्रा ({uom})\",\"chargeableQtyOutsideTolerance\":\"चार्ज योग्य मात्रा {entered} {uom}, गणना की गई मात्रा {baseline} {uom} से {deviationPct}% ({deviationQty} {uom}) भिन्न है — यह स्वीकृत सीमा {min}% – {max}% से बाहर है।\",\"calculatedChargeableQty\":\"गणना की गई (अनुमानित) मात्रा\"},\"projectItems\":{\"title\":\"{project} के सामान\",\"chooseProject\":\"प्रोजेक्ट चुनें\",\"chooseBom\":\"सामान चुनें\",\"noBom\":\"{project} से अभी कोई बिल ऑफ मटेरियल नहीं जुड़ा है। स्टोर मॉड्यूल के 'बिल ऑफ मटेरियल' से जोड़ें, या प्रोजेक्ट हटाकर खुद सामान चुनें।\",\"filledFromBom\":\"{project} की सामग्री सूची से {total} में से {added} वस्तुएँ भरी गईं।\",\"allPresent\":\"{project} की सामग्री सूची की सभी वस्तुएँ इस मांग में पहले से हैं।\",\"noBomShort\":\"कोई बिल ऑफ मटेरियल नहीं\",\"required\":\"चाहिए\",\"requestedQty\":\"पहले मांगा गया\",\"outstanding\":\"अब भी चाहिए\",\"loadFailed\":\"इस प्रोजेक्ट का बिल ऑफ मटेरियल पढ़ा नहीं जा सका\",\"hint\":\"ऊपर दिया गया प्रोजेक्ट और आवश्यक तिथि हर पंक्ति पर लागू होते हैं। किसी पंक्ति पर उन्हें बदलकर उस पंक्ति के लिए अलग कर सकते हैं। प्रोडक्शन मांग में प्रोजेक्ट चुनने पर उसकी सामग्री सूची से सामान भी भर जाता है।\"},\"movements\":{\"title\":\"स्टॉक गतिविधि\",\"subtitle\":\"हर प्रकार की स्टॉक गतिविधि, आपके काम के अनुसार समूहीकृत\",\"groups\":{\"everyday\":\"रोज़मर्रा का स्टोर\",\"manufacturing\":\"उत्पादन\",\"correction\":\"सुधार और आउटसोर्सिंग\"},\"purposes\":{\"issue\":{\"title\":\"सामान जारी करें\",\"description\":\"किसी व्यक्ति, काम या साइट को स्टॉक दें\"},\"receipt\":{\"title\":\"सामान प्राप्त करें\",\"description\":\"स्टोर में सामान लाएं\"},\"transfer\":{\"title\":\"स्टोर के बीच ले जाएं\",\"description\":\"एक स्टोर से दूसरे स्टोर में स्टॉक ले जाएं\"},\"transferForManufacture\":{\"title\":\"उत्पादन में भेजें\",\"description\":\"कच्चा माल वर्क-इन-प्रोग्रेस स्टोर में ले जाएं\"},\"consumption\":{\"title\":\"उत्पादन में उपयोग\",\"description\":\"किसी काम में खपा कच्चा माल दर्ज करें\"},\"manufacture\":{\"title\":\"उत्पादन दर्ज करें\",\"description\":\"कच्चा माल लें और तैयार माल निकालें\"},\"repack\":{\"title\":\"पैक बदलें\",\"description\":\"मात्रा बदले बिना पैकिंग बदलें\"},\"disassemble\":{\"title\":\"अलग करें\",\"description\":\"असेंबली को उसके हिस्सों में तोड़ें\"},\"subcontractor\":{\"title\":\"सबकॉन्ट्रैक्टर को भेजें\",\"description\":\"बाहर प्रोसेसिंग के लिए सामान भेजें\"}}},\"labels\":{\"purpose\":\"उद्देश्य\",\"requiredBy\":\"कब तक चाहिए\",\"conversionFactor\":\"रूपांतरण कारक\",\"sourceWarehouse\":\"स्रोत वेयरहाउस\",\"targetWarehouse\":\"लक्ष्य वेयरहाउस\",\"targetWarehouseAll\":\"सभी आइटम के लिए लक्ष्य वेयरहाउस\",\"item\":\"सामान\",\"items\":\"सामान\",\"project\":\"प्रोजेक्ट\",\"projectOptional\":\"प्रोजेक्ट (वैकल्पिक)\",\"workOrder\":\"वर्क ऑर्डर\"},\"tiles\":{\"stockEntry\":{\"title\":\"स्टॉक एंट्री\",\"description\":\"मटेरियल इश्यू, रसीद, ट्रांसफर\"},\"materialRequest\":{\"title\":\"मटेरियल रिक्वेस्ट\",\"description\":\"कच्चा माल अनुरोध करें\"},\"delivery\":{\"title\":\"डिलीवरी / डिस्पैच\",\"description\":\"बाहर जाने वाली सामग्री प्रबंधित करें\"},\"stockBalance\":{\"title\":\"स्टॉक बैलेंस\",\"description\":\"स्टॉक उपलब्धता देखें\"},\"itemMaster\":{\"title\":\"आइटम मास्टर\",\"description\":\"आइटम और वेरिएंट प्रबंधित करें\"},\"warehouse\":{\"title\":\"वेयरहाउस\",\"description\":\"गोदाम प्रबंधित करें\"},\"stockReconciliation\":{\"title\":\"स्टॉक मिलान\",\"description\":\"स्टॉक मात्रा का मिलान करें\"},\"bom\":{\"title\":\"बिल ऑफ मटेरियल\",\"description\":\"बिल ऑफ मटेरियल को प्रोजेक्ट से जोड़ें\"},\"plateOffcut\":{\"title\":\"प्लेट ऑफकट\",\"description\":\"प्लेट को ऑफकट में काटें; रीपैक स्टॉक एंट्री बनाती है\"}},\"mr\":{\"title\":\"मटेरियल रिक्वेस्ट\",\"subtitle\":\"सभी मटेरियल रिक्वेस्ट ट्रैक और प्रबंधित करें\",\"tiles\":{\"purchase\":{\"title\":\"खरीद अनुरोध\",\"description\":\"खरीद हेतु आइटम अनुरोध करें\"},\"transfer\":{\"title\":\"मटेरियल ट्रांसफर\",\"description\":\"गोदामों के बीच स्टॉक स्थानांतरित करें\"},\"issue\":{\"title\":\"मटेरियल इश्यू\",\"description\":\"उपयोग हेतु सामग्री जारी करें\"},\"receipt\":{\"title\":\"मटेरियल रसीद\",\"description\":\"सामग्री प्राप्त करें\"},\"customerProvided\":{\"title\":\"ग्राहक द्वारा उपलब्ध\",\"description\":\"ग्राहक द्वारा उपलब्ध सामग्री\"}},\"listTitle\":\"{type} अनुरोध\",\"listSubtitle\":\"अनुरोध ट्रैक और प्रबंधित करें\",\"empty\":\"कोई मटेरियल रिक्वेस्ट नहीं मिली\",\"newTitle\":\"नई मटेरियल रिक्वेस्ट\",\"subtitleSubmitted\":\"{type} • सबमिट किया गया\",\"subtitleDraft\":\"{type} • ड्राफ्ट\",\"readOnlySubmitted\":\"यह मटेरियल रिक्वेस्ट सबमिट हो चुकी है। विवरण केवल पढ़ने के लिए हैं।\",\"createSubtitle\":\"{type} बनाएं\",\"form\":{\"project\":\"परियोजना\",\"items\":\"आइटम\",\"select\":\"चुनें\",\"remark\":\"टिप्पणी\"},\"supplierEmail\":{\"action\":\"आपूर्तिकर्ताओं से दरें मांगें\",\"title\":\"आपूर्तिकर्ताओं से कोटेशन मांगें\",\"supplier\":\"आपूर्तिकर्ता\",\"chooseSupplier\":\"आपूर्तिकर्ता चुनें\",\"addSupplier\":\"आपूर्तिकर्ता जोड़ें\",\"selectedSuppliers\":\"चुने गए आपूर्तिकर्ता\",\"noSuppliers\":\"इस अनुरोध को पाने के लिए एक या अधिक आपूर्तिकर्ता जोड़ें।\",\"printFormat\":\"Material Request प्रिंट फॉर्मेट\",\"preview\":\"प्रिंट प्रीव्यू\",\"loadingPreview\":\"प्रीव्यू लोड हो रहा है…\",\"previewFailed\":\"प्रिंट प्रीव्यू लोड नहीं हो सका।\",\"previewPopupBlocked\":\"प्रिंट प्रीव्यू खोलने के लिए पॉप-अप की अनुमति दें।\",\"subject\":\"ईमेल विषय\",\"message\":\"ईमेल संदेश\",\"send\":\"RFQ बनाएं और भेजें\",\"defaultSubject\":\"कोटेशन अनुरोध — {name}\",\"defaultMessage\":\"प्रिय आपूर्तिकर्ता,\\n\\nसंलग्न Request for Quotation में सूचीबद्ध आइटम के लिए अपनी सर्वोत्तम दरें भेजें। कृपया डिलीवरी समय और कोटेशन की वैधता भी बताएं।\\n\\nकृपया जल्द से जल्द अपना कोटेशन साझा करें।\\n\\nसादर,\\nPurchase Team\",\"result\":\"RFQ {rfq} बनाया गया। ईमेल भेजे गए: {sent}; विफल: {failed}।\",\"failed\":\"आपूर्तिकर्ता को कोटेशन अनुरोध नहीं भेजा जा सका।\",\"contactsTitle\":\"आपूर्तिकर्ता संपर्क\",\"resolvingContacts\":\"संपर्क खोजा जा रहा है…\",\"noContactEmail\":\"कोई संपर्क ईमेल नहीं\",\"contactsFailed\":\"आपूर्तिकर्ता संपर्क नहीं मिल सके\",\"contactsBlocked\":\"भेजने से पहले हर चुने गए आपूर्तिकर्ता के पास मान्य ईमेल वाला संपर्क होना चाहिए।\",\"trackingTitle\":\"आमंत्रण\",\"trackingHint\":\"देखें किसे लिंक भेजा गया और उसने क्या उत्तर दिया\",\"trackingLoadFailed\":\"आमंत्रण लोड नहीं हो सके\",\"refresh\":\"रीफ़्रेश\",\"noInvitations\":\"इस अनुरोध के लिए अभी कोई आमंत्रण नहीं भेजा गया।\",\"resultSummary\":\"भेजे गए {sent}, विफल {failed}।\",\"sentOn\":\"भेजा गया {value}\",\"notSent\":\"नहीं भेजा गया\",\"notification\":\"सूचना: {value}\",\"resend\":\"फिर भेजें\",\"resent\":\"आमंत्रण फिर भेजा गया\",\"revoke\":\"रद्द करें\",\"revoked\":\"आमंत्रण रद्द किया गया\",\"revokeConfirm\":\"यह लिंक रद्द करें?\",\"reopen\":\"फिर खोलें\",\"reopened\":\"आमंत्रण फिर खोला गया और लिंक भेजा गया\",\"retryNotification\":\"सूचना फिर भेजें\",\"retried\":\"प्रतिक्रिया सूचना भेजी गई\",\"actionFailed\":\"यह क्रिया पूरी नहीं हो सकी\"},\"unknownPurpose\":\"यह अनुरोध प्रकार उपलब्ध नहीं है।\",\"allTitle\":\"सभी अनुरोध\"},\"status\":{\"draft\":\"ड्राफ्ट\",\"submitted\":\"सबमिट किया गया\",\"cancelled\":\"रद्द\",\"completed\":\"पूर्ण\",\"toBill\":\"बिल हेतु\",\"stopped\":\"रोका गया\"},\"filters\":{\"customer\":\"ग्राहक\",\"company\":\"कंपनी\",\"item\":\"आइटम\",\"warehouse\":\"गोदाम\",\"fromDate\":\"शुरुआत की तारीख\",\"toDate\":\"समाप्ति तारीख\"},\"types\":{\"purchase\":\"खरीद\",\"transfer\":\"ट्रांसफर\",\"materialIssue\":\"मटेरियल इश्यू\",\"materialReceipt\":\"मटेरियल रसीद\",\"customerProvided\":\"ग्राहक द्वारा उपलब्ध\"},\"form\":{\"type\":\"प्रकार\",\"company\":\"कंपनी\",\"customer\":\"ग्राहक\",\"scheduleDate\":\"निर्धारित तिथि\",\"item\":\"आइटम\",\"qty\":\"मात्रा\",\"uom\":\"यूओएम\",\"stockUom\":\"स्टॉक यूओएम\",\"conv\":\"रूपांतरण\",\"source\":\"स्रोत\",\"warehouse\":\"गोदाम\",\"schedule\":\"निर्धारित तिथि\",\"postingDate\":\"पोस्टिंग तिथि\",\"defaultWarehouse\":\"डिफ़ॉल्ट गोदाम\",\"driver\":\"ड्राइवर\",\"vehicleNo\":\"वाहन संख्या\",\"transporter\":\"ट्रांसपोर्टर\",\"lrNumber\":\"एलआर संख्या\",\"items\":\"आइटम\",\"getItems\":\"आइटम प्राप्त करें\",\"dispatch\":\"डिस्पैच\",\"basics\":\"मूल जानकारी\",\"purpose\":\"उद्देश्य\",\"requiredBy\":\"कब तक चाहिए\",\"rate\":\"दर\",\"ratePerUom\":\"दर प्रति {uom}\",\"ratePerUomHint\":\"दर प्रति {uom} है। मानक दर इसी से निकाली जाती है।\",\"actualChargeableQty\":\"वास्तविक चार्ज योग्य मात्रा {uom}\",\"actualChargeableQtyHint\":\"वास्तव में प्राप्त या मापी गई मात्रा, pricing UOM में — उदाहरण के लिए वेब्रिज रीडिंग या सप्लायर पर्ची से। खाली छोड़ने पर नीचे दिखाया गया अनुमानित मान उपयोग होगा।\",\"estimatedChargeableQty\":\"अनुमानित मात्रा ({uom})\",\"estimatedPricingAmount\":\"अनुमानित राशि\",\"noFormulaEstimate\":\"कोई सूत्र अनुमान नहीं\",\"estimateLoading\":\"अनुमान की गणना हो रही है…\",\"estimateFailed\":\"आइटम के अनुमान की गणना नहीं हो सकी।\",\"estimateFromItem\":\"आइटम के सूत्र और दस्तावेज़ की मात्रा पर आधारित; वास्तविक चार्ज योग्य मात्रा से नहीं बदलता।\"},\"validation\":{\"typeRequired\":\"प्रकार आवश्यक है\",\"companyRequired\":\"कंपनी आवश्यक है\",\"customerRequired\":\"ग्राहक आवश्यक है\",\"uomRequired\":\"यूओएम आवश्यक है\",\"scheduleDateRequired\":\"हर वस्तु के लिए आवश्यक तिथि भरें\",\"invalidConversion\":\"अमान्य रूपांतरण कारक\",\"addAtLeastOneItem\":\"कम से कम एक आइटम जोड़ें\",\"addItems\":\"आइटम जोड़ें\",\"fillItemRows\":\"आइटम पंक्तियाँ भरें\",\"fillAllRows\":\"सभी आइटम पंक्तियाँ भरें\",\"purchaseRemarkRequired\":\"खरीद की हर आइटम पंक्ति के लिए टिप्पणी दर्ज करें\",\"qtyGtZero\":\"मात्रा 0 से अधिक होनी चाहिए\",\"fromToWarehouseRequired\":\"स्रोत और गंतव्य गोदाम आवश्यक हैं\",\"sameWarehouse\":\"स्रोत और लक्ष्य गोदाम एक नहीं हो सकते\",\"warehouseRequired\":\"गोदाम आवश्यक है\"},\"dn\":{\"title\":\"डिलीवरी नोट्स\",\"subtitle\":\"डिस्पैच और डिलीवरी ट्रैकिंग\",\"empty\":\"कोई डिलीवरी नोट नहीं मिला\",\"editTitle\":\"डिलीवरी {name}\",\"newTitle\":\"नई डिलीवरी\",\"formSubtitle\":\"सामग्री भेजें\"},\"balance\":{\"title\":\"स्टॉक बैलेंस\",\"subtitle\":\"रीयल-टाइम इन्वेंटरी स्थिति\",\"empty\":\"कोई स्टॉक उपलब्ध नहीं\",\"value\":\"मूल्य\",\"fromDate\":\"शुरुआत की तारीख\",\"toDate\":\"समाप्ति तारीख\",\"opening\":\"शुरुआती\",\"inQty\":\"आया\",\"outQty\":\"गया\",\"closing\":\"शेष\",\"reserved\":\"आरक्षित\",\"free\":\"उपलब्ध\",\"rate\":\"दर\",\"projected\":\"अनुमानित\",\"valuationAsOf\":\"मूल्य आज के अनुसार दिखाया गया है\",\"performanceWarning\":\"किसी आइटम या गोदाम से इसे सीमित करें — पूरी सूची में हर लेजर पंक्ति शामिल होती है।\",\"trail\":\"गतिविधि इतिहास\",\"noMovements\":\"इस अवधि में कोई गतिविधि नहीं\",\"showTrail\":\"यह स्टॉक कहाँ से आया, देखें\",\"incomingRate\":\"आने की दर\",\"outgoingRate\":\"जाने की दर\",\"runningBalance\":\"इसके बाद शेष\",\"balanceQty\":\"शेष\",\"serial\":\"सीरियल\",\"batch\":\"बैच\",\"batchPermission\":\"बैच और सीरियल विवरण के लिए Serial and Batch Entry की अनुमति चाहिए\",\"noBatchOnThisLine\":\"बैच या सीरियल ट्रैक नहीं है\",\"truncated\":\"और गतिविधियाँ हैं — सीमित करने के लिए तारीखें बदलें\"},\"source\":{\"loadItems\":\"आइटम लोड करें\",\"load\":\"लोड करें\",\"selectSourceType\":\"स्रोत प्रकार चुनें\",\"searchDocument\":\"दस्तावेज़ खोजें...\",\"selectTypeFirst\":\"पहले प्रकार चुनें\",\"noCustomer\":\"कोई ग्राहक नहीं\",\"salesOrder\":\"सेल्स ऑर्डर\",\"pickList\":\"पिक लिस्ट\",\"materialRequest\":\"मटेरियल रिक्वेस्ट\",\"purchaseReceipt\":\"परचेज रसीद\",\"bom\":\"बिल ऑफ मटेरियल्स\",\"bomShort\":\"बीओएम\",\"purchaseInvoice\":\"परचेज इनवॉइस\",\"itemMaster\":\"आइटम मास्टर\",\"onlyQcPassed\":\"केवल क्यूसी पास आइटम\",\"qcDone\":\"क्यूसी पूर्ण\",\"sourceType\":\"स्रोत प्रकार\",\"selectDocument\":\"दस्तावेज़ चुनें\"},\"entry\":{\"title\":\"स्टॉक एंट्री\",\"subtitleDefault\":\"त्वरित इन्वेंटरी संचालन\",\"subtitleReceipt\":\"आगमन → {warehouse}\",\"subtitleIssue\":\"जावक ← {warehouse}\",\"subtitleTransfer\":\"{from} → {to}\",\"subtitleTransferMfg\":\"{from} → {to} (MFG)\",\"subtitleManufacture\":\"निर्माण @ {warehouse}\",\"subtitleRepack\":\"रीपैक @ {warehouse}\",\"subtitleConsume\":\"उपभोग ← {warehouse}\",\"selectWarehouse\":\"गोदाम चुनें\",\"from\":\"स्रोत\",\"to\":\"गंतव्य\",\"actions\":{\"getItems\":\"आइटम प्राप्त करें\",\"clear\":\"साफ़ करें\"},\"basicConfig\":\"मूल कॉन्फ़िगरेशन\",\"collapse\":\"संकुचित करें\",\"expand\":\"विस्तारित करें\",\"entryDate\":\"एंट्री तिथि\",\"entryTime\":\"एंट्री समय\",\"items\":\"आइटम\",\"get\":\"प्राप्त करें\",\"entryType\":\"एंट्री प्रकार\",\"selectEntryType\":\"एंट्री प्रकार चुनें\",\"fromWarehouse\":\"स्रोत गोदाम\",\"toWarehouse\":\"गंतव्य गोदाम\",\"selectFromWarehouse\":\"स्रोत गोदाम चुनें\",\"selectToWarehouse\":\"गंतव्य गोदाम चुनें\",\"scanPlaceholder\":\"आइटम स्कैन करें या दर्ज करें\",\"totalQty\":\"कुल मात्रा\",\"submitEntry\":\"एंट्री सबमिट करें\",\"modes\":{\"incoming\":\"आगमन\",\"outgoing\":\"जावक\",\"transfer\":\"ट्रांसफर\",\"adjustment\":\"समायोजन\"},\"createdToast\":\"स्टॉक एंट्री बनाई गई: {name}\",\"failedToast\":\"स्टॉक एंट्री विफल रही\"},\"entryTypes\":{\"materialIssue\":\"मटेरियल इश्यू\",\"materialReceipt\":\"मटेरियल रसीद\",\"materialTransfer\":\"मटेरियल ट्रांसफर\",\"manufacture\":\"निर्माण\",\"repack\":\"रीपैक\",\"disassemble\":\"विघटन\",\"sendToSubcontractor\":\"सबकॉन्ट्रैक्टर को भेजें\",\"materialTransferForMfg\":\"निर्माण हेतु मटेरियल ट्रांसफर\",\"materialConsumptionForMfg\":\"निर्माण हेतु मटेरियल खपत\"},\"item\":{\"outOfStock\":\"स्टॉक समाप्त\",\"exceedsStock\":\"स्टॉक से अधिक\",\"lowStock\":\"कम स्टॉक\",\"available\":\"उपलब्ध\",\"willBeRemoved\":\"हटा दिया जाएगा\",\"willAdjust\":\"{qty} पर समायोजित होगा\",\"emptyList\":\"कोई आइटम नहीं जोड़ा गया\",\"itemName\":\"आइटम {code}\",\"increase\":\"मात्रा बढ़ाएँ\",\"decrease\":\"मात्रा घटाएँ\",\"remove\":\"आइटम हटाएँ\"},\"fix\":{\"title\":\"स्टॉक समस्या\",\"outOfStock\":\"{count} आइटम स्टॉक से बाहर हैं।\",\"more\":\"+ {n} और...\",\"removeItems\":\"आइटम हटाएँ\",\"adjustQty\":\"मात्रा समायोजित करें\"},\"submitModal\":{\"title\":\"स्टॉक एंट्री की पुष्टि करें\",\"project\":\"प्रोजेक्ट\",\"workOrder\":\"वर्क ऑर्डर\",\"searchProject\":\"प्रोजेक्ट खोजें\",\"searchWorkOrder\":\"वर्क ऑर्डर खोजें\"},\"demo\":{\"title\":\"सार्वभौमिक फ़ॉर्म\",\"subtitle\":\"सभी फ़ील्ड प्रकारों का डेमो\",\"sections\":{\"basic\":\"मूल फ़ील्ड\",\"text\":\"टेक्स्ट फ़ील्ड\",\"dateTime\":\"दिनांक और समय\",\"selection\":\"चयन\",\"attachments\":\"अनुलग्नक\"},\"age\":\"आयु\",\"salary\":\"वेतन\",\"description\":\"विवरण\",\"datetime\":\"दिनांक-समय\",\"time\":\"समय\",\"pending\":\"लंबित\",\"closed\":\"बंद\",\"department\":\"विभाग (लिंक)\",\"searchDepartment\":\"विभाग खोजें...\",\"active\":\"सक्रिय\",\"uploadFile\":\"फ़ाइल अपलोड करें\",\"chooseFile\":\"फ़ाइल चुनें\",\"noFileSelected\":\"कोई फ़ाइल नहीं चुनी गई\",\"itemCode\":\"आइटम कोड\",\"rate\":\"दर\"},\"returnStock\":{\"title\":\"सामान स्टॉक में वापस लाएँ\",\"action\":\"इस सामान को स्टॉक में वापस लाएँ\",\"explainer\":\"काम से बचा सामान एक ही स्टॉक एंट्री के ज़रिए स्टोर में वापस जाता है। आपके पुष्टि करने तक कुछ भी सेव नहीं होता।\",\"whichItem\":\"क्या वापस आ रहा है?\",\"useSameItem\":\"यही आइटम इस्तेमाल करें\",\"useSameItemHint\":\"अपने ही कोड में वापस जाएगा\",\"createNewItem\":\"नया आइटम बनाएँ\",\"createNewItemHint\":\"बचा हुआ सामान अलग स्पेसिफिकेशन का है\",\"itemName\":\"आइटम का नाम\",\"batch\":\"बैच\",\"serial\":\"सीरियल नं.\",\"inspect\":\"निरीक्षण करें\",\"itemGroup\":\"आइटम समूह\",\"trackBatch\":\"बैच ट्रैक करें\",\"trackSerial\":\"सीरियल नंबर ट्रैक करें\",\"fromWarehouse\":\"कहाँ से (अभी कहाँ है)\",\"toWarehouse\":\"कहाँ पर (वापस कहाँ)\",\"qty\":\"कितना ({uom})\",\"batchNumber\":\"बैच नंबर\",\"serialNumbers\":\"सीरियल नंबर\",\"serialNumbersHint\":\"हर पंक्ति में एक, या अल्पविराम से अलग\",\"serialPlaceholder\":\"SN001\\nSN002\",\"autoBatch\":\"इस आइटम के लिए नया बैच नंबर अपने आप बनेगा।\",\"remarks\":\"टिप्पणी (वैकल्पिक)\",\"makesEntry\":\"स्टॉक एंट्री बनाएगा: {from} से {to}\",\"confirm\":\"स्टॉक में वापस लाएँ\",\"done\":\"{item} स्टॉक में वापस आ गया ({qty})।\",\"autoSerial\":\"इस आइटम के लिए सीरियल नंबर अपने आप बनेंगे।\"},\"plateOffcut\":{\"title\":\"प्लेट ऑफकट\",\"subtitle\":\"प्लेट चुनें, कट के आकार दर्ज करें, वजन स्वतः आ जाएँगे\",\"newTitle\":\"नया प्लेट ऑफकट\",\"number\":\"ऑफकट क्र.\",\"emptyTitle\":\"अभी तक कोई प्लेट ऑफकट नहीं\",\"emptyDescription\":\"प्लेट को ऑफकट में काटकर यहाँ सूचीबद्ध करें।\",\"sourceSerial\":\"प्लेट (सीरियल नं.)\",\"sourceSerialHint\":\"केवल गोदाम में रखी सक्रिय प्लेट ही काटी जा सकती है\",\"project\":\"प्रोजेक्ट\",\"errNoProject\":\"वह प्रोजेक्ट चुनें जिसे बची हुई प्लेट सामग्री दी जाएगी।\",\"scrapWeight\":\"स्क्रैप वजन (Kg)\",\"scrapHint\":\"स्क्रैप का वजन दर्ज करें। बचा हुआ प्लेट वजन प्रोजेक्ट को जारी किया जाएगा।\",\"errScrapNegative\":\"शून्य या उससे अधिक का मान्य स्क्रैप वजन दर्ज करें।\",\"sourceItem\":\"स्रोत आइटम\",\"batch\":\"बैच\",\"heatNumber\":\"हीट नंबर\",\"warehouse\":\"वेयरहाउस\",\"plateSize\":\"आकार (mm)\",\"offcutsTitle\":\"ऑफकट\",\"addOffcut\":\"ऑफकट जोड़ें\",\"noOffcutsYet\":\"कम से कम एक ऑफकट जोड़ें। प्लेट को सीधे स्क्रैप करना कटाई नहीं है।\",\"length\":\"लंबाई (mm)\",\"width\":\"चौड़ाई (mm)\",\"shape\":\"आकार\",\"shapeRectangle\":\"आयत\",\"shapeCircle\":\"वृत्त\",\"dimensions\":\"आयाम (mm)\",\"diameter\":\"व्यास (mm)\",\"lengthShort\":\"लंबाई\",\"widthShort\":\"चौड़ाई\",\"pieces\":\"टुकड़े\",\"weightEach\":\"Kg / टुकड़ा\",\"rowWeight\":\"पंक्ति वजन\",\"rowValue\":\"पंक्ति मूल्य\",\"totalPieces\":\"कुल टुकड़े\",\"totalOffcutWeight\":\"ऑफकट वजन\",\"totalOffcutValue\":\"ऑफकट मूल्य\",\"scrap\":\"स्क्रैप\",\"scrapValue\":\"स्क्रैप मूल्य\",\"projectRemainderWeight\":\"प्रोजेक्ट के लिए शेष वजन\",\"projectRemainderValue\":\"प्रोजेक्ट के लिए शेष मूल्य\",\"canvasTitle\":\"प्लेट लेआउट\",\"canvasIndicative\":\"संकेतक लेआउट — कटिंग योजना नहीं\",\"canvasNoGeometry\":\"कट लेआउट देखने के लिए प्लेट चुनें।\",\"overBy\":\"ऑफकट और स्क्रैप प्लेट के वजन से {kg} kg अधिक हैं। सेव करने से पहले दर्ज वजन कम करें।\",\"errNoSerial\":\"जिस प्लेट को काट रहे हैं उसे चुनें।\",\"errNoOffcuts\":\"कम से कम एक ऑफकट जोड़ें।\",\"errRowSize\":\"लंबाई और चौड़ाई दोनों दर्ज करें।\",\"submittedReadOnly\":\"{name} सबमिट हो चुका है और बदला नहीं जा सकता।\",\"backToList\":\"सूची पर लौटें\",\"submitTitle\":\"यह ऑफकट सबमिट करें?\",\"submitMessage\":\"सबमिट करने पर {pieces} ऑफकट के लिए स्टॉक बनेगा, {scrap} kg स्क्रैप दर्ज होगा और बची प्लेट सामग्री प्रोजेक्ट {project} को जारी होगी। रीपैक और मटेरियल इश्यू पोस्ट होंगे।\",\"serial\":\"प्लेट\",\"sourceWeight\":\"वज़न (Kg)\",\"canCut\":\"काटने योग्य\",\"cannotCut\":\"काटा नहीं जा सकता\",\"noAvailablePlates\":\"काटने के लिए कोई प्लेट उपलब्ध नहीं\",\"noAvailablePlatesHint\":\"स्टॉक की हर वज़न-वाली प्लेट कटी हुई है, या किसी पर वज़न दर्ज नहीं है।\",\"offcutSerial\":\"ऑफकट सीरियल\",\"offcutSize\":\"ऑफकट आकार (mm)\",\"fromPlate\":\"किस प्लेट से\",\"grade\":\"ग्रेड\",\"theoreticalWeight\":\"सैद्धांतिक (Kg)\",\"noOffcutStock\":\"अभी तक कोई ऑफकट स्टॉक में नहीं\",\"noOffcutStockHint\":\"Plate Offcut सबमिट करें, बने हुए टुकड़े यहाँ दिखेंगे।\",\"offcutDetails\":\"ऑफकट विवरण\",\"openCuttingJob\":\"कटिंग जॉब खोलें\",\"printQrLabels\":\"QR लेबल प्रिंट करें\",\"printWindowBlocked\":\"ऑफकट लेबल प्रिंट करने के लिए पॉप-अप की अनुमति दें।\",\"offcutLabelsUnavailable\":\"सभी ऑफकट QR लेबल लोड नहीं हो सके। कृपया फिर प्रयास करें।\",\"hubSubtitle\":\"प्लेट काटें और उनसे निकले टुकड़े देखें\",\"canvasSummary\":\"{placed} रखे गए, {overflow} फिट नहीं होंगे\",\"canvasOverflow\":\"{count} टुकड़े इस प्लेट में बड़े हैं\",\"tab\":{\"available\":\"काटने योग्य\",\"stock\":\"ऑफकट स्टॉक\",\"jobs\":\"कटिंग जॉब\"},\"pieces_one\":\"{count} टुकड़ा\",\"pieces_other\":\"{count} टुकड़े\",\"canvasSummary_one\":\"{plate} · {pieces} टुकड़ा\",\"canvasSummary_other\":\"{plate} · {pieces} टुकड़े\",\"canvasOverflow_one\":\"{count} टुकड़ा फिट नहीं होता\",\"canvasOverflow_other\":\"{count} टुकड़े फिट नहीं होते\",\"plateCount\":\"प्लेटें\",\"warehouseCount_one\":\"{count} गोदाम\",\"warehouseCount_other\":\"{count} गोदाम\",\"heatCount_one\":\"{count} हीट\",\"heatCount_other\":\"{count} हीट\",\"someCannotCut_one\":\"1 कटी नहीं जा सकती\",\"someCannotCut_other\":\"{count} कटी नहीं जा सकतीं\",\"warehouseCount\":\"{count} गोदाम\",\"heatCount\":\"{count} हीट\",\"someCannotCut\":\"{count} कटी नहीं जा सकतीं\",\"errRowTooBig\":\"{length} x {width} mm, {plate} प्लेट में नहीं समा सकता।\",\"errCircleDiameter\":\"व्यास दर्ज करें।\",\"errCircleTooBig\":\"{diameter} mm व्यास का वृत्त {plate} प्लेट में फिट नहीं होता।\",\"errCircleTooSmall\":\"{diameter} mm व्यास का वृत्त रखने के लिए बहुत छोटा है — यह स्क्रैप बनेगा।\",\"errRowTooSmall\":\"{length} x {width} mm रखने के लिए बहुत छोटा है — यह स्क्रैप बन जाएगा।\",\"pricingBalance\":\"चार्ज योग्य शेष ({uom}): स्रोत {source}, ऑफकट {offcuts}, शेष {remainder}।\",\"pricingOverage\":\"ऑफकट और स्क्रैप स्रोत से {qty} {uom} अधिक हैं।\",\"scrapPricingQty\":\"स्क्रैप चार्ज योग्य मात्रा ({uom})\",\"piecePricingQty\":\"प्रति टुकड़ा चार्ज योग्य मात्रा ({uom})\"},\"supplierQuotationSettings\":{\"title\":\"आपूर्तिकर्ता कोटेशन सेटिंग्स\",\"subtitle\":\"नियंत्रित करें कि आपूर्तिकर्ता कोटेशन अनुरोध का उत्तर देते समय क्या देख और बदल सकते हैं\",\"noAccessTitle\":\"केवल सिस्टम मैनेजर\",\"noAccessHint\":\"यह स्क्रीन गेस्ट के लिए खुलने वाले फ़ॉर्म और ईमेल टेम्पलेट बदलती है। पहुँच के लिए सिस्टम मैनेजर से संपर्क करें।\",\"loadFailed\":\"आपूर्तिकर्ता कोटेशन सेटिंग्स लोड नहीं हो सकीं\",\"saveFailed\":\"आपूर्तिकर्ता कोटेशन सेटिंग्स सहेजी नहीं जा सकीं\",\"saved\":\"आपूर्तिकर्ता कोटेशन सेटिंग्स सहेजी गईं\",\"rescan\":\"फ़ील्ड फिर स्कैन करें\",\"rescanned\":\"फ़ील्ड रीफ़्रेश हुईं: {added} जोड़ी गईं, {updated} अपडेट हुईं\",\"rescanFailed\":\"फ़ील्ड सूची रीफ़्रेश नहीं हो सकी\",\"generalTitle\":\"सामान्य\",\"generalHint\":\"सार्वजनिक आपूर्तिकर्ता प्रतिक्रिया पेज का व्यवहार\",\"enabled\":\"आपूर्तिकर्ता प्रतिक्रियाएँ स्वीकार करें\",\"enabledHint\":\"बंद होने पर नए आमंत्रण लिंक नहीं बनेंगे और मौजूदा लिंक काम करना बंद कर देंगे।\",\"brandName\":\"ब्रांड नाम\",\"brandNamePlaceholder\":\"आपूर्तिकर्ता पेज के शीर्ष पर दिखाया जाता है\",\"brandColor\":\"ब्रांड रंग\",\"defaultPrintFormat\":\"सामग्री अनुरोध प्रिंट फ़ॉर्मेट\",\"attachPrintFormat\":\"आमंत्रण के साथ सामग्री अनुरोध PDF संलग्न करें\",\"enableResponseHooks\":\"सबमिट पर Supplier Quotation वैलिडेशन हुक चलाएँ\",\"responseHooksHint\":\"कस्टमाइज़ेशन को कच्ची प्रतिक्रियाएँ चाहिए तभी बंद करें। बंद करने पर ERPNext वैलिडेशन छूट जाते हैं।\",\"fieldsTitle\":\"आपूर्तिकर्ता प्रतिक्रिया फ़ील्ड\",\"fieldsHint\":\"{count} फ़ील्ड आपूर्तिकर्ता द्वारा संपादन योग्य हैं\",\"searchFields\":\"फ़ील्ड खोजें\",\"fieldsLegend\":\"आपूर्तिकर्ता को केवल पढ़ने के लिए दिखाने हेतु फ़ील्ड चालू करें। मान लेने के लिए इसे संपादन योग्य करें।\",\"scopeItem\":\"आइटम फ़ील्ड\",\"scopeDocument\":\"कोटेशन फ़ील्ड\",\"custom\":\"कस्टम\",\"contextOnly\":\"केवल संदर्भ\",\"showToSupplier\":\"दिखाएँ\",\"supplierEditable\":\"संपादन योग्य\",\"mandatory\":\"आवश्यक\",\"order\":\"क्रम\",\"helpText\":\"सहायता पाठ\",\"helpTextPlaceholder\":\"इनपुट के नीचे दिखाया जाता है\",\"noFields\":\"इस खोज से कोई फ़ील्ड मेल नहीं खाती।\",\"emailsTitle\":\"ईमेल\",\"emailsHint\":\"संदेश भेजते समय प्लेसहोल्डर बदल दिए जाते हैं\",\"invitationSubject\":\"आमंत्रण विषय\",\"responseSubject\":\"प्रतिक्रिया सूचना विषय\",\"invitationMessage\":\"आमंत्रण संदेश\",\"responseMessage\":\"प्रतिक्रिया सूचना संदेश\",\"acknowledgementSubject\":\"आपूर्तिकर्ता पावती विषय\",\"acknowledgementMessage\":\"आपूर्तिकर्ता पावती संदेश\",\"acknowledgementMessageHint\":\"ईमेल में दिखाया जाता है; जमा किया गया कोटेशन PDF के रूप में संलग्न होता है\",\"quotationEmailSubject\":\"आपूर्तिकर्ता कोटेशन ईमेल विषय\",\"quotationEmailMessage\":\"आपूर्तिकर्ता कोटेशन ईमेल संदेश\",\"quotationEmailMessageHint\":\"ERPNext फ़ॉर्म के Email Supplier बटन द्वारा उपयोग किया जाता है। उपलब्ध: {supplier}, {supplier_name}, {supplier_quotation}, {company}, {contact}, {brand}\",\"acknowledgementPrintFormat\":\"आपूर्तिकर्ता कोटेशन ईमेल प्रिंट प्रारूप\",\"acknowledgementPrintFormatHint\":\"स्वचालित पावती और मैन्युअल Email Supplier दोनों के लिए उपयोग होता है। PDF उतना ही पूर्ण होगा जितना चुना गया प्रारूप; मानक प्रारूप Supplier Remark जैसे कस्टम फ़ील्ड छोड़ सकता है।\",\"placeholdersHint\":\"उपलब्ध: {material_request}, {supplier}, {supplier_name}, {supplier_quotation}, {company}, {contact}, {brand}, {link}, {material_request_link}, {supplier_quotation_link}\",\"securityTitle\":\"सुरक्षा और सीमाएँ\",\"securityHint\":\"ये सीमाएँ हर सार्वजनिक अनुरोध पर सर्वर द्वारा लागू होती हैं\",\"otpExpiry\":\"OTP वैधता (मिनट)\",\"otpAttempts\":\"OTP प्रयास\",\"otpThrottle\":\"पुनः भेजने की प्रतीक्षा (मिनट)\",\"invitationExpiry\":\"आमंत्रण वैधता (दिन)\",\"sessionMinutes\":\"प्रतिक्रिया सत्र (मिनट)\",\"maxSuppliers\":\"प्रति अनुरोध अधिकतम आपूर्तिकर्ता\",\"recipientsTitle\":\"आंतरिक प्रतिक्रिया प्राप्तकर्ता\",\"recipientsHint\":\"आपूर्तिकर्ता के उत्तर देने पर इन पतों को सूचित किया जाता है\",\"addRecipient\":\"प्राप्तकर्ता जोड़ें\",\"recipientPlaceholder\":\"name@company.com\",\"recipientEnabled\":\"सूचित करें\",\"noRecipients\":\"अभी कोई आंतरिक प्राप्तकर्ता नहीं है। आपूर्तिकर्ता फिर भी उत्तर दे सकते हैं।\"},\"inspectionPending\":{\"title\":\"निरीक्षण लंबित\",\"subtitle\":\"आपके लिए उपलब्ध गोदामों में गुणवत्ता निरीक्षण की प्रतीक्षा कर रहा स्टॉक\",\"tileDescription\":\"गुणवत्ता निरीक्षण के लिए रुके सभी आइटम देखें\",\"warehouse\":\"गोदाम (वैकल्पिक)\",\"allWarehouses\":\"सभी उपलब्ध गोदाम\",\"warehouseHint\":\"कॉन्फ़िगर किया गया लंबित निरीक्षण गोदाम उपयोग करने के लिए इसे खाली छोड़ें, या फ़िल्टर करने के लिए गोदाम चुनें। स्टॉक उस गोदाम में रहने तक सूची में रहेगा और QC के बाद कहीं और ले जाने पर हट जाएगा। मात्रा चुनी गई तारीख तक की है।\",\"asOfDate\":\"इस तारीख तक\",\"batch\":\"बैच\",\"serial\":\"सीरियल नं.\",\"inspect\":\"निरीक्षण करें\",\"itemGroup\":\"आइटम समूह\",\"quantity\":\"मात्रा\",\"uom\":\"इकाई\",\"stockValue\":\"स्टॉक मूल्य\",\"linesPending\":\"पंक्तियाँ लंबित\",\"empty\":\"गुणवत्ता निरीक्षण के लिए कोई स्टॉक लंबित नहीं है।\",\"multipleCurrencies\":\"एकाधिक मुद्राएँ\",\"noWarehouseTitle\":\"कोई उपलब्ध गोदाम नहीं मिला\",\"noWarehouseHint\":\"गोदाम अनुमतियाँ जाँचें और फिर प्रयास करें।\",\"loadFailedTitle\":\"लंबित निरीक्षण स्टॉक लोड नहीं हो सका\",\"loadFailedHint\":\"अपनी अनुमतियाँ जाँचें और पुनः प्रयास करें।\",\"configure\":\"कॉन्फ़िगर करें\"},\"directIssue\":{\"title\":\"सीधा निर्गम\",\"description\":\"बिना इंडेंट किसी उपयोगकर्ता को स्कैन करके सामग्री जारी करें\",\"requestedUser\":\"अनुरोधकर्ता उपयोगकर्ता\",\"scanHint\":\"गोदाम चुनें, आइटम स्कैन करें और जारी करें। अन्य विवरण वैकल्पिक हैं; प्रत्येक पंक्ति में अलग विवरण दे सकते हैं।\",\"quantity\":\"मात्रा\",\"overrideHint\":\"बदलने तक पंक्ति में वैश्विक विवरण लागू होते हैं। वैकल्पिक मान हटाने पर वह खाली रहेगा।\",\"resetDefaults\":\"वैश्विक विवरण उपयोग करें\",\"issue\":\"आइटम जारी करें\",\"globalDetails\":\"वैश्विक विवरण\"}}") };
+var store_default$1 = { store: /* @__PURE__ */ JSON.parse("{\"hub\":{\"subtitle\":\"अनुरोध दर्ज करें, सामान दें, या स्टॉक देखें\"},\"purposes\":{\"indent\":{\"title\":\"इंडेंट दर्ज करें\",\"description\":\"किसी काम के लिए स्टोर से सामान मांगें\"},\"purchase\":{\"title\":\"खरीद से मंगवाएं\",\"description\":\"जो सामान स्टोर में नहीं है, उसके लिए अनुरोध करें\"},\"transfer\":{\"title\":\"स्टोर के बीच सामान भेजें\",\"description\":\"एक स्टोर से दूसरे स्टोर में सामान ले जाएं\"},\"production\":{\"title\":\"उत्पादन के लिए\",\"description\":\"बिल ऑफ मटेरियल के आधार पर सामान मांगें\"},\"customerProvided\":{\"title\":\"ग्राहक का सामान\",\"description\":\"हमारे काम के लिए ग्राहक द्वारा दिया गया सामान\"}},\"purposeGroupRequester\":\"मुझे कुछ चाहिए\",\"purposeGroupStore\":\"मेरे पास स्टोर है\",\"purposeGroupLookup\":\"सूची देखें\",\"purposeGroupReports\":\"रिपोर्ट\",\"scopes\":{\"all\":\"सभी\",\"project\":\"प्रोजेक्ट इंडेंट\",\"general\":\"सामान्य इंडेंट\"},\"giveItems\":{\"defaultQuantities\":\"डिफ़ॉल्ट रूप से सभी बकाया आइटम शामिल हैं। किसी आइटम को हटाने के लिए उसकी मात्रा शून्य करें।\",\"itemCount\":\"{count} आइटम\",\"selectItems\":\"आइटम चुनें\",\"reviewRequest\":\"आइटम चुनें · {name}\",\"filterItems\":\"आइटम या वेयरहाउस फ़िल्टर करें\",\"invalidQuantity\":\"प्रत्येक आइटम के लिए शून्य और बकाया मात्रा के बीच मात्रा दर्ज करें।\",\"noMatchingItems\":\"इस फ़िल्टर से कोई आइटम मेल नहीं खाता।\",\"itemLabel\":\"आइटम\",\"warehouseLabel\":\"वेयरहाउस\",\"pendingTitle\":\"लंबित निर्गम और स्थानांतरण\",\"queueHelp\":\"स्टॉक की प्रतीक्षा कर रहे स्वीकृत अनुरोध देखें और निर्गम या स्थानांतरण के लिए स्टॉक एंट्री तैयार करें।\",\"searchQueue\":\"अनुरोध, आइटम, जॉब, प्रोजेक्ट या वेयरहाउस खोजें\",\"requestType\":\"अनुरोध प्रकार\",\"customerProvided\":\"ग्राहक द्वारा प्रदत्त\",\"queueCount\":\"{count} अनुरोध दिखाए गए\",\"noMatches\":\"इन फ़िल्टर से कोई लंबित अनुरोध मेल नहीं खाता।\",\"reviewEntry\":\"स्टॉक एंट्री की समीक्षा करें\",\"title\":\"सामान दें\",\"description\":\"दूसरों के इंडेंट के लिए सामान दें\",\"empty\":\"सामान देने के लिए कोई इंडेंट नहीं है\",\"outstanding\":\"देना बाकी\",\"requested\":\"मांगा गया\",\"issued\":\"पहले दिया जा चुका\",\"giveNow\":\"यह दें\",\"giveAll\":\"बाकी सब एक साथ दें\",\"partialHint\":\"मात्रा बदलकर इंडेंट का कुछ हिस्सा अभी और बाकी बाद में दे सकते हैं\",\"noWarehouse\":\"इस अनुरोध में वेयरहाउस नहीं है, इसलिए सामान कहाँ से आएगा यह तय नहीं हो सका\",\"nothingToGive\":\"पहले देने के लिए मात्रा भरें।\",\"given\":\"स्टॉक एंट्री {name} बनाई और सबमिट की गई।\"},\"getItems\":{\"title\":\"सामान लें\",\"searchItem\":\"सामान का नाम या कोड खोजें\",\"selfHint\":\"कोड लिखकर Add दबाएं। जब आपको ठीक-ठीक पता हो तो यह सबसे तेज़ तरीका है।\",\"addItem\":\"आइटम जोड़ें\",\"willAdd\":\"{count} सामान जोड़े जाएंगे:\",\"useThese\":\"इन्हें लें\",\"nothingToPick\":\"अभी लेने के लिए कुछ नहीं है\",\"sources\":{\"indent\":{\"title\":\"बकाया इंडेंट से\",\"description\":\"जिस सामान की मांग स्टोर के पास लंबित है\"},\"workOrder\":{\"title\":\"वर्क ऑर्डर से\",\"description\":\"जो सामान उत्पादन काम को अभी चाहिए\"},\"self\":{\"title\":\"मुझे सामान पता है\",\"description\":\"एक-एक करके जोड़ें\"}}},\"receipt\":{\"title\":\"सामान प्राप्त करें\",\"subtitle\":\"आपूर्तिकर्ता द्वारा भेजा गया सामान स्टोर में दर्ज करें\",\"description\":\"आपूर्तिकर्ता द्वारा भेजा गया सामान प्राप्त करें\",\"newTitle\":\"नई रसीद\",\"supplier\":\"आपूर्तिकर्ता\",\"currency\":\"मुद्रा\",\"selectSupplier\":\"बकाया खरीद ऑर्डर देखने के लिए आपूर्तिकर्ता चुनें\",\"supplierStepTitle\":\"पहले आपूर्तिकर्ता चुनें\",\"supplierStepHint\":\"जिस आपूर्तिकर्ता ने सामान भेजा है उसे चुनें। उसके बकाया खरीद ऑर्डर यहाँ दिखेंगे।\",\"supplierSelected\":\"इस आपूर्तिकर्ता के विरुद्ध प्राप्ति\",\"supplierSelectedHint\":\"इस आपूर्तिकर्ता के बकाया खरीद ऑर्डर नीचे दिख रहे हैं।\",\"chooseSupplier\":\"आपूर्तिकर्ता चुनें\",\"changeSupplier\":\"आपूर्तिकर्ता बदलें\",\"supplierPickerTitle\":\"आपूर्तिकर्ता चुनें\",\"supplierPickerHint\":\"इस डिलीवरी का आपूर्तिकर्ता चुनें। फिर जिन खरीद ऑर्डर के आइटम प्राप्त होने बाकी हैं वे दिखेंगे।\",\"supplierPickerPlaceholder\":\"आपूर्तिकर्ता का नाम खोजें\",\"showPurchaseOrders\":\"खरीद ऑर्डर दिखाएँ\",\"truckNetWeight\":\"ट्रक का शुद्ध वजन (Kg)\",\"truckNetWeightHint\":\"तौले जाने वाले आइटमों में अनुमानित वजन के अनुपात में बाँटने के लिए शुद्ध वजन दर्ज करें।\",\"allocateTruckWeight\":\"ट्रक का वजन बाँटें\",\"transportDetails\":\"परिवहन और दस्तावेज़ विवरण\",\"printItemLabels\":\"आइटम लेबल प्रिंट करें\",\"preparingLabels\":\"आइटम लेबल तैयार हो रहे हैं…\",\"itemLabelsTitle\":\"आइटम लेबल — {name}\",\"labelPopupBlocked\":\"आइटम लेबल प्रिंट पेज खोलने के लिए पॉप-अप की अनुमति दें।\",\"noItemsForLabels\":\"इस रसीद में प्रिंट करने के लिए कोई आइटम नहीं है।\",\"labelPrintFailed\":\"आइटम लेबल तैयार नहीं हो सके।\",\"receiptLabel\":\"खरीद रसीद\",\"quantityLabel\":\"प्राप्त मात्रा\",\"labelUnit\":\"इकाई\",\"deliveryChallanNo\":\"डिलीवरी चालान नंबर\",\"transporterName\":\"ट्रांसपोर्टर का नाम\",\"vehicleNumber\":\"वाहन नंबर\",\"invoiceDriverRemarks\":\"आपूर्तिकर्ता इनवॉइस आईडी, ड्राइवर विवरण या अन्य टिप्पणी\",\"invoiceDriverRemarksHint\":\"आपूर्तिकर्ता इनवॉइस संदर्भ और ड्राइवर विवरण यहाँ दर्ज करें।\",\"truckWeightAllocationError\":\"वजन बाँटने से पहले ट्रक का शुद्ध वजन और अनुमानित वजन वाले आइटम दर्ज करें।\",\"truckWeightAllocationMismatch\":\"बाँटे गए तौल के वजन का योग ट्रक के शुद्ध वजन के बराबर होना चाहिए।\",\"supplierWeightOptional\":\"यह अनुमानित वजन से भरा है। आपूर्तिकर्ता के बताए वजन के अनुसार इसे बदलें, या उपलब्ध होने पर तौल-कांटे का वजन दर्ज करें।\",\"postingDate\":\"दिनांक\",\"acceptedWarehouse\":\"स्वीकृत वेयरहाउस\",\"rejectedWarehouse\":\"अस्वीकृत वेयरहाउस\",\"purchaseOrder\":\"खरीद ऑर्डर\",\"purchaseOrdersInReceipt\":\"इस रसीद में खरीद ऑर्डर\",\"referencePurchaseOrder\":\"इस खरीद ऑर्डर के आइटम दिखाएँ\",\"addPurchaseOrder\":\"खरीद ऑर्डर जोड़ें\",\"addingPurchaseOrder\":\"जोड़ा जा रहा है…\",\"purchaseOrderPickerTitle\":\"एक और खरीद ऑर्डर जोड़ें\",\"purchaseOrderPickerHint\":\"इस सप्लायर का एक और लंबित ऑर्डर चुनें। उसकी बाकी वस्तुएँ इसी रसीद में जुड़ेंगी।\",\"purchaseOrderPickerPlaceholder\":\"खरीद ऑर्डर खोजें\",\"purchaseOrderAlreadyAdded\":\"{po} पहले से इस रसीद में शामिल है।\",\"purchaseOrderHasNoOutstandingItems\":\"{po} में प्राप्त करने के लिए कोई वस्तु बाकी नहीं है।\",\"purchaseOrderAddFailed\":\"खरीद ऑर्डर नहीं जोड़ा जा सका। फिर से प्रयास करें।\",\"receivedSoFar\":\"प्राप्त\",\"receive\":\"प्राप्त करें\",\"noOrders\":\"प्राप्त करने के लिए कोई खरीद ऑर्डर शेष नहीं है\",\"withoutOrder\":\"बिना खरीद ऑर्डर के सामान प्राप्त करें\",\"withoutOrderHint\":\"जब सामान बिना ऑर्डर के आए तो इसका उपयोग करें और सामान स्वयं जोड़ें।\",\"draftReceipts\":\"सहेजे गए प्राप्ति ड्राफ्ट\",\"draftReceiptsHint\":\"सहेजी गई लेकिन जमा न की गई प्राप्ति जारी रखें।\",\"noDraftReceipts\":\"कोई सहेजा हुआ प्राप्ति ड्राफ्ट नहीं है।\",\"resumeDraft\":\"जारी रखें\",\"lockedFromPo\":\"आइटम, प्रोजेक्ट और इकाई खरीद आदेश से ली जाती है।\",\"nothingOutstanding\":\"{po} पर कुछ शेष नहीं है। जो मंगाया गया था वह सब प्राप्त हो चुका है।\",\"items\":\"सामान\",\"noItems\":\"अभी कोई सामान नहीं\",\"acceptedQty\":\"स्वीकृत मात्रा\",\"rejectedQty\":\"अस्वीकृत मात्रा\",\"attemptQualityInspection\":\"गुणवत्ता निरीक्षण करें\",\"inspectionStatusUnavailable\":\"निरीक्षण स्थिति उपलब्ध नहीं है। पुनः लोड करें या अनुमति जांचें।\",\"qualityInspectionComplete\":\"गुणवत्ता निरीक्षण पूरा हुआ\",\"serialNumbers\":\"सीरियल नंबर ({count} × {uom})\",\"batchNumberLabel\":\"बैच नंबर\",\"serialNumberLabel\":\"सीरियल नंबर\",\"viewSerialNumbers\":\"सीरियल नंबर देखें ({count})\",\"serialAuto\":\"{count} सीरियल नंबर स्वतः बन जाएँगे। कुछ नहीं भरना है।\",\"serialTyped\":\"प्रति पंक्ति एक सीरियल नंबर, कुल {count}।\",\"serialWillGenerate\":\"श्रृंखला {series} से बनाया जाएगा।\",\"serialPlaceholder\":\"प्रति पंक्ति एक सीरियल नंबर ({count} पंक्तियाँ)\",\"serialProgress\":\"{expected} में से {entered} दर्ज\",\"perSerialWeight\":\"प्रति सीरियल वज़न\",\"perSerialValue\":\"प्रति सीरियल मूल्य\",\"batchNo\":\"बैच\",\"batchAuto\":\"श्रृंखला {series} से बनाया जाएगा।\",\"batchWillGenerate\":\"बैच नंबर स्वतः बन जाएगा।\",\"batchPlaceholder\":\"बैच नंबर\",\"rate\":\"दर\",\"plateDetails\":\"प्लेट प्राप्ति विवरण\",\"supplierWeight\":\"आपूर्तिकर्ता का वजन (Kg)\",\"theoreticalWeightPerPlate\":\"प्रति प्लेट सैद्धांतिक वजन (Kg)\",\"estimatedWeight\":\"अनुमानित वजन (Kg)\",\"weightVariance\":\"अंतर %\",\"tolerance\":\"सीमा {value}%\",\"acceptedWeight\":\"स्वीकृत वजन (Kg)\",\"weightPerPlate\":\"प्रति प्लेट वजन (Kg)\",\"standardRate\":\"दर (INR)\",\"lineAmount\":\"राशि (INR)\",\"weightDecision\":\"वजन का निर्णय\",\"chooseWeightDecision\":\"वजन स्वीकार करने का तरीका चुनें\",\"acceptSupplierWeight\":\"आपूर्तिकर्ता का वजन स्वीकार करें\",\"acceptEstimatedWeight\":\"अनुमानित वजन स्वीकार करें\",\"acceptWeighbridgeWeight\":\"वेब्रिज का वजन स्वीकार करें\",\"weighbridgeWeight\":\"वेब्रिज का वजन (Kg)\",\"weightApprovalRequired\":\"वजन निर्धारित सीमा से बाहर है। जमा करने से पहले अधिकृत अनुमोदक की समीक्षा आवश्यक है।\",\"ratePerKg\":\"प्रति Kg दर\",\"ratePerKgHint\":\"यह खरीद ऑर्डर की दर से भरा है। प्राप्त सामग्री की दर अलग हो तो इसे बदलें।\",\"heatNumber\":\"हीट नंबर\",\"mtcNumber\":\"MTC नंबर (वैकल्पिक)\",\"rateDiffers\":\"आदेशित दर {rate} थी\",\"stockUom\":\"{qty} {uom}\",\"inStockUom\":\"स्टॉक में\",\"factor\":\"गुणक\",\"validation\":{\"totalRequired\":\"प्राप्त कुल {uom} दर्ज करें\",\"totalInvalid\":\"मान्य कुल {uom} दर्ज करें\",\"supplierRequired\":\"आपूर्तिकर्ता चुनें\",\"dateRequired\":\"दिनांक भरें\",\"dateFuture\":\"दिनांक भविष्य की नहीं हो सकती\",\"addItem\":\"कम से कम एक सामान जोड़ें\",\"pickItem\":\"हर पंक्ति में सामान चुनें\",\"duplicatePoRow\":\"एक ही खरीद ऑर्डर पंक्ति दो बार आई है\",\"rateRequired\":\"हर पंक्ति में दर भरें\",\"plateSupplierWeightRequired\":\"सबमिट करने से पहले हर तौले गए आइटम के लिए आपूर्तिकर्ता का वजन या तौल-कांटे का वजन दर्ज करें।\",\"plateHeatRequired\":\"हर प्लेट पंक्ति के लिए हीट नंबर दर्ज करें\",\"plateRateRequired\":\"हर प्लेट पंक्ति के लिए प्रति Kg दर दर्ज करें\",\"plateDecisionRequired\":\"सीमा से बाहर हर प्लेट पंक्ति के लिए वजन निर्णय चुनें\",\"plateApproverRequired\":\"इस पंक्ति का निर्णय अधिकृत अनुमोदक को करना होगा\",\"plateWeighbridgeRequired\":\"इस निर्णय के लिए वेब्रिज का वजन दर्ज करें\",\"plateLookupFailed\":\"यह जाँचा नहीं जा सका कि इस आइटम पर प्लेट वजन नियम लागू हैं या नहीं। जमा करने से पहले पुनः प्रयास करें।\",\"warehouseRequired\":\"हर पंक्ति में वेयरहाउस चुनें\",\"rejectedWarehouseRequired\":\"अस्वीकृत मात्रा दर्ज करने पर अस्वीकृत वेयरहाउस चुनें\",\"serialNeedsQty\":\"सीरियल संख्या की गणना करने के लिए कुल वज़न दर्ज करें।\",\"serialNeedsPositiveQty\":\"सीरियल बनाने के लिए कुल वज़न शून्य से अधिक होना चाहिए।\",\"serialWholeStockQty\":\"सीरियल वाली वस्तु के लिए कुल वज़न पूर्ण होना चाहिए — प्रति {uom} एक सीरियल, और {uom} का भिन्नांक अपना सीरियल नहीं रख सकता। निकटतम पूर्ण {uom} तो लगाएँ।\",\"serialCountMismatch\":\"{expected} सीरियल नंबर दर्ज करें, प्रति पंक्ति एक ({entered} अभी तक)।\",\"serialDuplicate\":\"एक सीरियल नंबर दो बार लिखा गया है। हर एक अलग होना चाहिए।\",\"batchRequired\":\"यह वस्तु बैच वाली है, इसलिए बैच नंबर आवश्यक है।\",\"wholeNumberUom\":\"{uom} पूर्ण संख्या होनी चाहिए\"},\"picker\":{\"pickFirst\":\"पूरा करने के लिए एक पंक्ति चुनें\",\"title\":\"प्राप्त करने के लिए सामान जोड़ें\",\"search\":\"सामान के नाम, कोड या गोदाम से खोजें\",\"count\":\"{total} में से {shown} पंक्तियाँ दिखाई गईं\",\"added\":\"जोड़ा गया\",\"noMatch\":\"कोई मेल खाती पंक्ति नहीं\",\"itemSubtitle\":\"{name}\"},\"receivedUom\":\"किस इकाई में प्राप्त\",\"uomFromPo\":\"खरीद आदेश से मेल खाना चाहिए। जिस इकाई में गिनना है उसी में आदेश बनाएँ।\",\"conversion\":\"रूपांतरण ({from} से {to})\",\"oneOf\":\"1 {from}\",\"equals\":\"= {factor} {to}\",\"thisDelivery\":\"यह डिलीवरी\",\"uomPickHint\":\"जिस इकाई में आप गिन रहे हैं\",\"qtyIn\":\"मात्रा ({uom})\",\"receivingOf\":\"{pending} {uom} में से {qty} प्राप्त कर रहे हैं — शेष आदेश पर खुला रहेगा।\",\"receivingAll\":\"पूरी {pending} {uom} प्राप्त कर रहे हैं। आंशिक लेने के लिए घटाएँ।\",\"driftWarning\":\"यह खरीद आदेश की दर से {factor} गुना है। जाँचें कि वज़न केवल इस पंक्ति का है, पूरी डिलीवरी का नहीं।\",\"totalIn\":\"कुल प्राप्त ({uom})\",\"totalHint\":\"पूरी खेप तौलें या मापें, हम उसे बाँट देंगे\",\"basisMeasured\":\"आपके तौले गए वज़न से\",\"basisPo\":\"खरीद आदेश से\",\"basisUnresolved\":\"अभी कोई रूपांतरण दर नहीं\",\"totalInOptional\":\"कुल प्राप्त ({uom}, वैकल्पिक)\",\"totalHintOptional\":\"खाली छोड़ने पर खरीद आदेश की दर {factor} {uom} उपयोग होगी। केवल तभी भरें जब डिलीवरी अलग हो।\",\"stockQtyIn\":\"स्टॉक मात्रा ({uom})\",\"perEach\":\"= प्रत्येक {factor} {uom}\",\"rateFromPo\":\"खरीद आदेश से तय\",\"wholeNumberNote\":\"{uom} में भिन्न मात्रा नहीं हो सकती\",\"progress\":\"{total} में से {picked} प्राप्त\",\"addedLines\":\"इस रसीद के सामान\",\"noLinesYet\":\"अभी कुछ नहीं जोड़ा। जो सामान प्राप्त कर रहे हैं वह चुनें।\",\"addFromPo\":\"सामान जोड़ें\",\"editLine\":\"संपादित करें\",\"uomLookupFailed\":\"इकाई की जानकारी लोड नहीं हो सकी\",\"deleteDraftTitle\":\"प्राप्ति ड्राफ्ट हटाएँ?\",\"submittedReceipts\":\"जमा की गई खरीद रसीदें\",\"submittedReceiptsHint\":\"विवरण देखने के लिए जमा की गई रसीद खोलें।\",\"noSubmittedReceipts\":\"कोई जमा की गई खरीद रसीद नहीं है।\",\"viewReceipt\":\"देखें\",\"submittedReceiptReadOnly\":\"जमा की गई रसीद {name} · केवल पढ़ने के लिए।\",\"totalEstimatedWeight\":\"कुल अनुमानित वज़न (Kg)\",\"totalAcceptedWeight\":\"कुल स्वीकृत वज़न (Kg)\",\"receiveQueueTab\":\"प्राप्ति के लिए\",\"draftsTab\":\"ड्राफ्ट\",\"submittedTab\":\"जमा\",\"purchaseOrderDataMissing\":\"{po} के लिए मैप किया गया डेटा उपलब्ध नहीं है।\",\"purchaseReceiptCreateFailed\":\"{po} के लिए खरीद रसीद नहीं बनाई जा सकी।\",\"createdReceiptsTitle\":\"खरीद रसीदें बनाई गईं\",\"createdReceiptsHint\":\"चुनी गई वस्तुओं वाले प्रत्येक खरीद ऑर्डर के लिए अलग ड्राफ्ट रसीद बनाई गई।\",\"receiptForPurchaseOrder\":\"खरीद ऑर्डर {po} से\",\"openReceipt\":\"रसीद खोलें\",\"backToReceipts\":\"खरीद रसीदों पर वापस जाएँ\",\"receivedQty\":\"प्राप्त मात्रा\",\"uom\":\"इकाई\",\"receivedQtyMustBeWithinPending\":\"स्वीकृत और अस्वीकृत मात्रा का योग शून्य से अधिक और शेष {pending} {uom} से कम या बराबर होना चाहिए।\",\"chargeableQty\":\"चार्ज योग्य मात्रा ({uom})\",\"chargeableQtyOutsideTolerance\":\"चार्ज योग्य मात्रा {entered} {uom}, गणना की गई मात्रा {baseline} {uom} से {deviationPct}% ({deviationQty} {uom}) भिन्न है — यह स्वीकृत सीमा {min}% – {max}% से बाहर है।\",\"calculatedChargeableQty\":\"गणना की गई (अनुमानित) मात्रा\",\"taxes\":{\"title\":\"कर और अन्य शुल्क\",\"hint\":\"आपूर्तिकर्ता के डिफ़ॉल्ट की समीक्षा करें और उसके इनवॉइस में दिए कर और शुल्क दर्ज करें।\",\"account\":\"खाता\",\"description\":\"विवरण\",\"type\":\"गणना का प्रकार\",\"amount\":\"राशि\",\"rate\":\"दर\",\"referenceRow\":\"पिछली पंक्ति संख्या\",\"appliesTo\":\"प्रभाव\",\"direction\":\"जोड़ें या घटाएं\",\"included\":\"वस्तु दर में शामिल\",\"remove\":\"शुल्क हटाएं\",\"calculatedAmount\":\"गणना की गई राशि\",\"add\":\"शुल्क जोड़ें\",\"unavailable\":\"गणना या डिफ़ॉल्ट उपलब्ध नहीं\",\"netTotal\":\"वस्तुओं की शुद्ध राशि\",\"taxTotal\":\"कर और शुल्क\",\"grandTotal\":\"प्राप्ति कुल\",\"defaultError\":\"आपूर्तिकर्ता के कर डिफ़ॉल्ट नहीं मिल सके।\",\"previewError\":\"प्राप्ति कुल की गणना नहीं हो सकी।\",\"incompatibleOrder\":\"खरीद आदेशों के आपूर्तिकर्ता, कंपनी, मुद्रा और उपठेका विवरण समान होने चाहिए।\",\"types\":{\"Actual\":\"निश्चित राशि\",\"On Net Total\":\"शुद्ध राशि का प्रतिशत\",\"On Previous Row Amount\":\"पिछली पंक्ति की राशि का प्रतिशत\",\"On Previous Row Total\":\"पिछली पंक्ति के कुल का प्रतिशत\",\"On Item Quantity\":\"वस्तु मात्रा के अनुसार\"},\"categories\":{\"Total\":\"कुल\",\"Valuation\":\"स्टॉक मूल्यांकन\",\"Valuation and Total\":\"स्टॉक मूल्यांकन और कुल\"},\"directions\":{\"Add\":\"जोड़ें\",\"Deduct\":\"घटाएं\"},\"defaultsLoading\":\"आपूर्तिकर्ता के कर डिफ़ॉल्ट लोड हो रहे हैं। कृपया प्रतीक्षा करें।\",\"discountBasis\":\"इनवॉइस छूट का आधार\",\"discountPercentage\":\"इनवॉइस छूट (%)\",\"discountAmount\":\"इनवॉइस छूट राशि\",\"discountHint\":\"इनवॉइस छूट सभी चयनित वस्तुओं पर लागू होती है। खरीद आदेश मिलाते समय इसकी समीक्षा करें।\",\"costCenter\":\"लागत केंद्र\",\"roundedTotal\":\"पूर्णांक कुल\",\"automaticRows\":\"ERPNext ने वस्तुओं की कर सेटिंग से पंक्तियां जोड़ी हैं। इनवॉइस से उनकी तुलना करें।\",\"previewHint\":\"यह पूर्वावलोकन है; प्राप्ति सहेजने पर ERPNext अंतिम राशियों की पुनर्गणना करता है।\",\"editCharges\":\"कर / शुल्क जोड़ें या बदलें\",\"apply\":\"लागू करें\",\"exchangeRate\":\"विनिमय दर (1 {from} का {to} में मूल्य)\",\"exchangeRateRequired\":\"शून्य से अधिक विनिमय दर दर्ज करें।\",\"companyCurrencyError\":\"कंपनी की मुद्रा लोड नहीं हुई। सहेजने से पहले विनिमय दर जांचें।\",\"companyTotal\":\"कुल {currency} में\",\"itemOrCharge\":\"वस्तु / शुल्क\",\"quantity\":\"मात्रा\",\"actions\":\"कार्रवाइयाँ\",\"chargeableColumn\":\"प्रभार योग्य मात्रा\",\"chargeableVariance\":\"अनुमान से अंतर\",\"rowNumber\":\"पंक्ति {number}\",\"moveUp\":\"शुल्क ऊपर ले जाएँ\",\"moveDown\":\"शुल्क नीचे ले जाएँ\",\"selectPreviousRow\":\"पिछली पंक्ति चुनें\",\"orderHint\":\"वस्तुओं और शुल्क पर कर लगाने के लिए शुल्क को पहले रखें, कर की गणना “पिछली पंक्ति के कुल का प्रतिशत” चुनें और शुल्क की पंक्ति चुनें। उस कुल में प्राप्ति कुल में शामिल अन्य पिछली राशियाँ भी होंगी।\",\"invalidReference\":\"पिछली पंक्ति पर आधारित प्रत्येक प्रतिशत के लिए मान्य पिछली पंक्ति चुनें।\",\"dependencyError\":\"इस बदलाव से कर पंक्ति का संदर्भ टूटेगा। पहले उस पर निर्भर संदर्भ बदलें या हटाएँ।\"}},\"projectItems\":{\"title\":\"{project} के सामान\",\"chooseProject\":\"प्रोजेक्ट चुनें\",\"chooseBom\":\"सामान चुनें\",\"noBom\":\"{project} से अभी कोई बिल ऑफ मटेरियल नहीं जुड़ा है। स्टोर मॉड्यूल के 'बिल ऑफ मटेरियल' से जोड़ें, या प्रोजेक्ट हटाकर खुद सामान चुनें।\",\"filledFromBom\":\"{project} की सामग्री सूची से {total} में से {added} वस्तुएँ भरी गईं।\",\"allPresent\":\"{project} की सामग्री सूची की सभी वस्तुएँ इस मांग में पहले से हैं।\",\"noBomShort\":\"कोई बिल ऑफ मटेरियल नहीं\",\"required\":\"चाहिए\",\"requestedQty\":\"पहले मांगा गया\",\"outstanding\":\"अब भी चाहिए\",\"loadFailed\":\"इस प्रोजेक्ट का बिल ऑफ मटेरियल पढ़ा नहीं जा सका\",\"hint\":\"ऊपर दिया गया प्रोजेक्ट और आवश्यक तिथि हर पंक्ति पर लागू होते हैं। किसी पंक्ति पर उन्हें बदलकर उस पंक्ति के लिए अलग कर सकते हैं। प्रोडक्शन मांग में प्रोजेक्ट चुनने पर उसकी सामग्री सूची से सामान भी भर जाता है।\"},\"movements\":{\"title\":\"स्टॉक गतिविधि\",\"subtitle\":\"हर प्रकार की स्टॉक गतिविधि, आपके काम के अनुसार समूहीकृत\",\"groups\":{\"everyday\":\"रोज़मर्रा का स्टोर\",\"manufacturing\":\"उत्पादन\",\"correction\":\"सुधार और आउटसोर्सिंग\"},\"purposes\":{\"issue\":{\"title\":\"सामान जारी करें\",\"description\":\"किसी व्यक्ति, काम या साइट को स्टॉक दें\"},\"receipt\":{\"title\":\"सामान प्राप्त करें\",\"description\":\"स्टोर में सामान लाएं\"},\"transfer\":{\"title\":\"स्टोर के बीच ले जाएं\",\"description\":\"एक स्टोर से दूसरे स्टोर में स्टॉक ले जाएं\"},\"transferForManufacture\":{\"title\":\"उत्पादन में भेजें\",\"description\":\"कच्चा माल वर्क-इन-प्रोग्रेस स्टोर में ले जाएं\"},\"consumption\":{\"title\":\"उत्पादन में उपयोग\",\"description\":\"किसी काम में खपा कच्चा माल दर्ज करें\"},\"manufacture\":{\"title\":\"उत्पादन दर्ज करें\",\"description\":\"कच्चा माल लें और तैयार माल निकालें\"},\"repack\":{\"title\":\"पैक बदलें\",\"description\":\"मात्रा बदले बिना पैकिंग बदलें\"},\"disassemble\":{\"title\":\"अलग करें\",\"description\":\"असेंबली को उसके हिस्सों में तोड़ें\"},\"subcontractor\":{\"title\":\"सबकॉन्ट्रैक्टर को भेजें\",\"description\":\"बाहर प्रोसेसिंग के लिए सामान भेजें\"}}},\"labels\":{\"purpose\":\"उद्देश्य\",\"requiredBy\":\"कब तक चाहिए\",\"conversionFactor\":\"रूपांतरण कारक\",\"sourceWarehouse\":\"स्रोत वेयरहाउस\",\"targetWarehouse\":\"लक्ष्य वेयरहाउस\",\"targetWarehouseAll\":\"सभी आइटम के लिए लक्ष्य वेयरहाउस\",\"item\":\"सामान\",\"items\":\"सामान\",\"project\":\"प्रोजेक्ट\",\"projectOptional\":\"प्रोजेक्ट (वैकल्पिक)\",\"workOrder\":\"वर्क ऑर्डर\"},\"tiles\":{\"stockEntry\":{\"title\":\"स्टॉक एंट्री\",\"description\":\"मटेरियल इश्यू, रसीद, ट्रांसफर\"},\"materialRequest\":{\"title\":\"मटेरियल रिक्वेस्ट\",\"description\":\"कच्चा माल अनुरोध करें\"},\"delivery\":{\"title\":\"डिलीवरी / डिस्पैच\",\"description\":\"बाहर जाने वाली सामग्री प्रबंधित करें\"},\"stockBalance\":{\"title\":\"स्टॉक बैलेंस\",\"description\":\"स्टॉक उपलब्धता देखें\"},\"itemMaster\":{\"title\":\"आइटम मास्टर\",\"description\":\"आइटम और वेरिएंट प्रबंधित करें\"},\"warehouse\":{\"title\":\"वेयरहाउस\",\"description\":\"गोदाम प्रबंधित करें\"},\"stockReconciliation\":{\"title\":\"स्टॉक मिलान\",\"description\":\"स्टॉक मात्रा का मिलान करें\"},\"bom\":{\"title\":\"बिल ऑफ मटेरियल\",\"description\":\"बिल ऑफ मटेरियल को प्रोजेक्ट से जोड़ें\"},\"plateOffcut\":{\"title\":\"प्लेट ऑफकट\",\"description\":\"प्लेट को ऑफकट में काटें; रीपैक स्टॉक एंट्री बनाती है\"}},\"mr\":{\"title\":\"मटेरियल रिक्वेस्ट\",\"subtitle\":\"सभी मटेरियल रिक्वेस्ट ट्रैक और प्रबंधित करें\",\"tiles\":{\"purchase\":{\"title\":\"खरीद अनुरोध\",\"description\":\"खरीद हेतु आइटम अनुरोध करें\"},\"transfer\":{\"title\":\"मटेरियल ट्रांसफर\",\"description\":\"गोदामों के बीच स्टॉक स्थानांतरित करें\"},\"issue\":{\"title\":\"मटेरियल इश्यू\",\"description\":\"उपयोग हेतु सामग्री जारी करें\"},\"receipt\":{\"title\":\"मटेरियल रसीद\",\"description\":\"सामग्री प्राप्त करें\"},\"customerProvided\":{\"title\":\"ग्राहक द्वारा उपलब्ध\",\"description\":\"ग्राहक द्वारा उपलब्ध सामग्री\"}},\"listTitle\":\"{type} अनुरोध\",\"listSubtitle\":\"अनुरोध ट्रैक और प्रबंधित करें\",\"empty\":\"कोई मटेरियल रिक्वेस्ट नहीं मिली\",\"newTitle\":\"नई मटेरियल रिक्वेस्ट\",\"subtitleSubmitted\":\"{type} • सबमिट किया गया\",\"subtitleDraft\":\"{type} • ड्राफ्ट\",\"readOnlySubmitted\":\"यह मटेरियल रिक्वेस्ट सबमिट हो चुकी है। विवरण केवल पढ़ने के लिए हैं।\",\"createSubtitle\":\"{type} बनाएं\",\"form\":{\"project\":\"परियोजना\",\"items\":\"आइटम\",\"select\":\"चुनें\",\"remark\":\"टिप्पणी\"},\"supplierEmail\":{\"action\":\"आपूर्तिकर्ताओं से दरें मांगें\",\"title\":\"आपूर्तिकर्ताओं से कोटेशन मांगें\",\"supplier\":\"आपूर्तिकर्ता\",\"chooseSupplier\":\"आपूर्तिकर्ता चुनें\",\"addSupplier\":\"आपूर्तिकर्ता जोड़ें\",\"selectedSuppliers\":\"चुने गए आपूर्तिकर्ता\",\"noSuppliers\":\"इस अनुरोध को पाने के लिए एक या अधिक आपूर्तिकर्ता जोड़ें।\",\"printFormat\":\"Material Request प्रिंट फॉर्मेट\",\"preview\":\"प्रिंट प्रीव्यू\",\"loadingPreview\":\"प्रीव्यू लोड हो रहा है…\",\"previewFailed\":\"प्रिंट प्रीव्यू लोड नहीं हो सका।\",\"previewPopupBlocked\":\"प्रिंट प्रीव्यू खोलने के लिए पॉप-अप की अनुमति दें।\",\"subject\":\"ईमेल विषय\",\"message\":\"ईमेल संदेश\",\"send\":\"RFQ बनाएं और भेजें\",\"defaultSubject\":\"कोटेशन अनुरोध — {name}\",\"defaultMessage\":\"प्रिय आपूर्तिकर्ता,\\n\\nसंलग्न Request for Quotation में सूचीबद्ध आइटम के लिए अपनी सर्वोत्तम दरें भेजें। कृपया डिलीवरी समय और कोटेशन की वैधता भी बताएं।\\n\\nकृपया जल्द से जल्द अपना कोटेशन साझा करें।\\n\\nसादर,\\nPurchase Team\",\"result\":\"RFQ {rfq} बनाया गया। ईमेल भेजे गए: {sent}; विफल: {failed}।\",\"failed\":\"आपूर्तिकर्ता को कोटेशन अनुरोध नहीं भेजा जा सका।\",\"contactsTitle\":\"आपूर्तिकर्ता संपर्क\",\"resolvingContacts\":\"संपर्क खोजा जा रहा है…\",\"noContactEmail\":\"कोई संपर्क ईमेल नहीं\",\"contactsFailed\":\"आपूर्तिकर्ता संपर्क नहीं मिल सके\",\"contactsBlocked\":\"भेजने से पहले हर चुने गए आपूर्तिकर्ता के पास मान्य ईमेल वाला संपर्क होना चाहिए।\",\"trackingTitle\":\"आमंत्रण\",\"trackingHint\":\"देखें किसे लिंक भेजा गया और उसने क्या उत्तर दिया\",\"trackingLoadFailed\":\"आमंत्रण लोड नहीं हो सके\",\"refresh\":\"रीफ़्रेश\",\"noInvitations\":\"इस अनुरोध के लिए अभी कोई आमंत्रण नहीं भेजा गया।\",\"resultSummary\":\"भेजे गए {sent}, विफल {failed}।\",\"sentOn\":\"भेजा गया {value}\",\"notSent\":\"नहीं भेजा गया\",\"notification\":\"सूचना: {value}\",\"resend\":\"फिर भेजें\",\"resent\":\"आमंत्रण फिर भेजा गया\",\"revoke\":\"रद्द करें\",\"revoked\":\"आमंत्रण रद्द किया गया\",\"revokeConfirm\":\"यह लिंक रद्द करें?\",\"reopen\":\"फिर खोलें\",\"reopened\":\"आमंत्रण फिर खोला गया और लिंक भेजा गया\",\"retryNotification\":\"सूचना फिर भेजें\",\"retried\":\"प्रतिक्रिया सूचना भेजी गई\",\"actionFailed\":\"यह क्रिया पूरी नहीं हो सकी\"},\"unknownPurpose\":\"यह अनुरोध प्रकार उपलब्ध नहीं है।\",\"allTitle\":\"सभी अनुरोध\"},\"status\":{\"draft\":\"ड्राफ्ट\",\"submitted\":\"सबमिट किया गया\",\"cancelled\":\"रद्द\",\"completed\":\"पूर्ण\",\"toBill\":\"बिल हेतु\",\"stopped\":\"रोका गया\"},\"filters\":{\"customer\":\"ग्राहक\",\"company\":\"कंपनी\",\"item\":\"आइटम\",\"warehouse\":\"गोदाम\",\"fromDate\":\"शुरुआत की तारीख\",\"toDate\":\"समाप्ति तारीख\"},\"types\":{\"purchase\":\"खरीद\",\"transfer\":\"ट्रांसफर\",\"materialIssue\":\"मटेरियल इश्यू\",\"materialReceipt\":\"मटेरियल रसीद\",\"customerProvided\":\"ग्राहक द्वारा उपलब्ध\"},\"form\":{\"type\":\"प्रकार\",\"company\":\"कंपनी\",\"customer\":\"ग्राहक\",\"scheduleDate\":\"निर्धारित तिथि\",\"item\":\"आइटम\",\"qty\":\"मात्रा\",\"uom\":\"यूओएम\",\"stockUom\":\"स्टॉक यूओएम\",\"conv\":\"रूपांतरण\",\"source\":\"स्रोत\",\"warehouse\":\"गोदाम\",\"schedule\":\"निर्धारित तिथि\",\"postingDate\":\"पोस्टिंग तिथि\",\"defaultWarehouse\":\"डिफ़ॉल्ट गोदाम\",\"driver\":\"ड्राइवर\",\"vehicleNo\":\"वाहन संख्या\",\"transporter\":\"ट्रांसपोर्टर\",\"lrNumber\":\"एलआर संख्या\",\"items\":\"आइटम\",\"getItems\":\"आइटम प्राप्त करें\",\"dispatch\":\"डिस्पैच\",\"basics\":\"मूल जानकारी\",\"purpose\":\"उद्देश्य\",\"requiredBy\":\"कब तक चाहिए\",\"rate\":\"दर\",\"ratePerUom\":\"दर प्रति {uom}\",\"ratePerUomHint\":\"दर प्रति {uom} है। मानक दर इसी से निकाली जाती है।\",\"actualChargeableQty\":\"वास्तविक चार्ज योग्य मात्रा {uom}\",\"actualChargeableQtyHint\":\"वास्तव में प्राप्त या मापी गई मात्रा, pricing UOM में — उदाहरण के लिए वेब्रिज रीडिंग या सप्लायर पर्ची से। खाली छोड़ने पर नीचे दिखाया गया अनुमानित मान उपयोग होगा।\",\"estimatedChargeableQty\":\"अनुमानित मात्रा ({uom})\",\"estimatedPricingAmount\":\"अनुमानित राशि\",\"chargeablePricingAmount\":\"चार्ज योग्य मात्रा पर आधारित राशि\",\"noFormulaEstimate\":\"कोई सूत्र अनुमान नहीं\",\"estimateLoading\":\"अनुमान की गणना हो रही है…\",\"estimateFailed\":\"आइटम के अनुमान की गणना नहीं हो सकी।\",\"estimateFromItem\":\"आइटम के सूत्र और दस्तावेज़ की मात्रा पर आधारित; वास्तविक चार्ज योग्य मात्रा से नहीं बदलता।\"},\"validation\":{\"typeRequired\":\"प्रकार आवश्यक है\",\"companyRequired\":\"कंपनी आवश्यक है\",\"customerRequired\":\"ग्राहक आवश्यक है\",\"uomRequired\":\"यूओएम आवश्यक है\",\"scheduleDateRequired\":\"हर वस्तु के लिए आवश्यक तिथि भरें\",\"invalidConversion\":\"अमान्य रूपांतरण कारक\",\"addAtLeastOneItem\":\"कम से कम एक आइटम जोड़ें\",\"addItems\":\"आइटम जोड़ें\",\"fillItemRows\":\"आइटम पंक्तियाँ भरें\",\"fillAllRows\":\"सभी आइटम पंक्तियाँ भरें\",\"purchaseRemarkRequired\":\"खरीद की हर आइटम पंक्ति के लिए टिप्पणी दर्ज करें\",\"qtyGtZero\":\"मात्रा 0 से अधिक होनी चाहिए\",\"fromToWarehouseRequired\":\"स्रोत और गंतव्य गोदाम आवश्यक हैं\",\"sameWarehouse\":\"स्रोत और लक्ष्य गोदाम एक नहीं हो सकते\",\"warehouseRequired\":\"गोदाम आवश्यक है\"},\"dn\":{\"title\":\"डिलीवरी नोट्स\",\"subtitle\":\"डिस्पैच और डिलीवरी ट्रैकिंग\",\"empty\":\"कोई डिलीवरी नोट नहीं मिला\",\"editTitle\":\"डिलीवरी {name}\",\"newTitle\":\"नई डिलीवरी\",\"formSubtitle\":\"सामग्री भेजें\"},\"balance\":{\"title\":\"स्टॉक बैलेंस\",\"subtitle\":\"रीयल-टाइम इन्वेंटरी स्थिति\",\"empty\":\"कोई स्टॉक उपलब्ध नहीं\",\"value\":\"मूल्य\",\"fromDate\":\"शुरुआत की तारीख\",\"toDate\":\"समाप्ति तारीख\",\"opening\":\"शुरुआती\",\"inQty\":\"आया\",\"outQty\":\"गया\",\"closing\":\"शेष\",\"reserved\":\"आरक्षित\",\"free\":\"उपलब्ध\",\"rate\":\"दर\",\"projected\":\"अनुमानित\",\"valuationAsOf\":\"मूल्य आज के अनुसार दिखाया गया है\",\"performanceWarning\":\"किसी आइटम या गोदाम से इसे सीमित करें — पूरी सूची में हर लेजर पंक्ति शामिल होती है।\",\"trail\":\"गतिविधि इतिहास\",\"noMovements\":\"इस अवधि में कोई गतिविधि नहीं\",\"showTrail\":\"यह स्टॉक कहाँ से आया, देखें\",\"incomingRate\":\"आने की दर\",\"outgoingRate\":\"जाने की दर\",\"runningBalance\":\"इसके बाद शेष\",\"balanceQty\":\"शेष\",\"serial\":\"सीरियल\",\"batch\":\"बैच\",\"batchPermission\":\"बैच और सीरियल विवरण के लिए Serial and Batch Entry की अनुमति चाहिए\",\"noBatchOnThisLine\":\"बैच या सीरियल ट्रैक नहीं है\",\"truncated\":\"और गतिविधियाँ हैं — सीमित करने के लिए तारीखें बदलें\"},\"source\":{\"loadItems\":\"आइटम लोड करें\",\"load\":\"लोड करें\",\"selectSourceType\":\"स्रोत प्रकार चुनें\",\"searchDocument\":\"दस्तावेज़ खोजें...\",\"selectTypeFirst\":\"पहले प्रकार चुनें\",\"noCustomer\":\"कोई ग्राहक नहीं\",\"salesOrder\":\"सेल्स ऑर्डर\",\"pickList\":\"पिक लिस्ट\",\"materialRequest\":\"मटेरियल रिक्वेस्ट\",\"purchaseReceipt\":\"परचेज रसीद\",\"bom\":\"बिल ऑफ मटेरियल्स\",\"bomShort\":\"बीओएम\",\"purchaseInvoice\":\"परचेज इनवॉइस\",\"itemMaster\":\"आइटम मास्टर\",\"onlyQcPassed\":\"केवल क्यूसी पास आइटम\",\"qcDone\":\"क्यूसी पूर्ण\",\"sourceType\":\"स्रोत प्रकार\",\"selectDocument\":\"दस्तावेज़ चुनें\"},\"entry\":{\"title\":\"स्टॉक एंट्री\",\"subtitleDefault\":\"त्वरित इन्वेंटरी संचालन\",\"subtitleReceipt\":\"आगमन → {warehouse}\",\"subtitleIssue\":\"जावक ← {warehouse}\",\"subtitleTransfer\":\"{from} → {to}\",\"subtitleTransferMfg\":\"{from} → {to} (MFG)\",\"subtitleManufacture\":\"निर्माण @ {warehouse}\",\"subtitleRepack\":\"रीपैक @ {warehouse}\",\"subtitleConsume\":\"उपभोग ← {warehouse}\",\"selectWarehouse\":\"गोदाम चुनें\",\"from\":\"स्रोत\",\"to\":\"गंतव्य\",\"actions\":{\"getItems\":\"आइटम प्राप्त करें\",\"clear\":\"साफ़ करें\"},\"basicConfig\":\"मूल कॉन्फ़िगरेशन\",\"collapse\":\"संकुचित करें\",\"expand\":\"विस्तारित करें\",\"entryDate\":\"एंट्री तिथि\",\"entryTime\":\"एंट्री समय\",\"items\":\"आइटम\",\"get\":\"प्राप्त करें\",\"entryType\":\"एंट्री प्रकार\",\"selectEntryType\":\"एंट्री प्रकार चुनें\",\"fromWarehouse\":\"स्रोत गोदाम\",\"toWarehouse\":\"गंतव्य गोदाम\",\"selectFromWarehouse\":\"स्रोत गोदाम चुनें\",\"selectToWarehouse\":\"गंतव्य गोदाम चुनें\",\"scanPlaceholder\":\"आइटम स्कैन करें या दर्ज करें\",\"totalQty\":\"कुल मात्रा\",\"submitEntry\":\"एंट्री सबमिट करें\",\"modes\":{\"incoming\":\"आगमन\",\"outgoing\":\"जावक\",\"transfer\":\"ट्रांसफर\",\"adjustment\":\"समायोजन\"},\"createdToast\":\"स्टॉक एंट्री बनाई गई: {name}\",\"failedToast\":\"स्टॉक एंट्री विफल रही\"},\"entryTypes\":{\"materialIssue\":\"मटेरियल इश्यू\",\"materialReceipt\":\"मटेरियल रसीद\",\"materialTransfer\":\"मटेरियल ट्रांसफर\",\"manufacture\":\"निर्माण\",\"repack\":\"रीपैक\",\"disassemble\":\"विघटन\",\"sendToSubcontractor\":\"सबकॉन्ट्रैक्टर को भेजें\",\"materialTransferForMfg\":\"निर्माण हेतु मटेरियल ट्रांसफर\",\"materialConsumptionForMfg\":\"निर्माण हेतु मटेरियल खपत\"},\"item\":{\"outOfStock\":\"स्टॉक समाप्त\",\"exceedsStock\":\"स्टॉक से अधिक\",\"lowStock\":\"कम स्टॉक\",\"available\":\"उपलब्ध\",\"willBeRemoved\":\"हटा दिया जाएगा\",\"willAdjust\":\"{qty} पर समायोजित होगा\",\"emptyList\":\"कोई आइटम नहीं जोड़ा गया\",\"itemName\":\"आइटम {code}\",\"increase\":\"मात्रा बढ़ाएँ\",\"decrease\":\"मात्रा घटाएँ\",\"remove\":\"आइटम हटाएँ\"},\"fix\":{\"title\":\"स्टॉक समस्या\",\"outOfStock\":\"{count} आइटम स्टॉक से बाहर हैं।\",\"more\":\"+ {n} और...\",\"removeItems\":\"आइटम हटाएँ\",\"adjustQty\":\"मात्रा समायोजित करें\"},\"submitModal\":{\"title\":\"स्टॉक एंट्री की पुष्टि करें\",\"project\":\"प्रोजेक्ट\",\"workOrder\":\"वर्क ऑर्डर\",\"searchProject\":\"प्रोजेक्ट खोजें\",\"searchWorkOrder\":\"वर्क ऑर्डर खोजें\"},\"demo\":{\"title\":\"सार्वभौमिक फ़ॉर्म\",\"subtitle\":\"सभी फ़ील्ड प्रकारों का डेमो\",\"sections\":{\"basic\":\"मूल फ़ील्ड\",\"text\":\"टेक्स्ट फ़ील्ड\",\"dateTime\":\"दिनांक और समय\",\"selection\":\"चयन\",\"attachments\":\"अनुलग्नक\"},\"age\":\"आयु\",\"salary\":\"वेतन\",\"description\":\"विवरण\",\"datetime\":\"दिनांक-समय\",\"time\":\"समय\",\"pending\":\"लंबित\",\"closed\":\"बंद\",\"department\":\"विभाग (लिंक)\",\"searchDepartment\":\"विभाग खोजें...\",\"active\":\"सक्रिय\",\"uploadFile\":\"फ़ाइल अपलोड करें\",\"chooseFile\":\"फ़ाइल चुनें\",\"noFileSelected\":\"कोई फ़ाइल नहीं चुनी गई\",\"itemCode\":\"आइटम कोड\",\"rate\":\"दर\"},\"returnStock\":{\"title\":\"सामान स्टॉक में वापस लाएँ\",\"action\":\"इस सामान को स्टॉक में वापस लाएँ\",\"explainer\":\"काम से बचा सामान एक ही स्टॉक एंट्री के ज़रिए स्टोर में वापस जाता है। आपके पुष्टि करने तक कुछ भी सेव नहीं होता।\",\"whichItem\":\"क्या वापस आ रहा है?\",\"useSameItem\":\"यही आइटम इस्तेमाल करें\",\"useSameItemHint\":\"अपने ही कोड में वापस जाएगा\",\"createNewItem\":\"नया आइटम बनाएँ\",\"createNewItemHint\":\"बचा हुआ सामान अलग स्पेसिफिकेशन का है\",\"itemName\":\"आइटम का नाम\",\"batch\":\"बैच\",\"serial\":\"सीरियल नं.\",\"inspect\":\"निरीक्षण करें\",\"itemGroup\":\"आइटम समूह\",\"trackBatch\":\"बैच ट्रैक करें\",\"trackSerial\":\"सीरियल नंबर ट्रैक करें\",\"fromWarehouse\":\"कहाँ से (अभी कहाँ है)\",\"toWarehouse\":\"कहाँ पर (वापस कहाँ)\",\"qty\":\"कितना ({uom})\",\"batchNumber\":\"बैच नंबर\",\"serialNumbers\":\"सीरियल नंबर\",\"serialNumbersHint\":\"हर पंक्ति में एक, या अल्पविराम से अलग\",\"serialPlaceholder\":\"SN001\\nSN002\",\"autoBatch\":\"इस आइटम के लिए नया बैच नंबर अपने आप बनेगा।\",\"remarks\":\"टिप्पणी (वैकल्पिक)\",\"makesEntry\":\"स्टॉक एंट्री बनाएगा: {from} से {to}\",\"confirm\":\"स्टॉक में वापस लाएँ\",\"done\":\"{item} स्टॉक में वापस आ गया ({qty})।\",\"autoSerial\":\"इस आइटम के लिए सीरियल नंबर अपने आप बनेंगे।\"},\"plateOffcut\":{\"title\":\"प्लेट ऑफकट\",\"subtitle\":\"प्लेट चुनें, कट के आकार दर्ज करें, वजन स्वतः आ जाएँगे\",\"newTitle\":\"नया प्लेट ऑफकट\",\"number\":\"ऑफकट क्र.\",\"emptyTitle\":\"अभी तक कोई प्लेट ऑफकट नहीं\",\"emptyDescription\":\"प्लेट को ऑफकट में काटकर यहाँ सूचीबद्ध करें।\",\"sourceSerial\":\"प्लेट (सीरियल नं.)\",\"sourceSerialHint\":\"केवल गोदाम में रखी सक्रिय प्लेट ही काटी जा सकती है\",\"project\":\"प्रोजेक्ट\",\"errNoProject\":\"वह प्रोजेक्ट चुनें जिसे बची हुई प्लेट सामग्री दी जाएगी।\",\"scrapWeight\":\"स्क्रैप वजन (Kg)\",\"scrapHint\":\"स्क्रैप का वजन दर्ज करें। बचा हुआ प्लेट वजन प्रोजेक्ट को जारी किया जाएगा।\",\"errScrapNegative\":\"शून्य या उससे अधिक का मान्य स्क्रैप वजन दर्ज करें।\",\"sourceItem\":\"स्रोत आइटम\",\"batch\":\"बैच\",\"heatNumber\":\"हीट नंबर\",\"warehouse\":\"वेयरहाउस\",\"plateSize\":\"आकार (mm)\",\"offcutsTitle\":\"ऑफकट\",\"addOffcut\":\"ऑफकट जोड़ें\",\"noOffcutsYet\":\"कम से कम एक ऑफकट जोड़ें। प्लेट को सीधे स्क्रैप करना कटाई नहीं है।\",\"length\":\"लंबाई (mm)\",\"width\":\"चौड़ाई (mm)\",\"shape\":\"आकार\",\"shapeRectangle\":\"आयत\",\"shapeCircle\":\"वृत्त\",\"dimensions\":\"आयाम (mm)\",\"diameter\":\"व्यास (mm)\",\"lengthShort\":\"लंबाई\",\"widthShort\":\"चौड़ाई\",\"pieces\":\"टुकड़े\",\"weightEach\":\"Kg / टुकड़ा\",\"rowWeight\":\"पंक्ति वजन\",\"rowValue\":\"पंक्ति मूल्य\",\"totalPieces\":\"कुल टुकड़े\",\"totalOffcutWeight\":\"ऑफकट वजन\",\"totalOffcutValue\":\"ऑफकट मूल्य\",\"scrap\":\"स्क्रैप\",\"scrapValue\":\"स्क्रैप मूल्य\",\"projectRemainderWeight\":\"प्रोजेक्ट के लिए शेष वजन\",\"projectRemainderValue\":\"प्रोजेक्ट के लिए शेष मूल्य\",\"canvasTitle\":\"प्लेट लेआउट\",\"canvasIndicative\":\"संकेतक लेआउट — कटिंग योजना नहीं\",\"canvasNoGeometry\":\"कट लेआउट देखने के लिए प्लेट चुनें।\",\"overBy\":\"ऑफकट और स्क्रैप प्लेट के वजन से {kg} kg अधिक हैं। सेव करने से पहले दर्ज वजन कम करें।\",\"errNoSerial\":\"जिस प्लेट को काट रहे हैं उसे चुनें।\",\"errNoOffcuts\":\"कम से कम एक ऑफकट जोड़ें।\",\"errRowSize\":\"लंबाई और चौड़ाई दोनों दर्ज करें।\",\"submittedReadOnly\":\"{name} सबमिट हो चुका है और बदला नहीं जा सकता।\",\"backToList\":\"सूची पर लौटें\",\"submitTitle\":\"यह ऑफकट सबमिट करें?\",\"submitMessage\":\"सबमिट करने पर {pieces} ऑफकट के लिए स्टॉक बनेगा, {scrap} kg स्क्रैप दर्ज होगा और बची प्लेट सामग्री प्रोजेक्ट {project} को जारी होगी। रीपैक और मटेरियल इश्यू पोस्ट होंगे।\",\"serial\":\"प्लेट\",\"sourceWeight\":\"वज़न (Kg)\",\"canCut\":\"काटने योग्य\",\"cannotCut\":\"काटा नहीं जा सकता\",\"noAvailablePlates\":\"काटने के लिए कोई प्लेट उपलब्ध नहीं\",\"noAvailablePlatesHint\":\"स्टॉक की हर वज़न-वाली प्लेट कटी हुई है, या किसी पर वज़न दर्ज नहीं है।\",\"offcutSerial\":\"ऑफकट सीरियल\",\"offcutSize\":\"ऑफकट आकार (mm)\",\"fromPlate\":\"किस प्लेट से\",\"grade\":\"ग्रेड\",\"theoreticalWeight\":\"सैद्धांतिक (Kg)\",\"noOffcutStock\":\"अभी तक कोई ऑफकट स्टॉक में नहीं\",\"noOffcutStockHint\":\"Plate Offcut सबमिट करें, बने हुए टुकड़े यहाँ दिखेंगे।\",\"offcutDetails\":\"ऑफकट विवरण\",\"openCuttingJob\":\"कटिंग जॉब खोलें\",\"printQrLabels\":\"QR लेबल प्रिंट करें\",\"printWindowBlocked\":\"ऑफकट लेबल प्रिंट करने के लिए पॉप-अप की अनुमति दें।\",\"offcutLabelsUnavailable\":\"सभी ऑफकट QR लेबल लोड नहीं हो सके। कृपया फिर प्रयास करें।\",\"hubSubtitle\":\"प्लेट काटें और उनसे निकले टुकड़े देखें\",\"canvasSummary\":\"{placed} रखे गए, {overflow} फिट नहीं होंगे\",\"canvasOverflow\":\"{count} टुकड़े इस प्लेट में बड़े हैं\",\"tab\":{\"available\":\"काटने योग्य\",\"stock\":\"ऑफकट स्टॉक\",\"jobs\":\"कटिंग जॉब\"},\"pieces_one\":\"{count} टुकड़ा\",\"pieces_other\":\"{count} टुकड़े\",\"canvasSummary_one\":\"{plate} · {pieces} टुकड़ा\",\"canvasSummary_other\":\"{plate} · {pieces} टुकड़े\",\"canvasOverflow_one\":\"{count} टुकड़ा फिट नहीं होता\",\"canvasOverflow_other\":\"{count} टुकड़े फिट नहीं होते\",\"plateCount\":\"प्लेटें\",\"warehouseCount_one\":\"{count} गोदाम\",\"warehouseCount_other\":\"{count} गोदाम\",\"heatCount_one\":\"{count} हीट\",\"heatCount_other\":\"{count} हीट\",\"someCannotCut_one\":\"1 कटी नहीं जा सकती\",\"someCannotCut_other\":\"{count} कटी नहीं जा सकतीं\",\"warehouseCount\":\"{count} गोदाम\",\"heatCount\":\"{count} हीट\",\"someCannotCut\":\"{count} कटी नहीं जा सकतीं\",\"errRowTooBig\":\"{length} x {width} mm, {plate} प्लेट में नहीं समा सकता।\",\"errCircleDiameter\":\"व्यास दर्ज करें।\",\"errCircleTooBig\":\"{diameter} mm व्यास का वृत्त {plate} प्लेट में फिट नहीं होता।\",\"errCircleTooSmall\":\"{diameter} mm व्यास का वृत्त रखने के लिए बहुत छोटा है — यह स्क्रैप बनेगा।\",\"errRowTooSmall\":\"{length} x {width} mm रखने के लिए बहुत छोटा है — यह स्क्रैप बन जाएगा।\",\"pricingBalance\":\"चार्ज योग्य शेष ({uom}): स्रोत {source}, ऑफकट {offcuts}, शेष {remainder}।\",\"pricingOverage\":\"ऑफकट और स्क्रैप स्रोत से {qty} {uom} अधिक हैं।\",\"scrapPricingQty\":\"स्क्रैप चार्ज योग्य मात्रा ({uom})\",\"piecePricingQty\":\"प्रति टुकड़ा चार्ज योग्य मात्रा ({uom})\"},\"supplierQuotationSettings\":{\"title\":\"आपूर्तिकर्ता कोटेशन सेटिंग्स\",\"subtitle\":\"नियंत्रित करें कि आपूर्तिकर्ता कोटेशन अनुरोध का उत्तर देते समय क्या देख और बदल सकते हैं\",\"noAccessTitle\":\"केवल सिस्टम मैनेजर\",\"noAccessHint\":\"यह स्क्रीन गेस्ट के लिए खुलने वाले फ़ॉर्म और ईमेल टेम्पलेट बदलती है। पहुँच के लिए सिस्टम मैनेजर से संपर्क करें।\",\"loadFailed\":\"आपूर्तिकर्ता कोटेशन सेटिंग्स लोड नहीं हो सकीं\",\"saveFailed\":\"आपूर्तिकर्ता कोटेशन सेटिंग्स सहेजी नहीं जा सकीं\",\"saved\":\"आपूर्तिकर्ता कोटेशन सेटिंग्स सहेजी गईं\",\"rescan\":\"फ़ील्ड फिर स्कैन करें\",\"rescanned\":\"फ़ील्ड रीफ़्रेश हुईं: {added} जोड़ी गईं, {updated} अपडेट हुईं\",\"rescanFailed\":\"फ़ील्ड सूची रीफ़्रेश नहीं हो सकी\",\"generalTitle\":\"सामान्य\",\"generalHint\":\"सार्वजनिक आपूर्तिकर्ता प्रतिक्रिया पेज का व्यवहार\",\"enabled\":\"आपूर्तिकर्ता प्रतिक्रियाएँ स्वीकार करें\",\"enabledHint\":\"बंद होने पर नए आमंत्रण लिंक नहीं बनेंगे और मौजूदा लिंक काम करना बंद कर देंगे।\",\"brandName\":\"ब्रांड नाम\",\"brandNamePlaceholder\":\"आपूर्तिकर्ता पेज के शीर्ष पर दिखाया जाता है\",\"brandColor\":\"ब्रांड रंग\",\"defaultPrintFormat\":\"सामग्री अनुरोध प्रिंट फ़ॉर्मेट\",\"attachPrintFormat\":\"आमंत्रण के साथ सामग्री अनुरोध PDF संलग्न करें\",\"enableResponseHooks\":\"सबमिट पर Supplier Quotation वैलिडेशन हुक चलाएँ\",\"responseHooksHint\":\"कस्टमाइज़ेशन को कच्ची प्रतिक्रियाएँ चाहिए तभी बंद करें। बंद करने पर ERPNext वैलिडेशन छूट जाते हैं।\",\"fieldsTitle\":\"आपूर्तिकर्ता प्रतिक्रिया फ़ील्ड\",\"fieldsHint\":\"{count} फ़ील्ड आपूर्तिकर्ता द्वारा संपादन योग्य हैं\",\"searchFields\":\"फ़ील्ड खोजें\",\"fieldsLegend\":\"आपूर्तिकर्ता को केवल पढ़ने के लिए दिखाने हेतु फ़ील्ड चालू करें। मान लेने के लिए इसे संपादन योग्य करें।\",\"scopeItem\":\"आइटम फ़ील्ड\",\"scopeDocument\":\"कोटेशन फ़ील्ड\",\"custom\":\"कस्टम\",\"contextOnly\":\"केवल संदर्भ\",\"showToSupplier\":\"दिखाएँ\",\"supplierEditable\":\"संपादन योग्य\",\"mandatory\":\"आवश्यक\",\"order\":\"क्रम\",\"helpText\":\"सहायता पाठ\",\"helpTextPlaceholder\":\"इनपुट के नीचे दिखाया जाता है\",\"noFields\":\"इस खोज से कोई फ़ील्ड मेल नहीं खाती।\",\"emailsTitle\":\"ईमेल\",\"emailsHint\":\"संदेश भेजते समय प्लेसहोल्डर बदल दिए जाते हैं\",\"invitationSubject\":\"आमंत्रण विषय\",\"responseSubject\":\"प्रतिक्रिया सूचना विषय\",\"invitationMessage\":\"आमंत्रण संदेश\",\"responseMessage\":\"प्रतिक्रिया सूचना संदेश\",\"acknowledgementSubject\":\"आपूर्तिकर्ता पावती विषय\",\"acknowledgementMessage\":\"आपूर्तिकर्ता पावती संदेश\",\"acknowledgementMessageHint\":\"ईमेल में दिखाया जाता है; जमा किया गया कोटेशन PDF के रूप में संलग्न होता है\",\"quotationEmailSubject\":\"आपूर्तिकर्ता कोटेशन ईमेल विषय\",\"quotationEmailMessage\":\"आपूर्तिकर्ता कोटेशन ईमेल संदेश\",\"quotationEmailMessageHint\":\"ERPNext फ़ॉर्म के Email Supplier बटन द्वारा उपयोग किया जाता है। उपलब्ध: {supplier}, {supplier_name}, {supplier_quotation}, {company}, {contact}, {brand}\",\"acknowledgementPrintFormat\":\"आपूर्तिकर्ता कोटेशन ईमेल प्रिंट प्रारूप\",\"acknowledgementPrintFormatHint\":\"स्वचालित पावती और मैन्युअल Email Supplier दोनों के लिए उपयोग होता है। PDF उतना ही पूर्ण होगा जितना चुना गया प्रारूप; मानक प्रारूप Supplier Remark जैसे कस्टम फ़ील्ड छोड़ सकता है।\",\"placeholdersHint\":\"उपलब्ध: {material_request}, {supplier}, {supplier_name}, {supplier_quotation}, {company}, {contact}, {brand}, {link}, {material_request_link}, {supplier_quotation_link}\",\"securityTitle\":\"सुरक्षा और सीमाएँ\",\"securityHint\":\"ये सीमाएँ हर सार्वजनिक अनुरोध पर सर्वर द्वारा लागू होती हैं\",\"otpExpiry\":\"OTP वैधता (मिनट)\",\"otpAttempts\":\"OTP प्रयास\",\"otpThrottle\":\"पुनः भेजने की प्रतीक्षा (मिनट)\",\"invitationExpiry\":\"आमंत्रण वैधता (दिन)\",\"sessionMinutes\":\"प्रतिक्रिया सत्र (मिनट)\",\"maxSuppliers\":\"प्रति अनुरोध अधिकतम आपूर्तिकर्ता\",\"recipientsTitle\":\"आंतरिक प्रतिक्रिया प्राप्तकर्ता\",\"recipientsHint\":\"आपूर्तिकर्ता के उत्तर देने पर इन पतों को सूचित किया जाता है\",\"addRecipient\":\"प्राप्तकर्ता जोड़ें\",\"recipientPlaceholder\":\"name@company.com\",\"recipientEnabled\":\"सूचित करें\",\"noRecipients\":\"अभी कोई आंतरिक प्राप्तकर्ता नहीं है। आपूर्तिकर्ता फिर भी उत्तर दे सकते हैं।\"},\"inspectionPending\":{\"title\":\"निरीक्षण लंबित\",\"subtitle\":\"आपके लिए उपलब्ध गोदामों में गुणवत्ता निरीक्षण की प्रतीक्षा कर रहा स्टॉक\",\"tileDescription\":\"गुणवत्ता निरीक्षण के लिए रुके सभी आइटम देखें\",\"warehouse\":\"गोदाम (वैकल्पिक)\",\"allWarehouses\":\"सभी उपलब्ध गोदाम\",\"warehouseHint\":\"कॉन्फ़िगर किया गया लंबित निरीक्षण गोदाम उपयोग करने के लिए इसे खाली छोड़ें, या फ़िल्टर करने के लिए गोदाम चुनें। स्टॉक उस गोदाम में रहने तक सूची में रहेगा और QC के बाद कहीं और ले जाने पर हट जाएगा। मात्रा चुनी गई तारीख तक की है।\",\"asOfDate\":\"इस तारीख तक\",\"batch\":\"बैच\",\"serial\":\"सीरियल नं.\",\"inspect\":\"निरीक्षण करें\",\"itemGroup\":\"आइटम समूह\",\"quantity\":\"मात्रा\",\"uom\":\"इकाई\",\"stockValue\":\"स्टॉक मूल्य\",\"linesPending\":\"पंक्तियाँ लंबित\",\"empty\":\"गुणवत्ता निरीक्षण के लिए कोई स्टॉक लंबित नहीं है।\",\"multipleCurrencies\":\"एकाधिक मुद्राएँ\",\"noWarehouseTitle\":\"कोई उपलब्ध गोदाम नहीं मिला\",\"noWarehouseHint\":\"गोदाम अनुमतियाँ जाँचें और फिर प्रयास करें।\",\"loadFailedTitle\":\"लंबित निरीक्षण स्टॉक लोड नहीं हो सका\",\"loadFailedHint\":\"अपनी अनुमतियाँ जाँचें और पुनः प्रयास करें।\",\"configure\":\"कॉन्फ़िगर करें\"},\"directIssue\":{\"title\":\"सीधा निर्गम\",\"description\":\"बिना इंडेंट किसी उपयोगकर्ता को स्कैन करके सामग्री जारी करें\",\"requestedUser\":\"अनुरोधकर्ता उपयोगकर्ता\",\"scanHint\":\"गोदाम चुनें, आइटम स्कैन करें और जारी करें। अन्य विवरण वैकल्पिक हैं; प्रत्येक पंक्ति में अलग विवरण दे सकते हैं।\",\"quantity\":\"मात्रा\",\"overrideHint\":\"बदलने तक पंक्ति में वैश्विक विवरण लागू होते हैं। वैकल्पिक मान हटाने पर वह खाली रहेगा।\",\"resetDefaults\":\"वैश्विक विवरण उपयोग करें\",\"issue\":\"आइटम जारी करें\",\"globalDetails\":\"वैश्विक विवरण\"}}") };
 var ops_default$1 = {
-	production: {
-		"subtitle": "कार्य आदेश, जॉब कार्ड और निर्माण",
-		"workOrder": "कार्य आदेश",
-		"workOrders": "कार्य आदेश",
-		"workOrderDesc": "कार्य आदेश प्रबंधित करें",
-		"workOrdersSubtitle": "कार्य आदेशों को ट्रैक और प्रबंधित करें",
-		"jobCards": "जॉब कार्ड",
-		"jobCardsDesc": "कार्य आदेश और जॉब कार्ड प्रबंधित करें",
-		"jobCardsSubtitle": "शॉप फ़्लोर संचालन पर नज़र रखें और नियंत्रित करें",
-		"jobSubtitle": "{operation} · कार्य आदेश: {work_order}",
-		"emptyWorkOrders": "कोई कार्य आदेश नहीं मिला",
-		"emptyJobCards": "कोई जॉब कार्ड नहीं मिला",
-		"searching": "\"{query}\" के लिए खोजा जा रहा है",
-		"operation": "ऑपरेशन",
-		"item": "आइटम",
-		"statusCompleted": "पूर्ण",
-		"statusInProgress": "प्रगति में",
-		"statusUnknown": "अज्ञात",
-		"jobCardTitle": "जॉब कार्ड · {name}",
-		"startJob": "कार्य प्रारंभ करें",
-		"pauseJob": "रोकें",
-		"completeJob": "पूर्ण करें",
-		"processing": "संसाधित हो रहा है...",
-		"actionFailed": "कार्य विफल रहा",
-		"progress": "प्रगति",
-		"jobInProgress": "कार्य प्रगति में है...",
-		"workOrderTitle": "कार्य आदेश · {name}",
-		"woQty": "मात्रा: {produced} / {total}",
-		"operations": "ऑपरेशन",
-		"workstation": "वर्कस्टेशन: {name}",
-		"projectFilter": "प्रोजेक्ट",
-		"allProjects": "सभी प्रोजेक्ट",
-		"clearProject": "हटाएँ",
-		"ongoingJobCards": "चालू जॉब कार्ड",
-		"ongoingWorkOrders": "चालू कार्य आदेश",
-		"browseAll": "सभी देखें",
-		"emptyOngoingJobCards": "कोई चालू जॉब कार्ड नहीं",
-		"emptyOngoingWorkOrders": "कोई चालू कार्य आदेश नहीं",
-		"statusOnHold": "रोका हुआ",
-		"statusStopped": "रोका गया",
-		"statusClosed": "बंद",
-		"resumeJob": "फिर से शुरू करें",
-		"stopOrder": "रोकें",
-		"reopenOrder": "फिर से खोलें",
-		"startNextJob": "अगला कार्ड शुरू करें",
-		"noJobCardReady": "इस कार्य आदेश पर शुरू करने योग्य कोई जॉब कार्ड नहीं है",
-		"startedCardToast": "{name} शुरू हुआ",
-		"jobStartedToast": "कार्य शुरू हुआ",
-		"jobPausedToast": "कार्य रोका गया",
-		"jobResumedToast": "कार्य फिर से शुरू हुआ",
-		"jobCompletedToast": "कार्य पूर्ण हुआ",
-		"woStoppedToast": "कार्य आदेश रोका गया",
-		"woReopenedToast": "कार्य आदेश फिर से खोला गया",
-		"completeJobTitle": "कार्य पूर्ण करें",
-		"completeJobFor": "जॉब कार्ड {name}",
-		"completedQty": "पूर्ण मात्रा",
-		"outstandingQty": "शेष: {qty}",
-		"completeConfirm": "कार्य पूर्ण करें",
-		"invalidQty": "मान्य मात्रा दर्ज करें",
-		"loadFailed": "उत्पादन डेटा लोड नहीं हो सका",
-		"overviewAnalysis": "{orders} कार्य आदेश और {jobs} जॉब कार्ड जारी हैं। {waitingOrders} कार्य आदेश और {waitingJobs} जॉब कार्ड प्रतीक्षारत हैं। कतार देखने और प्रबंधित करने के लिए संबंधित पेज खोलें।",
-		"tabOngoing": "जारी",
-		"tabWaiting": "प्रतीक्षारत",
-		"tabCompleted": "पूर्ण",
-		"startWork": "कार्य शुरू करें",
-		"startWorkTitle": "कार्य शुरू करें",
-		"startWorkHint": "शुरू करने योग्य कार्य देखने के लिए प्रोजेक्ट चुनें।",
-		"nothingToStart": "शुरू करने योग्य कार्य नहीं है",
-		"readyJobCards": "तैयार जॉब कार्ड",
-		"readyWorkOrders": "तैयार कार्य आदेश",
-		"statusSubmitted": "प्रस्तुत",
-		"statusMaterialTransferred": "सामग्री स्थानांतरित",
-		"statusPartiallyTransferred": "आंशिक रूप से स्थानांतरित"
-	},
-	quality: /* @__PURE__ */ JSON.parse("{\"subtitle\":\"निरीक्षण, गुणवत्ता नियंत्रण और रिपोर्ट\",\"additionalFieldsSettings\":\"निरीक्षण सेटिंग्स\",\"additionalFieldsSettingsHint\":\"अतिरिक्त निरीक्षण फ़ील्ड और लंबित निरीक्षण गोदाम कॉन्फ़िगर करें\",\"additionalFieldsSection\":\"गुणवत्ता निरीक्षण फ़ील्ड\",\"additionalFieldsInstructions\":\"इस साइट के Quality Inspection DocType से चुनें कि कौन से कस्टम फ़ील्ड UI में दिखेंगे। पहले Customize Form में फ़ील्ड जोड़ें, फिर इस पेज को रिफ्रेश करें।\",\"additionalFieldsLoadFailed\":\"Quality Inspection फ़ील्ड कॉन्फ़िगरेशन लोड नहीं हो सका\",\"settingsSaved\":\"सेटिंग्स सहेजी गईं\",\"pendingInspectionSection\":\"लंबित निरीक्षण\",\"pendingInspectionWarehouse\":\"लंबित निरीक्षण गोदाम\",\"pendingInspectionWarehouseHint\":\"इस गोदाम का स्टॉक स्टोर > निरीक्षण लंबित रिपोर्ट में दिखता है। खाली छोड़ने पर रिपोर्ट में गोदाम चुना जा सकता है।\",\"additionalFieldLabel\":\"फ़ील्ड\",\"additionalFieldType\":\"प्रकार\",\"additionalFieldVisible\":\"दिखाएँ\",\"additionalFieldRequired\":\"अनिवार्य\",\"additionalFieldOrder\":\"क्रम\",\"noAdditionalFields\":\"Quality Inspection में कोई योग्य कस्टम फ़ील्ड नहीं मिला।\",\"toggleFieldVisible\":\"Quality Inspection में {label} दिखाएँ\",\"toggleFieldRequired\":\"Quality Inspection में {label} अनिवार्य करें\",\"fieldDisplayOrder\":\"{label} का प्रदर्शन क्रम\",\"selectAdditionalField\":\"{label} चुनें\",\"inspectionParameters\":\"निरीक्षण पैरामीटर\",\"inspectionParametersDesc\":\"निरीक्षण मानक परिभाषित करें\",\"qualityTemplates\":\"गुणवत्ता टेम्पलेट\",\"qualityTemplatesDesc\":\"निरीक्षण टेम्पलेट कॉन्फ़िगर करें\",\"qualityInspection\":\"गुणवत्ता निरीक्षण\",\"qualityInspectionDesc\":\"निरीक्षण करें\",\"nonConformance\":\"अनुरूपता अभाव\",\"nonConformanceDesc\":\"गुणवत्ता समस्याओं पर नज़र रखें\",\"correctiveAction\":\"सुधारात्मक कार्रवाई\",\"correctiveActionDesc\":\"CAPA प्रबंधित करें\",\"qualityProcedure\":\"गुणवत्ता प्रक्रिया\",\"qualityProcedureDesc\":\"गुणवत्ता प्रक्रियाएँ और दस्तावेज़\",\"reportsDesc\":\"गुणवत्ता डेटा का विश्लेषण करें\",\"inspections\":\"निरीक्षण\",\"inspectionsSubtitle\":\"गुणवत्ता निरीक्षण रिकॉर्ड की निगरानी और प्रबंधन करें\",\"newInspection\":\"नया निरीक्षण\",\"inspectionTitle\":\"निरीक्षण {name}\",\"emptyInspections\":\"कोई निरीक्षण नहीं मिला\",\"statusPass\":\"पास\",\"statusFail\":\"फेल\",\"statusDraft\":\"ड्राफ्ट\",\"result\":\"परिणाम\",\"template\":\"टेम्पलेट\",\"item\":\"आइटम\",\"inspectionEditSubtitle\":\"निरीक्षण परिणामों की समीक्षा और अद्यतन करें\",\"inspectionNewSubtitle\":\"नया गुणवत्ता निरीक्षण बनाएँ\",\"reading\":\"रीडिंग {n}\",\"addReading\":\"रीडिंग जोड़ें\",\"avg\":\"औसत\",\"dev\":\"विचलन\",\"rangeTolerance\":\"{min} → {max} | सहनशीलता: {tol}%\",\"finalResult\":\"अंतिम परिणाम\",\"statusAccepted\":\"स्वीकृत\",\"statusRejected\":\"अस्वीकृत\",\"statusPending\":\"लंबित\",\"parametersSubtitle\":\"गुणवत्ता निरीक्षण के लिए मापने योग्य मानक परिभाषित करें\",\"create\":\"बनाएँ\",\"emptyParameters\":\"कोई पैरामीटर नहीं मिला\",\"noGroup\":\"कोई समूह नहीं\",\"newParameter\":\"नया पैरामीटर\",\"parameterTitle\":\"पैरामीटर {name}\",\"parameterEditSubtitle\":\"निरीक्षण पैरामीटर अद्यतन करें\",\"parameterNewSubtitle\":\"गुणवत्ता निरीक्षण के लिए मापने योग्य पैरामीटर बनाएँ\",\"parameter\":\"पैरामीटर\",\"parameterGroup\":\"पैरामीटर समूह\",\"parameterGroups\":\"पैरामीटर समूह\",\"parameterGroupsDesc\":\"निरीक्षण पैरामीटर को समूहों में व्यवस्थित करें\",\"parameterGroupsSubtitle\":\"गुणवत्ता निरीक्षण में उपयोग किए जाने वाले पैरामीटर का समूह बनाएँ\",\"emptyParameterGroups\":\"कोई पैरामीटर समूह नहीं मिला\",\"newParameterGroup\":\"नया पैरामीटर समूह\",\"parameterGroupTitle\":\"पैरामीटर समूह {name}\",\"parameterGroupEditSubtitle\":\"इस पैरामीटर समूह का नाम बदलें, देखें या हटाएँ\",\"parameterGroupNewSubtitle\":\"निरीक्षण पैरामीटर के लिए समूह बनाएँ\",\"parameterGroupName\":\"पैरामीटर समूह का नाम\",\"parameterGroupNamePlaceholder\":\"जैसे माप संबंधी\",\"parameterGroupNameRequired\":\"पैरामीटर समूह का नाम आवश्यक है\",\"parameterGroupNameImmutable\":\"समूह का नाम ही दस्तावेज़ की पहचान है, इसलिए इसे संपादित नहीं किया जा सकता। नाम बदलने के लिए Rename का उपयोग करें।\",\"parameterGroupSameName\":\"नया नाम वर्तमान नाम के समान है\",\"parameterGroupSaved\":\"पैरामीटर समूह सहेजा गया\",\"parameterGroupRenamed\":\"पैरामीटर समूह का नाम बदला गया\",\"parameterGroupRenameFailed\":\"पैरामीटर समूह का नाम बदलना विफल रहा\",\"parameterGroupDeleted\":\"पैरामीटर समूह हटाया गया\",\"parameterGroupDeleteConfirm\":\"पैरामीटर समूह \\\"{name}\\\" हटाएँ? इसे पूर्ववत नहीं किया जा सकता।\",\"parameterGroupLoadFailed\":\"पैरामीटर समूह लोड करने में विफल\",\"parameterGroupInUse\":\"इस समूह का उपयोग {count} पैरामीटर करते हैं, इसलिए इसे हटाया नहीं जा सकता।\",\"parameterGroupMoreParameters\":\"और {count} अन्य\",\"parameterGroupUsageUnknown\":\"यह जाँचा नहीं जा सका कि कौन से पैरामीटर इस समूह का उपयोग करते हैं, इसलिए हटाना उपलब्ध नहीं है।\",\"parametersInGroup\":\"इस समूह के पैरामीटर\",\"noParametersInGroup\":\"इस समूह का उपयोग कोई पैरामीटर नहीं करता।\",\"rename\":\"नाम बदलें\",\"description\":\"विवरण\",\"basicDetails\":\"मूल विवरण\",\"parameterRequired\":\"पैरामीटर आवश्यक है\",\"loadFailed\":\"पैरामीटर लोड करने में विफल\",\"saveFailed\":\"सहेजना विफल रहा\",\"savedSuccess\":\"सफलतापूर्वक सहेजा गया\",\"templatesSubtitle\":\"निरीक्षण मानक परिभाषित और प्रबंधित करें\",\"templatesBreadcrumb\":\"टेम्पलेट\",\"emptyTemplates\":\"कोई टेम्पलेट नहीं मिला\",\"newTemplate\":\"नया टेम्पलेट\",\"templateTitle\":\"टेम्पलेट {name}\",\"templateEditSubtitle\":\"निरीक्षण पैरामीटर अद्यतन करें\",\"templateNewSubtitle\":\"गुणवत्ता निरीक्षण के लिए टेम्पलेट बनाएँ\",\"basicInfo\":\"मूल जानकारी\",\"templateName\":\"टेम्पलेट नाम\",\"templateNameRequired\":\"टेम्पलेट नाम आवश्यक है\",\"addOneParameter\":\"कम से कम एक पैरामीटर जोड़ें\",\"add\":\"जोड़ें\",\"remove\":\"हटाएँ\",\"type\":\"प्रकार\",\"typeRange\":\"सीमा\",\"typeValue\":\"मान\",\"typeFormula\":\"सूत्र\",\"responseType\":\"प्रतिक्रिया प्रकार\",\"defaultResponseType\":\"डिफ़ॉल्ट प्रतिक्रिया प्रकार\",\"responseTypes\":{\"numeric_range\":\"सीमा के भीतर संख्या\",\"yes_no\":\"हाँ / नहीं\",\"ok_not_ok\":\"ठीक / ठीक नहीं\",\"pass_fail\":\"पास / फेल\",\"choices\":\"कॉन्फ़िगर किए गए विकल्प\",\"free_text\":\"निर्णय के साथ मुक्त पाठ\",\"formula_numeric\":\"संख्यात्मक रीडिंग का सूत्र\",\"formula_text\":\"पाठ परिणाम का सूत्र\",\"exact_value\":\"सटीक मान\"},\"responseTypeHints\":{\"numeric_range\":\"निरीक्षणकर्ता एक संख्या दर्ज करता है, जो न्यूनतम और अधिकतम के बीच होनी चाहिए।\",\"exact_value\":\"निरीक्षणकर्ता एक संख्या दर्ज करता है, जो अपेक्षित मान के बराबर होनी चाहिए।\",\"yes_no\":\"निरीक्षणकर्ता हाँ या नहीं का उत्तर देता है।\",\"ok_not_ok\":\"निरीक्षणकर्ता ठीक या ठीक नहीं का उत्तर देता है।\",\"pass_fail\":\"निरीक्षणकर्ता उत्तीर्ण या अनुत्तीर्ण का उत्तर देता है।\",\"choices\":\"निरीक्षणकर्ता आपके द्वारा निर्धारित विकल्पों में से एक चुनता है।\",\"free_text\":\"निरीक्षणकर्ता एक प्रेक्षण लिखता है, और परिणाम manually तय किया जाता है।\",\"formula_numeric\":\"निरीक्षणकर्ता अधिकतम दस रीडिंग दर्ज करता है, और परिणाम एक सूत्र तय करता है।\",\"formula_text\":\"निरीक्षणकर्ता एक परिणाम लिखता है, और परिणाम एक सूत्र तय करता है।\"},\"sectionReports\":\"रिपोर्ट\",\"sectionActions\":\"कार्रवाइयाँ\",\"sectionMasterConfig\":\"मास्टर कॉन्फ़िगरेशन\",\"inspectionReceiving\":\"आवक लेने पर निरीक्षण\",\"inspectionReceivingDesc\":\"माल आते ही जाँच करें\",\"inspectionFinal\":\"अंतिम निरीक्षण\",\"inspectionFinalDesc\":\"माल जाने से पहले अंतिम जाँच\",\"inspectionInProcess\":\"प्रक्रिया के दौरान निरीक्षण\",\"inspectionInProcessDesc\":\"काम चलते समय जाँच करें\",\"startInspection\":\"निरीक्षण शुरू करें\",\"completeDetailsFirst\":\"निरीक्षण शुरू करने के लिए ऊपर दिए गए विवरण भरें।\",\"continueInspection\":\"निरीक्षण जारी रखें\",\"startNewInspection\":\"नया शुरू करें\",\"inspectionInProgress\":\"निरीक्षण जारी है\",\"inspectionDetails\":\"निरीक्षण विवरण\",\"detailsNeeded\":\"विवरण आवश्यक\",\"jumpToQuestion\":\"किसी प्रश्न पर जाएँ\",\"question\":\"प्रश्न {n}\",\"questionOf\":\"{total} में से प्रश्न {current}\",\"questionCount\":\"प्रश्न\",\"answered\":\"पूर्ण\",\"notAnswered\":\"उत्तर नहीं दिया\",\"stillToDo\":\"शेष\",\"stillToDoCount\":\"{count} प्रश्नों के उत्तर अभी बाकी हैं\",\"reviewAnswers\":\"अपने उत्तरों की समीक्षा करें\",\"reviewHint\":\"सबमिट करने से पहले हर उत्तर जाँचें। किसी प्रश्न पर टैप करके उसे बदलने के लिए वापस जाएँ।\",\"backToQuestions\":\"प्रश्नों पर वापस जाएँ\",\"submitInspection\":\"निरीक्षण सबमिट करें\",\"mustBeBetween\":\"{min} और {max} के बीच होना चाहिए\",\"mustBeValue\":\"{value} होना चाहिए\",\"changeTemplateTitle\":\"टेम्पलेट बदलें?\",\"changeTemplateWarning\":\"टेम्पलेट तय करता है कि कौन से प्रश्न पूछे जाएँ, इसलिए उसे बदलने पर आपके दर्ज उत्तर मिट जाते हैं।\",\"changeTemplateAnyway\":\"टेम्पलेट बदलें\",\"inspectionProgress\":\"{total} में से {done} पूर्ण\",\"inspectionRemaining\":\"{count} शेष\",\"nextToDo\":\"अगला करें\",\"noParametersYet\":\"निरीक्षण पैरामीटर लोड करने के लिए एक टेम्पलेट चुनें।\",\"addRemark\":\"टिप्पणी जोड़ें\",\"hideRemark\":\"टिप्पणी छिपाएँ\",\"formulaAppliesToReadings\":\"नीचे दी गई रीडिंग पर लागू होता है:\",\"formulaAppliesToResult\":\"नीचे दर्ज किए गए परिणाम से तुलना करता है:\",\"formulaExample\":\"उदाहरण:\",\"formulaHintNumeric\":\"निरीक्षणकर्ता द्वारा दर्ज रीडिंग पर लागू होने वाला Python एक्सप्रेशन। व्यक्तिगत रीडिंग के लिए reading_1 से reading_10 तक और उनके औसत के लिए mean का उपयोग करें (खाली रीडिंग 0 मानी जाती है)। एक्सप्रेशन सही होने पर रीडिंग स्वीकृत और गलत होने पर अस्वीकृत होती है।\",\"formulaHintText\":\"निरीक्षणकर्ता द्वारा लिखे गए परिणाम पर लागू होने वाला Python एक्सप्रेशन। उपलब्ध एकमात्र मान reading_value है — Reading Value फ़ील्ड में दर्ज टेक्स्ट। एक्सप्रेशन सही होने पर रीडिंग स्वीकृत और गलत होने पर अस्वीकृत होती है।\",\"formulaExampleNumeric\":\"reading_1 > 0.2 and reading_1 < 0.5\",\"formulaExampleText\":\"reading_value in ('A', 'B', 'C')\",\"formulaUnknownVariableNumeric\":\"संख्यात्मक रीडिंग वाले सूत्र में उपलब्ध नहीं: {names}। संख्यात्मक सूत्र reading_1 से reading_10 तक और mean का उपयोग कर सकता है।\",\"formulaUnknownVariableText\":\"टेक्स्ट परिणाम वाले सूत्र में उपलब्ध नहीं: {names}। टेक्स्ट सूत्र केवल reading_value का उपयोग कर सकता है।\",\"possibleChoices\":\"संभावित विकल्प और परिणाम\",\"addChoice\":\"विकल्प जोड़ें\",\"choiceValue\":\"विकल्प {n}\",\"choiceValuePlaceholder\":\"विकल्प दर्ज करें\",\"removeChoice\":\"विकल्प हटाएँ\",\"freeTextTemplateHint\":\"निरीक्षक टिप्पणी दर्ज करके स्वीकृत या अस्वीकृत चुनें।\",\"formulaShownOnTemplate\":\"टेम्पलेट में कॉन्फ़िगर किए गए सूत्र के लिए रीडिंग दर्ज करें।\",\"enterObservation\":\"टिप्पणी दर्ज करें\",\"readingValue\":\"परिणाम\",\"enterResult\":\"परिणाम दर्ज करें\",\"chooseResult\":\"परिणाम चुनें\",\"manualDecision\":\"निर्णय\",\"parameterRemarks\":\"पैरामीटर टिप्पणी\",\"parameterRemarksHint\":\"परिणाम का संदर्भ या विवरण जोड़ें\",\"inspectionRemarks\":\"निरीक्षण टिप्पणी\",\"completeAllParameters\":\"निरीक्षण सबमिट करने से पहले सभी पैरामीटर पूरे करें।\",\"validRangeRequired\":\"मान्य न्यूनतम और अधिकतम दर्ज करें; न्यूनतम अधिकतम से बड़ा नहीं होना चाहिए।\",\"expectedValueRequired\":\"अपेक्षित सटीक मान दर्ज करें।\",\"formulaRequired\":\"स्वीकृति सूत्र दर्ज करें।\",\"choiceRequired\":\"कम से कम एक संभावित विकल्प जोड़ें।\",\"acceptedChoiceRequired\":\"कम से कम एक विकल्प को स्वीकृत चिह्नित करें।\",\"min\":\"न्यूनतम\",\"max\":\"अधिकतम\",\"value\":\"मान\",\"expectedValue\":\"अपेक्षित\",\"formula\":\"सूत्र\",\"loadFailedTemplate\":\"टेम्पलेट लोड करने में विफल\",\"dashboardTitle\":\"गुणवत्ता डैशबोर्ड\",\"dashboardSubtitle\":\"निरीक्षण विश्लेषण, रुझान और गुणवत्ता अंतर्दृष्टि\",\"applyFilters\":\"फ़िल्टर लागू करें\",\"fromDate\":\"आरंभ तिथि\",\"toDate\":\"अंतिम तिथि\",\"allTypes\":\"सभी प्रकार\",\"typeIncoming\":\"आने वाला\",\"typeInProcess\":\"प्रक्रियाधीन\",\"typeOutgoing\":\"जाने वाला\",\"passRate\":\"पास दर\",\"dailyTrend\":\"दैनिक रुझान\",\"topFailingItems\":\"शीर्ष विफल आइटम\",\"inspectionTypes\":\"निरीक्षण प्रकार\",\"recentFailures\":\"हाल की विफलताएँ\",\"fail\":\"विफल\",\"passCount\":\"P: {n}\",\"failCount\":\"F: {n}\",\"chartPass\":\"स्वीकृत\",\"chartFail\":\"अस्वीकृत\",\"chartCount\":\"संख्या\",\"chartNoData\":\"चयनित फ़िल्टर के लिए डेटा नहीं\",\"chartLegend\":\"लीजेंड\",\"inspectionType\":\"निरीक्षण प्रकार\",\"selectType\":\"चुनें…\",\"referenceType\":\"संदर्भ प्रकार\",\"referenceName\":\"संदर्भ दस्तावेज़\",\"referenceNameHint\":\"वह दस्तावेज़ जिसके विरुद्ध यह निरीक्षण बनाया गया है।\",\"noItemsForReference\":\"इस संदर्भ दस्तावेज़ में कोई आइटम नहीं मिला।\",\"allReferenceItemsInspected\":\"इस संदर्भ के सभी ट्रैक किए गए आइटम का इनकमिंग गुणवत्ता निरीक्षण पहले ही सबमिट किया जा चुका है।\",\"referenceItemsLoadFailed\":\"इस संदर्भ दस्तावेज़ से आइटम लोड नहीं हो सके।\",\"batchNo\":\"बैच नंबर\",\"selectBatch\":\"बैच चुनें…\",\"serialNo\":\"सीरियल नंबर\",\"selectSerial\":\"सीरियल नंबर चुनें…\",\"chooseReferenceTypeFirst\":\"पहले संदर्भ प्रकार चुनें\",\"selectReference\":\"दस्तावेज़ चुनें…\",\"sampleSize\":\"नमूना आकार\"}"),
+	production: /* @__PURE__ */ JSON.parse("{\"relatedTransferUnavailable\":\"जॉब कार्ड स्थानांतरण उपलब्ध नहीं हैं या आपको अनुमति नहीं है।\",\"jobCardTransfer\":\"जॉब कार्ड अनुरोध\",\"manufactureTransfer\":\"निर्माण स्थानांतरण\",\"transferredMaterials\":\"स्थानांतरित सामग्री\",\"transferMaterialAction\":\"सामग्री स्थानांतरित करें\",\"transferMaterialHistoryHelp\":\"निर्माण स्थानांतरण और संबंधित जॉब कार्ड अनुरोध दिखाता है। ड्राफ्ट और वापसी चिह्नित हैं। संयुक्त प्रिंट में निर्माण स्थानांतरण शामिल हैं।\",\"searchTransferredMaterials\":\"आइटम, वेयरहाउस या स्टॉक एंट्री खोजें\",\"noMatchingTransferredMaterials\":\"कोई मेल खाने वाली स्थानांतरण पंक्ति नहीं।\",\"transferWarehouses\":\"से → तक\",\"releaseWorkOrder\":\"वर्क ऑर्डर जारी करें\",\"confirmReleaseWorkOrder\":\"इस वर्क ऑर्डर के लिए जॉब कार्ड बनाएं?\",\"confirmRelease\":\"जारी करने की पुष्टि करें\",\"workOrderReleased\":\"वर्क ऑर्डर जारी हुआ; जॉब कार्ड बनाए गए।\",\"jobCardsAfterRelease\":\"वर्क ऑर्डर सबमिट और जारी करने के बाद जॉब कार्ड बनाए जा सकते हैं।\",\"jobProgressTitle\":\"जॉब कार्ड प्रगति · {name}\",\"viewJobProgress\":\"कार्य प्रगति देखें\",\"jobProgressHelp\":\"प्रगति पूर्ण मात्रा पर आधारित है। समयरेखा नियोजित तिथियों की दर्ज कार्य से तुलना करती है।\",\"jobCardsCompleted\":\"{completed} / {total} पूर्ण\",\"workTab\":\"कार्य\",\"viewItemRequests_other\":\"{count} अनुरोध देखें\",\"viewItemRequests_one\":\"{count} अनुरोध देखें\",\"requestsForItem\":\"{item} के अनुरोध\",\"showAllRequests\":\"सभी अनुरोध दिखाएं\",\"jobCardSubmitted\":\"जॉब कार्ड सफलतापूर्वक अपडेट हुआ।\",\"materialRequestsTab\":\"सामग्री अनुरोध\",\"requestOtherMaterial\":\"अन्य सामग्री का अनुरोध\",\"filterMaterials\":\"आइटम या ऑपरेशन फ़िल्टर करें\",\"noMatchingMaterials\":\"कोई मेल खाने वाली सामग्री नहीं।\",\"noRequestsForItem\":\"इस आइटम के लिए कोई अनुरोध नहीं।\",\"cuttingPiecesTab\":\"कटिंग\",\"cuttingPiecesHelp\":\"ये टुकड़े इस जॉब कार्ड के लिए नियोजित हैं। इनका उत्पादन या स्थानांतरण होना आवश्यक नहीं है।\",\"noCuttingPieces\":\"इस जॉब कार्ड को कोई नियोजित कटिंग टुकड़े नहीं सौंपे गए हैं।\",\"cuttingPlanned\":\"नियोजित\",\"cuttingSourceSerial\":\"स्रोत सीरियल\",\"cuttingWarehouse\":\"कटिंग वेयरहाउस\",\"cuttingShape\":\"आकार\",\"cuttingDimensions\":\"आयाम\",\"cuttingPieceCount\":\"टुकड़े\",\"cuttingEstimatedWeight\":\"प्रति टुकड़ा अनुमानित वजन\",\"cuttingEstimatedQuantity\":\"प्रति टुकड़ा अनुमानित मात्रा\",\"cuttingPiecesLoadFailed\":\"कटिंग टुकड़े लोड नहीं हो सके।\",\"cuttingAttachmentTitle\":\"कटिंग दस्तावेज़ संलग्न करें\",\"cuttingAttachmentRequired\":\"सहेजने से पहले एक ड्राइंग या सहायक दस्तावेज़ आवश्यक है (अधिकतम 20 MB)।\",\"cuttingSourceDetailsFailed\":\"स्रोत सीरियल का विवरण लोड नहीं हो सका।\",\"cuttingCompanyMismatch\":\"स्रोत गोदाम की कंपनी चयनित जॉब कार्ड की कंपनी से अलग है।\",\"cuttingPlanUnavailable\":\"कटिंग योजनाएं उपलब्ध नहीं हैं। ERP UI ऐप अपडेट और माइग्रेट करें, फिर पेज पुनः लोड करें।\",\"cuttingSession\":\"कटिंग सत्र\",\"cuttingSessionHelp\":\"स्टोर से स्रोत सामग्री की प्राप्ति स्वीकार करने के बाद चुने गए जॉब कार्ड शुरू करें। रोकने पर सत्र के टाइम लॉग रुकेंगे, कार्ड पूरे नहीं होंगे।\",\"cuttingSessionActive\":\"{user} ने {date} पर शुरू किया।\",\"startCuttingSession\":\"कटिंग सत्र शुरू करें\",\"stopCuttingSession\":\"कटिंग सत्र रोकें\",\"cuttingSessionStarted\":\"कटिंग सत्र शुरू हुआ।\",\"cuttingSessionStopped\":\"कटिंग सत्र रुक गया। जॉब कार्ड होल्ड पर हैं।\",\"cuttingSessionFailed\":\"कटिंग सत्र अपडेट नहीं हो सका।\",\"resolveCuttingSession\":\"लॉग पहले से रुके हों तो सत्र बंद करें\",\"cuttingSessionResolved\":\"सत्र बंद हुआ; इसके टाइम लॉग पहले ही रुक चुके थे।\",\"cuttingAcknowledge\":\"प्राप्ति स्वीकार करें\",\"cuttingReceived\":\"{user} ने {date} पर प्राप्ति दर्ज की। यह हस्तांतरण दर्ज करता है, स्टॉक आरक्षित नहीं करता।\",\"cuttingReceiptFailed\":\"स्रोत सामग्री की प्राप्ति स्वीकार नहीं हो सकी।\",\"cuttingSourceRequest\":\"स्रोत सामग्री\",\"cuttingSourceRequestHelp\":\"चयनित सीरियल को कटिंग गोदाम के लिए स्टोर से मांगें। अनुरोध से स्टॉक आरक्षित या स्थानांतरित नहीं होता; स्टोर को सामग्री जारी करनी होगी।\",\"cuttingSaveFirst\":\"सामग्री मांगने से पहले बदलाव सहेजें।\",\"cuttingRequestAction\":\"स्टोर से स्रोत सामग्री मांगें\",\"cuttingRequestFailed\":\"स्रोत सामग्री का अनुरोध नहीं हो सका।\",\"cuttingRequestLoadFailed\":\"स्रोत अनुरोध लोड नहीं हो सका\",\"planCutting\":\"कटिंग की योजना बनाएं\",\"cuttingPlans\":\"कटिंग योजनाएं\",\"cuttingPlanHelp\":\"एक या अधिक जॉब कार्ड के लिए कटिंग योजना बनाएं। योजना सहेजने से स्टॉक आरक्षित या कार्य शुरू नहीं होता; सामग्री प्राप्त होने पर सत्र शुरू करें।\",\"cuttingRequired\":\"कटिंग आवश्यक\",\"markCutting\":\"कटिंग के लिए चिह्नित करें\",\"removeCutting\":\"कटिंग चिह्न हटाएं\",\"queueReview\":\"कार्य की समीक्षा करें\",\"chooseWorkstation\":\"जॉब कार्ड देखने के लिए कार्य केंद्र चुनें\",\"noWorkstations\":\"कोई कार्य केंद्र उपलब्ध नहीं है।\",\"workstationJobsHelp\":\"इस कार्य केंद्र को सौंपे गए जॉब कार्ड\",\"reviewAndStart\":\"समीक्षा करें और शुरू करें\",\"reviewAndResume\":\"समीक्षा करें और फिर शुरू करें\",\"materialsTab\":\"सामग्री\",\"requestMaterial\":\"सामग्री का अनुरोध करें\",\"requestMaterialHelp\":\"स्टोर सामग्री को कार्य आदेश के कार्य प्रगति गोदाम में स्थानांतरित करेगा। मात्रा आइटम की स्टॉक इकाई में दर्ज करें। इससे BOM स्थानांतरण की कुल मात्रा नहीं बदलती।\",\"requestQuantity\":\"मात्रा (स्टॉक इकाई)\",\"requestSource\":\"स्रोत गोदाम\",\"requestDate\":\"आवश्यक तिथि\",\"materialRequestCreated\":\"सामग्री अनुरोध {name} स्टोर को भेजा गया।\",\"materialRequestFailed\":\"सामग्री अनुरोध भेजा नहीं जा सका।\",\"materialRequestsTitle\":\"जॉब कार्ड सामग्री अनुरोध\",\"materialRequestsLoadFailed\":\"सामग्री अनुरोध लोड नहीं हो सके\",\"noJobMaterialRequests\":\"इस जॉब कार्ड से कोई सामग्री अनुरोध जुड़ा नहीं है।\",\"materialsLoadFailed\":\"कार्य आदेश की सामग्री लोड नहीं हो सकी\",\"noMaterialWorkOrder\":\"इस जॉब कार्ड में कार्य आदेश नहीं है।\",\"workOrderMaterialsHelp\":\"ये मात्राएँ पूरे कार्य आदेश की हैं। प्रक्रिया कॉलम में संबंधित सामग्री दिखाई गई है।\",\"noWorkOrderMaterials\":\"इस कार्य आदेश में कोई आवश्यक सामग्री नहीं है।\",\"materialItem\":\"आइटम\",\"materialRequired\":\"आवश्यक\",\"materialTransferred\":\"स्थानांतरित\",\"materialOutstanding\":\"स्थानांतरित नहीं\",\"workstationsTitle\":\"कार्य केंद्र\",\"workstationsHelp\":\"कार्य केंद्र के अनुसार सक्रिय जॉब कार्ड देखें\",\"workstationFilter\":\"कार्य केंद्र\",\"allWorkstations\":\"सभी कार्य केंद्र\",\"unassignedWorkstation\":\"निर्धारित नहीं\",\"noWorkstationJobs\":\"कोई सक्रिय जॉब कार्ड नहीं मिला।\",\"approvalHistory\":\"अनुमोदन इतिहास\",\"approvalHistoryError\":\"अनुमोदन इतिहास लोड नहीं हो सका\",\"noApprovalHistory\":\"अभी तक कोई अनुमोदन लेनदेन दर्ज नहीं है। पिछले अनुमोदन, यदि कोई हों, ऊपर उनके नियमों पर दिखाई देते हैं।\",\"approvalTransactionNote\":\"अनुमोदन टिप्पणी (वैकल्पिक)\",\"viewApprovals\":\"अनुमोदन देखें\",\"approvalAttachmentRequired\":\"संलग्नक आवश्यक\",\"approvalAttachmentHelp\":\"इस नियम को स्वीकृत करने से पहले प्रमाण संलग्न करें।\",\"approvalAttachment\":\"अनुमोदन संलग्नक\",\"operationDetails\":\"ऑपरेशन विवरण\",\"existingLegacyApproval\":\"मौजूदा अनुमोदन आवश्यकता (अभी भी लागू)\",\"approvalFieldsMissing\":\"इस साइट पर अनुमोदन नियम अभी उपलब्ध नहीं हैं। अपने प्रशासक से ERPNext ऐप को माइग्रेट करके पुनःआरंभ करने के लिए कहें।\",\"operationApprovals\":\"अनुमोदन नियम\",\"operationApprovalsHelp\":\"इस ऑपरेशन के शुरू होने से पहले या कार्य दर्ज होने के बाद आवश्यक अनुमोदन जोड़ें।\",\"addApprovalRule\":\"नियम जोड़ें\",\"noApprovalRules\":\"इस ऑपरेशन के लिए कोई अनुमोदन नियम नहीं।\",\"saveRepeatedOperations\":\"दोहराए जाने वाले ऑपरेशन में नियम जोड़ने से पहले दस्तावेज़ सहेजें।\",\"approvalRuleNumber\":\"नियम {number}\",\"removeApprovalRule\":\"अनुमोदन नियम हटाएँ\",\"approvalPoint\":\"अनुमोदन बिंदु\",\"approvalPerspective\":\"दृष्टिकोण\",\"approvalInstruction\":\"निर्देश\",\"approvalNote\":\"टिप्पणी (वैकल्पिक)\",\"subtitle\":\"कार्य आदेश, जॉब कार्ड और निर्माण\",\"workOrder\":\"कार्य आदेश\",\"workOrders\":\"कार्य आदेश\",\"workOrderDesc\":\"कार्य आदेश प्रबंधित करें\",\"workOrdersSubtitle\":\"कार्य आदेशों को ट्रैक और प्रबंधित करें\",\"jobCards\":\"जॉब कार्ड\",\"backToJobCards\":\"जॉब कार्ड पर वापस\",\"jobCardsDesc\":\"कार्य आदेश और जॉब कार्ड प्रबंधित करें\",\"jobCardsSubtitle\":\"शॉप फ़्लोर संचालन पर नज़र रखें और नियंत्रित करें\",\"jobSubtitle\":\"{operation} · कार्य आदेश: {work_order}\",\"emptyWorkOrders\":\"कोई कार्य आदेश नहीं मिला\",\"emptyJobCards\":\"कोई जॉब कार्ड नहीं मिला\",\"searching\":\"\\\"{query}\\\" के लिए खोजा जा रहा है\",\"operation\":\"ऑपरेशन\",\"item\":\"आइटम\",\"statusCompleted\":\"पूर्ण\",\"statusInProgress\":\"प्रगति में\",\"statusUnknown\":\"अज्ञात\",\"jobCardTitle\":\"जॉब कार्ड · {name}\",\"startJob\":\"कार्य प्रारंभ करें\",\"pauseJob\":\"रोकें\",\"completeJob\":\"पूर्ण करें\",\"processing\":\"संसाधित हो रहा है...\",\"actionFailed\":\"कार्य विफल रहा\",\"progress\":\"प्रगति\",\"jobInProgress\":\"कार्य प्रगति में है...\",\"workOrderTitle\":\"कार्य आदेश · {name}\",\"woQty\":\"मात्रा: {produced} / {total}\",\"operations\":\"ऑपरेशन\",\"approvalPerspectives\":\"अनुमोदन दृष्टिकोण\",\"approvalInstructions\":\"अनुमोदन निर्देश\",\"releaseOperation\":\"ऑपरेशन रिलीज़ करें\",\"selectOperation\":\"ऑपरेशन चुनें\",\"awaitingOperationApproval\":\"कार्य दर्ज · अनुमोदन की प्रतीक्षा में\",\"approvalPending\":\"अनुमोदन लंबित\",\"approvalGranted\":\"अनुमोदन दिया गया\",\"approvalRole\":\"स्वीकर्ता भूमिका\",\"approvedBy\":\"स्वीकृत करने वाला\",\"approveOperation\":\"ऑपरेशन स्वीकृत करें\",\"workstation\":\"वर्कस्टेशन: {name}\",\"projectFilter\":\"प्रोजेक्ट\",\"allProjects\":\"सभी प्रोजेक्ट\",\"clearProject\":\"हटाएँ\",\"ongoingJobCards\":\"चालू जॉब कार्ड\",\"ongoingWorkOrders\":\"चालू कार्य आदेश\",\"browseAll\":\"सभी देखें\",\"emptyOngoingJobCards\":\"कोई चालू जॉब कार्ड नहीं\",\"emptyOngoingWorkOrders\":\"कोई चालू कार्य आदेश नहीं\",\"statusOnHold\":\"रोका हुआ\",\"statusStopped\":\"रोका गया\",\"statusClosed\":\"बंद\",\"resumeJob\":\"फिर से शुरू करें\",\"stopOrder\":\"रोकें\",\"reopenOrder\":\"फिर से खोलें\",\"startNextJob\":\"अगला कार्ड शुरू करें\",\"startWorkOrder\":\"वर्क ऑर्डर शुरू करें\",\"transferQuantity\":\"उत्पादन मात्रा\",\"reviewTransfer\":\"सामग्री हस्तांतरण की समीक्षा करें\",\"transferReview\":\"सामग्री हस्तांतरण\",\"transferUnsaved\":\"समीक्षा के लिए हस्तांतरण तैयार\",\"transferDraft\":\"ड्राफ्ट · सबमिट करने से पहले बदलाव सहेजें।\",\"transferSubmitted\":\"सबमिट किया गया · सामग्री हस्तांतरण पूरा हुआ।\",\"transferSavedToast\":\"स्टॉक एंट्री {name} ड्राफ्ट में सहेजी गई।\",\"transferActionSaved\":\"स्टॉक एंट्री कार्रवाई पूरी हुई।\",\"transferResult\":\"सबमिट किया गया सामग्री हस्तांतरण\",\"transferHistory\":\"WIP हस्तांतरण इतिहास\",\"printCombinedTransfers\":\"सभी हस्तांतरण प्रिंट करें\",\"combinedTransfers\":\"वर्क ऑर्डर सामग्री हस्तांतरण\",\"transferReportNote\":\"केवल सबमिट किए गए WIP हस्तांतरण; यह खपत का रिकॉर्ड नहीं है।\",\"noTransferHistory\":\"कोई WIP हस्तांतरण नहीं मिला।\",\"stockEntry\":\"स्टॉक एंट्री\",\"transferDate\":\"पोस्टिंग तिथि\",\"transferReturn\":\"वापसी\",\"historySubmitted\":\"सबमिट किया गया\",\"historyDraft\":\"ड्राफ्ट\",\"printPopupBlocked\":\"रिपोर्ट प्रिंट करने के लिए पॉप-अप की अनुमति दें।\",\"transferHistoryChanged\":\"हस्तांतरण इतिहास बदल गया है। वर्क ऑर्डर रीफ्रेश करें और फिर प्रयास करें।\",\"printTransfer\":\"स्टॉक एंट्री प्रिंट करें\",\"assignedTracking\":\"निर्धारित बैच और सीरियल नंबर\",\"serialNumber\":\"सीरियल नंबर\",\"trackingDetailsUnavailable\":\"इन बंडलों का ट्रैकिंग विवरण लोड नहीं हुआ\",\"transferReviewBeforeSave\":\"सामग्री जांचें और हस्तांतरण को ड्राफ्ट में सहेजें।\",\"trackingBundle\":\"सीरियल और बैच बंडल: {name}\",\"trackingHelp\":\"सबमिट करने से पहले इस सामग्री का आवंटन दर्ज करें।\",\"transferBatch\":\"बैच नंबर\",\"transferSerials\":\"सीरियल नंबर (प्रति पंक्ति एक)\",\"scanOrSelectSerial\":\"सीरियल स्कैन करें और Enter दबाएं\",\"selectSerial\":\"सीरियल चुनें\",\"serialNotAvailable\":\"इस सामग्री, गोदाम और बैच में सीरियल उपलब्ध नहीं है।\",\"scanBatch\":\"बैच स्कैन कर Enter दबाएं\",\"selectTracking\":\"बैच / सीरियल चुनें\",\"selectedTracking\":\"चुने गए बैच और सीरियल नंबर\",\"trackingType\":\"प्रकार\",\"trackingNumber\":\"नंबर\",\"trackingAction\":\"कार्रवाई\",\"noTrackingSelected\":\"कोई बैच या सीरियल नंबर नहीं चुना गया।\",\"projectDetails\":\"प्रोजेक्ट विवरण\",\"projectCompany\":\"कंपनी\",\"openProject\":\"प्रोजेक्ट खोलें\",\"workOrderProjectMismatch\":\"यह वर्क ऑर्डर चयनित प्रोजेक्ट का नहीं है।\",\"reviewWorkOrder\":\"वर्क ऑर्डर की समीक्षा करें\",\"trackingRequired\":\"आवश्यक: {qty} {uom}\",\"trackingLimit\":\"सीरियल की संख्या आवश्यक मात्रा से अधिक नहीं हो सकती।\",\"duplicateSerial\":\"इस हस्तांतरण में सीरियल नंबर केवल एक बार चुना जा सकता है।\",\"batchInsufficient\":\"इस पंक्ति के लिए बैच में पर्याप्त स्टॉक नहीं है। कई बैचों में विभाजन अभी उपलब्ध नहीं है।\",\"batchNotAvailable\":\"इस सामग्री और गोदाम में बैच उपलब्ध नहीं है।\",\"transferReviewHelp\":\"सामग्री जांचने और कार्य प्रगति गोदाम में हस्तांतरण तैयार करने के लिए वर्क ऑर्डर शुरू करें।\",\"sourceWarehouse\":\"डिफ़ॉल्ट स्रोत गोदाम\",\"wipWarehouse\":\"कार्य प्रगति गोदाम\",\"transferMaterials\":\"हस्तांतरण की सामग्री\",\"materialsAvailableTab\":\"उपलब्ध\",\"materialsUnavailableTab\":\"अनुपलब्ध\",\"partialMaterialTabsHelp\":\"आंशिक स्टॉक दोनों टैब में दिखता है। सभी हस्तांतरण मात्राएं जांचें।\",\"noAvailableMaterials\":\"स्रोत गोदामों में अभी कोई सामग्री उपलब्ध नहीं है।\",\"noUnavailableMaterials\":\"सामग्री की कोई कमी नहीं मिली।\",\"materialAvailable\":\"इस हस्तांतरण के लिए सामग्री की कोई कमी नहीं मिली।\",\"materialShortage\":\"स्रोत गोदाम में पर्याप्त सामग्री नहीं है\",\"shortageHelp\":\"कम सामग्री प्राप्त करें या मात्रा घटाएं। सबमिट पर स्टॉक जांचा जाएगा।\",\"shortageExistingDraft\":\"मौजूदा हस्तांतरण ड्राफ्ट की जांच की गई। इसकी मात्रा और गोदाम की समीक्षा करें।\",\"stockShortageDetail\":\"आवश्यक {required}, उपलब्ध {available} {uom}\",\"materialAndWarehouse\":\"सामग्री / स्रोत गोदाम\",\"stockRequired\":\"आवश्यक\",\"stockAvailable\":\"उपलब्ध\",\"stockMissing\":\"कमी\",\"continueDespiteShortage\":\"हस्तांतरण की समीक्षा जारी रखें\",\"jobProgress\":\"पूर्ण / मात्रा\",\"jobCardsAfterSubmit\":\"वर्क ऑर्डर सबमिट करने पर जॉब कार्ड बनाए जाते हैं।\",\"noWorkOrderJobCards\":\"इस वर्क ऑर्डर के लिए कोई जॉब कार्ड नहीं मिला।\",\"noJobCardReady\":\"इस कार्य आदेश पर शुरू करने योग्य कोई जॉब कार्ड नहीं है\",\"startedCardToast\":\"{name} शुरू हुआ\",\"jobStartedToast\":\"कार्य शुरू हुआ\",\"jobPausedToast\":\"कार्य रोका गया\",\"jobResumedToast\":\"कार्य फिर से शुरू हुआ\",\"jobCompletedToast\":\"कार्य पूर्ण हुआ\",\"woStoppedToast\":\"कार्य आदेश रोका गया\",\"woReopenedToast\":\"कार्य आदेश फिर से खोला गया\",\"completeJobTitle\":\"कार्य पूर्ण करें\",\"completeJobFor\":\"जॉब कार्ड {name}\",\"completedQty\":\"पूर्ण मात्रा\",\"outstandingQty\":\"शेष: {qty}\",\"completeConfirm\":\"कार्य पूर्ण करें\",\"invalidQty\":\"मान्य मात्रा दर्ज करें\",\"loadFailed\":\"उत्पादन डेटा लोड नहीं हो सका\",\"overviewAnalysis\":\"{orders} कार्य आदेश और {jobs} जॉब कार्ड जारी हैं। {waitingOrders} कार्य आदेश और {waitingJobs} जॉब कार्ड प्रतीक्षारत हैं। कतार देखने और प्रबंधित करने के लिए संबंधित पेज खोलें।\",\"tabOngoing\":\"जारी\",\"tabWaiting\":\"प्रतीक्षारत\",\"tabCompleted\":\"पूर्ण\",\"startWork\":\"कार्य शुरू करें\",\"myApprovals\":\"मेरी स्वीकृतियाँ\",\"startWorkTitle\":\"कार्य शुरू करें\",\"startWorkHint\":\"शुरू करने योग्य कार्य देखने के लिए प्रोजेक्ट चुनें।\",\"nothingToStart\":\"शुरू करने योग्य कार्य नहीं है\",\"readyJobCards\":\"तैयार जॉब कार्ड\",\"readyWorkOrders\":\"तैयार कार्य आदेश\",\"statusSubmitted\":\"प्रस्तुत\",\"statusMaterialTransferred\":\"सामग्री स्थानांतरित\",\"statusPartiallyTransferred\":\"आंशिक रूप से स्थानांतरित\"}"),
+	quality: /* @__PURE__ */ JSON.parse("{\"serialNoLongerPending\":\"यह सीरियल इस संदर्भ के लिए लंबित नहीं है। कोई लंबित सीरियल चुनें।\",\"subtitle\":\"निरीक्षण, गुणवत्ता नियंत्रण और रिपोर्ट\",\"additionalFieldsSettings\":\"निरीक्षण सेटिंग्स\",\"additionalFieldsSettingsHint\":\"अतिरिक्त निरीक्षण फ़ील्ड और लंबित निरीक्षण गोदाम कॉन्फ़िगर करें\",\"additionalFieldsSection\":\"गुणवत्ता निरीक्षण फ़ील्ड\",\"additionalFieldsInstructions\":\"इस साइट के Quality Inspection DocType से चुनें कि कौन से कस्टम फ़ील्ड UI में दिखेंगे। पहले Customize Form में फ़ील्ड जोड़ें, फिर इस पेज को रिफ्रेश करें।\",\"additionalFieldsLoadFailed\":\"Quality Inspection फ़ील्ड कॉन्फ़िगरेशन लोड नहीं हो सका\",\"settingsSaved\":\"सेटिंग्स सहेजी गईं\",\"pendingInspectionSection\":\"लंबित निरीक्षण\",\"pendingInspectionWarehouse\":\"लंबित निरीक्षण गोदाम\",\"pendingInspectionWarehouseHint\":\"इस गोदाम का स्टॉक स्टोर > निरीक्षण लंबित रिपोर्ट में दिखता है। खाली छोड़ने पर रिपोर्ट में गोदाम चुना जा सकता है।\",\"additionalFieldLabel\":\"फ़ील्ड\",\"additionalFieldType\":\"प्रकार\",\"additionalFieldVisible\":\"दिखाएँ\",\"additionalFieldRequired\":\"अनिवार्य\",\"additionalFieldOrder\":\"क्रम\",\"noAdditionalFields\":\"Quality Inspection में कोई योग्य कस्टम फ़ील्ड नहीं मिला।\",\"toggleFieldVisible\":\"Quality Inspection में {label} दिखाएँ\",\"toggleFieldRequired\":\"Quality Inspection में {label} अनिवार्य करें\",\"fieldDisplayOrder\":\"{label} का प्रदर्शन क्रम\",\"selectAdditionalField\":\"{label} चुनें\",\"inspectionParameters\":\"निरीक्षण पैरामीटर\",\"inspectionParametersDesc\":\"निरीक्षण मानक परिभाषित करें\",\"qualityTemplates\":\"गुणवत्ता टेम्पलेट\",\"qualityTemplatesDesc\":\"निरीक्षण टेम्पलेट कॉन्फ़िगर करें\",\"qualityInspection\":\"गुणवत्ता निरीक्षण\",\"qualityInspectionDesc\":\"निरीक्षण करें\",\"nonConformance\":\"अनुरूपता अभाव\",\"nonConformanceDesc\":\"गुणवत्ता समस्याओं पर नज़र रखें\",\"correctiveAction\":\"सुधारात्मक कार्रवाई\",\"correctiveActionDesc\":\"CAPA प्रबंधित करें\",\"qualityProcedure\":\"गुणवत्ता प्रक्रिया\",\"qualityProcedureDesc\":\"गुणवत्ता प्रक्रियाएँ और दस्तावेज़\",\"reportsDesc\":\"गुणवत्ता डेटा का विश्लेषण करें\",\"inspections\":\"निरीक्षण\",\"inspectionsSubtitle\":\"गुणवत्ता निरीक्षण रिकॉर्ड की निगरानी और प्रबंधन करें\",\"newInspection\":\"नया निरीक्षण\",\"qcTransfer\":{\"title\":\"QC स्टॉक हस्तांतरण का अनुरोध\",\"hint\":\"स्थानांतरित की जाने वाली वास्तविक मात्राएँ दर्ज करें। अनुरोध जमा होने पर स्टोर टीम स्टॉक स्थानांतरित करेगी। मात्राएँ वस्तु की स्टॉक इकाई में हैं।\",\"source\":\"QC गोदाम\",\"acceptedQty\":\"स्वीकृत मात्रा\",\"acceptedWarehouse\":\"स्वीकृत गोदाम\",\"rejectedQty\":\"अस्वीकृत मात्रा\",\"rejectedWarehouse\":\"अस्वीकृत गोदाम\",\"create\":\"हस्तांतरण अनुरोध बनाएँ\",\"failed\":\"हस्तांतरण अनुरोध नहीं बन सका।\"},\"inspectionTitle\":\"निरीक्षण {name}\",\"emptyInspections\":\"कोई निरीक्षण नहीं मिला\",\"statusPass\":\"पास\",\"statusFail\":\"फेल\",\"statusDraft\":\"ड्राफ्ट\",\"result\":\"परिणाम\",\"template\":\"टेम्पलेट\",\"item\":\"आइटम\",\"inspectionEditSubtitle\":\"निरीक्षण परिणामों की समीक्षा और अद्यतन करें\",\"inspectionNewSubtitle\":\"नया गुणवत्ता निरीक्षण बनाएँ\",\"reading\":\"रीडिंग {n}\",\"addReading\":\"रीडिंग जोड़ें\",\"avg\":\"औसत\",\"dev\":\"विचलन\",\"rangeTolerance\":\"{min} → {max} | सहनशीलता: {tol}%\",\"finalResult\":\"अंतिम परिणाम\",\"statusAccepted\":\"स्वीकृत\",\"statusRejected\":\"अस्वीकृत\",\"statusPending\":\"लंबित\",\"parametersSubtitle\":\"गुणवत्ता निरीक्षण के लिए मापने योग्य मानक परिभाषित करें\",\"create\":\"बनाएँ\",\"emptyParameters\":\"कोई पैरामीटर नहीं मिला\",\"noGroup\":\"कोई समूह नहीं\",\"newParameter\":\"नया पैरामीटर\",\"parameterTitle\":\"पैरामीटर {name}\",\"parameterEditSubtitle\":\"निरीक्षण पैरामीटर अद्यतन करें\",\"parameterNewSubtitle\":\"गुणवत्ता निरीक्षण के लिए मापने योग्य पैरामीटर बनाएँ\",\"parameter\":\"पैरामीटर\",\"parameterGroup\":\"पैरामीटर समूह\",\"parameterGroups\":\"पैरामीटर समूह\",\"parameterGroupsDesc\":\"निरीक्षण पैरामीटर को समूहों में व्यवस्थित करें\",\"parameterGroupsSubtitle\":\"गुणवत्ता निरीक्षण में उपयोग किए जाने वाले पैरामीटर का समूह बनाएँ\",\"emptyParameterGroups\":\"कोई पैरामीटर समूह नहीं मिला\",\"newParameterGroup\":\"नया पैरामीटर समूह\",\"parameterGroupTitle\":\"पैरामीटर समूह {name}\",\"parameterGroupEditSubtitle\":\"इस पैरामीटर समूह का नाम बदलें, देखें या हटाएँ\",\"parameterGroupNewSubtitle\":\"निरीक्षण पैरामीटर के लिए समूह बनाएँ\",\"parameterGroupName\":\"पैरामीटर समूह का नाम\",\"parameterGroupNamePlaceholder\":\"जैसे माप संबंधी\",\"parameterGroupNameRequired\":\"पैरामीटर समूह का नाम आवश्यक है\",\"parameterGroupNameImmutable\":\"समूह का नाम ही दस्तावेज़ की पहचान है, इसलिए इसे संपादित नहीं किया जा सकता। नाम बदलने के लिए Rename का उपयोग करें।\",\"parameterGroupSameName\":\"नया नाम वर्तमान नाम के समान है\",\"parameterGroupSaved\":\"पैरामीटर समूह सहेजा गया\",\"parameterGroupRenamed\":\"पैरामीटर समूह का नाम बदला गया\",\"parameterGroupRenameFailed\":\"पैरामीटर समूह का नाम बदलना विफल रहा\",\"parameterGroupDeleted\":\"पैरामीटर समूह हटाया गया\",\"parameterGroupDeleteConfirm\":\"पैरामीटर समूह \\\"{name}\\\" हटाएँ? इसे पूर्ववत नहीं किया जा सकता।\",\"parameterGroupLoadFailed\":\"पैरामीटर समूह लोड करने में विफल\",\"parameterGroupInUse\":\"इस समूह का उपयोग {count} पैरामीटर करते हैं, इसलिए इसे हटाया नहीं जा सकता।\",\"parameterGroupMoreParameters\":\"और {count} अन्य\",\"parameterGroupUsageUnknown\":\"यह जाँचा नहीं जा सका कि कौन से पैरामीटर इस समूह का उपयोग करते हैं, इसलिए हटाना उपलब्ध नहीं है।\",\"parametersInGroup\":\"इस समूह के पैरामीटर\",\"noParametersInGroup\":\"इस समूह का उपयोग कोई पैरामीटर नहीं करता।\",\"rename\":\"नाम बदलें\",\"description\":\"विवरण\",\"basicDetails\":\"मूल विवरण\",\"parameterRequired\":\"पैरामीटर आवश्यक है\",\"loadFailed\":\"पैरामीटर लोड करने में विफल\",\"saveFailed\":\"सहेजना विफल रहा\",\"savedSuccess\":\"सफलतापूर्वक सहेजा गया\",\"templatesSubtitle\":\"निरीक्षण मानक परिभाषित और प्रबंधित करें\",\"templatesBreadcrumb\":\"टेम्पलेट\",\"emptyTemplates\":\"कोई टेम्पलेट नहीं मिला\",\"newTemplate\":\"नया टेम्पलेट\",\"templateTitle\":\"टेम्पलेट {name}\",\"templateEditSubtitle\":\"निरीक्षण पैरामीटर अद्यतन करें\",\"templateNewSubtitle\":\"गुणवत्ता निरीक्षण के लिए टेम्पलेट बनाएँ\",\"basicInfo\":\"मूल जानकारी\",\"templateName\":\"टेम्पलेट नाम\",\"templateNameRequired\":\"टेम्पलेट नाम आवश्यक है\",\"addOneParameter\":\"कम से कम एक पैरामीटर जोड़ें\",\"add\":\"जोड़ें\",\"remove\":\"हटाएँ\",\"type\":\"प्रकार\",\"typeRange\":\"सीमा\",\"typeValue\":\"मान\",\"typeFormula\":\"सूत्र\",\"responseType\":\"प्रतिक्रिया प्रकार\",\"defaultResponseType\":\"डिफ़ॉल्ट प्रतिक्रिया प्रकार\",\"responseTypes\":{\"numeric_range\":\"सीमा के भीतर संख्या\",\"yes_no\":\"हाँ / नहीं\",\"ok_not_ok\":\"ठीक / ठीक नहीं\",\"pass_fail\":\"पास / फेल\",\"choices\":\"कॉन्फ़िगर किए गए विकल्प\",\"free_text\":\"निर्णय के साथ मुक्त पाठ\",\"formula_numeric\":\"संख्यात्मक रीडिंग का सूत्र\",\"formula_text\":\"पाठ परिणाम का सूत्र\",\"exact_value\":\"सटीक मान\"},\"responseTypeHints\":{\"numeric_range\":\"निरीक्षणकर्ता एक संख्या दर्ज करता है, जो न्यूनतम और अधिकतम के बीच होनी चाहिए।\",\"exact_value\":\"निरीक्षणकर्ता एक संख्या दर्ज करता है, जो अपेक्षित मान के बराबर होनी चाहिए।\",\"yes_no\":\"निरीक्षणकर्ता हाँ या नहीं का उत्तर देता है।\",\"ok_not_ok\":\"निरीक्षणकर्ता ठीक या ठीक नहीं का उत्तर देता है।\",\"pass_fail\":\"निरीक्षणकर्ता उत्तीर्ण या अनुत्तीर्ण का उत्तर देता है।\",\"choices\":\"निरीक्षणकर्ता आपके द्वारा निर्धारित विकल्पों में से एक चुनता है।\",\"free_text\":\"निरीक्षणकर्ता एक प्रेक्षण लिखता है, और परिणाम manually तय किया जाता है।\",\"formula_numeric\":\"निरीक्षणकर्ता अधिकतम दस रीडिंग दर्ज करता है, और परिणाम एक सूत्र तय करता है।\",\"formula_text\":\"निरीक्षणकर्ता एक परिणाम लिखता है, और परिणाम एक सूत्र तय करता है।\"},\"sectionReports\":\"रिपोर्ट\",\"sectionActions\":\"कार्रवाइयाँ\",\"sectionMasterConfig\":\"मास्टर कॉन्फ़िगरेशन\",\"inspectionReceiving\":\"आवक लेने पर निरीक्षण\",\"inspectionReceivingDesc\":\"माल आते ही जाँच करें\",\"inspectionFinal\":\"अंतिम निरीक्षण\",\"inspectionFinalDesc\":\"माल जाने से पहले अंतिम जाँच\",\"inspectionInProcess\":\"प्रक्रिया के दौरान निरीक्षण\",\"inspectionInProcessDesc\":\"काम चलते समय जाँच करें\",\"startInspection\":\"निरीक्षण शुरू करें\",\"completeDetailsFirst\":\"निरीक्षण शुरू करने के लिए ऊपर दिए गए विवरण भरें।\",\"continueInspection\":\"निरीक्षण जारी रखें\",\"startNewInspection\":\"नया शुरू करें\",\"inspectionInProgress\":\"निरीक्षण जारी है\",\"inspectionDetails\":\"निरीक्षण विवरण\",\"detailsNeeded\":\"विवरण आवश्यक\",\"jumpToQuestion\":\"किसी प्रश्न पर जाएँ\",\"question\":\"प्रश्न {n}\",\"questionOf\":\"{total} में से प्रश्न {current}\",\"questionCount\":\"प्रश्न\",\"answered\":\"पूर्ण\",\"notAnswered\":\"उत्तर नहीं दिया\",\"stillToDo\":\"शेष\",\"stillToDoCount\":\"{count} प्रश्नों के उत्तर अभी बाकी हैं\",\"reviewAnswers\":\"अपने उत्तरों की समीक्षा करें\",\"reviewHint\":\"सबमिट करने से पहले हर उत्तर जाँचें। किसी प्रश्न पर टैप करके उसे बदलने के लिए वापस जाएँ।\",\"backToQuestions\":\"प्रश्नों पर वापस जाएँ\",\"submitInspection\":\"निरीक्षण सबमिट करें\",\"mustBeBetween\":\"{min} और {max} के बीच होना चाहिए\",\"mustBeValue\":\"{value} होना चाहिए\",\"changeTemplateTitle\":\"टेम्पलेट बदलें?\",\"changeTemplateWarning\":\"टेम्पलेट तय करता है कि कौन से प्रश्न पूछे जाएँ, इसलिए उसे बदलने पर आपके दर्ज उत्तर मिट जाते हैं।\",\"changeTemplateAnyway\":\"टेम्पलेट बदलें\",\"inspectionProgress\":\"{total} में से {done} पूर्ण\",\"inspectionRemaining\":\"{count} शेष\",\"nextToDo\":\"अगला करें\",\"noParametersYet\":\"निरीक्षण पैरामीटर लोड करने के लिए एक टेम्पलेट चुनें।\",\"addRemark\":\"टिप्पणी जोड़ें\",\"hideRemark\":\"टिप्पणी छिपाएँ\",\"formulaAppliesToReadings\":\"नीचे दी गई रीडिंग पर लागू होता है:\",\"formulaAppliesToResult\":\"नीचे दर्ज किए गए परिणाम से तुलना करता है:\",\"formulaExample\":\"उदाहरण:\",\"formulaHintNumeric\":\"निरीक्षणकर्ता द्वारा दर्ज रीडिंग पर लागू होने वाला Python एक्सप्रेशन। व्यक्तिगत रीडिंग के लिए reading_1 से reading_10 तक और उनके औसत के लिए mean का उपयोग करें (खाली रीडिंग 0 मानी जाती है)। एक्सप्रेशन सही होने पर रीडिंग स्वीकृत और गलत होने पर अस्वीकृत होती है।\",\"formulaHintText\":\"निरीक्षणकर्ता द्वारा लिखे गए परिणाम पर लागू होने वाला Python एक्सप्रेशन। उपलब्ध एकमात्र मान reading_value है — Reading Value फ़ील्ड में दर्ज टेक्स्ट। एक्सप्रेशन सही होने पर रीडिंग स्वीकृत और गलत होने पर अस्वीकृत होती है।\",\"formulaExampleNumeric\":\"reading_1 > 0.2 and reading_1 < 0.5\",\"formulaExampleText\":\"reading_value in ('A', 'B', 'C')\",\"formulaUnknownVariableNumeric\":\"संख्यात्मक रीडिंग वाले सूत्र में उपलब्ध नहीं: {names}। संख्यात्मक सूत्र reading_1 से reading_10 तक और mean का उपयोग कर सकता है।\",\"formulaUnknownVariableText\":\"टेक्स्ट परिणाम वाले सूत्र में उपलब्ध नहीं: {names}। टेक्स्ट सूत्र केवल reading_value का उपयोग कर सकता है।\",\"possibleChoices\":\"संभावित विकल्प और परिणाम\",\"addChoice\":\"विकल्प जोड़ें\",\"choiceValue\":\"विकल्प {n}\",\"choiceValuePlaceholder\":\"विकल्प दर्ज करें\",\"removeChoice\":\"विकल्प हटाएँ\",\"freeTextTemplateHint\":\"निरीक्षक टिप्पणी दर्ज करके स्वीकृत या अस्वीकृत चुनें।\",\"formulaShownOnTemplate\":\"टेम्पलेट में कॉन्फ़िगर किए गए सूत्र के लिए रीडिंग दर्ज करें।\",\"enterObservation\":\"टिप्पणी दर्ज करें\",\"readingValue\":\"परिणाम\",\"enterResult\":\"परिणाम दर्ज करें\",\"chooseResult\":\"परिणाम चुनें\",\"manualDecision\":\"निर्णय\",\"parameterRemarks\":\"पैरामीटर टिप्पणी\",\"parameterRemarksHint\":\"परिणाम का संदर्भ या विवरण जोड़ें\",\"inspectionRemarks\":\"निरीक्षण टिप्पणी\",\"completeAllParameters\":\"निरीक्षण सबमिट करने से पहले सभी पैरामीटर पूरे करें।\",\"validRangeRequired\":\"मान्य न्यूनतम और अधिकतम दर्ज करें; न्यूनतम अधिकतम से बड़ा नहीं होना चाहिए।\",\"expectedValueRequired\":\"अपेक्षित सटीक मान दर्ज करें।\",\"formulaRequired\":\"स्वीकृति सूत्र दर्ज करें।\",\"choiceRequired\":\"कम से कम एक संभावित विकल्प जोड़ें।\",\"acceptedChoiceRequired\":\"कम से कम एक विकल्प को स्वीकृत चिह्नित करें।\",\"min\":\"न्यूनतम\",\"max\":\"अधिकतम\",\"value\":\"मान\",\"expectedValue\":\"अपेक्षित\",\"formula\":\"सूत्र\",\"loadFailedTemplate\":\"टेम्पलेट लोड करने में विफल\",\"dashboardTitle\":\"गुणवत्ता डैशबोर्ड\",\"dashboardSubtitle\":\"निरीक्षण विश्लेषण, रुझान और गुणवत्ता अंतर्दृष्टि\",\"applyFilters\":\"फ़िल्टर लागू करें\",\"fromDate\":\"आरंभ तिथि\",\"toDate\":\"अंतिम तिथि\",\"allTypes\":\"सभी प्रकार\",\"typeIncoming\":\"आने वाला\",\"typeInProcess\":\"प्रक्रियाधीन\",\"typeOutgoing\":\"जाने वाला\",\"passRate\":\"पास दर\",\"dailyTrend\":\"दैनिक रुझान\",\"topFailingItems\":\"शीर्ष विफल आइटम\",\"inspectionTypes\":\"निरीक्षण प्रकार\",\"recentFailures\":\"हाल की विफलताएँ\",\"fail\":\"विफल\",\"passCount\":\"P: {n}\",\"failCount\":\"F: {n}\",\"chartPass\":\"स्वीकृत\",\"chartFail\":\"अस्वीकृत\",\"chartCount\":\"संख्या\",\"chartNoData\":\"चयनित फ़िल्टर के लिए डेटा नहीं\",\"chartLegend\":\"लीजेंड\",\"inspectionType\":\"निरीक्षण प्रकार\",\"selectType\":\"चुनें…\",\"referenceType\":\"संदर्भ प्रकार\",\"referenceName\":\"संदर्भ दस्तावेज़\",\"referenceNameHint\":\"वह दस्तावेज़ जिसके विरुद्ध यह निरीक्षण बनाया गया है।\",\"noItemsForReference\":\"इस संदर्भ दस्तावेज़ में कोई आइटम नहीं मिला।\",\"allReferenceItemsInspected\":\"इस संदर्भ के सभी ट्रैक किए गए आइटम का इनकमिंग गुणवत्ता निरीक्षण पहले ही सबमिट किया जा चुका है।\",\"referenceItemsLoadFailed\":\"इस संदर्भ दस्तावेज़ से आइटम लोड नहीं हो सके।\",\"batchNo\":\"बैच नंबर\",\"selectBatch\":\"बैच चुनें…\",\"serialNo\":\"सीरियल नंबर\",\"selectSerial\":\"सीरियल नंबर चुनें…\",\"chooseReferenceTypeFirst\":\"पहले संदर्भ प्रकार चुनें\",\"selectReference\":\"दस्तावेज़ चुनें…\",\"sampleSize\":\"नमूना आकार\"}"),
 	reports: {
 		"subtitle": "विश्लेषण, अंतर्दृष्टि और संचालन रिपोर्ट देखें",
 		"attendance": "उपस्थिति रिपोर्ट",
@@ -40350,12 +41202,291 @@ var ops_default$1 = {
 		"csvLeaveType": "अवकाश प्रकार"
 	},
 	print: {
+		"configureInErpnext": "ERPNext में कॉन्फ़िगर करें",
+		"defaultFormatHelp": "इस DocType का डिफ़ॉल्ट प्रिंट फ़ॉर्मेट उपयोग होता है। ERPNext में फ़ॉर्मेट खोलकर Set as Default चुनें (अनुमति आवश्यक)। बदलाव के बाद पूर्वावलोकन रीलोड करें।",
 		"previewTitle": "प्रिंट पूर्वावलोकन",
 		"downloadPdf": "PDF डाउनलोड करें",
 		"missingParams": "URL में डोकटाइप या दस्तावेज़ नाम गायब है।",
 		"notAvailable": "दस्तावेज़ उपलब्ध नहीं है",
 		"loadError": "यह दस्तावेज़ मौजूद नहीं है या आपके पास इसे देखने की अनुमति नहीं है।",
 		"goBack": "वापस जाएँ"
+	},
+	manufacturing: {
+		"planningMode": "विनिर्माण योजना मोड",
+		"creationDetailsDraftHelp": "सामग्री या योजना विकल्प देखने के लिए नीचे के फ़ील्ड भरें। चुनी गई कार्रवाई पहले एक ड्राफ्ट योजना बनाएगी।",
+		"bomBasedMode": "BOM आधारित",
+		"directPlanningHelp": "तैयार वस्तु और मात्रा चुनें। सिस्टम कंपनी की सेटिंग से BOM बनाएगा; वास्तविक सामग्री का अनुरोध अलग से करें।",
+		"directPlanningCostReview": "उत्पादन में उपयोग से पहले वास्तविक सामग्री खपत और तैयार माल का मूल्यांकन सत्यापित करें।",
+		"orderQuantity": "बिक्री आदेश मात्रा: {qty} {uom}",
+		"pendingProductionQuantity": "शेष उत्पादन: {qty} {uom}",
+		"pendingSalesItem": "शेष बिक्री आदेश आइटम",
+		"directPlanningUnavailable": "इस कंपनी के लिए डायरेक्ट प्लानिंग कॉन्फ़िगर है, लेकिन इस मोड में नई योजना बनाना अभी उपलब्ध नहीं है। मौजूदा योजनाएं और कार्य आदेश उपलब्ध हैं।",
+		"steps": {
+			"setup": "सेटअप",
+			"materials": "सामग्री समीक्षा",
+			"plans": "उत्पादन योजनाएँ",
+			"orders": "कार्य आदेश",
+			"timeline": "समयरेखा"
+		},
+		"title": "परियोजना विनिर्माण",
+		"subtitle": "परियोजना के अनुसार उत्पादन योजना और प्रगति",
+		"project": "परियोजना",
+		"newProject": "नई परियोजना",
+		"projectDetails": "परियोजना विवरण",
+		"createBom": "BOM बनाएँ",
+		"plan": "उत्पादन योजना",
+		"source": "योजना का आधार",
+		"sourceDocument": "स्रोत दस्तावेज़",
+		"select": "दस्तावेज़ चुनें",
+		"qty": "उत्पादन मात्रा",
+		"start": "नियोजित शुरुआत",
+		"sourceWarehouse": "कच्चे माल का गोदाम",
+		"wipWarehouse": "प्रगतिरत कार्य का गोदाम",
+		"fgWarehouse": "तैयार माल का गोदाम",
+		"materialHelp": "जमा किया गया BOM या सामग्री अनुरोध चुनें और उत्पादन योजना का विवरण दर्ज करें।",
+		"preview": "वस्तुएँ और सामग्री देखें",
+		"item": "वस्तु",
+		"bom": "BOM",
+		"rawMaterials": "आवश्यक कच्चा माल",
+		"required": "आवश्यक (स्टॉक इकाई)",
+		"available": "उपलब्ध (स्टॉक इकाई)",
+		"plannedPurchase": "नियोजित अनुरोध मात्रा",
+		"uom": "अनुरोध इकाई",
+		"savePlan": "मसौदा योजना सहेजें और समीक्षा करें",
+		"plans": "उत्पादन योजनाएँ",
+		"noPlans": "अभी कोई उत्पादन योजना नहीं है।",
+		"createOrders": "मसौदा कार्य आदेश बनाएँ",
+		"orders": "कार्य आदेश और सामग्री",
+		"transferHelp": "परियोजना जॉब शुरू करने पर शेष कच्चा माल WIP में स्वतः जाता है। सीरियल/बैच वस्तुओं या स्टॉक अनुमोदन के लिए पहले स्थानांतरण तैयार करके जमा करें। मसौदे से स्टॉक नहीं बदलता।",
+		"transfer": "WIP स्थानांतरण तैयार करें",
+		"timeline": "कार्य आदेश और जॉब कार्ड — गैंट समयरेखा",
+		"timelineLegend": "नियोजित: नीला · वास्तविक: हरा",
+		"execution": "पूर्णता · कार्य समय",
+		"noOrders": "अभी कोई कार्य आदेश नहीं है।",
+		"unscheduled": "निर्धारित नहीं",
+		"minutes": "मिनट",
+		"sources": {
+			"Sales Order": "परियोजना बिक्री आदेश",
+			"BOM": "परियोजना BOM",
+			"Material Request": "निर्माण सामग्री अनुरोध"
+		}
+	},
+	projects: {
+		"health": {
+			"title": "परियोजना की स्थिति",
+			"cost": "लागत",
+			"quality": "गुणवत्ता",
+			"schedule": "समय-सारणी",
+			"noData": "डेटा उपलब्ध नहीं",
+			"status": {
+				"green": "सही स्थिति",
+				"orange": "चेतावनी",
+				"red": "गंभीर",
+				"no_data": "डेटा उपलब्ध नहीं"
+			},
+			"overBudget": "बजट से {percent}% अधिक",
+			"qualityCounts": "{accepted} उत्तीर्ण · {rejected} अस्वीकृत · {pending} लंबित",
+			"daysLate": "{days} दिन विलंब",
+			"settingsTitle": "परियोजना स्थिति सीमाएँ",
+			"settingsDescription": "प्रोजेक्ट कार्ड पर चेतावनी और गंभीर सीमाएँ तय करें।",
+			"settingsLoadFailed": "परियोजना स्थिति सीमाएँ लोड नहीं हो सकीं।",
+			"settingsSaved": "परियोजना स्थिति सीमाएँ सहेजी गईं।",
+			"costSettingsHelp": "लागत जमा PreDesign बजट की तुलना खरीद आदेश प्रतिबद्धता और वास्तविक चालानों से करती है। प्रतिबद्धता और चालान को जोड़कर नहीं गिना जाता।",
+			"costWarning": "चेतावनी सीमा (बजट से % अधिक)",
+			"costWarningHelp": "इस लागत वृद्धि पर नारंगी दिखाएँ।",
+			"costCritical": "गंभीर सीमा (बजट से % अधिक)",
+			"costCriticalHelp": "इस प्रतिशत पर लाल दिखाएँ। यह चेतावनी सीमा से अधिक होना चाहिए।",
+			"scheduleSettingsHelp": "समय-सारणी ऑपरेशन योजना की नवीनतम नियोजित और वास्तविक समाप्ति तिथि, या योजना न होने पर Project की देय तिथि का उपयोग करती है।",
+			"scheduleWarning": "चेतावनी सीमा (विलंब के दिन)",
+			"scheduleWarningHelp": "इतने या अधिक विलंब पर नारंगी दिखाएँ।",
+			"scheduleCritical": "गंभीर सीमा (विलंब के दिन)",
+			"scheduleCriticalHelp": "इतने या अधिक विलंब पर लाल दिखाएँ। यह चेतावनी सीमा से अधिक होना चाहिए।",
+			"qualitySettingsHelp": "गुणवत्ता में Work Order या Job Card से जुड़ी जमा Quality Inspections गिनी जाती हैं। ड्राफ्ट लंबित गिने जाते हैं; कोई निरीक्षण न होने पर डेटा उपलब्ध नहीं दिखता।",
+			"pendingWarning": "चेतावनी से पहले लंबित निरीक्षण",
+			"pendingWarningHelp": "लंबित निरीक्षण इस संख्या तक पहुँचने पर नारंगी दिखाएँ।",
+			"rejectedCritical": "गंभीर स्थिति से पहले अस्वीकृत निरीक्षण",
+			"rejectedCriticalHelp": "इस संख्या पर लाल दिखाएँ; इससे कम अस्वीकृत निरीक्षण नारंगी दिखेंगे।"
+		},
+		"createPermissionDenied": "आपको यह दस्तावेज़ बनाने की अनुमति नहीं है।",
+		"newProductionPlan": "नई उत्पादन योजना",
+		"planCreateDenied": "आपको उत्पादन योजनाएं बनाने की अनुमति नहीं है।",
+		"planCreateUnavailable": "निर्माण अनुमति की पुष्टि नहीं हो सकी। पेज पुनः लोड करें।",
+		"newMaterialRequest": "नया सामग्री अनुरोध",
+		"newPurchaseOrder": "नया खरीद आदेश",
+		"newPurchaseReceipt": "नई खरीद रसीद",
+		"newStockMovement": "नई स्टॉक गतिविधि",
+		"viewFinishedGoods": "तैयार माल देखें ({count})",
+		"finishedGoodsTitle": "तैयार माल · {name}",
+		"viewProjectItems": "आइटम देखें ({count})",
+		"projectItemsTitle": "प्रोजेक्ट आइटम · {name}",
+		"projectItemsHelp": "केवल इस प्रोजेक्ट के आइटम दिखाए गए हैं।",
+		"searchProjectItems": "आइटम कोड, नाम या विवरण खोजें",
+		"noMatchingProjectItems": "कोई मेल खाने वाला आइटम नहीं।",
+		"itemCode": "आइटम कोड",
+		"itemDescription": "आइटम नाम / विवरण",
+		"itemQuantity": "मात्रा",
+		"receivedLabel": "प्राप्त",
+		"quickActions": "त्वरित कार्रवाइयाँ",
+		"visibleCount": "{total} दृश्य दस्तावेज़",
+		"receivedQuantity": "प्राप्त: {qty}",
+		"projectRequests": "सामग्री अनुरोध",
+		"projectPurchaseOrders": "खरीद आदेश",
+		"projectReceipts": "खरीद रसीदें",
+		"projectStock": "स्टॉक गतिविधियां",
+		"projectTileStats": "{total} दृश्य · {draft} ड्राफ्ट · {submitted} सबमिट",
+		"visibleStatistics": "आंकड़े आपको दिखाई देने वाले रिकॉर्ड दिखाते हैं।",
+		"newPurchaseRequest": "नया खरीद अनुरोध",
+		"newTransferRequest": "नया स्थानांतरण अनुरोध",
+		"noProjectDocuments": "कोई प्रोजेक्ट दस्तावेज़ नहीं मिला।",
+		"projectId": "परियोजना आईडी",
+		"completionShort": "पूर्ण",
+		"noCustomer": "कोई ग्राहक नहीं",
+		"noDueDate": "नियत तारीख नहीं",
+		"title": "परियोजनाएँ",
+		"subtitle": "परियोजनाएँ, सामग्री सूची और उत्पादन योजना प्रबंधित करें",
+		"planningHubTitle": "योजना",
+		"planningHubSubtitle": "अनुमान, ऑपरेशन समय-सारणी, संसाधन और लागत रिपोर्ट प्रबंधित करें",
+		"active": "सक्रिय",
+		"inactive": "निष्क्रिय",
+		"activity": "परियोजना सक्रियता",
+		"search": "परियोजना के नाम या आईडी से खोजें",
+		"emptyActive": "कोई सक्रिय परियोजना नहीं मिली।",
+		"emptyInactive": "कोई निष्क्रिय परियोजना नहीं मिली।",
+		"due": "नियत तारीख",
+		"completion": "पूर्णता",
+		"overview": "परियोजना अवलोकन",
+		"edit": "परियोजना संपादित करें",
+		"boms": "सामग्री सूचियाँ",
+		"bomHelp": "इस परियोजना के लिए आवश्यक सामग्री सूची बनाएँ और प्रबंधित करें।",
+		"planning": "उत्पादन योजना",
+		"planningHelp": "BOM, बिक्री आदेश या सामग्री अनुरोध से उत्पादन योजना बनाएँ, कार्य आदेश प्रबंधित करें और प्रगति देखें।",
+		"startPlanning": "उत्पादन योजना शुरू करें",
+		"noBoms": "इस परियोजना से अभी कोई सक्रिय BOM नहीं जुड़ा है।",
+		"backToProject": "परियोजना पर वापस जाएँ"
+	},
+	workOrderForm: {
+		"moreItemDetails": "अधिक आइटम विवरण",
+		"details": "कार्य आदेश विवरण",
+		"additional": "अतिरिक्त विवरण"
+	},
+	planningReview: {
+		"title": "सहेजने से पहले समीक्षा करें",
+		"prompt": "आगे बढ़ने से पहले जांचें कि इन विवरणों की आवश्यकता है या नहीं।",
+		"reviewOptions": "आवश्यकता के अनुसार जांचें",
+		"detailsAdded": "विवरण जोड़े गए",
+		"noneAdded": "कोई विवरण नहीं जोड़ा गया"
+	},
+	productionPlanForm: {
+		"goToWorkOrder": "कार्य आदेश पर जाएं",
+		"saveAndSubmit": "सहेजें और जमा करें",
+		"saveSubmitUnavailable": "जमा करना उपलब्ध नहीं है या इसके लिए वर्कफ़्लो कार्रवाई आवश्यक है। योजना सहेजें और स्वीकृति कार्रवाई का उपयोग करें।",
+		"savedSubmitFailed": "योजना {name} सहेजी गई, लेकिन जमा नहीं हुई: {error}",
+		"materialOptions": "सामग्री विकल्प",
+		"noProducts": "इस उत्पादन योजना में कोई उत्पाद नहीं जोड़ा गया है।",
+		"plannedQuantity": "नियोजित मात्रा",
+		"plannedStart": "नियोजित प्रारंभ",
+		"plannedEnd": "नियोजित समाप्ति",
+		"deliveryDate": "डिलीवरी तारीख",
+		"itemDetailsUnavailable": "आइटम विवरण उपलब्ध नहीं है।"
+	},
+	bomReview: {
+		"considerSectionsWithVendors": "सहेजने से पहले संचालन, स्क्रैप और स्वीकृत विक्रेता सूची की आवश्यकता जाँचें। विस्तृत आइटम सहेजने के बाद जाँचें।",
+		"vendorNotEnabled": "स्वीकृत विक्रेता सूची सक्षम नहीं है",
+		"vendorFiles_one": "{count} विक्रेता फ़ाइल जोड़ी गई",
+		"vendorFiles_other": "{count} विक्रेता फ़ाइलें जोड़ी गईं",
+		"usePriceList": "खरीद मूल्य सूची का उपयोग करें (वैकल्पिक)",
+		"added": "जोड़ा गया",
+		"lastSaved": "पिछला सहेजा हुआ",
+		"generatedAfterSave": "सहेजने पर बनेगा",
+		"noSavedItems": "कोई सहेजा आइटम नहीं",
+		"checkIfNeeded": "ज़रूरत हो तो जाँचें",
+		"considerSections": "सहेजने से पहले जाँचें कि संचालन या स्क्रैप लागू हैं या नहीं। BOM सहेजने के बाद विस्तृत आइटम जाँचें।",
+		"loadingCurrency": "कंपनी की मुद्रा लोड हो रही है…",
+		"currencyError": "चयनित कंपनी की डिफ़ॉल्ट मुद्रा लोड नहीं हुई। कंपनी की सेटिंग जाँचकर फिर कोशिश करें।",
+		"retry": "फिर कोशिश करें",
+		"qualityInspection": "गुणवत्ता निरीक्षण",
+		"needsAttention": "ध्यान दें",
+		"title": "सहेजने से पहले BOM जाँचें",
+		"help": "सहेजने से पहले नीचे दिए विवरण जाँचें। बदलाव के लिए संबंधित भाग खोलें।",
+		"confirmSave": "पुष्टि करें और सहेजें",
+		"check": "जाँचें",
+		"requiredDetails": "आवश्यक विवरण",
+		"operationRows_one": "{count} संचालन दर्ज",
+		"operationRows_other": "{count} संचालन दर्ज",
+		"operationsDisabled": "संचालन सक्षम नहीं हैं",
+		"scrapRows_one": "{count} स्क्रैप आइटम दर्ज",
+		"scrapRows_other": "{count} स्क्रैप आइटम दर्ज",
+		"explodedRows_one": "पिछले सहेजे गए विस्तार में {count} आइटम",
+		"explodedRows_other": "पिछले सहेजे गए विस्तार में {count} आइटम",
+		"explodedAfterSave": "BOM सहेजने पर ERPNext गणना करेगा"
+	},
+	bomForm: {
+		"approvedVendors": "स्वीकृत विक्रेता सूची",
+		"details": "BOM विवरण",
+		"materials": "कच्चा माल",
+		"explodedItems": "विस्तृत सामग्री",
+		"totalAmount": "कुल राशि",
+		"totalPurchaseAmount": "कुल खरीद राशि",
+		"operations": "संचालन",
+		"scrap": "स्क्रैप और प्रक्रिया हानि",
+		"costing": "लागत और मुद्रा",
+		"additional": "अतिरिक्त विवरण"
+	},
+	bomCreation: {
+		"buyingPriceListRequired": "BOM सामग्री दरों की गणना के लिए खरीद मूल्य सूची चुनें।",
+		"uomConversionMissing": "आइटम UOM रूपांतरण उपलब्ध नहीं है या लोड हो रहा है। UOM जाँचकर फिर कोशिश करें।",
+		"allProductsHaveBom": "इस परियोजना के सभी उपलब्ध बिक्री आदेश आइटम के लिए ड्राफ्ट या सबमिट किया गया BOM पहले से मौजूद है।",
+		"changeProduct": "बदलें",
+		"searchProducts": "आइटम कोड, नाम, विवरण या बिक्री आदेश खोजें",
+		"noMatchingProducts": "कोई बिक्री आदेश आइटम नहीं मिला।",
+		"productDetails": "तैयार उत्पाद का विवरण देखें",
+		"selectProjectFirst": "बिक्री आदेश आइटम देखने के लिए पहले परियोजना चुनें।",
+		"selectedCount": "{total} में से {selected} चयनित",
+		"searchComponents": "कोड, नाम या आइटम समूह से खोजें",
+		"noMatchingComponents": "आपकी खोज से कोई घटक मेल नहीं खाता।",
+		"continuePackage": "जारी रखें",
+		"selectComponents": "डिज़ाइन घटक",
+		"componentsHelp": "इस पैकेज के घटक चुनें। स्पेयर किट BOM का अपना पैकेजिंग घटक है।",
+		"selectAll": "सभी चुनें",
+		"clearAll": "सभी हटाएँ",
+		"editDefaults": "घटक कॉन्फ़िगरेशन",
+		"defaultsHelp": "बदलाव कंपनी के भविष्य के पैकेज पर लागू होंगे; मौजूदा आइटम और BOM नहीं बदलेंगे।",
+		"designRouting": "ट्रांसफॉर्मर रूटिंग",
+		"componentCode": "घटक कोड",
+		"componentName": "आइटम नाम",
+		"componentGroup": "आइटम समूह",
+		"componentQty": "मात्रा",
+		"removeComponent": "हटाएँ",
+		"addComponent": "घटक जोड़ें",
+		"saveDefaults": "कॉन्फ़िगरेशन सहेजें",
+		"designPackage": "डिज़ाइन पैकेज",
+		"designPackageHelp": "जमा किए गए बिक्री आदेश के पात्र आइटम के लिए प्रोजेक्ट आइटम और ड्राफ्ट BOM बनाएँ।",
+		"salesOrder": "बिक्री आदेश",
+		"selectOrder": "बिक्री आदेश चुनें",
+		"noOrders": "इस प्रोजेक्ट के लिए कोई उपलब्ध खुला, जमा किया गया बिक्री आदेश नहीं मिला।",
+		"packageCreated": "ड्राफ्ट BOM बनाए गए:",
+		"packageNoNew": "कोई नया BOM नहीं बना। मौजूदा ड्राफ्ट उपयोग होते हैं और अपात्र आइटम छोड़े जाते हैं।",
+		"createPackage": "डिज़ाइन पैकेज बनाएँ",
+		"creatingPackage": "बनाया जा रहा है…",
+		"choose": "BOM बनाने का तरीका चुनें",
+		"help": "शुरुआती आधार चुनें, फिर BOM की समीक्षा करें और सहेजें।",
+		"template": "पूर्वनिर्धारित टेम्पलेट",
+		"templateHelp": "सामग्री और संचालन का सहेजा हुआ टेम्पलेट उपयोग करें।",
+		"copy": "मौजूदा BOM की प्रतिलिपि",
+		"copyHelp": "दूसरे BOM की सामग्री और संचालन से शुरू करें।",
+		"fresh": "नया BOM",
+		"freshHelp": "तैयार वस्तु, सामग्री और संचालन स्वयं जोड़ें।",
+		"source": "स्रोत BOM",
+		"copyHint": "इस कंपनी का BOM चुनें। मूल अपरिवर्तित रहेगा।",
+		"continue": "BOM पर आगे बढ़ें",
+		"templateHint": "इस कंपनी का सक्षम टेम्पलेट चुनें। सहेजने से पहले मात्रा जाँचें।",
+		"manageTemplates": "टेम्पलेट प्रबंधित करें",
+		"newTemplate": "नया टेम्पलेट",
+		"fromSalesOrder": "परियोजना के बिक्री आदेशों से चुनें",
+		"noSalesItems": "इस परियोजना के उपलब्ध प्रस्तुत बिक्री आदेशों में कोई उपयुक्त तैयार उत्पाद नहीं मिला।",
+		"fetchingRates": "सामग्री की दरें प्राप्त हो रही हैं…",
+		"refreshRates": "सामग्री की दरें प्राप्त करें",
+		"deliveryDate": "डिलीवरी की तारीख"
 	}
 };
 var commercial_default$1 = {
@@ -40440,10 +41571,120 @@ var commercial_default$1 = {
 			"item": {
 				"title": "आइटम",
 				"description": "उत्पाद और सेवाएँ प्रबंधित करें"
+			},
+			"costAndSchedule": {
+				"title": "योजना",
+				"description": "अनुमान, ऑपरेशन समय-सारणी, संसाधन और लागत रिपोर्ट प्रबंधित करें"
 			}
+		},
+		"costAndSchedule": {
+			"title": "लागत और समय-सारणी",
+			"documents": "अनुमान और योजनाएँ",
+			"masters": "मास्टर",
+			"reports": "रिपोर्ट",
+			"help": "उपकरण और सहायता",
+			"totalCost": "कुल लागत",
+			"ratingDescription": "रेटिंग विवरण",
+			"formTabs": {
+				"header": "शीर्षलेख",
+				"details": "विवरण"
+			},
+			"validation": { "endBeforeStart": "पंक्ति {row} में समाप्ति तिथि, प्रारंभ तिथि से पहले नहीं हो सकती।" },
+			"tiles": {
+				"predesignCost": {
+					"title": "प्रारंभिक लागत",
+					"description": "सामग्री, सेवाओं और ओवरहेड के अनुमान बनाएँ और प्रबंधित करें"
+				},
+				"operationSchedulePlan": {
+					"title": "ऑपरेशन समय-सारणी योजना",
+					"description": "ऑपरेशन हेड के अनुसार तारीखों की योजना बनाएँ"
+				},
+				"costHead": {
+					"title": "लागत हेड",
+					"description": "सामग्री और सेवा लागत को समूहित करें"
+				},
+				"operationHead": {
+					"title": "ऑपरेशन हेड",
+					"description": "निर्माण ऑपरेशन को समूहित करें"
+				},
+				"resourceType": {
+					"title": "संसाधन प्रकार",
+					"description": "संसाधन स्रोत और असाइनमेंट दायरा सेट करें"
+				},
+				"outsourcedTeam": {
+					"title": "आउटसोर्स्ड टीम",
+					"description": "आपूर्तिकर्ता से जुड़ी टीम और डिफ़ॉल्ट क्षमता प्रबंधित करें"
+				},
+				"predesignCostSettings": {
+					"title": "प्रारंभिक लागत सेटिंग्स",
+					"description": "लागत हेड नियंत्रण और अनुमान नियम सेट करें"
+				},
+				"predesignCostVariance": {
+					"title": "प्रारंभिक लागत अंतर",
+					"description": "परियोजना के अनुसार अनुमान, BOM, खरीद प्रतिबद्धता और इनवॉइस की तुलना करें"
+				},
+				"predesignCostVarianceSummary": {
+					"title": "प्रारंभिक लागत अंतर सारांश",
+					"description": "सेल्स ऑर्डर के अनुसार लागत स्तरों की तुलना करें"
+				},
+				"operationCostSchedule": {
+					"title": "ऑपरेशन लागत और समय-सारणी",
+					"description": "योजना और वास्तविक ऑपरेशन प्रयास, लागत और तारीखों की तुलना करें"
+				},
+				"operationCostScheduleSummary": {
+					"title": "ऑपरेशन लागत समय-सारणी सारांश",
+					"description": "परियोजना के अनुसार ऑपरेशन समय-सारणी और लागत देखें"
+				},
+				"itemsWithoutCostHead": {
+					"title": "लागत हेड के बिना आइटम",
+					"description": "लागत हेड की कमी खोजें और उन्हें सामूहिक रूप से निर्धारित करें"
+				},
+				"operationHeadBackfill": {
+					"title": "ऑपरेशन हेड बैकफ़िल",
+					"description": "खाली मैपिंग का पूर्वावलोकन करें और सुरक्षित बैकफ़िल लागू करें"
+				},
+				"planningUserManual": {
+					"title": "योजना उपयोगकर्ता पुस्तिका",
+					"description": "अनुमान, संसाधन और समय-सारणी के लिए मार्गदर्शन पढ़ें"
+				}
+			},
+			"reportTitles": {
+				"predesignCostVariance": "प्रारंभिक लागत अंतर",
+				"predesignCostVarianceSummary": "प्रारंभिक लागत अंतर सारांश",
+				"operationCostSchedule": "ऑपरेशन लागत और समय-सारणी",
+				"operationCostScheduleSummary": "ऑपरेशन लागत समय-सारणी सारांश"
+			},
+			"reportDescriptions": {
+				"predesignCostVariance": "स्वीकृत अनुमान की BOM अनुमान, खरीद आदेश और इनवॉइस से तुलना करें।",
+				"predesignCostVarianceSummary": "सेल्स ऑर्डर के अनुसार चार परियोजना लागत स्तरों की तुलना करें।",
+				"operationCostSchedule": "परियोजना या कार्य आदेश के अनुसार ऑपरेशन लागत और समय-सारणी देखें।",
+				"operationCostScheduleSummary": "परियोजना के अनुसार नियोजित और वास्तविक तारीखें तथा प्रयास देखें।"
+			},
+			"filters": {
+				"company": "कंपनी",
+				"project": "परियोजना",
+				"workOrder": "कार्य आदेश",
+				"costHead": "लागत हेड",
+				"operationHead": "ऑपरेशन हेड",
+				"showItemDetail": "आइटम विवरण दिखाएँ",
+				"includeLandedCost": "लैंडेड लागत शामिल करें",
+				"fromDate": "सेल्स ऑर्डर की तारीख से",
+				"toDate": "सेल्स ऑर्डर की तारीख तक",
+				"customer": "ग्राहक"
+			},
+			"selectFiltersTitle": "रिपोर्ट फ़िल्टर चुनें",
+			"selectFiltersHint": "ऊपर फ़िल्टर सेट करें और रिपोर्ट लोड करने के लिए लागू करें।",
+			"selectOperationScopeHint": "कंपनी और परियोजना या कार्य आदेश चुनें, फिर फ़िल्टर लागू करें।"
 		}
 	},
 	purchase: {
+		"tools": {
+			"title": "उपकरण",
+			"quotationComparison": {
+				"title": "आपूर्तिकर्ता उद्धरण तुलना",
+				"description": "मूल्य और शर्तों की तुलना के लिए उद्धरण चुनें"
+			}
+		},
 		"header": {
 			"title": "क्रय",
 			"subtitle": "सप्लायर प्रबंधित करें, दरें माँगें, ऑर्डर दें, माल प्राप्त करें और इनवॉइस सँभालें"
@@ -40640,8 +41881,81 @@ var reports_default$1 = { reports: {
 	"itemCount_one": "{count} आइटम",
 	"itemCount_other": "{count} आइटम"
 } };
+var esslImport_default$1 = { esslImport: {
+	"title": "eSSL उपस्थिति आयात",
+	"subtitle": "eSSL रिपोर्ट से मासिक उपस्थिति और चेकइन आयात करें",
+	"noAccess": "आपको उपस्थिति आयात करने की अनुमति नहीं है।",
+	"instructions": "मासिक Detailed Work Duration .xls रिपोर्ट अपलोड करें, कर्मचारियों का मिलान जाँचें और आयात से पहले सत्यापित करें। शिफ्ट ERPNext से ली जाएगी। मान्य IN और OUT पंच के बिना पूरे दिन को छोड़ दिया जाएगा।",
+	"company": "कंपनी",
+	"file": "eSSL रिपोर्ट (.xls)",
+	"selectSource": "पहले कंपनी और रिपोर्ट चुनें।",
+	"fileLimit": "5 MB से छोटी बाइनरी .xls रिपोर्ट चुनें।",
+	"submit": "बनाई गई उपस्थिति सबमिट करें",
+	"draftHint": "उपस्थिति पहले ड्राफ्ट में बनती है। सबमिट करने के लिए अनुमति आवश्यक है; अनुमोदन वर्कफ़्लो होने पर यह विकल्प उपलब्ध नहीं है।",
+	"preview": "पूर्वावलोकन / सत्यापन",
+	"import": "आयात करें",
+	"running": "आयात {status}। बैकग्राउंड प्रक्रिया पूरी होने पर यह पृष्ठ अपडेट होगा।",
+	"job": {
+		"Queued": "कतार में है",
+		"Running": "चल रहा है"
+	},
+	"result": "आयात परिणाम",
+	"totals": "{attendance} उपस्थिति बनी · {created} चेकइन बने · {reused} चेकइन पुनः उपयोग हुए · {skipped} दिन छोड़े गए · {failed} असफल या अमान्य दिन",
+	"mapping": "कर्मचारी मिलान",
+	"skipEmployee": "इस बायोमेट्रिक उपयोगकर्ता को छोड़ें",
+	"mappingHint": "सुझाव कर्मचारी कोड/नंबर और सटीक नाम से मिलते हैं, डिवाइस ID से नहीं। आवश्यकता पर मिलान बदलें और फिर सत्यापन करें। ERPNext कर्मचारी के बिना परीक्षण उपयोगकर्ताओं को छोड़ने का विकल्प चुनें। उनके सभी दिन छोड़े जाएंगे; यह चयन सहेजा जाता है और बाद में बदला जा सकता है।",
+	"code": "रिपोर्ट कोड",
+	"name": "रिपोर्ट नाम",
+	"employee": "ERPNext कर्मचारी",
+	"match": "मिलान",
+	"previewTotals": "{total} दिन · {eligible} बनाने हैं · {skipped} छोड़े या अनिर्णीत",
+	"blocked": "कर्मचारी मिलान और त्रुटियाँ ठीक करके दोबारा सत्यापित करें।",
+	"date": "तारीख",
+	"status": "स्थिति",
+	"in": "IN समय",
+	"out": "OUT समय",
+	"hours": "कार्य घंटे",
+	"shift": "ERPNext शिफ्ट",
+	"notes": "कार्रवाई / टिप्पणी",
+	"previous": "पिछला",
+	"next": "अगला",
+	"rememberHint": "आयात पर जाँचे गए कर्मचारी मिलान कंपनी के लिए सहेजे जाते हैं। बिना आयात के भी इन्हें सहेज सकते हैं।",
+	"saveMappings": "मिलान सहेजें",
+	"mappingSaved": "भविष्य के आयात के लिए {count} कर्मचारी मिलान सहेजे गए।",
+	"savedMatch": "सहेजा गया मिलान",
+	"needsMapping": "कर्मचारी चुनें",
+	"editedMatch": "बदला गया — सत्यापित या सहेजें",
+	"source": "रिपोर्ट और आयात सेटिंग",
+	"employeesCount": "कर्मचारी",
+	"unmappedCount": "मिलान बाकी",
+	"daysCount": "रिपोर्ट के दिन",
+	"readyCount": "आयात के लिए तैयार",
+	"reviewTabs": "आयात समीक्षा",
+	"attendancePreview": "उपस्थिति पूर्वावलोकन",
+	"searchEmployees": "कोड, नाम या कर्मचारी खोजें",
+	"unmappedOnly": "केवल बिना मिलान वाले कर्मचारी",
+	"allMapped": "कोई अनिर्णीत मिलान नहीं है। सभी मिलान देखने या बदलने के लिए फ़िल्टर हटाएँ।",
+	"noResults": "कोई मेल खाता रिकॉर्ड नहीं।",
+	"searchDays": "कर्मचारी, तारीख या स्थिति खोजें",
+	"filterDays": "उपस्थिति के दिन फ़िल्टर करें",
+	"filters": {
+		"all": "सभी दिन",
+		"eligible": "आयात के लिए तैयार",
+		"skipped": "छोड़े / अनिर्णीत",
+		"attention": "चेतावनी / त्रुटि"
+	},
+	"sourceErrors": "रिपोर्ट की समस्याएँ: {count}",
+	"matrixHint": "P = उपस्थित · ½P = आधा दिन। खानों में रिपोर्ट की स्थिति और कार्य घंटे हैं। पंच और टिप्पणियाँ देखने के लिए दिन चुनें।",
+	"noReportDay": "इस दिन की रिपोर्ट प्रविष्टि नहीं है; उपस्थिति नहीं बनाई जाएगी।",
+	"filteredDay": "यह दिन वर्तमान फ़िल्टर से छिपा है।",
+	"dayDetails": "दिन का विवरण",
+	"closeDetails": "विवरण बंद करें",
+	"editMappings": "कर्मचारी मिलान बदलें"
+} };
 var approvals_default = { approvals: {
 	"subtitle": "مراجعة الطلبات والموافقة عليها",
+	"operationApprovals": "موافقات العمليات",
+	"operationApprovalsDescription": "مراجعة الموافقات المسندة إلى أدوارك",
 	"noAccessTitle": "لا توجد صلاحيات اعتماد",
 	"noAccessHint": "لا يمكن لأي من أدوارك قراءة المستندات التي ستعتمدها هنا. تواصل مع المسؤول إذا كنت تعتقد أن هذا خطأ.",
 	"pending": "معلّق",
@@ -40721,7 +42035,48 @@ var approvals_default = { approvals: {
 		"dueDate": "تاريخ الاستحقاق",
 		"portion": "النسبة",
 		"amount": "المبلغ",
-		"discount": "الخصم"
+		"discount": "الخصم",
+		"financialSummary": "الملخص المالي",
+		"netTotal": "الصافي",
+		"taxesAndCharges": "الضرائب والرسوم",
+		"additionalDiscount": "خصم إضافي",
+		"roundingAdjustment": "تعديل التقريب",
+		"grandTotal": "الإجمالي الكلي",
+		"roundedTotal": "الإجمالي المقرّب",
+		"validTill": "صالح حتى",
+		"quotationDate": "تاريخ عرض السعر",
+		"orderType": "نوع الطلب",
+		"incoterm": "شرط التسليم (إنكوترمز)",
+		"requiredBy": "مطلوب بحلول",
+		"transactionDate": "تاريخ المعاملة",
+		"company": "الشركة",
+		"projectHeader": "المشروع",
+		"orderConfirmation": "تأكيد الطلب",
+		"itemColumn": "الصنف",
+		"qtyColumn": "الكمية",
+		"rate": "السعر",
+		"itemsCount": "الأصناف ({n})",
+		"totalQty": "إجمالي الكمية: {qty}",
+		"noItems": "لا توجد أصناف",
+		"free": "مجانًا",
+		"projectLabel": "المشروع",
+		"expandDescription": "عرض وصف الصنف",
+		"collapseDescription": "إخفاء وصف الصنف",
+		"noPaymentTerms": "لم يتم تحديد شروط دفع.",
+		"noPaymentSchedule": "لم يتم إنشاء جدول دفع لهذا القالب.",
+		"noTerms": "لم يتم تحديد شروط وأحكام.",
+		"expired": "منتهي الصلاحية",
+		"loadFailed": "تعذّر تحميل هذا المستند.",
+		"received": "المستلم",
+		"billed": "المفوتر"
+	},
+	"rejectConfirmTitle": "رفض {name}؟",
+	"rejectConfirmBody": "سيؤدي هذا إلى إعادة المستند إلى مقدّم الطلب. لا يمكن التراجع، ويمكن فقط إعادة تقديمه.",
+	"details": {
+		"commercial": "تجاري",
+		"people": "الأشخاص والقالب",
+		"audit": "التدقيق",
+		"noExtraInfo": "لا توجد معلومات إضافية."
 	}
 } };
 var ess_default = {
@@ -40813,6 +42168,9 @@ var ess_default = {
 			"reason": "السبب",
 			"noApprover": "لا يوجد معتمِد إجازة معين لهذا الموظف",
 			"approverFetchFailed": "تعذر جلب المعتمِد",
+			"approverSetupHelp": "لم يتم تعيين معتمِد للإجازة. تواصل مع الموارد البشرية لإعداده.",
+			"approverLookupHelp": "تعذر تحميل معتمِدي الإجازات. حاول مرة أخرى أو تواصل مع الموارد البشرية.",
+			"approverErrorDetails": "عرض التفاصيل",
 			"loadFailed": "فشل التحميل",
 			"validationRequired": "يجب ملء جميع الحقول المطلوبة",
 			"validationApprover": "معتمِد الإجازة مطلوب",
@@ -40847,6 +42205,7 @@ var ess_default = {
 			"remark": "ملاحظة",
 			"noApprover": "لم يتم العثور على معتمِد مصروفات. اتصل بموارد بشرية.",
 			"approverFetchFailed": "فشل جلب المعتمِد",
+			"approverUnavailable": "تعذر تحميل معتمِد المصروفات. تواصل مع الموارد البشرية أو حاول مرة أخرى.",
 			"loadFailed": "فشل التحميل",
 			"validationRequired": "الموظف والشركة والمعتمِد مطلوبون",
 			"validationApprover": "معتمِد المصروفات مطلوب",
@@ -41053,83 +42412,10 @@ var ess_default = {
 		}
 	}
 };
-var store_default = { store: /* @__PURE__ */ JSON.parse("{\"hub\":{\"subtitle\":\"قدّم طلباً، أو سلّم مواد، أو تحقّق من المخزون\"},\"purposes\":{\"indent\":{\"title\":\"رفع طلب عدة (إندنت)\",\"description\":\"اطلب من المخزن المواد التي تحتاجها لتنفيذ عمل\"},\"purchase\":{\"title\":\"اطلب الشراء\",\"description\":\"اطلب مادة غير متوفرة في المخزن\"},\"transfer\":{\"title\":\"نقل المواد بين المخازن\",\"description\":\"انقل المواد من مخزن إلى آخر\"},\"production\":{\"title\":\"للإنتاج\",\"description\":\"اطلب مواد للتصنيع استناداً إلى قائمة المواد\"},\"customerProvided\":{\"title\":\"مواد العميل\",\"description\":\"مواد يوفرها العميل لتنفيذ أعمالنا\"}},\"purposeGroupRequester\":\"أحتاج إلى شيء\",\"purposeGroupStore\":\"أنا مسؤول عن المخزن\",\"purposeGroupLookup\":\"الاستعلامات\",\"purposeGroupReports\":\"التقارير\",\"scopes\":{\"all\":\"الكل\",\"project\":\"طلبات المشاريع\",\"general\":\"طلبات عامة\"},\"giveItems\":{\"title\":\"تسليم المواد\",\"description\":\"سلّم المواد للطلبات المرفوعة من الآخرين\",\"empty\":\"لا توجد طلبات في انتظار التسليم\",\"outstanding\":\"المتبقي للتسليم\",\"requested\":\"المطلوب\",\"issued\":\"تم تسليمه\",\"giveNow\":\"سلّم هذه\",\"giveAll\":\"سلّم كل المتبقي\",\"partialHint\":\"عدّل الكمية لتسليم جزء الآن والباقي لاحقاً\",\"noWarehouse\":\"لا يوجد مستودع في هذا الطلب، لذلك تعذّر تحديد مصدر المواد\",\"nothingToGive\":\"أدخل الكمية المراد تسليمها أولاً.\",\"given\":\"تم إنشاء قيد المخزون {name} وتقديمه.\"},\"getItems\":{\"title\":\"جلب الأصناف\",\"searchItem\":\"ابحث عن صنف بالاسم أو الرمز\",\"selfHint\":\"اكتب الرمز ثم اضغط «إضافة». هذه أسرع طريقة عندما تعرف الصنف بالتحديد.\",\"addItem\":\"إضافة عنصر\",\"willAdd\":\"سيتم إضافة {count} صنف:\",\"useThese\":\"استخدام هذه\",\"nothingToPick\":\"لا يوجد شيء متاح الآن\",\"sources\":{\"indent\":{\"title\":\"من طلب معلق\",\"description\":\"مواد طلبها شخص من المخزن\"},\"workOrder\":{\"title\":\"من أمر تصنيع\",\"description\":\"مواد لا يزال عمل الإنتاج يحتاجها\"},\"self\":{\"title\":\"أعرف الأصناف\",\"description\":\"أضفها واحداً تلو الآخر\"}}},\"receipt\":{\"title\":\"استلام المواد\",\"subtitle\":\"أدخل المواد التي سلّمها المورد إلى المخزن\",\"description\":\"استلام ما سلّمه المورد\",\"newTitle\":\"إيصال جديد\",\"supplier\":\"المورد\",\"currency\":\"العملة\",\"selectSupplier\":\"اختر مورداً لعرض أوامر الشراء المستحقة\",\"supplierStepTitle\":\"ابدأ باختيار المورد\",\"supplierStepHint\":\"اختر المورد الذي سلّم البضاعة. ستظهر أوامر الشراء المستحقة الخاصة به هنا.\",\"supplierSelected\":\"الاستلام من المورد\",\"supplierSelectedHint\":\"أوامر الشراء المستحقة لهذا المورد معروضة أدناه.\",\"chooseSupplier\":\"اختر المورد\",\"changeSupplier\":\"تغيير المورد\",\"supplierPickerTitle\":\"اختر مورداً\",\"supplierPickerHint\":\"حدد مورد هذه الشحنة. ستظهر بعدها أوامر الشراء التي ما زالت تحتوي أصنافاً لم تُستلم.\",\"supplierPickerPlaceholder\":\"ابحث عن المورد بالاسم\",\"showPurchaseOrders\":\"عرض أوامر الشراء\",\"truckNetWeight\":\"صافي وزن الشاحنة (Kg)\",\"truckNetWeightHint\":\"أدخل صافي الوزن لتوزيعه على الأصناف الموزونة حسب أوزانها التقديرية.\",\"allocateTruckWeight\":\"توزيع وزن الشاحنة\",\"transportDetails\":\"تفاصيل النقل والمستندات\",\"printItemLabels\":\"طباعة ملصقات الأصناف\",\"preparingLabels\":\"جارٍ تجهيز ملصقات الأصناف…\",\"itemLabelsTitle\":\"ملصقات الأصناف — {name}\",\"labelPopupBlocked\":\"اسمح بالنوافذ المنبثقة لفتح صفحة طباعة الملصقات.\",\"noItemsForLabels\":\"لا توجد أصناف في هذا الإيصال لطباعة ملصقاتها.\",\"labelPrintFailed\":\"تعذر تجهيز ملصقات الأصناف.\",\"receiptLabel\":\"إيصال الشراء\",\"quantityLabel\":\"الكمية المستلمة\",\"labelUnit\":\"الوحدة\",\"deliveryChallanNo\":\"رقم إشعار التسليم\",\"transporterName\":\"اسم الناقل\",\"vehicleNumber\":\"رقم المركبة\",\"invoiceDriverRemarks\":\"رقم فاتورة المورد أو تفاصيل السائق أو ملاحظات أخرى\",\"invoiceDriverRemarksHint\":\"أدخل مرجع فاتورة المورد وتفاصيل السائق هنا.\",\"truckWeightAllocationError\":\"أدخل صافي وزن الشاحنة وأضف أصنافاً موزونة ذات أوزان تقديرية قبل التوزيع.\",\"truckWeightAllocationMismatch\":\"يجب أن يساوي مجموع أوزان الميزان الموزعة صافي وزن الشاحنة.\",\"supplierWeightOptional\":\"تم ملؤه بالوزن التقديري. صححه إلى الوزن الذي ذكره المورد، أو أدخل وزن الميزان عند توفره.\",\"postingDate\":\"التاريخ\",\"acceptedWarehouse\":\"المستودع المستلَم\",\"rejectedWarehouse\":\"مستودع المرفوضات\",\"purchaseOrder\":\"أمر الشراء\",\"purchaseOrdersInReceipt\":\"أوامر الشراء في هذا الإيصال\",\"referencePurchaseOrder\":\"عرض أصناف أمر الشراء\",\"addPurchaseOrder\":\"إضافة أمر شراء\",\"addingPurchaseOrder\":\"جارٍ الإضافة…\",\"purchaseOrderPickerTitle\":\"إضافة أمر شراء آخر\",\"purchaseOrderPickerHint\":\"اختر أمرًا آخر مفتوحًا من هذا المورد. ستُضاف بنوده المتبقية إلى الإيصال نفسه.\",\"purchaseOrderPickerPlaceholder\":\"ابحث عن أوامر الشراء\",\"purchaseOrderAlreadyAdded\":\"الأمر {po} مُضاف بالفعل إلى هذا الإيصال.\",\"purchaseOrderHasNoOutstandingItems\":\"لا توجد بنود متبقية للاستلام في {po}.\",\"purchaseOrderAddFailed\":\"تعذرت إضافة أمر الشراء. حاول مرة أخرى.\",\"receivedSoFar\":\"المستلَم\",\"receive\":\"استلام\",\"noOrders\":\"لا توجد أوامر شراء في انتظار الاستلام\",\"withoutOrder\":\"استلام بدون أمر شراء\",\"withoutOrderHint\":\"استخدمه عندما تصل المواد دون أمر. أضف الأصناف بنفسك.\",\"draftReceipts\":\"مسودات الاستلام المحفوظة\",\"draftReceiptsHint\":\"تابع إيصالاً حفظته ولم ترسله بعد.\",\"noDraftReceipts\":\"لا توجد مسودات استلام محفوظة.\",\"resumeDraft\":\"متابعة\",\"lockedFromPo\":\"الصنف والمشروع والوحدة مأخوذة من أمر الشراء.\",\"nothingOutstanding\":\"لا يوجد شيء متبقٍ في {po}. تم استلام كل ما تم طلبه.\",\"items\":\"الأصناف\",\"noItems\":\"لا توجد أصناف بعد\",\"acceptedQty\":\"الكمية المقبولة\",\"rejectedQty\":\"الكمية المرفوضة\",\"attemptQualityInspection\":\"إجراء فحص الجودة\",\"qualityInspectionComplete\":\"اكتمل فحص الجودة\",\"serialNumbers\":\"الأرقام التسلسلية ({count} × {uom})\",\"batchNumberLabel\":\"رقم الدفعة\",\"serialNumberLabel\":\"الرقم التسلسلي\",\"serialAuto\":\"سيتم إنشاء {count} من الأرقام التسلسلية تلقائيًا. لا حاجة للكتابة.\",\"serialTyped\":\"رقم تسلسلي واحد لكل سطر، بإجمالي {count}.\",\"serialWillGenerate\":\"سيتم إنشاؤه من السلسلة {series}.\",\"serialPlaceholder\":\"رقم تسلسلي واحد لكل سطر ({count} أسطر)\",\"serialProgress\":\"تم إدخال {entered} من {expected}\",\"perSerialWeight\":\"الوزن لكل رقم تسلسلي\",\"perSerialValue\":\"القيمة لكل رقم تسلسلي\",\"batchNo\":\"الدفعة\",\"batchAuto\":\"سيتم إنشاؤه من السلسلة {series}.\",\"batchWillGenerate\":\"سيتم إنشاء رقم الدفعة تلقائيًا.\",\"batchPlaceholder\":\"رقم الدفعة\",\"rate\":\"السعر\",\"plateDetails\":\"تفاصيل استلام الألواح\",\"supplierWeight\":\"وزن المورد (Kg)\",\"theoreticalWeightPerPlate\":\"الوزن النظري لكل لوح (Kg)\",\"estimatedWeight\":\"الوزن التقديري (Kg)\",\"weightVariance\":\"التفاوت %\",\"tolerance\":\"الحد {value}%\",\"acceptedWeight\":\"الوزن المقبول (Kg)\",\"weightPerPlate\":\"الوزن لكل لوح (Kg)\",\"standardRate\":\"السعر (INR)\",\"lineAmount\":\"المبلغ (INR)\",\"weightDecision\":\"قرار الوزن\",\"chooseWeightDecision\":\"اختر كيفية قبول الوزن\",\"acceptSupplierWeight\":\"قبول وزن المورد\",\"acceptEstimatedWeight\":\"قبول الوزن التقديري\",\"acceptWeighbridgeWeight\":\"قبول وزن الميزان\",\"weighbridgeWeight\":\"وزن الميزان (Kg)\",\"weightApprovalRequired\":\"الوزن خارج الحد المسموح. يجب أن يراجعه معتمد قبل الإرسال.\",\"ratePerKg\":\"السعر لكل Kg\",\"ratePerKgHint\":\"تم ملؤه من أمر الشراء. غيّره إذا كان السعر المتفق عليه للمادة المستلمة مختلفاً.\",\"heatNumber\":\"رقم الصهرة\",\"mtcNumber\":\"رقم MTC (اختياري)\",\"rateDiffers\":\"تم الطلب بسعر {rate}\",\"stockUom\":\"{qty} {uom}\",\"inStockUom\":\"في المخزون\",\"factor\":\"معامل\",\"validation\":{\"totalRequired\":\"أدخل إجمالي {uom} الذي استلمته\",\"totalInvalid\":\"أدخل إجمالي {uom} صالح\",\"supplierRequired\":\"اختر مورداً\",\"dateRequired\":\"أدخل تاريخاً\",\"dateFuture\":\"لا يمكن أن يكون التاريخ في المستقبل\",\"addItem\":\"أضف صنفاً واحداً على الأقل\",\"pickItem\":\"اختر صنفاً في كل صف\",\"duplicatePoRow\":\"يظهر سطر أمر الشراء نفسه مرتين\",\"rateRequired\":\"أدخل سعراً في كل صف\",\"plateSupplierWeightRequired\":\"أدخل وزن المورد أو وزن الميزان لكل صنف موزون قبل الإرسال.\",\"plateHeatRequired\":\"أدخل رقم الصهرة لكل صف ألواح\",\"plateRateRequired\":\"أدخل السعر لكل Kg لكل صف ألواح\",\"plateDecisionRequired\":\"اختر قرار الوزن لكل صف ألواح خارج الحد\",\"plateApproverRequired\":\"يجب أن يقرر معتمد مخول بشأن هذا الصف\",\"plateWeighbridgeRequired\":\"أدخل وزن الميزان لهذا القرار\",\"plateLookupFailed\":\"تعذر التحقق من تطبيق قواعد وزن الألواح على هذا الصنف. أعد المحاولة قبل الإرسال.\",\"warehouseRequired\":\"اختر مستودعاً في كل صف\",\"rejectedWarehouseRequired\":\"اختر مستودع المرفوضات عند إدخال كمية مرفوضة\",\"serialNeedsQty\":\"أدخل الوزن الإجمالي لحساب عدد الأرقام التسلسلية.\",\"serialNeedsPositiveQty\":\"يجب أن يكون الوزن الإجمالي أكبر من صفر لإنشاء أرقام تسلسلية.\",\"serialWholeStockQty\":\"العنصر المُرقّم يحتاج وزنًا إجماليًا صحيحًا — رقم تسلسلي لكل {uom}، ولا يمكن لكسر {uom} أن يحمل رقمه. قرّب إلى أقرب {uom} صحيح.\",\"serialCountMismatch\":\"أدخل {expected} رقمًا تسلسليًا، واحد لكل سطر ({entered} حتى الآن).\",\"serialDuplicate\":\"تم إدخال رقم تسلسلي مرتين. يجب أن يكون كل رقم فريدًا.\",\"batchRequired\":\"هذا العنصر مُرقّم بالدفعات، لذا رقم الدفعة مطلوب.\",\"wholeNumberUom\":\"{uom} يجب أن يكون عدداً صحيحاً\"},\"picker\":{\"pickFirst\":\"اختر بندًا لإكماله\",\"title\":\"إضافة أصناف للاستلام\",\"search\":\"ابحث بالاسم أو الرمز أو المستودع\",\"count\":\"عرض {shown} من {total} سطر\",\"added\":\"تمت الإضافة\",\"noMatch\":\"لا يوجد سطر مطابق\",\"itemSubtitle\":\"{name}\"},\"receivedUom\":\"الاستلام بوحدة\",\"uomFromPo\":\"يجب أن يطابق أمر الشراء. أنشئ الأمر في الوحدة التي تريد العد بها.\",\"conversion\":\"التحويل ({from} إلى {to})\",\"oneOf\":\"1 {from}\",\"equals\":\"= {factor} {to}\",\"thisDelivery\":\"هذا التسليم\",\"uomPickHint\":\"الوحدة التي تعدّ بها\",\"qtyIn\":\"الكمية ({uom})\",\"receivingOf\":\"استلام {qty} من {pending} {uom} المتبقية — يبقى الباقي مفتوحاً على الطلب.\",\"receivingAll\":\"استلام كامل {pending} {uom} المتبقية. قلّلها للاستلام الجزئي.\",\"driftWarning\":\"هذا {factor} ضعف معدل أمر الشراء. تحقق أن الوزن لهذا السطر فقط وليس了整个 التسليم.\",\"totalIn\":\"إجمالي المستلم ({uom})\",\"totalHint\":\"وزن الكمية كاملة أو قسها ثم نقسمها\",\"basisMeasured\":\"من الوزن الذي قِسته\",\"basisPo\":\"من أمر الشراء\",\"basisUnresolved\":\"لا يوجد معدل تحويل بعد\",\"totalInOptional\":\"المستلم إجمالاً ({uom}، اختياري)\",\"totalHintOptional\":\"اتركه فارغاً لاستخدام معدل أمر الشراء {factor} {uom}. أدخله فقط إذا اختلف التسليم.\",\"stockQtyIn\":\"كمية المخزون ({uom})\",\"perEach\":\"= {factor} {uom} لكل قطعة\",\"rateFromPo\":\"محددة من أمر الشراء\",\"wholeNumberNote\":\"لا يمكن أن تكون {uom} كسرية\",\"progress\":\"تم استلام {picked} من {total}\",\"addedLines\":\"أصناف هذه الإيصال\",\"noLinesYet\":\"لم تتم إضافة شيء بعد. اختر الأصناف التي تستلمها.\",\"addFromPo\":\"إضافة أصناف\",\"editLine\":\"تعديل\",\"uomLookupFailed\":\"تعذّر تحميل معلومات الوحدة\",\"deleteDraftTitle\":\"حذف مسودة الإيصال؟\",\"submittedReceipts\":\"إيصالات الشراء المقدمة\",\"submittedReceiptsHint\":\"افتح إيصالًا مقدمًا لمراجعة تفاصيله.\",\"noSubmittedReceipts\":\"لا توجد إيصالات شراء مقدمة.\",\"viewReceipt\":\"عرض\",\"submittedReceiptReadOnly\":\"الإيصال {name} مقدم · للقراءة فقط.\",\"totalEstimatedWeight\":\"إجمالي الوزن التقديري (Kg)\",\"totalAcceptedWeight\":\"إجمالي الوزن المقبول (Kg)\",\"receiveQueueTab\":\"بانتظار الاستلام\",\"draftsTab\":\"مسودات\",\"submittedTab\":\"مقدمة\",\"purchaseOrderDataMissing\":\"البيانات المحوّلة للأمر {po} غير متوفرة.\",\"purchaseReceiptCreateFailed\":\"تعذر إنشاء إيصال استلام لأمر الشراء {po}.\",\"createdReceiptsTitle\":\"تم إنشاء إيصالات الاستلام\",\"createdReceiptsHint\":\"تم إنشاء مسودة إيصال منفصلة لكل أمر شراء يحتوي على بنود محددة.\",\"receiptForPurchaseOrder\":\"من أمر الشراء {po}\",\"openReceipt\":\"فتح الإيصال\",\"backToReceipts\":\"العودة إلى إيصالات الاستلام\",\"receivedQty\":\"الكمية المستلمة\",\"uom\":\"وحدة القياس\",\"receivedQtyMustBeWithinPending\":\"يجب أن يكون مجموع الكمية المقبولة والمرفوضة أكبر من صفر ولا يتجاوز المتبقي {pending} {uom}.\",\"chargeableQty\":\"الكمية القابلة لل charging ({uom})\",\"chargeableQtyOutsideTolerance\":\"الكمية القابلة للتحصيل {entered} {uom} تنحرف بنسبة {deviationPct}% ({deviationQty} {uom}) عن القيمة المحسوبة {baseline} {uom} — خارج النطاق المسموح {min}% - {max}%.\",\"calculatedChargeableQty\":\"الكمية المحسوبة (المقدرة)\"},\"projectItems\":{\"title\":\"مواد المشروع {project}\",\"chooseProject\":\"اختر مشروعاً\",\"chooseBom\":\"اختر صنفاً\",\"noBom\":\"لا توجد قائمة مواد مرتبطة بالمشروع {project} بعد. اربط واحدة من «قائمة المواد» في وحدة المخزن، أو امسح المشروع لاختيار المواد بنفسك.\",\"filledFromBom\":\"تم تعبئة {added} من {total} عنصرًا من قائمة المواد الخاصة بـ {project}.\",\"allPresent\":\"كل عناصر قائمة المواد الخاصة بـ {project} موجودة بالفعل في هذا الطلب.\",\"noBomShort\":\"لا توجد قائمة مواد مرتبطة\",\"required\":\"المطلوب\",\"requestedQty\":\"تم طلبه سابقاً\",\"outstanding\":\"ما زال مطلوباً\",\"loadFailed\":\"تعذّرت قراءة قائمة المواد لهذا المشروع\",\"hint\":\"المشروع وتاريخ الاحتياج في الأعلى يُطبّقان على كل صف. غيّر أيّاً منهما في صف معيّن لتجاوزه لذلك الصف. في طلب الإنتاج، اختيار المشروع يملأ الأصناف أيضاً من قائمة مواده.\"},\"movements\":{\"title\":\"حركات المخزون\",\"subtitle\":\"كل أنواع حركات المخزون، مجمّعة حسب ما تقوم به\",\"groups\":{\"everyday\":\"المخزن اليومي\",\"manufacturing\":\"التصنيع\",\"correction\":\"التصحيحات والتعاقد الخارجي\"},\"purposes\":{\"issue\":{\"title\":\"صرف مواد\",\"description\":\"صرف مخزون لشخص أو عمل أو موقع\"},\"receipt\":{\"title\":\"استلام مواد\",\"description\":\"إدخال مواد إلى المخزن\"},\"transfer\":{\"title\":\"النقل بين المخازن\",\"description\":\"انقل المخزون من مخزن إلى آخر\"},\"transferForManufacture\":{\"title\":\"إلى الإنتاج\",\"description\":\"انقل المواد الخام إلى مخزن الإنتاج الجاري\"},\"consumption\":{\"title\":\"الاستهلاك في الإنتاج\",\"description\":\"تسجيل المواد الخام المستهلكة في العمل\"},\"manufacture\":{\"title\":\"تسجيل الإنتاج\",\"description\":\"استلام مواد خام وتسجيل تامّع المنتج المنجز\"},\"repack\":{\"title\":\"إعادة التعبئة\",\"description\":\"تغيير التعبئة دون تغيير الكمية\"},\"disassemble\":{\"title\":\"تفكيك\",\"description\":\"تفكيك تجميعة إلى مكوناتها\"},\"subcontractor\":{\"title\":\"إرسال إلى مقاول باطن\",\"description\":\"إرسال مواد للمعالجة الخارجية\"}}},\"labels\":{\"purpose\":\"الغرض\",\"requiredBy\":\"المطلوب بحلول\",\"conversionFactor\":\"معامل التحويل\",\"sourceWarehouse\":\"مستودع المصدر\",\"targetWarehouse\":\"المستودع الهدف\",\"targetWarehouseAll\":\"المستودع الهدف لجميع العناصر\",\"item\":\"الصنف\",\"items\":\"الأصناف\",\"project\":\"المشروع\",\"projectOptional\":\"المشروع (اختياري)\",\"workOrder\":\"أمر التصنيع\"},\"tiles\":{\"stockEntry\":{\"title\":\"قيد المخزون\",\"description\":\"صرف واستلام وتحويل المواد\"},\"materialRequest\":{\"title\":\"طلب مواد\",\"description\":\"طلب المواد الخام\"},\"delivery\":{\"title\":\"التسليم / الشحن\",\"description\":\"إدارة المواد الصادر\"},\"stockBalance\":{\"title\":\"رصيد المخزون\",\"description\":\"عرض توفر المخزون\"},\"itemMaster\":{\"title\":\"بطاقة الأصناف\",\"description\":\"إدارة الأصناف والمتغيرات\"},\"warehouse\":{\"title\":\"المستودع\",\"description\":\"إدارة المستودعات\"},\"stockReconciliation\":{\"title\":\"تسوية المخزون\",\"description\":\"تسوية كميات المخزون\"},\"bom\":{\"title\":\"قائمة المواد\",\"description\":\"اربط قائمة مواد بمشروع\"},\"plateOffcut\":{\"title\":\"قطع الألواح\",\"description\":\"قطع لوح إلى أجزاء؛ يُرحّل قيد مخزون إعادة تعبئة\"}},\"mr\":{\"title\":\"طلبات المواد\",\"subtitle\":\"تتبع وإدارة جميع طلبات المواد\",\"tiles\":{\"purchase\":{\"title\":\"طلب شراء\",\"description\":\"طلب أصناف للشراء\"},\"transfer\":{\"title\":\"تحويل مواد\",\"description\":\"نقل المخزون بين المستودعات\"},\"issue\":{\"title\":\"صرف مواد\",\"description\":\"صرف المواد للاستخدام\"},\"receipt\":{\"title\":\"استلام مواد\",\"description\":\"استلام المواد\"},\"customerProvided\":{\"title\":\"مقدم من العميل\",\"description\":\"مواد يوفرها العميل\"}},\"listTitle\":\"طلبات {type}\",\"listSubtitle\":\"تتبع وإدارة الطلبات\",\"empty\":\"لم يتم العثور على طلبات مواد\",\"newTitle\":\"طلب مواد جديد\",\"subtitleSubmitted\":\"{type} • مُرسل\",\"subtitleDraft\":\"{type} • مسودة\",\"readOnlySubmitted\":\"تم إرسال طلب المواد. التفاصيل للقراءة فقط.\",\"createSubtitle\":\"إنشاء {type}\",\"form\":{\"project\":\"المشروع\",\"items\":\"الأصناف\",\"select\":\"اختيار\",\"remark\":\"ملاحظة\"},\"supplierEmail\":{\"action\":\"طلب عروض أسعار من الموردين\",\"title\":\"طلب عروض أسعار من الموردين\",\"supplier\":\"المورد\",\"chooseSupplier\":\"اختر مورداً\",\"addSupplier\":\"إضافة مورد\",\"selectedSuppliers\":\"الموردون المحددون\",\"noSuppliers\":\"أضف مورداً واحداً أو أكثر لاستلام هذا الطلب.\",\"printFormat\":\"تنسيق طباعة طلب المواد\",\"preview\":\"معاينة الطباعة\",\"loadingPreview\":\"جارٍ تحميل المعاينة…\",\"previewFailed\":\"تعذر تحميل معاينة الطباعة.\",\"previewPopupBlocked\":\"يرجى السماح بالنوافذ المنبثقة لفتح معاينة الطباعة.\",\"subject\":\"موضوع البريد الإلكتروني\",\"message\":\"نص البريد الإلكتروني\",\"send\":\"إنشاء طلب عرض السعر وإرساله\",\"defaultSubject\":\"طلب عرض سعر — {name}\",\"defaultMessage\":\"عزيزي المورد،\\n\\nيرجى تزويدنا بأفضل الأسعار للأصناف المدرجة في طلب عرض السعر المرفق. يرجى تضمين موعد التسليم ومدة صلاحية العرض.\\n\\nيرجى مشاركة عرض السعر في أقرب وقت ممكن.\\n\\nمع التحية،\\nفريق المشتريات\",\"result\":\"تم إنشاء RFQ {rfq}. رسائل أُرسلت: {sent}؛ فشلت: {failed}.\",\"failed\":\"تعذر إرسال طلب عرض السعر إلى الموردين.\",\"contactsTitle\":\"جهات اتصال الموردين\",\"resolvingContacts\":\"جارٍ البحث عن جهة الاتصال…\",\"noContactEmail\":\"لا يوجد بريد لجهة الاتصال\",\"contactsFailed\":\"تعذّر العثور على جهات اتصال الموردين\",\"contactsBlocked\":\"يحتاج كل مورد مختار إلى جهة اتصال ببريد صالح قبل الإرسال.\",\"trackingTitle\":\"الدعوات\",\"trackingHint\":\"تابع من أُرسل إليه رابط وماذا أجاب\",\"trackingLoadFailed\":\"تعذّر تحميل الدعوات\",\"refresh\":\"تحديث\",\"noInvitations\":\"لم تُرسل أي دعوات لهذا الطلب بعد.\",\"resultSummary\":\"أُرسل {sent}، وفشل {failed}.\",\"sentOn\":\"أُرسل {value}\",\"notSent\":\"لم يُرسل\",\"notification\":\"الإشعار: {value}\",\"resend\":\"إعادة الإرسال\",\"resent\":\"أُعيد إرسال الدعوة\",\"revoke\":\"إلغاء\",\"revoked\":\"أُلغيت الدعوة\",\"revokeConfirm\":\"إلغاء هذا الرابط؟\",\"reopen\":\"إعادة الفتح\",\"reopened\":\"أُعيد فتح الدعوة وأُرسل الرابط\",\"retryNotification\":\"إعادة إشعار الاستجابة\",\"retried\":\"أُرسل إشعار الاستجابة\",\"actionFailed\":\"تعذّر إكمال هذا الإجراء\"},\"unknownPurpose\":\"نوع الطلب هذا غير متاح.\",\"allTitle\":\"جميع الطلبات\"},\"status\":{\"draft\":\"مسودة\",\"submitted\":\"مُرسل\",\"cancelled\":\"ملغى\",\"completed\":\"مكتمل\",\"toBill\":\"لفوترة\",\"stopped\":\"متوقف\"},\"filters\":{\"customer\":\"العميل\",\"company\":\"الشركة\",\"item\":\"الصنف\",\"warehouse\":\"المستودع\",\"fromDate\":\"من تاريخ\",\"toDate\":\"إلى تاريخ\"},\"types\":{\"purchase\":\"شراء\",\"transfer\":\"تحويل\",\"materialIssue\":\"صرف مواد\",\"materialReceipt\":\"استلام مواد\",\"customerProvided\":\"مقدم من العميل\"},\"form\":{\"type\":\"النوع\",\"company\":\"الشركة\",\"customer\":\"العميل\",\"scheduleDate\":\"تاريخ الجدولة\",\"item\":\"الصنف\",\"qty\":\"الكمية\",\"uom\":\"وحدة القياس\",\"stockUom\":\"وحدة قياس المخزون\",\"conv\":\"معامل التحويل\",\"source\":\"المصدر\",\"warehouse\":\"المستودع\",\"schedule\":\"الجدولة\",\"postingDate\":\"تاريخ الترحيل\",\"defaultWarehouse\":\"المستودع الافتراضي\",\"driver\":\"السائق\",\"vehicleNo\":\"رقم المركبة\",\"transporter\":\"ناقل البضائع\",\"lrNumber\":\"رقم إذن الشحن\",\"items\":\"الأصناف\",\"getItems\":\"جلب الأصناف\",\"dispatch\":\"الشحن\",\"basics\":\"المعلومات الأساسية\",\"purpose\":\"الغرض\",\"requiredBy\":\"المطلوب بحلول\",\"rate\":\"السعر\",\"ratePerUom\":\"السعر لكل {uom}\",\"ratePerUomHint\":\"السعر لكل {uom}. ويُشتق السعر القياسي منه.\",\"actualChargeableQty\":\"الكمية الفعلية القابلة للتحصيل {uom}\",\"actualChargeableQtyHint\":\"الكمية الفعلية المستلمة أو المقاسة بوحدة التسعير — مثلاً من قراءة الميزان الجسري أو إيصال المورد. اتركه فارغاً لاستخدام التقدير المحسوب أدناه.\",\"estimatedChargeableQty\":\"الكمية التقديرية ({uom})\",\"estimatedPricingAmount\":\"المبلغ التقديري\",\"noFormulaEstimate\":\"لا يوجد تقدير بصيغة\",\"estimateLoading\":\"جارٍ حساب التقدير…\",\"estimateFailed\":\"تعذر حساب تقدير الصنف.\",\"estimateFromItem\":\"يعتمد على صيغة الصنف وكمية المستند؛ ولا يتغير بتغيير الكمية الفعلية المحتسبة.\"},\"validation\":{\"typeRequired\":\"النوع مطلوب\",\"companyRequired\":\"الشركة مطلوبة\",\"customerRequired\":\"العميل مطلوب\",\"uomRequired\":\"وحدة القياس مطلوبة\",\"scheduleDateRequired\":\"تاريخ الاحتياج مطلوب لكل صنف\",\"invalidConversion\":\"معامل تحويل غير صالح\",\"addAtLeastOneItem\":\"أضف صنفاً واحداً على الأقل\",\"addItems\":\"أضف الأصناف\",\"fillItemRows\":\"املأ صفوف الأصناف\",\"fillAllRows\":\"املأ جميع صفوف الأصناف\",\"purchaseRemarkRequired\":\"أدخل ملاحظة لكل صف من أصناف الشراء\",\"qtyGtZero\":\"يجب أن تكون الكمية أكبر من 0\",\"fromToWarehouseRequired\":\"مستودعا المصدر والوجهة مطلوبان\",\"sameWarehouse\":\"لا يمكن أن يكون مستودع المصدر والهدف نفسهما\",\"warehouseRequired\":\"المستودع مطلوب\"},\"dn\":{\"title\":\"أذونات التسليم\",\"subtitle\":\"الشحن وتتبع التسليم\",\"empty\":\"لم يتم العثور على أذونات تسليم\",\"editTitle\":\"تسليم {name}\",\"newTitle\":\"تسليم جديد\",\"formSubtitle\":\"شحن البضائع\"},\"balance\":{\"title\":\"رصيد المخزون\",\"subtitle\":\"حالة المخزون اللحظية\",\"empty\":\"لا يوجد مخزون متاح\",\"value\":\"القيمة\",\"fromDate\":\"من تاريخ\",\"toDate\":\"إلى تاريخ\",\"opening\":\"الرصيد الافتتاحي\",\"inQty\":\"وارد\",\"outQty\":\"منصرف\",\"closing\":\"الرصيد\",\"reserved\":\"محجوز\",\"free\":\"متاح\",\"rate\":\"السعر\",\"projected\":\"متوقع\",\"valuationAsOf\":\"القيمة معروضة حسب اليوم\",\"performanceWarning\":\"ضيّق النتائج بصنف أو مستودع — القائمة الكاملة تشمل كل سجلات الحركات.\",\"trail\":\"سجل الحركات\",\"noMovements\":\"لا حركات في هذه الفترة\",\"showTrail\":\"اعرض مصدر هذه المخزون\",\"incomingRate\":\"سعر الوارد\",\"outgoingRate\":\"سعر المنصرف\",\"runningBalance\":\"الرصيد بعد\",\"balanceQty\":\"الرصيد\",\"serial\":\"الرقم التسلسلي\",\"batch\":\"الدفعة\",\"batchPermission\":\"تفاصيل الدفعة والرقم التسلسلي تتطلب صلاحية على Serial and Batch Entry\",\"noBatchOnThisLine\":\"غير متتبع بالدفعة أو الرقم التسلسلي\",\"truncated\":\"توجد حركات أخرى — قيّد التواريخ لرؤية الباقي\"},\"source\":{\"loadItems\":\"تحميل الأصناف\",\"load\":\"تحميل\",\"selectSourceType\":\"اختر نوع المصدر\",\"searchDocument\":\"بحث في المستند...\",\"selectTypeFirst\":\"اختر النوع أولاً\",\"noCustomer\":\"لا يوجد عميل\",\"salesOrder\":\"أمر بيع\",\"pickList\":\"قائمة الالتقاط\",\"materialRequest\":\"طلب مواد\",\"purchaseReceipt\":\"إيصال شراء\",\"bom\":\"قائمة الخامات\",\"bomShort\":\"BOM\",\"purchaseInvoice\":\"فاتورة شراء\",\"itemMaster\":\"بطاقة الأصناف\",\"onlyQcPassed\":\"الأصناف المطابقة للفحص فقط\",\"qcDone\":\"تم الفحص\",\"sourceType\":\"نوع المصدر\",\"selectDocument\":\"اختر المستند\"},\"entry\":{\"title\":\"قيد المخزون\",\"subtitleDefault\":\"عمليات مخزون سريعة\",\"subtitleReceipt\":\"وارد → {warehouse}\",\"subtitleIssue\":\"صادر ← {warehouse}\",\"subtitleTransfer\":\"{from} → {to}\",\"subtitleTransferMfg\":\"{from} → {to} (MFG)\",\"subtitleManufacture\":\"تصنيع @ {warehouse}\",\"subtitleRepack\":\"إعادة تعبئة @ {warehouse}\",\"subtitleConsume\":\"استهلاك ← {warehouse}\",\"selectWarehouse\":\"اختر مستودعاً\",\"from\":\"من\",\"to\":\"إلى\",\"actions\":{\"getItems\":\"جلب الأصناف\",\"clear\":\"مسح\"},\"basicConfig\":\"الإعدادات الأساسية\",\"collapse\":\"طي\",\"expand\":\"توسيع\",\"entryDate\":\"تاريخ القيد\",\"entryTime\":\"وقت القيد\",\"items\":\"الأصناف\",\"get\":\"جلب\",\"entryType\":\"نوع القيد\",\"selectEntryType\":\"اختر نوع القيد\",\"fromWarehouse\":\"مستودع المصدر\",\"toWarehouse\":\"مستودع الوجهة\",\"selectFromWarehouse\":\"اختر مستودع المصدر\",\"selectToWarehouse\":\"اختر مستودع الوجهة\",\"scanPlaceholder\":\"امسح الصنف أو أدخله\",\"totalQty\":\"إجمالي الكمية\",\"submitEntry\":\"إرسال القيد\",\"modes\":{\"incoming\":\"وارد\",\"outgoing\":\"صادر\",\"transfer\":\"تحويل\",\"adjustment\":\"تسوية\"},\"createdToast\":\"تم إنشاء قيد المخزون: {name}\",\"failedToast\":\"فشل قيد المخزون\"},\"entryTypes\":{\"materialIssue\":\"صرف مواد\",\"materialReceipt\":\"استلام مواد\",\"materialTransfer\":\"تحويل مواد\",\"manufacture\":\"تصنيع\",\"repack\":\"إعادة تعبئة\",\"disassemble\":\"تفكيك\",\"sendToSubcontractor\":\"إرسال للمقاول من الباطن\",\"materialTransferForMfg\":\"تحويل مواد للتصنيع\",\"materialConsumptionForMfg\":\"استهلاك مواد للتصنيع\"},\"item\":{\"outOfStock\":\"نفد المخزون\",\"exceedsStock\":\"يتجاوز المخزون\",\"lowStock\":\"مخزون منخفض\",\"available\":\"متاح\",\"willBeRemoved\":\"سيتم حذفه\",\"willAdjust\":\"سيُعدّل إلى {qty}\",\"emptyList\":\"لم تتم إضافة أصناف\",\"itemName\":\"صنف {code}\",\"increase\":\"زيادة الكمية\",\"decrease\":\"تقليل الكمية\",\"remove\":\"إزالة الصنف\"},\"fix\":{\"title\":\"مشكلة مخزون\",\"outOfStock\":\"{count} أصناف نفدت من المخزون.\",\"more\":\"+ {n} أخرى...\",\"removeItems\":\"إزالة الأصناف\",\"adjustQty\":\"تعديل الكمية\"},\"submitModal\":{\"title\":\"تأكيد قيد المخزون\",\"project\":\"المشروع\",\"workOrder\":\"أمر العمل\",\"searchProject\":\"بحث عن مشروع\",\"searchWorkOrder\":\"بحث عن أمر عمل\"},\"demo\":{\"title\":\"نموذج شامل\",\"subtitle\":\"عرض لجميع أنواع الحقول\",\"sections\":{\"basic\":\"حقول أساسية\",\"text\":\"حقول نصية\",\"dateTime\":\"التاريخ والوقت\",\"selection\":\"التحديد\",\"attachments\":\"المرفقات\"},\"age\":\"العمر\",\"salary\":\"الراتب\",\"description\":\"الوصف\",\"datetime\":\"التاريخ والوقت\",\"time\":\"الوقت\",\"pending\":\"قيد الانتظار\",\"closed\":\"مغلق\",\"department\":\"القسم (رابط)\",\"searchDepartment\":\"بحث عن قسم...\",\"active\":\"نشط\",\"uploadFile\":\"رفع ملف\",\"chooseFile\":\"اختيار ملف\",\"noFileSelected\":\"لم يتم اختيار ملف\",\"itemCode\":\"رمز الصنف\",\"rate\":\"السعر\"},\"returnStock\":{\"title\":\"إرجاع المواد إلى المخزون\",\"action\":\"إرجاع هذه المواد إلى المخزون\",\"explainer\":\"تعود المواد المتبقية من مهمة إلى المخزن عبر إدخال مخزون واحد. لا يتم الحفظ حتى تؤكد.\",\"whichItem\":\"ما المواد العائدة؟\",\"useSameItem\":\"استخدام هذا الصنف\",\"useSameItemHint\":\"يعود إلى رمزه الأصلي\",\"createNewItem\":\"إنشاء صنف جديد\",\"createNewItemHint\":\"المتبقي بمواصفة مختلفة\",\"itemName\":\"اسم الصنف\",\"batch\":\"الدفعة\",\"serial\":\"الرقم التسلسلي\",\"inspect\":\"فحص\",\"itemGroup\":\"مجموعة الصنف\",\"trackBatch\":\"تتبّع الدفعات\",\"trackSerial\":\"تتبّع الأرقام التسلسلية\",\"fromWarehouse\":\"من (أين هو الآن)\",\"toWarehouse\":\"إلى (أين يعود)\",\"qty\":\"الكمية ({uom})\",\"batchNumber\":\"رقم الدفعة\",\"serialNumbers\":\"الأرقام التسلسلية\",\"serialNumbersHint\":\"رقم في كل سطر، أو مفصول بفواصل\",\"serialPlaceholder\":\"SN001\\nSN002\",\"autoBatch\":\"سيتم إنشاء رقم دفعة جديد تلقائياً لهذا الصنف.\",\"remarks\":\"ملاحظة (اختياري)\",\"makesEntry\":\"ينشئ إدخال مخزون: {from} إلى {to}\",\"confirm\":\"إرجاع إلى المخزون\",\"done\":\"عاد {item} إلى المخزون ({qty}).\",\"autoSerial\":\"سيتم إنشاء الأرقام التسلسلية تلقائياً لهذا الصنف.\"},\"plateOffcut\":{\"title\":\"قطع الألواح\",\"subtitle\":\"اختر اللوح وأدخل أبعاد القطع، وتُحتسب الأوزان تلقائيًا\",\"newTitle\":\"قطعة لوح جديدة\",\"number\":\"رقم القطعة\",\"emptyTitle\":\"لا توجد قطع ألواح بعد\",\"emptyDescription\":\"اقطع لوحًا إلى أجزاء لتظهر هنا.\",\"sourceSerial\":\"اللوح (الرقم التسلسلي)\",\"sourceSerialHint\":\"يمكن قطع الألواح النشطة الموجودة في مستودع فقط\",\"project\":\"المشروع\",\"errNoProject\":\"اختر المشروع الذي ستُصرف إليه مادة اللوح المتبقية.\",\"scrapWeight\":\"وزن الخردة (كجم)\",\"scrapHint\":\"أدخل وزن الخردة. سيُصرف وزن اللوح المتبقي إلى المشروع.\",\"errScrapNegative\":\"أدخل وزن خردة صالحًا يساوي صفرًا أو أكثر.\",\"sourceItem\":\"الصنف المصدر\",\"batch\":\"الدفعة\",\"heatNumber\":\"رقم الفرن\",\"warehouse\":\"المستودع\",\"plateSize\":\"المقاس (مم)\",\"offcutsTitle\":\"الأجزاء\",\"addOffcut\":\"إضافة قصاصة\",\"noOffcutsYet\":\"أضف جزءًا واحدًا على الأقل. تحويل اللوح بالكامل إلى خردة ليس عملية قطع.\",\"length\":\"الطول (مم)\",\"width\":\"العرض (مم)\",\"shape\":\"الشكل\",\"shapeRectangle\":\"مستطيل\",\"shapeCircle\":\"دائرة\",\"dimensions\":\"الأبعاد (مم)\",\"diameter\":\"القطر (مم)\",\"lengthShort\":\"الطول\",\"widthShort\":\"العرض\",\"pieces\":\"العدد\",\"weightEach\":\"كجم / قطعة\",\"rowWeight\":\"وزن الصف\",\"rowValue\":\"قيمة الصف\",\"totalPieces\":\"إجمالي القطع\",\"totalOffcutWeight\":\"وزن القطع\",\"totalOffcutValue\":\"قيمة القطع\",\"scrap\":\"الخردة\",\"scrapValue\":\"قيمة الخردة\",\"projectRemainderWeight\":\"وزن المتبقي للمشروع\",\"projectRemainderValue\":\"قيمة المتبقي للمشروع\",\"canvasTitle\":\"تخطيط اللوح\",\"canvasIndicative\":\"تخطيط توضيحي — ليس خطة قطع\",\"canvasNoGeometry\":\"اختر لوحًا لعرض تخطيط القطع.\",\"overBy\":\"يتجاوز وزن الأجزاء والخردة وزن اللوح بمقدار {kg} كجم. خفّض الأوزان المدخلة قبل الحفظ.\",\"errNoSerial\":\"اختر اللوح الذي تقطعه.\",\"errNoOffcuts\":\"أضف جزءًا واحدًا على الأقل.\",\"errRowSize\":\"أدخل الطول والعرض معًا.\",\"submittedReadOnly\":\"{name} مُرسل ولا يمكن تعديله.\",\"backToList\":\"العودة إلى القائمة\",\"submitTitle\":\"إرسال هذه القطعة؟\",\"submitMessage\":\"سيُنشئ الإرسال مخزونًا لـ {pieces} قطعة، ويسجل {scrap} كجم من الخردة، ويصرف مادة اللوح المتبقية إلى المشروع {project}. وسيُرحّل قيد إعادة التعبئة وإصدار المواد.\",\"serial\":\"اللوح\",\"sourceWeight\":\"الوزن (كجم)\",\"canCut\":\"جاهزة للتقطيع\",\"cannotCut\":\"لا يمكن تقطيعها\",\"noAvailablePlates\":\"لا توجد ألواح بانتظار التقطيع\",\"noAvailablePlatesHint\":\"كل الألواح الموزونة في المخزون تم تقطيعها، أو لا يوجد وزن مسجل لأحدها.\",\"offcutSerial\":\"مسلسل القطعة\",\"offcutSize\":\"مقاس القطعة (مم)\",\"fromPlate\":\"من لوح\",\"grade\":\"الدرجة\",\"theoreticalWeight\":\"النظري (كجم)\",\"noOffcutStock\":\"لا توجد قطع في المخزون بعد\",\"noOffcutStockHint\":\"اعتمد Plate Offcut وستظهر القطع الناتجة هنا.\",\"offcutDetails\":\"تفاصيل القطعة\",\"openCuttingJob\":\"فتح عملية التقطيع\",\"printQrLabels\":\"طباعة ملصقات QR\",\"printWindowBlocked\":\"اسمح بالنوافذ المنبثقة لطباعة ملصقات القطع.\",\"offcutLabelsUnavailable\":\"تعذر تحميل جميع ملصقات QR. يرجى المحاولة مرة أخرى.\",\"hubSubtitle\":\"اقطع الألواح وشاهد ما نتج منها\",\"canvasSummary\":\"{placed} موضوعة، {overflow} لن تتسع\",\"canvasOverflow\":\"{count} قطعة أكبر من اللوح\",\"tab\":{\"available\":\"المتاح للتقطيع\",\"stock\":\"مخزون القطع\",\"jobs\":\"عمليات التقطيع\"},\"pieces_one\":\"قطعة واحدة\",\"pieces_two\":\"قطعتان\",\"pieces_few\":\"{count} قطع\",\"pieces_many\":\"{count} قطعة\",\"pieces_other\":\"{count} قطعة\",\"canvasSummary_one\":\"{plate} · قطعة واحدة\",\"canvasSummary_two\":\"{plate} · قطعتان\",\"canvasSummary_few\":\"{plate} · {pieces} قطع\",\"canvasSummary_many\":\"{plate} · {pieces} قطعة\",\"canvasSummary_other\":\"{plate} · {pieces} قطعة\",\"canvasOverflow_one\":\"قطعة واحدة لا تتسع\",\"canvasOverflow_two\":\"قطعتان لا تتسعان\",\"canvasOverflow_few\":\"{count} قطع لا تتسع\",\"canvasOverflow_many\":\"{count} قطعة لا تتسع\",\"canvasOverflow_other\":\"{count} قطعة لا تتسع\",\"plateCount\":\"ألواح\",\"warehouseCount_one\":\"مستودع واحد\",\"warehouseCount_two\":\"مستودعان\",\"warehouseCount_few\":\"{count} مستودعات\",\"warehouseCount_many\":\"{count} مستودعًا\",\"warehouseCount_other\":\"{count} مستودع\",\"heatCount_one\":\"رقم heat واحد\",\"heatCount_two\":\"رقما heat\",\"heatCount_few\":\"{count} أرقام heat\",\"heatCount_many\":\"{count} رقم heat\",\"heatCount_other\":\"{count} رقم heat\",\"someCannotCut_one\":\"واحدة لا يمكن تقطيعها\",\"someCannotCut_two\":\"اثنتان لا يمكن تقطيعهما\",\"someCannotCut_few\":\"{count} لا يمكن تقطيعها\",\"someCannotCut_many\":\"{count} لا يمكن تقطيعها\",\"someCannotCut_other\":\"{count} لا يمكن تقطيعها\",\"warehouseCount\":\"{count} مستودع\",\"heatCount\":\"{count} رقم heat\",\"someCannotCut\":\"{count} لا يمكن تقطيعها\",\"errRowTooBig\":\"{length} x {width} مم لا يتسع داخل اللوح {plate}.\",\"errCircleDiameter\":\"أدخل القطر.\",\"errCircleTooBig\":\"الدائرة بقطر {diameter} مم لا تتسع داخل اللوح {plate}.\",\"errCircleTooSmall\":\"الدائرة بقطر {diameter} مم صغيرة جدًا للاحتفاظ بها — ستصبح خردة.\",\"errRowTooSmall\":\"{length} x {width} مم أصغر من أن يُحتفظ به — وسيصبح خردة.\",\"pricingBalance\":\"رصيد الكمية ({uom}): المصدر {source}، القطع {offcuts}، المتبقي {remainder}.\",\"pricingOverage\":\"تتجاوز القطع والخردة المصدر بمقدار {qty} {uom}.\",\"scrapPricingQty\":\"كمية الخردة المحتسبة ({uom})\",\"piecePricingQty\":\"الكمية المحتسبة لكل قطعة ({uom})\"},\"supplierQuotationSettings\":{\"title\":\"إعدادات عروض أسعار الموردين\",\"subtitle\":\"تحكم في ما يمكن للموردين رؤيته وتعديله عند الرد على طلب عرض سعر\",\"noAccessTitle\":\"مدير النظام فقط\",\"noAccessHint\":\"تغيّر هذه الشاشة نموذجاً عاماً وقوالب بريد إلكتروني. اطلب الوصول من مدير النظام.\",\"loadFailed\":\"تعذّر تحميل إعدادات عروض أسعار الموردين\",\"saveFailed\":\"تعذّر حفظ إعدادات عروض أسعار الموردين\",\"saved\":\"تم حفظ إعدادات عروض أسعار الموردين\",\"rescan\":\"إعادة فحص الحقول\",\"rescanned\":\"تم تحديث الحقول: أُضيف {added}، وحُدّث {updated}\",\"rescanFailed\":\"تعذّر تحديث قائمة الحقول\",\"generalTitle\":\"عام\",\"generalHint\":\"سلوك صفحة استجابة المورد العامة\",\"enabled\":\"قبول استجابات الموردين\",\"enabledHint\":\"عند الإيقاف لن تُصدر روابط دعوة جديدة وستتوقف الروابط الحالية.\",\"brandName\":\"اسم العلامة\",\"brandNamePlaceholder\":\"يظهر أعلى صفحة المورد\",\"brandColor\":\"لون العلامة\",\"defaultPrintFormat\":\"تنسيق طباعة طلب المواد\",\"attachPrintFormat\":\"إرفاق ملف PDF لطلب المواد بالدعوات\",\"enableResponseHooks\":\"تشغيل خطافات التحقق من عرض السعر عند الإرسال\",\"responseHooksHint\":\"اتركه مفعّلاً إلا إذا احتاج تخصيصك الاستجابات الخام. الإيقاف يتجاوز تحققات ERPNext.\",\"fieldsTitle\":\"حقول استجابة المورد\",\"fieldsHint\":\"{count} حقلاً قابلاً للتعديل من المورد\",\"searchFields\":\"البحث في الحقول\",\"fieldsLegend\":\"فعّل الحقل لعرضه للقراءة فقط. اجعله قابلاً للتعديل لقبول قيمة.\",\"scopeItem\":\"حقول البند\",\"scopeDocument\":\"حقول العرض\",\"custom\":\"مخصص\",\"contextOnly\":\"للعرض فقط\",\"showToSupplier\":\"إظهار\",\"supplierEditable\":\"قابل للتعديل\",\"mandatory\":\"مطلوب\",\"order\":\"الترتيب\",\"helpText\":\"نص المساعدة\",\"helpTextPlaceholder\":\"يظهر أسفل الإدخال\",\"noFields\":\"لا توجد حقول تطابق هذا البحث.\",\"emailsTitle\":\"رسائل البريد\",\"emailsHint\":\"تُستبدل العناصر النائبة عند إرسال الرسالة\",\"invitationSubject\":\"موضوع الدعوة\",\"responseSubject\":\"موضوع إشعار الاستجابة\",\"invitationMessage\":\"نص الدعوة\",\"responseMessage\":\"نص إشعار الاستجابة\",\"acknowledgementSubject\":\"موضوع إقرار المورد\",\"acknowledgementMessage\":\"رسالة إقرار المورد\",\"acknowledgementMessageHint\":\"تظهر في البريد الإلكتروني؛ يُرفق عرض السعر المقدم كملف PDF\",\"quotationEmailSubject\":\"موضوع بريد عرض سعر المورد\",\"quotationEmailMessage\":\"رسالة بريد عرض سعر المورد\",\"quotationEmailMessageHint\":\"يُستخدم بواسطة زر Email Supplier في نموذج ERPNext. المتاح: {supplier}, {supplier_name}, {supplier_quotation}, {company}, {contact}, {brand}\",\"acknowledgementPrintFormat\":\"تنسيق طباعة بريد عرض سعر المورد\",\"acknowledgementPrintFormatHint\":\"يُستخدم للإقرار التلقائي ولإجراء Email Supplier اليدوي. يكون ملف PDF مكتملاً بقدر تنسيق الطباعة المختار؛ قد يحذف التنسيق القياسي حقولاً مخصصة مثل ملاحظة المورد.\",\"placeholdersHint\":\"المتاح: {material_request}, {supplier}, {supplier_name}, {supplier_quotation}, {company}, {contact}, {brand}, {link}, {material_request_link}, {supplier_quotation_link}\",\"securityTitle\":\"الأمان والحدود\",\"securityHint\":\"تُفرض هذه الحدود على الخادم لكل طلب عام\",\"otpExpiry\":\"صلاحية رمز التحقق (دقائق)\",\"otpAttempts\":\"محاولات رمز التحقق\",\"otpThrottle\":\"انتظار إعادة الإرسال (دقائق)\",\"invitationExpiry\":\"صلاحية الدعوة (أيام)\",\"sessionMinutes\":\"جلسة الاستجابة (دقائق)\",\"maxSuppliers\":\"أقصى عدد موردين لكل طلب\",\"recipientsTitle\":\"مستلمو الاستجابة الداخليون\",\"recipientsHint\":\"يُخطَر هؤلاء عند رد المورد\",\"addRecipient\":\"إضافة مستلم\",\"recipientPlaceholder\":\"name@company.com\",\"recipientEnabled\":\"إشعار\",\"noRecipients\":\"لا يوجد مستلمون داخليون بعد. يمكن للموردين الرد رغم ذلك.\"},\"inspectionPending\":{\"title\":\"فحص معلّق\",\"subtitle\":\"مخزون ينتظر فحص الجودة في المستودعات المتاحة لك\",\"tileDescription\":\"اعرض كل صنف لا يزال محتجزًا لفحص الجودة\",\"warehouse\":\"المستودع (اختياري)\",\"allWarehouses\":\"كل المستودعات المتاحة\",\"warehouseHint\":\"اتركه فارغًا لاستخدام مستودع الفحص المعلّق المُعدّ، أو اختر مستودعًا للتصفية. يظل المخزون ظاهرًا ما دام في ذلك المستودع ويختفي بعد نقله إلى مستودع آخر عقب الفحص. تُحسب الكميات حتى التاريخ المحدد.\",\"asOfDate\":\"حتى تاريخ\",\"batch\":\"الدفعة\",\"serial\":\"الرقم التسلسلي\",\"inspect\":\"فحص\",\"itemGroup\":\"مجموعة الصنف\",\"quantity\":\"الكمية\",\"uom\":\"وحدة القياس\",\"stockValue\":\"قيمة المخزون\",\"linesPending\":\"سطور معلّقة\",\"empty\":\"لا يوجد مخزون بانتظار فحص الجودة.\",\"multipleCurrencies\":\"عملات متعددة\",\"noWarehouseTitle\":\"لا توجد مستودعات متاحة\",\"noWarehouseHint\":\"تحقق من أذونات المستودعات وحاول مرة أخرى.\",\"loadFailedTitle\":\"تعذر تحميل مخزون الفحص المعلّق\",\"loadFailedHint\":\"تحقق من أذوناتك وحاول مرة أخرى.\",\"configure\":\"إعداد\"},\"directIssue\":{\"title\":\"صرف مباشر\",\"description\":\"امسح واصرف الأصناف لمستخدم دون طلب مواد\",\"requestedUser\":\"المستخدم الطالب\",\"scanHint\":\"اختر المستودع وامسح الأصناف ثم اصرفها. التفاصيل الأخرى اختيارية ويمكن تخصيصها لكل سطر.\",\"quantity\":\"الكمية\",\"overrideHint\":\"يرث السطر التفاصيل العامة حتى تعديله. امسح القيمة الاختيارية لتركها فارغة.\",\"resetDefaults\":\"استخدام التفاصيل العامة\",\"issue\":\"صرف الأصناف\",\"globalDetails\":\"التفاصيل العامة\"}}") };
+var store_default = { store: /* @__PURE__ */ JSON.parse("{\"hub\":{\"subtitle\":\"قدّم طلباً، أو سلّم مواد، أو تحقّق من المخزون\"},\"purposes\":{\"indent\":{\"title\":\"رفع طلب عدة (إندنت)\",\"description\":\"اطلب من المخزن المواد التي تحتاجها لتنفيذ عمل\"},\"purchase\":{\"title\":\"اطلب الشراء\",\"description\":\"اطلب مادة غير متوفرة في المخزن\"},\"transfer\":{\"title\":\"نقل المواد بين المخازن\",\"description\":\"انقل المواد من مخزن إلى آخر\"},\"production\":{\"title\":\"للإنتاج\",\"description\":\"اطلب مواد للتصنيع استناداً إلى قائمة المواد\"},\"customerProvided\":{\"title\":\"مواد العميل\",\"description\":\"مواد يوفرها العميل لتنفيذ أعمالنا\"}},\"purposeGroupRequester\":\"أحتاج إلى شيء\",\"purposeGroupStore\":\"أنا مسؤول عن المخزن\",\"purposeGroupLookup\":\"الاستعلامات\",\"purposeGroupReports\":\"التقارير\",\"scopes\":{\"all\":\"الكل\",\"project\":\"طلبات المشاريع\",\"general\":\"طلبات عامة\"},\"giveItems\":{\"defaultQuantities\":\"تُدرج جميع الأصناف المتبقية افتراضياً. اضبط الكمية على صفر لاستبعاد الصنف.\",\"itemCount\":\"عدد الأصناف: {count}\",\"selectItems\":\"اختيار الأصناف\",\"reviewRequest\":\"اختيار الأصناف · {name}\",\"filterItems\":\"تصفية الأصناف أو المستودعات\",\"invalidQuantity\":\"أدخل كمية بين صفر والكمية المتبقية لكل صنف.\",\"noMatchingItems\":\"لا توجد أصناف تطابق عامل التصفية.\",\"itemLabel\":\"الصنف\",\"warehouseLabel\":\"المستودع\",\"pendingTitle\":\"الصرف والتحويلات المعلقة\",\"queueHelp\":\"راجع الطلبات المقدمة التي تنتظر المخزون ثم جهز قيد مخزون للصرف أو التحويل.\",\"searchQueue\":\"ابحث عن طلب أو صنف أو مهمة أو مشروع أو مستودع\",\"requestType\":\"نوع الطلب\",\"customerProvided\":\"مقدم من العميل\",\"queueCount\":\"عدد الطلبات المعروضة: {count}\",\"noMatches\":\"لا توجد طلبات معلقة تطابق عوامل التصفية.\",\"reviewEntry\":\"مراجعة قيد المخزون\",\"title\":\"تسليم المواد\",\"description\":\"سلّم المواد للطلبات المرفوعة من الآخرين\",\"empty\":\"لا توجد طلبات في انتظار التسليم\",\"outstanding\":\"المتبقي للتسليم\",\"requested\":\"المطلوب\",\"issued\":\"تم تسليمه\",\"giveNow\":\"سلّم هذه\",\"giveAll\":\"سلّم كل المتبقي\",\"partialHint\":\"عدّل الكمية لتسليم جزء الآن والباقي لاحقاً\",\"noWarehouse\":\"لا يوجد مستودع في هذا الطلب، لذلك تعذّر تحديد مصدر المواد\",\"nothingToGive\":\"أدخل الكمية المراد تسليمها أولاً.\",\"given\":\"تم إنشاء قيد المخزون {name} وتقديمه.\"},\"getItems\":{\"title\":\"جلب الأصناف\",\"searchItem\":\"ابحث عن صنف بالاسم أو الرمز\",\"selfHint\":\"اكتب الرمز ثم اضغط «إضافة». هذه أسرع طريقة عندما تعرف الصنف بالتحديد.\",\"addItem\":\"إضافة عنصر\",\"willAdd\":\"سيتم إضافة {count} صنف:\",\"useThese\":\"استخدام هذه\",\"nothingToPick\":\"لا يوجد شيء متاح الآن\",\"sources\":{\"indent\":{\"title\":\"من طلب معلق\",\"description\":\"مواد طلبها شخص من المخزن\"},\"workOrder\":{\"title\":\"من أمر تصنيع\",\"description\":\"مواد لا يزال عمل الإنتاج يحتاجها\"},\"self\":{\"title\":\"أعرف الأصناف\",\"description\":\"أضفها واحداً تلو الآخر\"}}},\"receipt\":{\"title\":\"استلام المواد\",\"subtitle\":\"أدخل المواد التي سلّمها المورد إلى المخزن\",\"description\":\"استلام ما سلّمه المورد\",\"newTitle\":\"إيصال جديد\",\"supplier\":\"المورد\",\"currency\":\"العملة\",\"selectSupplier\":\"اختر مورداً لعرض أوامر الشراء المستحقة\",\"supplierStepTitle\":\"ابدأ باختيار المورد\",\"supplierStepHint\":\"اختر المورد الذي سلّم البضاعة. ستظهر أوامر الشراء المستحقة الخاصة به هنا.\",\"supplierSelected\":\"الاستلام من المورد\",\"supplierSelectedHint\":\"أوامر الشراء المستحقة لهذا المورد معروضة أدناه.\",\"chooseSupplier\":\"اختر المورد\",\"changeSupplier\":\"تغيير المورد\",\"supplierPickerTitle\":\"اختر مورداً\",\"supplierPickerHint\":\"حدد مورد هذه الشحنة. ستظهر بعدها أوامر الشراء التي ما زالت تحتوي أصنافاً لم تُستلم.\",\"supplierPickerPlaceholder\":\"ابحث عن المورد بالاسم\",\"showPurchaseOrders\":\"عرض أوامر الشراء\",\"truckNetWeight\":\"صافي وزن الشاحنة (Kg)\",\"truckNetWeightHint\":\"أدخل صافي الوزن لتوزيعه على الأصناف الموزونة حسب أوزانها التقديرية.\",\"allocateTruckWeight\":\"توزيع وزن الشاحنة\",\"transportDetails\":\"تفاصيل النقل والمستندات\",\"printItemLabels\":\"طباعة ملصقات الأصناف\",\"preparingLabels\":\"جارٍ تجهيز ملصقات الأصناف…\",\"itemLabelsTitle\":\"ملصقات الأصناف — {name}\",\"labelPopupBlocked\":\"اسمح بالنوافذ المنبثقة لفتح صفحة طباعة الملصقات.\",\"noItemsForLabels\":\"لا توجد أصناف في هذا الإيصال لطباعة ملصقاتها.\",\"labelPrintFailed\":\"تعذر تجهيز ملصقات الأصناف.\",\"receiptLabel\":\"إيصال الشراء\",\"quantityLabel\":\"الكمية المستلمة\",\"labelUnit\":\"الوحدة\",\"deliveryChallanNo\":\"رقم إشعار التسليم\",\"transporterName\":\"اسم الناقل\",\"vehicleNumber\":\"رقم المركبة\",\"invoiceDriverRemarks\":\"رقم فاتورة المورد أو تفاصيل السائق أو ملاحظات أخرى\",\"invoiceDriverRemarksHint\":\"أدخل مرجع فاتورة المورد وتفاصيل السائق هنا.\",\"truckWeightAllocationError\":\"أدخل صافي وزن الشاحنة وأضف أصنافاً موزونة ذات أوزان تقديرية قبل التوزيع.\",\"truckWeightAllocationMismatch\":\"يجب أن يساوي مجموع أوزان الميزان الموزعة صافي وزن الشاحنة.\",\"supplierWeightOptional\":\"تم ملؤه بالوزن التقديري. صححه إلى الوزن الذي ذكره المورد، أو أدخل وزن الميزان عند توفره.\",\"postingDate\":\"التاريخ\",\"acceptedWarehouse\":\"المستودع المستلَم\",\"rejectedWarehouse\":\"مستودع المرفوضات\",\"purchaseOrder\":\"أمر الشراء\",\"purchaseOrdersInReceipt\":\"أوامر الشراء في هذا الإيصال\",\"referencePurchaseOrder\":\"عرض أصناف أمر الشراء\",\"addPurchaseOrder\":\"إضافة أمر شراء\",\"addingPurchaseOrder\":\"جارٍ الإضافة…\",\"purchaseOrderPickerTitle\":\"إضافة أمر شراء آخر\",\"purchaseOrderPickerHint\":\"اختر أمرًا آخر مفتوحًا من هذا المورد. ستُضاف بنوده المتبقية إلى الإيصال نفسه.\",\"purchaseOrderPickerPlaceholder\":\"ابحث عن أوامر الشراء\",\"purchaseOrderAlreadyAdded\":\"الأمر {po} مُضاف بالفعل إلى هذا الإيصال.\",\"purchaseOrderHasNoOutstandingItems\":\"لا توجد بنود متبقية للاستلام في {po}.\",\"purchaseOrderAddFailed\":\"تعذرت إضافة أمر الشراء. حاول مرة أخرى.\",\"receivedSoFar\":\"المستلَم\",\"receive\":\"استلام\",\"noOrders\":\"لا توجد أوامر شراء في انتظار الاستلام\",\"withoutOrder\":\"استلام بدون أمر شراء\",\"withoutOrderHint\":\"استخدمه عندما تصل المواد دون أمر. أضف الأصناف بنفسك.\",\"draftReceipts\":\"مسودات الاستلام المحفوظة\",\"draftReceiptsHint\":\"تابع إيصالاً حفظته ولم ترسله بعد.\",\"noDraftReceipts\":\"لا توجد مسودات استلام محفوظة.\",\"resumeDraft\":\"متابعة\",\"lockedFromPo\":\"الصنف والمشروع والوحدة مأخوذة من أمر الشراء.\",\"nothingOutstanding\":\"لا يوجد شيء متبقٍ في {po}. تم استلام كل ما تم طلبه.\",\"items\":\"الأصناف\",\"noItems\":\"لا توجد أصناف بعد\",\"acceptedQty\":\"الكمية المقبولة\",\"rejectedQty\":\"الكمية المرفوضة\",\"attemptQualityInspection\":\"إجراء فحص الجودة\",\"inspectionStatusUnavailable\":\"حالة الفحص غير متاحة. أعد التحميل أو تحقق من صلاحية الوصول.\",\"qualityInspectionComplete\":\"اكتمل فحص الجودة\",\"serialNumbers\":\"الأرقام التسلسلية ({count} × {uom})\",\"batchNumberLabel\":\"رقم الدفعة\",\"serialNumberLabel\":\"الرقم التسلسلي\",\"viewSerialNumbers\":\"عرض الأرقام التسلسلية ({count})\",\"serialAuto\":\"سيتم إنشاء {count} من الأرقام التسلسلية تلقائيًا. لا حاجة للكتابة.\",\"serialTyped\":\"رقم تسلسلي واحد لكل سطر، بإجمالي {count}.\",\"serialWillGenerate\":\"سيتم إنشاؤه من السلسلة {series}.\",\"serialPlaceholder\":\"رقم تسلسلي واحد لكل سطر ({count} أسطر)\",\"serialProgress\":\"تم إدخال {entered} من {expected}\",\"perSerialWeight\":\"الوزن لكل رقم تسلسلي\",\"perSerialValue\":\"القيمة لكل رقم تسلسلي\",\"batchNo\":\"الدفعة\",\"batchAuto\":\"سيتم إنشاؤه من السلسلة {series}.\",\"batchWillGenerate\":\"سيتم إنشاء رقم الدفعة تلقائيًا.\",\"batchPlaceholder\":\"رقم الدفعة\",\"rate\":\"السعر\",\"plateDetails\":\"تفاصيل استلام الألواح\",\"supplierWeight\":\"وزن المورد (Kg)\",\"theoreticalWeightPerPlate\":\"الوزن النظري لكل لوح (Kg)\",\"estimatedWeight\":\"الوزن التقديري (Kg)\",\"weightVariance\":\"التفاوت %\",\"tolerance\":\"الحد {value}%\",\"acceptedWeight\":\"الوزن المقبول (Kg)\",\"weightPerPlate\":\"الوزن لكل لوح (Kg)\",\"standardRate\":\"السعر (INR)\",\"lineAmount\":\"المبلغ (INR)\",\"weightDecision\":\"قرار الوزن\",\"chooseWeightDecision\":\"اختر كيفية قبول الوزن\",\"acceptSupplierWeight\":\"قبول وزن المورد\",\"acceptEstimatedWeight\":\"قبول الوزن التقديري\",\"acceptWeighbridgeWeight\":\"قبول وزن الميزان\",\"weighbridgeWeight\":\"وزن الميزان (Kg)\",\"weightApprovalRequired\":\"الوزن خارج الحد المسموح. يجب أن يراجعه معتمد قبل الإرسال.\",\"ratePerKg\":\"السعر لكل Kg\",\"ratePerKgHint\":\"تم ملؤه من أمر الشراء. غيّره إذا كان السعر المتفق عليه للمادة المستلمة مختلفاً.\",\"heatNumber\":\"رقم الصهرة\",\"mtcNumber\":\"رقم MTC (اختياري)\",\"rateDiffers\":\"تم الطلب بسعر {rate}\",\"stockUom\":\"{qty} {uom}\",\"inStockUom\":\"في المخزون\",\"factor\":\"معامل\",\"validation\":{\"totalRequired\":\"أدخل إجمالي {uom} الذي استلمته\",\"totalInvalid\":\"أدخل إجمالي {uom} صالح\",\"supplierRequired\":\"اختر مورداً\",\"dateRequired\":\"أدخل تاريخاً\",\"dateFuture\":\"لا يمكن أن يكون التاريخ في المستقبل\",\"addItem\":\"أضف صنفاً واحداً على الأقل\",\"pickItem\":\"اختر صنفاً في كل صف\",\"duplicatePoRow\":\"يظهر سطر أمر الشراء نفسه مرتين\",\"rateRequired\":\"أدخل سعراً في كل صف\",\"plateSupplierWeightRequired\":\"أدخل وزن المورد أو وزن الميزان لكل صنف موزون قبل الإرسال.\",\"plateHeatRequired\":\"أدخل رقم الصهرة لكل صف ألواح\",\"plateRateRequired\":\"أدخل السعر لكل Kg لكل صف ألواح\",\"plateDecisionRequired\":\"اختر قرار الوزن لكل صف ألواح خارج الحد\",\"plateApproverRequired\":\"يجب أن يقرر معتمد مخول بشأن هذا الصف\",\"plateWeighbridgeRequired\":\"أدخل وزن الميزان لهذا القرار\",\"plateLookupFailed\":\"تعذر التحقق من تطبيق قواعد وزن الألواح على هذا الصنف. أعد المحاولة قبل الإرسال.\",\"warehouseRequired\":\"اختر مستودعاً في كل صف\",\"rejectedWarehouseRequired\":\"اختر مستودع المرفوضات عند إدخال كمية مرفوضة\",\"serialNeedsQty\":\"أدخل الوزن الإجمالي لحساب عدد الأرقام التسلسلية.\",\"serialNeedsPositiveQty\":\"يجب أن يكون الوزن الإجمالي أكبر من صفر لإنشاء أرقام تسلسلية.\",\"serialWholeStockQty\":\"العنصر المُرقّم يحتاج وزنًا إجماليًا صحيحًا — رقم تسلسلي لكل {uom}، ولا يمكن لكسر {uom} أن يحمل رقمه. قرّب إلى أقرب {uom} صحيح.\",\"serialCountMismatch\":\"أدخل {expected} رقمًا تسلسليًا، واحد لكل سطر ({entered} حتى الآن).\",\"serialDuplicate\":\"تم إدخال رقم تسلسلي مرتين. يجب أن يكون كل رقم فريدًا.\",\"batchRequired\":\"هذا العنصر مُرقّم بالدفعات، لذا رقم الدفعة مطلوب.\",\"wholeNumberUom\":\"{uom} يجب أن يكون عدداً صحيحاً\"},\"picker\":{\"pickFirst\":\"اختر بندًا لإكماله\",\"title\":\"إضافة أصناف للاستلام\",\"search\":\"ابحث بالاسم أو الرمز أو المستودع\",\"count\":\"عرض {shown} من {total} سطر\",\"added\":\"تمت الإضافة\",\"noMatch\":\"لا يوجد سطر مطابق\",\"itemSubtitle\":\"{name}\"},\"receivedUom\":\"الاستلام بوحدة\",\"uomFromPo\":\"يجب أن يطابق أمر الشراء. أنشئ الأمر في الوحدة التي تريد العد بها.\",\"conversion\":\"التحويل ({from} إلى {to})\",\"oneOf\":\"1 {from}\",\"equals\":\"= {factor} {to}\",\"thisDelivery\":\"هذا التسليم\",\"uomPickHint\":\"الوحدة التي تعدّ بها\",\"qtyIn\":\"الكمية ({uom})\",\"receivingOf\":\"استلام {qty} من {pending} {uom} المتبقية — يبقى الباقي مفتوحاً على الطلب.\",\"receivingAll\":\"استلام كامل {pending} {uom} المتبقية. قلّلها للاستلام الجزئي.\",\"driftWarning\":\"هذا {factor} ضعف معدل أمر الشراء. تحقق أن الوزن لهذا السطر فقط وليس了整个 التسليم.\",\"totalIn\":\"إجمالي المستلم ({uom})\",\"totalHint\":\"وزن الكمية كاملة أو قسها ثم نقسمها\",\"basisMeasured\":\"من الوزن الذي قِسته\",\"basisPo\":\"من أمر الشراء\",\"basisUnresolved\":\"لا يوجد معدل تحويل بعد\",\"totalInOptional\":\"المستلم إجمالاً ({uom}، اختياري)\",\"totalHintOptional\":\"اتركه فارغاً لاستخدام معدل أمر الشراء {factor} {uom}. أدخله فقط إذا اختلف التسليم.\",\"stockQtyIn\":\"كمية المخزون ({uom})\",\"perEach\":\"= {factor} {uom} لكل قطعة\",\"rateFromPo\":\"محددة من أمر الشراء\",\"wholeNumberNote\":\"لا يمكن أن تكون {uom} كسرية\",\"progress\":\"تم استلام {picked} من {total}\",\"addedLines\":\"أصناف هذه الإيصال\",\"noLinesYet\":\"لم تتم إضافة شيء بعد. اختر الأصناف التي تستلمها.\",\"addFromPo\":\"إضافة أصناف\",\"editLine\":\"تعديل\",\"uomLookupFailed\":\"تعذّر تحميل معلومات الوحدة\",\"deleteDraftTitle\":\"حذف مسودة الإيصال؟\",\"submittedReceipts\":\"إيصالات الشراء المقدمة\",\"submittedReceiptsHint\":\"افتح إيصالًا مقدمًا لمراجعة تفاصيله.\",\"noSubmittedReceipts\":\"لا توجد إيصالات شراء مقدمة.\",\"viewReceipt\":\"عرض\",\"submittedReceiptReadOnly\":\"الإيصال {name} مقدم · للقراءة فقط.\",\"totalEstimatedWeight\":\"إجمالي الوزن التقديري (Kg)\",\"totalAcceptedWeight\":\"إجمالي الوزن المقبول (Kg)\",\"receiveQueueTab\":\"بانتظار الاستلام\",\"draftsTab\":\"مسودات\",\"submittedTab\":\"مقدمة\",\"purchaseOrderDataMissing\":\"البيانات المحوّلة للأمر {po} غير متوفرة.\",\"purchaseReceiptCreateFailed\":\"تعذر إنشاء إيصال استلام لأمر الشراء {po}.\",\"createdReceiptsTitle\":\"تم إنشاء إيصالات الاستلام\",\"createdReceiptsHint\":\"تم إنشاء مسودة إيصال منفصلة لكل أمر شراء يحتوي على بنود محددة.\",\"receiptForPurchaseOrder\":\"من أمر الشراء {po}\",\"openReceipt\":\"فتح الإيصال\",\"backToReceipts\":\"العودة إلى إيصالات الاستلام\",\"receivedQty\":\"الكمية المستلمة\",\"uom\":\"وحدة القياس\",\"receivedQtyMustBeWithinPending\":\"يجب أن يكون مجموع الكمية المقبولة والمرفوضة أكبر من صفر ولا يتجاوز المتبقي {pending} {uom}.\",\"chargeableQty\":\"الكمية القابلة لل charging ({uom})\",\"chargeableQtyOutsideTolerance\":\"الكمية القابلة للتحصيل {entered} {uom} تنحرف بنسبة {deviationPct}% ({deviationQty} {uom}) عن القيمة المحسوبة {baseline} {uom} — خارج النطاق المسموح {min}% - {max}%.\",\"calculatedChargeableQty\":\"الكمية المحسوبة (المقدرة)\",\"taxes\":{\"title\":\"الضرائب والرسوم الأخرى\",\"hint\":\"راجع الإعدادات الافتراضية للمورد وأدخل الضرائب والرسوم الواردة في فاتورته.\",\"account\":\"الحساب\",\"description\":\"الوصف\",\"type\":\"طريقة الحساب\",\"amount\":\"المبلغ\",\"rate\":\"المعدل\",\"referenceRow\":\"رقم الصف السابق\",\"appliesTo\":\"التأثير على\",\"direction\":\"إضافة أو خصم\",\"included\":\"مضمن في سعر الصنف\",\"remove\":\"حذف الرسم\",\"calculatedAmount\":\"المبلغ المحسوب\",\"add\":\"إضافة رسم\",\"unavailable\":\"الحساب أو الإعدادات الافتراضية غير متاحة\",\"netTotal\":\"صافي الأصناف\",\"taxTotal\":\"الضرائب والرسوم\",\"grandTotal\":\"إجمالي الاستلام\",\"defaultError\":\"تعذر تحميل ضرائب المورد الافتراضية.\",\"previewError\":\"تعذر حساب إجمالي الاستلام.\",\"incompatibleOrder\":\"يجب أن تتطابق أوامر الشراء في المورد والشركة والعملة وتفاصيل التعاقد من الباطن.\",\"types\":{\"Actual\":\"مبلغ ثابت\",\"On Net Total\":\"نسبة من الصافي\",\"On Previous Row Amount\":\"نسبة من مبلغ الصف السابق\",\"On Previous Row Total\":\"نسبة من إجمالي الصف السابق\",\"On Item Quantity\":\"حسب كمية الصنف\"},\"categories\":{\"Total\":\"الإجمالي\",\"Valuation\":\"تقييم المخزون\",\"Valuation and Total\":\"تقييم المخزون والإجمالي\"},\"directions\":{\"Add\":\"إضافة\",\"Deduct\":\"خصم\"},\"defaultsLoading\":\"جارٍ تحميل ضرائب المورد الافتراضية. يرجى الانتظار.\",\"discountBasis\":\"أساس خصم الفاتورة\",\"discountPercentage\":\"خصم الفاتورة (%)\",\"discountAmount\":\"قيمة خصم الفاتورة\",\"discountHint\":\"يُطبق خصم الفاتورة على جميع الأصناف المحددة. راجعه عند دمج أوامر الشراء.\",\"costCenter\":\"مركز التكلفة\",\"roundedTotal\":\"الإجمالي المقرب\",\"automaticRows\":\"أضاف ERPNext صفوف الضرائب من إعدادات الأصناف. راجعها مقابل الفاتورة.\",\"previewHint\":\"هذه معاينة؛ يعيد ERPNext حساب المبالغ النهائية عند حفظ الاستلام.\",\"editCharges\":\"إضافة / تعديل الرسوم\",\"apply\":\"تطبيق\",\"exchangeRate\":\"سعر الصرف (1 {from} بالعملة {to})\",\"exchangeRateRequired\":\"أدخل سعر صرف أكبر من صفر.\",\"companyCurrencyError\":\"تعذر تحميل عملة الشركة. تحقق من سعر الصرف قبل الحفظ.\",\"companyTotal\":\"الإجمالي بعملة {currency}\",\"itemOrCharge\":\"الصنف / الرسم\",\"quantity\":\"الكمية\",\"actions\":\"الإجراءات\",\"chargeableColumn\":\"الكمية القابلة للفوترة\",\"chargeableVariance\":\"الفرق عن التقدير\",\"rowNumber\":\"الصف {number}\",\"moveUp\":\"نقل الرسم للأعلى\",\"moveDown\":\"نقل الرسم للأسفل\",\"selectPreviousRow\":\"اختر صفاً سابقاً\",\"orderHint\":\"لحساب الضريبة على الأصناف والرسم، ضع الرسم أولاً واختر طريقة «نسبة من إجمالي الصف السابق»، ثم اختر صف الرسم. يشمل ذلك الإجمالي أيضاً المبالغ السابقة الأخرى الداخلة في إجمالي الاستلام.\",\"invalidReference\":\"اختر صفاً سابقاً صالحاً لكل نسبة تعتمد على صف سابق.\",\"dependencyError\":\"سيؤدي هذا التغيير إلى إبطال مرجع صف ضريبي. غيّر المرجع التابع أو احذفه أولاً.\"}},\"projectItems\":{\"title\":\"مواد المشروع {project}\",\"chooseProject\":\"اختر مشروعاً\",\"chooseBom\":\"اختر صنفاً\",\"noBom\":\"لا توجد قائمة مواد مرتبطة بالمشروع {project} بعد. اربط واحدة من «قائمة المواد» في وحدة المخزن، أو امسح المشروع لاختيار المواد بنفسك.\",\"filledFromBom\":\"تم تعبئة {added} من {total} عنصرًا من قائمة المواد الخاصة بـ {project}.\",\"allPresent\":\"كل عناصر قائمة المواد الخاصة بـ {project} موجودة بالفعل في هذا الطلب.\",\"noBomShort\":\"لا توجد قائمة مواد مرتبطة\",\"required\":\"المطلوب\",\"requestedQty\":\"تم طلبه سابقاً\",\"outstanding\":\"ما زال مطلوباً\",\"loadFailed\":\"تعذّرت قراءة قائمة المواد لهذا المشروع\",\"hint\":\"المشروع وتاريخ الاحتياج في الأعلى يُطبّقان على كل صف. غيّر أيّاً منهما في صف معيّن لتجاوزه لذلك الصف. في طلب الإنتاج، اختيار المشروع يملأ الأصناف أيضاً من قائمة مواده.\"},\"movements\":{\"title\":\"حركات المخزون\",\"subtitle\":\"كل أنواع حركات المخزون، مجمّعة حسب ما تقوم به\",\"groups\":{\"everyday\":\"المخزن اليومي\",\"manufacturing\":\"التصنيع\",\"correction\":\"التصحيحات والتعاقد الخارجي\"},\"purposes\":{\"issue\":{\"title\":\"صرف مواد\",\"description\":\"صرف مخزون لشخص أو عمل أو موقع\"},\"receipt\":{\"title\":\"استلام مواد\",\"description\":\"إدخال مواد إلى المخزن\"},\"transfer\":{\"title\":\"النقل بين المخازن\",\"description\":\"انقل المخزون من مخزن إلى آخر\"},\"transferForManufacture\":{\"title\":\"إلى الإنتاج\",\"description\":\"انقل المواد الخام إلى مخزن الإنتاج الجاري\"},\"consumption\":{\"title\":\"الاستهلاك في الإنتاج\",\"description\":\"تسجيل المواد الخام المستهلكة في العمل\"},\"manufacture\":{\"title\":\"تسجيل الإنتاج\",\"description\":\"استلام مواد خام وتسجيل تامّع المنتج المنجز\"},\"repack\":{\"title\":\"إعادة التعبئة\",\"description\":\"تغيير التعبئة دون تغيير الكمية\"},\"disassemble\":{\"title\":\"تفكيك\",\"description\":\"تفكيك تجميعة إلى مكوناتها\"},\"subcontractor\":{\"title\":\"إرسال إلى مقاول باطن\",\"description\":\"إرسال مواد للمعالجة الخارجية\"}}},\"labels\":{\"purpose\":\"الغرض\",\"requiredBy\":\"المطلوب بحلول\",\"conversionFactor\":\"معامل التحويل\",\"sourceWarehouse\":\"مستودع المصدر\",\"targetWarehouse\":\"المستودع الهدف\",\"targetWarehouseAll\":\"المستودع الهدف لجميع العناصر\",\"item\":\"الصنف\",\"items\":\"الأصناف\",\"project\":\"المشروع\",\"projectOptional\":\"المشروع (اختياري)\",\"workOrder\":\"أمر التصنيع\"},\"tiles\":{\"stockEntry\":{\"title\":\"قيد المخزون\",\"description\":\"صرف واستلام وتحويل المواد\"},\"materialRequest\":{\"title\":\"طلب مواد\",\"description\":\"طلب المواد الخام\"},\"delivery\":{\"title\":\"التسليم / الشحن\",\"description\":\"إدارة المواد الصادر\"},\"stockBalance\":{\"title\":\"رصيد المخزون\",\"description\":\"عرض توفر المخزون\"},\"itemMaster\":{\"title\":\"بطاقة الأصناف\",\"description\":\"إدارة الأصناف والمتغيرات\"},\"warehouse\":{\"title\":\"المستودع\",\"description\":\"إدارة المستودعات\"},\"stockReconciliation\":{\"title\":\"تسوية المخزون\",\"description\":\"تسوية كميات المخزون\"},\"bom\":{\"title\":\"قائمة المواد\",\"description\":\"اربط قائمة مواد بمشروع\"},\"plateOffcut\":{\"title\":\"قطع الألواح\",\"description\":\"قطع لوح إلى أجزاء؛ يُرحّل قيد مخزون إعادة تعبئة\"}},\"mr\":{\"title\":\"طلبات المواد\",\"subtitle\":\"تتبع وإدارة جميع طلبات المواد\",\"tiles\":{\"purchase\":{\"title\":\"طلب شراء\",\"description\":\"طلب أصناف للشراء\"},\"transfer\":{\"title\":\"تحويل مواد\",\"description\":\"نقل المخزون بين المستودعات\"},\"issue\":{\"title\":\"صرف مواد\",\"description\":\"صرف المواد للاستخدام\"},\"receipt\":{\"title\":\"استلام مواد\",\"description\":\"استلام المواد\"},\"customerProvided\":{\"title\":\"مقدم من العميل\",\"description\":\"مواد يوفرها العميل\"}},\"listTitle\":\"طلبات {type}\",\"listSubtitle\":\"تتبع وإدارة الطلبات\",\"empty\":\"لم يتم العثور على طلبات مواد\",\"newTitle\":\"طلب مواد جديد\",\"subtitleSubmitted\":\"{type} • مُرسل\",\"subtitleDraft\":\"{type} • مسودة\",\"readOnlySubmitted\":\"تم إرسال طلب المواد. التفاصيل للقراءة فقط.\",\"createSubtitle\":\"إنشاء {type}\",\"form\":{\"project\":\"المشروع\",\"items\":\"الأصناف\",\"select\":\"اختيار\",\"remark\":\"ملاحظة\"},\"supplierEmail\":{\"action\":\"طلب عروض أسعار من الموردين\",\"title\":\"طلب عروض أسعار من الموردين\",\"supplier\":\"المورد\",\"chooseSupplier\":\"اختر مورداً\",\"addSupplier\":\"إضافة مورد\",\"selectedSuppliers\":\"الموردون المحددون\",\"noSuppliers\":\"أضف مورداً واحداً أو أكثر لاستلام هذا الطلب.\",\"printFormat\":\"تنسيق طباعة طلب المواد\",\"preview\":\"معاينة الطباعة\",\"loadingPreview\":\"جارٍ تحميل المعاينة…\",\"previewFailed\":\"تعذر تحميل معاينة الطباعة.\",\"previewPopupBlocked\":\"يرجى السماح بالنوافذ المنبثقة لفتح معاينة الطباعة.\",\"subject\":\"موضوع البريد الإلكتروني\",\"message\":\"نص البريد الإلكتروني\",\"send\":\"إنشاء طلب عرض السعر وإرساله\",\"defaultSubject\":\"طلب عرض سعر — {name}\",\"defaultMessage\":\"عزيزي المورد،\\n\\nيرجى تزويدنا بأفضل الأسعار للأصناف المدرجة في طلب عرض السعر المرفق. يرجى تضمين موعد التسليم ومدة صلاحية العرض.\\n\\nيرجى مشاركة عرض السعر في أقرب وقت ممكن.\\n\\nمع التحية،\\nفريق المشتريات\",\"result\":\"تم إنشاء RFQ {rfq}. رسائل أُرسلت: {sent}؛ فشلت: {failed}.\",\"failed\":\"تعذر إرسال طلب عرض السعر إلى الموردين.\",\"contactsTitle\":\"جهات اتصال الموردين\",\"resolvingContacts\":\"جارٍ البحث عن جهة الاتصال…\",\"noContactEmail\":\"لا يوجد بريد لجهة الاتصال\",\"contactsFailed\":\"تعذّر العثور على جهات اتصال الموردين\",\"contactsBlocked\":\"يحتاج كل مورد مختار إلى جهة اتصال ببريد صالح قبل الإرسال.\",\"trackingTitle\":\"الدعوات\",\"trackingHint\":\"تابع من أُرسل إليه رابط وماذا أجاب\",\"trackingLoadFailed\":\"تعذّر تحميل الدعوات\",\"refresh\":\"تحديث\",\"noInvitations\":\"لم تُرسل أي دعوات لهذا الطلب بعد.\",\"resultSummary\":\"أُرسل {sent}، وفشل {failed}.\",\"sentOn\":\"أُرسل {value}\",\"notSent\":\"لم يُرسل\",\"notification\":\"الإشعار: {value}\",\"resend\":\"إعادة الإرسال\",\"resent\":\"أُعيد إرسال الدعوة\",\"revoke\":\"إلغاء\",\"revoked\":\"أُلغيت الدعوة\",\"revokeConfirm\":\"إلغاء هذا الرابط؟\",\"reopen\":\"إعادة الفتح\",\"reopened\":\"أُعيد فتح الدعوة وأُرسل الرابط\",\"retryNotification\":\"إعادة إشعار الاستجابة\",\"retried\":\"أُرسل إشعار الاستجابة\",\"actionFailed\":\"تعذّر إكمال هذا الإجراء\"},\"unknownPurpose\":\"نوع الطلب هذا غير متاح.\",\"allTitle\":\"جميع الطلبات\"},\"status\":{\"draft\":\"مسودة\",\"submitted\":\"مُرسل\",\"cancelled\":\"ملغى\",\"completed\":\"مكتمل\",\"toBill\":\"لفوترة\",\"stopped\":\"متوقف\"},\"filters\":{\"customer\":\"العميل\",\"company\":\"الشركة\",\"item\":\"الصنف\",\"warehouse\":\"المستودع\",\"fromDate\":\"من تاريخ\",\"toDate\":\"إلى تاريخ\"},\"types\":{\"purchase\":\"شراء\",\"transfer\":\"تحويل\",\"materialIssue\":\"صرف مواد\",\"materialReceipt\":\"استلام مواد\",\"customerProvided\":\"مقدم من العميل\"},\"form\":{\"type\":\"النوع\",\"company\":\"الشركة\",\"customer\":\"العميل\",\"scheduleDate\":\"تاريخ الجدولة\",\"item\":\"الصنف\",\"qty\":\"الكمية\",\"uom\":\"وحدة القياس\",\"stockUom\":\"وحدة قياس المخزون\",\"conv\":\"معامل التحويل\",\"source\":\"المصدر\",\"warehouse\":\"المستودع\",\"schedule\":\"الجدولة\",\"postingDate\":\"تاريخ الترحيل\",\"defaultWarehouse\":\"المستودع الافتراضي\",\"driver\":\"السائق\",\"vehicleNo\":\"رقم المركبة\",\"transporter\":\"ناقل البضائع\",\"lrNumber\":\"رقم إذن الشحن\",\"items\":\"الأصناف\",\"getItems\":\"جلب الأصناف\",\"dispatch\":\"الشحن\",\"basics\":\"المعلومات الأساسية\",\"purpose\":\"الغرض\",\"requiredBy\":\"المطلوب بحلول\",\"rate\":\"السعر\",\"ratePerUom\":\"السعر لكل {uom}\",\"ratePerUomHint\":\"السعر لكل {uom}. ويُشتق السعر القياسي منه.\",\"actualChargeableQty\":\"الكمية الفعلية القابلة للتحصيل {uom}\",\"actualChargeableQtyHint\":\"الكمية الفعلية المستلمة أو المقاسة بوحدة التسعير — مثلاً من قراءة الميزان الجسري أو إيصال المورد. اتركه فارغاً لاستخدام التقدير المحسوب أدناه.\",\"estimatedChargeableQty\":\"الكمية التقديرية ({uom})\",\"estimatedPricingAmount\":\"المبلغ التقديري\",\"chargeablePricingAmount\":\"المبلغ حسب الكمية المحتسبة\",\"noFormulaEstimate\":\"لا يوجد تقدير بصيغة\",\"estimateLoading\":\"جارٍ حساب التقدير…\",\"estimateFailed\":\"تعذر حساب تقدير الصنف.\",\"estimateFromItem\":\"يعتمد على صيغة الصنف وكمية المستند؛ ولا يتغير بتغيير الكمية الفعلية المحتسبة.\"},\"validation\":{\"typeRequired\":\"النوع مطلوب\",\"companyRequired\":\"الشركة مطلوبة\",\"customerRequired\":\"العميل مطلوب\",\"uomRequired\":\"وحدة القياس مطلوبة\",\"scheduleDateRequired\":\"تاريخ الاحتياج مطلوب لكل صنف\",\"invalidConversion\":\"معامل تحويل غير صالح\",\"addAtLeastOneItem\":\"أضف صنفاً واحداً على الأقل\",\"addItems\":\"أضف الأصناف\",\"fillItemRows\":\"املأ صفوف الأصناف\",\"fillAllRows\":\"املأ جميع صفوف الأصناف\",\"purchaseRemarkRequired\":\"أدخل ملاحظة لكل صف من أصناف الشراء\",\"qtyGtZero\":\"يجب أن تكون الكمية أكبر من 0\",\"fromToWarehouseRequired\":\"مستودعا المصدر والوجهة مطلوبان\",\"sameWarehouse\":\"لا يمكن أن يكون مستودع المصدر والهدف نفسهما\",\"warehouseRequired\":\"المستودع مطلوب\"},\"dn\":{\"title\":\"أذونات التسليم\",\"subtitle\":\"الشحن وتتبع التسليم\",\"empty\":\"لم يتم العثور على أذونات تسليم\",\"editTitle\":\"تسليم {name}\",\"newTitle\":\"تسليم جديد\",\"formSubtitle\":\"شحن البضائع\"},\"balance\":{\"title\":\"رصيد المخزون\",\"subtitle\":\"حالة المخزون اللحظية\",\"empty\":\"لا يوجد مخزون متاح\",\"value\":\"القيمة\",\"fromDate\":\"من تاريخ\",\"toDate\":\"إلى تاريخ\",\"opening\":\"الرصيد الافتتاحي\",\"inQty\":\"وارد\",\"outQty\":\"منصرف\",\"closing\":\"الرصيد\",\"reserved\":\"محجوز\",\"free\":\"متاح\",\"rate\":\"السعر\",\"projected\":\"متوقع\",\"valuationAsOf\":\"القيمة معروضة حسب اليوم\",\"performanceWarning\":\"ضيّق النتائج بصنف أو مستودع — القائمة الكاملة تشمل كل سجلات الحركات.\",\"trail\":\"سجل الحركات\",\"noMovements\":\"لا حركات في هذه الفترة\",\"showTrail\":\"اعرض مصدر هذه المخزون\",\"incomingRate\":\"سعر الوارد\",\"outgoingRate\":\"سعر المنصرف\",\"runningBalance\":\"الرصيد بعد\",\"balanceQty\":\"الرصيد\",\"serial\":\"الرقم التسلسلي\",\"batch\":\"الدفعة\",\"batchPermission\":\"تفاصيل الدفعة والرقم التسلسلي تتطلب صلاحية على Serial and Batch Entry\",\"noBatchOnThisLine\":\"غير متتبع بالدفعة أو الرقم التسلسلي\",\"truncated\":\"توجد حركات أخرى — قيّد التواريخ لرؤية الباقي\"},\"source\":{\"loadItems\":\"تحميل الأصناف\",\"load\":\"تحميل\",\"selectSourceType\":\"اختر نوع المصدر\",\"searchDocument\":\"بحث في المستند...\",\"selectTypeFirst\":\"اختر النوع أولاً\",\"noCustomer\":\"لا يوجد عميل\",\"salesOrder\":\"أمر بيع\",\"pickList\":\"قائمة الالتقاط\",\"materialRequest\":\"طلب مواد\",\"purchaseReceipt\":\"إيصال شراء\",\"bom\":\"قائمة الخامات\",\"bomShort\":\"BOM\",\"purchaseInvoice\":\"فاتورة شراء\",\"itemMaster\":\"بطاقة الأصناف\",\"onlyQcPassed\":\"الأصناف المطابقة للفحص فقط\",\"qcDone\":\"تم الفحص\",\"sourceType\":\"نوع المصدر\",\"selectDocument\":\"اختر المستند\"},\"entry\":{\"title\":\"قيد المخزون\",\"subtitleDefault\":\"عمليات مخزون سريعة\",\"subtitleReceipt\":\"وارد → {warehouse}\",\"subtitleIssue\":\"صادر ← {warehouse}\",\"subtitleTransfer\":\"{from} → {to}\",\"subtitleTransferMfg\":\"{from} → {to} (MFG)\",\"subtitleManufacture\":\"تصنيع @ {warehouse}\",\"subtitleRepack\":\"إعادة تعبئة @ {warehouse}\",\"subtitleConsume\":\"استهلاك ← {warehouse}\",\"selectWarehouse\":\"اختر مستودعاً\",\"from\":\"من\",\"to\":\"إلى\",\"actions\":{\"getItems\":\"جلب الأصناف\",\"clear\":\"مسح\"},\"basicConfig\":\"الإعدادات الأساسية\",\"collapse\":\"طي\",\"expand\":\"توسيع\",\"entryDate\":\"تاريخ القيد\",\"entryTime\":\"وقت القيد\",\"items\":\"الأصناف\",\"get\":\"جلب\",\"entryType\":\"نوع القيد\",\"selectEntryType\":\"اختر نوع القيد\",\"fromWarehouse\":\"مستودع المصدر\",\"toWarehouse\":\"مستودع الوجهة\",\"selectFromWarehouse\":\"اختر مستودع المصدر\",\"selectToWarehouse\":\"اختر مستودع الوجهة\",\"scanPlaceholder\":\"امسح الصنف أو أدخله\",\"totalQty\":\"إجمالي الكمية\",\"submitEntry\":\"إرسال القيد\",\"modes\":{\"incoming\":\"وارد\",\"outgoing\":\"صادر\",\"transfer\":\"تحويل\",\"adjustment\":\"تسوية\"},\"createdToast\":\"تم إنشاء قيد المخزون: {name}\",\"failedToast\":\"فشل قيد المخزون\"},\"entryTypes\":{\"materialIssue\":\"صرف مواد\",\"materialReceipt\":\"استلام مواد\",\"materialTransfer\":\"تحويل مواد\",\"manufacture\":\"تصنيع\",\"repack\":\"إعادة تعبئة\",\"disassemble\":\"تفكيك\",\"sendToSubcontractor\":\"إرسال للمقاول من الباطن\",\"materialTransferForMfg\":\"تحويل مواد للتصنيع\",\"materialConsumptionForMfg\":\"استهلاك مواد للتصنيع\"},\"item\":{\"outOfStock\":\"نفد المخزون\",\"exceedsStock\":\"يتجاوز المخزون\",\"lowStock\":\"مخزون منخفض\",\"available\":\"متاح\",\"willBeRemoved\":\"سيتم حذفه\",\"willAdjust\":\"سيُعدّل إلى {qty}\",\"emptyList\":\"لم تتم إضافة أصناف\",\"itemName\":\"صنف {code}\",\"increase\":\"زيادة الكمية\",\"decrease\":\"تقليل الكمية\",\"remove\":\"إزالة الصنف\"},\"fix\":{\"title\":\"مشكلة مخزون\",\"outOfStock\":\"{count} أصناف نفدت من المخزون.\",\"more\":\"+ {n} أخرى...\",\"removeItems\":\"إزالة الأصناف\",\"adjustQty\":\"تعديل الكمية\"},\"submitModal\":{\"title\":\"تأكيد قيد المخزون\",\"project\":\"المشروع\",\"workOrder\":\"أمر العمل\",\"searchProject\":\"بحث عن مشروع\",\"searchWorkOrder\":\"بحث عن أمر عمل\"},\"demo\":{\"title\":\"نموذج شامل\",\"subtitle\":\"عرض لجميع أنواع الحقول\",\"sections\":{\"basic\":\"حقول أساسية\",\"text\":\"حقول نصية\",\"dateTime\":\"التاريخ والوقت\",\"selection\":\"التحديد\",\"attachments\":\"المرفقات\"},\"age\":\"العمر\",\"salary\":\"الراتب\",\"description\":\"الوصف\",\"datetime\":\"التاريخ والوقت\",\"time\":\"الوقت\",\"pending\":\"قيد الانتظار\",\"closed\":\"مغلق\",\"department\":\"القسم (رابط)\",\"searchDepartment\":\"بحث عن قسم...\",\"active\":\"نشط\",\"uploadFile\":\"رفع ملف\",\"chooseFile\":\"اختيار ملف\",\"noFileSelected\":\"لم يتم اختيار ملف\",\"itemCode\":\"رمز الصنف\",\"rate\":\"السعر\"},\"returnStock\":{\"title\":\"إرجاع المواد إلى المخزون\",\"action\":\"إرجاع هذه المواد إلى المخزون\",\"explainer\":\"تعود المواد المتبقية من مهمة إلى المخزن عبر إدخال مخزون واحد. لا يتم الحفظ حتى تؤكد.\",\"whichItem\":\"ما المواد العائدة؟\",\"useSameItem\":\"استخدام هذا الصنف\",\"useSameItemHint\":\"يعود إلى رمزه الأصلي\",\"createNewItem\":\"إنشاء صنف جديد\",\"createNewItemHint\":\"المتبقي بمواصفة مختلفة\",\"itemName\":\"اسم الصنف\",\"batch\":\"الدفعة\",\"serial\":\"الرقم التسلسلي\",\"inspect\":\"فحص\",\"itemGroup\":\"مجموعة الصنف\",\"trackBatch\":\"تتبّع الدفعات\",\"trackSerial\":\"تتبّع الأرقام التسلسلية\",\"fromWarehouse\":\"من (أين هو الآن)\",\"toWarehouse\":\"إلى (أين يعود)\",\"qty\":\"الكمية ({uom})\",\"batchNumber\":\"رقم الدفعة\",\"serialNumbers\":\"الأرقام التسلسلية\",\"serialNumbersHint\":\"رقم في كل سطر، أو مفصول بفواصل\",\"serialPlaceholder\":\"SN001\\nSN002\",\"autoBatch\":\"سيتم إنشاء رقم دفعة جديد تلقائياً لهذا الصنف.\",\"remarks\":\"ملاحظة (اختياري)\",\"makesEntry\":\"ينشئ إدخال مخزون: {from} إلى {to}\",\"confirm\":\"إرجاع إلى المخزون\",\"done\":\"عاد {item} إلى المخزون ({qty}).\",\"autoSerial\":\"سيتم إنشاء الأرقام التسلسلية تلقائياً لهذا الصنف.\"},\"plateOffcut\":{\"title\":\"قطع الألواح\",\"subtitle\":\"اختر اللوح وأدخل أبعاد القطع، وتُحتسب الأوزان تلقائيًا\",\"newTitle\":\"قطعة لوح جديدة\",\"number\":\"رقم القطعة\",\"emptyTitle\":\"لا توجد قطع ألواح بعد\",\"emptyDescription\":\"اقطع لوحًا إلى أجزاء لتظهر هنا.\",\"sourceSerial\":\"اللوح (الرقم التسلسلي)\",\"sourceSerialHint\":\"يمكن قطع الألواح النشطة الموجودة في مستودع فقط\",\"project\":\"المشروع\",\"errNoProject\":\"اختر المشروع الذي ستُصرف إليه مادة اللوح المتبقية.\",\"scrapWeight\":\"وزن الخردة (كجم)\",\"scrapHint\":\"أدخل وزن الخردة. سيُصرف وزن اللوح المتبقي إلى المشروع.\",\"errScrapNegative\":\"أدخل وزن خردة صالحًا يساوي صفرًا أو أكثر.\",\"sourceItem\":\"الصنف المصدر\",\"batch\":\"الدفعة\",\"heatNumber\":\"رقم الفرن\",\"warehouse\":\"المستودع\",\"plateSize\":\"المقاس (مم)\",\"offcutsTitle\":\"الأجزاء\",\"addOffcut\":\"إضافة قصاصة\",\"noOffcutsYet\":\"أضف جزءًا واحدًا على الأقل. تحويل اللوح بالكامل إلى خردة ليس عملية قطع.\",\"length\":\"الطول (مم)\",\"width\":\"العرض (مم)\",\"shape\":\"الشكل\",\"shapeRectangle\":\"مستطيل\",\"shapeCircle\":\"دائرة\",\"dimensions\":\"الأبعاد (مم)\",\"diameter\":\"القطر (مم)\",\"lengthShort\":\"الطول\",\"widthShort\":\"العرض\",\"pieces\":\"العدد\",\"weightEach\":\"كجم / قطعة\",\"rowWeight\":\"وزن الصف\",\"rowValue\":\"قيمة الصف\",\"totalPieces\":\"إجمالي القطع\",\"totalOffcutWeight\":\"وزن القطع\",\"totalOffcutValue\":\"قيمة القطع\",\"scrap\":\"الخردة\",\"scrapValue\":\"قيمة الخردة\",\"projectRemainderWeight\":\"وزن المتبقي للمشروع\",\"projectRemainderValue\":\"قيمة المتبقي للمشروع\",\"canvasTitle\":\"تخطيط اللوح\",\"canvasIndicative\":\"تخطيط توضيحي — ليس خطة قطع\",\"canvasNoGeometry\":\"اختر لوحًا لعرض تخطيط القطع.\",\"overBy\":\"يتجاوز وزن الأجزاء والخردة وزن اللوح بمقدار {kg} كجم. خفّض الأوزان المدخلة قبل الحفظ.\",\"errNoSerial\":\"اختر اللوح الذي تقطعه.\",\"errNoOffcuts\":\"أضف جزءًا واحدًا على الأقل.\",\"errRowSize\":\"أدخل الطول والعرض معًا.\",\"submittedReadOnly\":\"{name} مُرسل ولا يمكن تعديله.\",\"backToList\":\"العودة إلى القائمة\",\"submitTitle\":\"إرسال هذه القطعة؟\",\"submitMessage\":\"سيُنشئ الإرسال مخزونًا لـ {pieces} قطعة، ويسجل {scrap} كجم من الخردة، ويصرف مادة اللوح المتبقية إلى المشروع {project}. وسيُرحّل قيد إعادة التعبئة وإصدار المواد.\",\"serial\":\"اللوح\",\"sourceWeight\":\"الوزن (كجم)\",\"canCut\":\"جاهزة للتقطيع\",\"cannotCut\":\"لا يمكن تقطيعها\",\"noAvailablePlates\":\"لا توجد ألواح بانتظار التقطيع\",\"noAvailablePlatesHint\":\"كل الألواح الموزونة في المخزون تم تقطيعها، أو لا يوجد وزن مسجل لأحدها.\",\"offcutSerial\":\"مسلسل القطعة\",\"offcutSize\":\"مقاس القطعة (مم)\",\"fromPlate\":\"من لوح\",\"grade\":\"الدرجة\",\"theoreticalWeight\":\"النظري (كجم)\",\"noOffcutStock\":\"لا توجد قطع في المخزون بعد\",\"noOffcutStockHint\":\"اعتمد Plate Offcut وستظهر القطع الناتجة هنا.\",\"offcutDetails\":\"تفاصيل القطعة\",\"openCuttingJob\":\"فتح عملية التقطيع\",\"printQrLabels\":\"طباعة ملصقات QR\",\"printWindowBlocked\":\"اسمح بالنوافذ المنبثقة لطباعة ملصقات القطع.\",\"offcutLabelsUnavailable\":\"تعذر تحميل جميع ملصقات QR. يرجى المحاولة مرة أخرى.\",\"hubSubtitle\":\"اقطع الألواح وشاهد ما نتج منها\",\"canvasSummary\":\"{placed} موضوعة، {overflow} لن تتسع\",\"canvasOverflow\":\"{count} قطعة أكبر من اللوح\",\"tab\":{\"available\":\"المتاح للتقطيع\",\"stock\":\"مخزون القطع\",\"jobs\":\"عمليات التقطيع\"},\"pieces_one\":\"قطعة واحدة\",\"pieces_two\":\"قطعتان\",\"pieces_few\":\"{count} قطع\",\"pieces_many\":\"{count} قطعة\",\"pieces_other\":\"{count} قطعة\",\"canvasSummary_one\":\"{plate} · قطعة واحدة\",\"canvasSummary_two\":\"{plate} · قطعتان\",\"canvasSummary_few\":\"{plate} · {pieces} قطع\",\"canvasSummary_many\":\"{plate} · {pieces} قطعة\",\"canvasSummary_other\":\"{plate} · {pieces} قطعة\",\"canvasOverflow_one\":\"قطعة واحدة لا تتسع\",\"canvasOverflow_two\":\"قطعتان لا تتسعان\",\"canvasOverflow_few\":\"{count} قطع لا تتسع\",\"canvasOverflow_many\":\"{count} قطعة لا تتسع\",\"canvasOverflow_other\":\"{count} قطعة لا تتسع\",\"plateCount\":\"ألواح\",\"warehouseCount_one\":\"مستودع واحد\",\"warehouseCount_two\":\"مستودعان\",\"warehouseCount_few\":\"{count} مستودعات\",\"warehouseCount_many\":\"{count} مستودعًا\",\"warehouseCount_other\":\"{count} مستودع\",\"heatCount_one\":\"رقم heat واحد\",\"heatCount_two\":\"رقما heat\",\"heatCount_few\":\"{count} أرقام heat\",\"heatCount_many\":\"{count} رقم heat\",\"heatCount_other\":\"{count} رقم heat\",\"someCannotCut_one\":\"واحدة لا يمكن تقطيعها\",\"someCannotCut_two\":\"اثنتان لا يمكن تقطيعهما\",\"someCannotCut_few\":\"{count} لا يمكن تقطيعها\",\"someCannotCut_many\":\"{count} لا يمكن تقطيعها\",\"someCannotCut_other\":\"{count} لا يمكن تقطيعها\",\"warehouseCount\":\"{count} مستودع\",\"heatCount\":\"{count} رقم heat\",\"someCannotCut\":\"{count} لا يمكن تقطيعها\",\"errRowTooBig\":\"{length} x {width} مم لا يتسع داخل اللوح {plate}.\",\"errCircleDiameter\":\"أدخل القطر.\",\"errCircleTooBig\":\"الدائرة بقطر {diameter} مم لا تتسع داخل اللوح {plate}.\",\"errCircleTooSmall\":\"الدائرة بقطر {diameter} مم صغيرة جدًا للاحتفاظ بها — ستصبح خردة.\",\"errRowTooSmall\":\"{length} x {width} مم أصغر من أن يُحتفظ به — وسيصبح خردة.\",\"pricingBalance\":\"رصيد الكمية ({uom}): المصدر {source}، القطع {offcuts}، المتبقي {remainder}.\",\"pricingOverage\":\"تتجاوز القطع والخردة المصدر بمقدار {qty} {uom}.\",\"scrapPricingQty\":\"كمية الخردة المحتسبة ({uom})\",\"piecePricingQty\":\"الكمية المحتسبة لكل قطعة ({uom})\"},\"supplierQuotationSettings\":{\"title\":\"إعدادات عروض أسعار الموردين\",\"subtitle\":\"تحكم في ما يمكن للموردين رؤيته وتعديله عند الرد على طلب عرض سعر\",\"noAccessTitle\":\"مدير النظام فقط\",\"noAccessHint\":\"تغيّر هذه الشاشة نموذجاً عاماً وقوالب بريد إلكتروني. اطلب الوصول من مدير النظام.\",\"loadFailed\":\"تعذّر تحميل إعدادات عروض أسعار الموردين\",\"saveFailed\":\"تعذّر حفظ إعدادات عروض أسعار الموردين\",\"saved\":\"تم حفظ إعدادات عروض أسعار الموردين\",\"rescan\":\"إعادة فحص الحقول\",\"rescanned\":\"تم تحديث الحقول: أُضيف {added}، وحُدّث {updated}\",\"rescanFailed\":\"تعذّر تحديث قائمة الحقول\",\"generalTitle\":\"عام\",\"generalHint\":\"سلوك صفحة استجابة المورد العامة\",\"enabled\":\"قبول استجابات الموردين\",\"enabledHint\":\"عند الإيقاف لن تُصدر روابط دعوة جديدة وستتوقف الروابط الحالية.\",\"brandName\":\"اسم العلامة\",\"brandNamePlaceholder\":\"يظهر أعلى صفحة المورد\",\"brandColor\":\"لون العلامة\",\"defaultPrintFormat\":\"تنسيق طباعة طلب المواد\",\"attachPrintFormat\":\"إرفاق ملف PDF لطلب المواد بالدعوات\",\"enableResponseHooks\":\"تشغيل خطافات التحقق من عرض السعر عند الإرسال\",\"responseHooksHint\":\"اتركه مفعّلاً إلا إذا احتاج تخصيصك الاستجابات الخام. الإيقاف يتجاوز تحققات ERPNext.\",\"fieldsTitle\":\"حقول استجابة المورد\",\"fieldsHint\":\"{count} حقلاً قابلاً للتعديل من المورد\",\"searchFields\":\"البحث في الحقول\",\"fieldsLegend\":\"فعّل الحقل لعرضه للقراءة فقط. اجعله قابلاً للتعديل لقبول قيمة.\",\"scopeItem\":\"حقول البند\",\"scopeDocument\":\"حقول العرض\",\"custom\":\"مخصص\",\"contextOnly\":\"للعرض فقط\",\"showToSupplier\":\"إظهار\",\"supplierEditable\":\"قابل للتعديل\",\"mandatory\":\"مطلوب\",\"order\":\"الترتيب\",\"helpText\":\"نص المساعدة\",\"helpTextPlaceholder\":\"يظهر أسفل الإدخال\",\"noFields\":\"لا توجد حقول تطابق هذا البحث.\",\"emailsTitle\":\"رسائل البريد\",\"emailsHint\":\"تُستبدل العناصر النائبة عند إرسال الرسالة\",\"invitationSubject\":\"موضوع الدعوة\",\"responseSubject\":\"موضوع إشعار الاستجابة\",\"invitationMessage\":\"نص الدعوة\",\"responseMessage\":\"نص إشعار الاستجابة\",\"acknowledgementSubject\":\"موضوع إقرار المورد\",\"acknowledgementMessage\":\"رسالة إقرار المورد\",\"acknowledgementMessageHint\":\"تظهر في البريد الإلكتروني؛ يُرفق عرض السعر المقدم كملف PDF\",\"quotationEmailSubject\":\"موضوع بريد عرض سعر المورد\",\"quotationEmailMessage\":\"رسالة بريد عرض سعر المورد\",\"quotationEmailMessageHint\":\"يُستخدم بواسطة زر Email Supplier في نموذج ERPNext. المتاح: {supplier}, {supplier_name}, {supplier_quotation}, {company}, {contact}, {brand}\",\"acknowledgementPrintFormat\":\"تنسيق طباعة بريد عرض سعر المورد\",\"acknowledgementPrintFormatHint\":\"يُستخدم للإقرار التلقائي ولإجراء Email Supplier اليدوي. يكون ملف PDF مكتملاً بقدر تنسيق الطباعة المختار؛ قد يحذف التنسيق القياسي حقولاً مخصصة مثل ملاحظة المورد.\",\"placeholdersHint\":\"المتاح: {material_request}, {supplier}, {supplier_name}, {supplier_quotation}, {company}, {contact}, {brand}, {link}, {material_request_link}, {supplier_quotation_link}\",\"securityTitle\":\"الأمان والحدود\",\"securityHint\":\"تُفرض هذه الحدود على الخادم لكل طلب عام\",\"otpExpiry\":\"صلاحية رمز التحقق (دقائق)\",\"otpAttempts\":\"محاولات رمز التحقق\",\"otpThrottle\":\"انتظار إعادة الإرسال (دقائق)\",\"invitationExpiry\":\"صلاحية الدعوة (أيام)\",\"sessionMinutes\":\"جلسة الاستجابة (دقائق)\",\"maxSuppliers\":\"أقصى عدد موردين لكل طلب\",\"recipientsTitle\":\"مستلمو الاستجابة الداخليون\",\"recipientsHint\":\"يُخطَر هؤلاء عند رد المورد\",\"addRecipient\":\"إضافة مستلم\",\"recipientPlaceholder\":\"name@company.com\",\"recipientEnabled\":\"إشعار\",\"noRecipients\":\"لا يوجد مستلمون داخليون بعد. يمكن للموردين الرد رغم ذلك.\"},\"inspectionPending\":{\"title\":\"فحص معلّق\",\"subtitle\":\"مخزون ينتظر فحص الجودة في المستودعات المتاحة لك\",\"tileDescription\":\"اعرض كل صنف لا يزال محتجزًا لفحص الجودة\",\"warehouse\":\"المستودع (اختياري)\",\"allWarehouses\":\"كل المستودعات المتاحة\",\"warehouseHint\":\"اتركه فارغًا لاستخدام مستودع الفحص المعلّق المُعدّ، أو اختر مستودعًا للتصفية. يظل المخزون ظاهرًا ما دام في ذلك المستودع ويختفي بعد نقله إلى مستودع آخر عقب الفحص. تُحسب الكميات حتى التاريخ المحدد.\",\"asOfDate\":\"حتى تاريخ\",\"batch\":\"الدفعة\",\"serial\":\"الرقم التسلسلي\",\"inspect\":\"فحص\",\"itemGroup\":\"مجموعة الصنف\",\"quantity\":\"الكمية\",\"uom\":\"وحدة القياس\",\"stockValue\":\"قيمة المخزون\",\"linesPending\":\"سطور معلّقة\",\"empty\":\"لا يوجد مخزون بانتظار فحص الجودة.\",\"multipleCurrencies\":\"عملات متعددة\",\"noWarehouseTitle\":\"لا توجد مستودعات متاحة\",\"noWarehouseHint\":\"تحقق من أذونات المستودعات وحاول مرة أخرى.\",\"loadFailedTitle\":\"تعذر تحميل مخزون الفحص المعلّق\",\"loadFailedHint\":\"تحقق من أذوناتك وحاول مرة أخرى.\",\"configure\":\"إعداد\"},\"directIssue\":{\"title\":\"صرف مباشر\",\"description\":\"امسح واصرف الأصناف لمستخدم دون طلب مواد\",\"requestedUser\":\"المستخدم الطالب\",\"scanHint\":\"اختر المستودع وامسح الأصناف ثم اصرفها. التفاصيل الأخرى اختيارية ويمكن تخصيصها لكل سطر.\",\"quantity\":\"الكمية\",\"overrideHint\":\"يرث السطر التفاصيل العامة حتى تعديله. امسح القيمة الاختيارية لتركها فارغة.\",\"resetDefaults\":\"استخدام التفاصيل العامة\",\"issue\":\"صرف الأصناف\",\"globalDetails\":\"التفاصيل العامة\"}}") };
 var ops_default = {
-	production: {
-		"subtitle": "أوامر العمل وبطاقات المهام والتصنيع",
-		"workOrder": "أمر العمل",
-		"workOrders": "أوامر العمل",
-		"workOrderDesc": "إدارة أوامر العمل",
-		"workOrdersSubtitle": "تتبع وإدارة أوامر العمل",
-		"jobCards": "بطاقات المهام",
-		"jobCardsDesc": "إدارة أوامر العمل وبطاقات المهام",
-		"jobCardsSubtitle": "تتبع والتحكم في عمليات الورشة",
-		"jobSubtitle": "{operation} · أمر العمل: {work_order}",
-		"emptyWorkOrders": "لا توجد أوامر عمل",
-		"emptyJobCards": "لا توجد بطاقات مهام",
-		"searching": "جارٍ البحث عن \"{query}\"",
-		"operation": "العملية",
-		"item": "الصنف",
-		"statusCompleted": "مكتمل",
-		"statusInProgress": "قيد التنفيذ",
-		"statusUnknown": "غير معروف",
-		"jobCardTitle": "بطاقة المهمة · {name}",
-		"startJob": "بدء المهمة",
-		"pauseJob": "إيقاف مؤقت",
-		"completeJob": "إنهاء",
-		"processing": "جارٍ المعالجة...",
-		"actionFailed": "فشل الإجراء",
-		"progress": "التقدم",
-		"jobInProgress": "المهمة قيد التنفيذ...",
-		"workOrderTitle": "أمر العمل · {name}",
-		"woQty": "الكمية: {produced} / {total}",
-		"operations": "العمليات",
-		"workstation": "محطة العمل: {name}",
-		"projectFilter": "المشروع",
-		"allProjects": "كل المشاريع",
-		"clearProject": "مسح",
-		"ongoingJobCards": "بطاقات المهام الجارية",
-		"ongoingWorkOrders": "أوامر العمل الجارية",
-		"browseAll": "عرض الكل",
-		"emptyOngoingJobCards": "لا توجد بطاقات مهام جارية",
-		"emptyOngoingWorkOrders": "لا توجد أوامر عمل جارية",
-		"statusOnHold": "متوقف مؤقتًا",
-		"statusStopped": "متوقف",
-		"statusClosed": "مغلق",
-		"resumeJob": "استئناف",
-		"stopOrder": "إيقاف",
-		"reopenOrder": "إعادة فتح",
-		"startNextJob": "بدء البطاقة التالية",
-		"noJobCardReady": "لا توجد بطاقة مهام جاهزة للبدء في أمر العمل هذا",
-		"startedCardToast": "تم بدء {name}",
-		"jobStartedToast": "تم بدء العمل",
-		"jobPausedToast": "تم إيقاف العمل مؤقتًا",
-		"jobResumedToast": "تم استئناف العمل",
-		"jobCompletedToast": "اكتمل العمل",
-		"woStoppedToast": "تم إيقاف أمر العمل",
-		"woReopenedToast": "تمت إعادة فتح أمر العمل",
-		"completeJobTitle": "إكمال المهمة",
-		"completeJobFor": "بطاقة المهمة {name}",
-		"completedQty": "الكمية المكتملة",
-		"outstandingQty": "المتبقي: {qty}",
-		"completeConfirm": "إكمال المهمة",
-		"invalidQty": "أدخل كمية صالحة",
-		"loadFailed": "تعذر تحميل بيانات الإنتاج",
-		"overviewAnalysis": "{orders} أوامر عمل و{jobs} بطاقات عمل قيد التنفيذ. {waitingOrders} أوامر عمل و{waitingJobs} بطاقات عمل في الانتظار. افتح الصفحة المناسبة لمراجعة قائمة العمل وإدارتها.",
-		"tabOngoing": "قيد التنفيذ",
-		"tabWaiting": "في الانتظار",
-		"tabCompleted": "مكتملة",
-		"startWork": "بدء العمل",
-		"startWorkTitle": "بدء العمل",
-		"startWorkHint": "اختر مشروعًا لعرض العمل الجاهز للبدء.",
-		"nothingToStart": "لا يوجد عمل جاهز للبدء",
-		"readyJobCards": "بطاقات العمل الجاهزة",
-		"readyWorkOrders": "أوامر العمل الجاهزة",
-		"statusSubmitted": "مقدمة",
-		"statusMaterialTransferred": "تم نقل المواد",
-		"statusPartiallyTransferred": "تم النقل جزئيًا"
-	},
-	quality: /* @__PURE__ */ JSON.parse("{\"subtitle\":\"الفحص ومراقبة الجودة والتقارير\",\"additionalFieldsSettings\":\"إعدادات الفحص\",\"additionalFieldsSettingsHint\":\"اضبط حقول الفحص الإضافية ومستودع الفحص المعلّق\",\"additionalFieldsSection\":\"حقول فحص الجودة\",\"additionalFieldsInstructions\":\"اختر حقول Quality Inspection المخصصة التي ستظهر في الواجهة. أضف الحقول أولاً عبر Customize Form ثم حدّث هذه الصفحة.\",\"additionalFieldsLoadFailed\":\"تعذر تحميل إعداد حقول فحص الجودة\",\"settingsSaved\":\"تم حفظ الإعدادات\",\"pendingInspectionSection\":\"الفحص المعلّق\",\"pendingInspectionWarehouse\":\"مستودع الفحص المعلّق\",\"pendingInspectionWarehouseHint\":\"يظهر مخزون هذا المستودع في تقرير المتجر > الفحص المعلّق. اتركه فارغًا لاختيار مستودع من التقرير.\",\"additionalFieldLabel\":\"الحقل\",\"additionalFieldType\":\"النوع\",\"additionalFieldVisible\":\"عرض\",\"additionalFieldRequired\":\"مطلوب\",\"additionalFieldOrder\":\"الترتيب\",\"noAdditionalFields\":\"لم يتم العثور على حقول مخصصة مؤهلة في Quality Inspection.\",\"toggleFieldVisible\":\"عرض {label} في Quality Inspection\",\"toggleFieldRequired\":\"اجعل {label} مطلوباً في Quality Inspection\",\"fieldDisplayOrder\":\"ترتيب عرض {label}\",\"selectAdditionalField\":\"اختر {label}\",\"inspectionParameters\":\"معلمات الفحص\",\"inspectionParametersDesc\":\"تحديد معايير الفحص\",\"qualityTemplates\":\"قوالب الجودة\",\"qualityTemplatesDesc\":\"تكوين قوالب الفحص\",\"qualityInspection\":\"فحص الجودة\",\"qualityInspectionDesc\":\"إجراء عمليات الفحص\",\"nonConformance\":\"عدم المطابقة\",\"nonConformanceDesc\":\"تتبع مسائل الجودة\",\"correctiveAction\":\"الإجراء التصحيحي\",\"correctiveActionDesc\":\"إدارة إجراءات التصحيح (CAPA)\",\"qualityProcedure\":\"إجراءات الجودة\",\"qualityProcedureDesc\":\"إجراءات ومستندات الجودة\",\"reportsDesc\":\"تحليل بيانات الجودة\",\"inspections\":\"عمليات الفحص\",\"inspectionsSubtitle\":\"مراقبة وإدارة سجلات فحص الجودة\",\"newInspection\":\"فحص جديد\",\"inspectionTitle\":\"الفحص {name}\",\"emptyInspections\":\"لا توجد عمليات فحص\",\"statusPass\":\"ناجح\",\"statusFail\":\"راسب\",\"statusDraft\":\"مسودة\",\"result\":\"النتيجة\",\"template\":\"القالب\",\"item\":\"الصنف\",\"inspectionEditSubtitle\":\"مراجعة وتحديث نتائج الفحص\",\"inspectionNewSubtitle\":\"إنشاء فحص جودة جديد\",\"reading\":\"القراءة {n}\",\"addReading\":\"إضافة قراءة\",\"avg\":\"المتوسط\",\"dev\":\"الانحراف\",\"rangeTolerance\":\"{min} → {max} | التساهل: {tol}%\",\"finalResult\":\"النتيجة النهائية\",\"statusAccepted\":\"مقبول\",\"statusRejected\":\"مرفوض\",\"statusPending\":\"قيد الانتظار\",\"parametersSubtitle\":\"تحديد معايير قابلة للقياس لفحص الجودة\",\"create\":\"إنشاء\",\"emptyParameters\":\"لا توجد معلمات\",\"noGroup\":\"بلا مجموعة\",\"newParameter\":\"معلمة جديدة\",\"parameterTitle\":\"المعلمة {name}\",\"parameterEditSubtitle\":\"تحديث معلمة الفحص\",\"parameterNewSubtitle\":\"إنشاء معلمة قابلة للقياس لفحص الجودة\",\"parameter\":\"المعلمة\",\"parameterGroup\":\"مجموعة المعلمات\",\"parameterGroups\":\"مجموعات المعلمات\",\"parameterGroupsDesc\":\"تنظيم معاملات الفحص في مجموعات\",\"parameterGroupsSubtitle\":\"أنشئ مجموعات للمعاملات المستخدمة في فحوصات الجودة\",\"emptyParameterGroups\":\"لا توجد مجموعات معلمات\",\"newParameterGroup\":\"مجموعة معلمات جديدة\",\"parameterGroupTitle\":\"مجموعة المعلمات {name}\",\"parameterGroupEditSubtitle\":\"أعد تسمية مجموعة المعلمات هذه أو اعرضها أو احذفها\",\"parameterGroupNewSubtitle\":\"أنشئ مجموعة لمعاملات الفحص\",\"parameterGroupName\":\"اسم مجموعة المعلمات\",\"parameterGroupNamePlaceholder\":\"مثال: القياسي\",\"parameterGroupNameRequired\":\"اسم مجموعة المعلمات مطلوب\",\"parameterGroupNameImmutable\":\"اسم المجموعة هو هوية المستند ولا يمكن تعديله. استخدم إعادة التسمية بدلاً من ذلك.\",\"parameterGroupSameName\":\"الاسم الجديد مطابق للاسم الحالي\",\"parameterGroupSaved\":\"تم حفظ مجموعة المعلمات\",\"parameterGroupRenamed\":\"تمت إعادة تسمية مجموعة المعلمات\",\"parameterGroupRenameFailed\":\"فشلت إعادة تسمية مجموعة المعلمات\",\"parameterGroupDeleted\":\"تم حذف مجموعة المعلمات\",\"parameterGroupDeleteConfirm\":\"هل تريد حذف مجموعة المعلمات \\\"{name}\\\"؟ لا يمكن التراجع عن ذلك.\",\"parameterGroupLoadFailed\":\"فشل تحميل مجموعة المعلمات\",\"parameterGroupInUse\":\"تستخدم {count} من المعاملات هذه المجموعة، لذلك لا يمكن حذفها.\",\"parameterGroupMoreParameters\":\"و{count} أخرى\",\"parameterGroupUsageUnknown\":\"تعذر التحقق من المعاملات التي تستخدم هذه المجموعة، لذلك حذفها غير متاح.\",\"parametersInGroup\":\"المعاملات في هذه المجموعة\",\"noParametersInGroup\":\"لا تستخدم أي معاملة هذه المجموعة.\",\"rename\":\"إعادة تسمية\",\"description\":\"الوصف\",\"basicDetails\":\"التفاصيل الأساسية\",\"parameterRequired\":\"المعلمة مطلوبة\",\"loadFailed\":\"فشل تحميل المعلمة\",\"saveFailed\":\"فشل الحفظ\",\"savedSuccess\":\"تم الحفظ بنجاح\",\"templatesSubtitle\":\"تحديد وإدارة معايير الفحص\",\"templatesBreadcrumb\":\"القوالب\",\"emptyTemplates\":\"لا توجد قوالب\",\"newTemplate\":\"قالب جديد\",\"templateTitle\":\"القالب {name}\",\"templateEditSubtitle\":\"تحديث معلمات الفحص\",\"templateNewSubtitle\":\"إنشاء قالب لفحص الجودة\",\"basicInfo\":\"معلومات أساسية\",\"templateName\":\"اسم القالب\",\"templateNameRequired\":\"اسم القالب مطلوب\",\"addOneParameter\":\"أضف معلمة واحدة على الأقل\",\"add\":\"إضافة\",\"remove\":\"إزالة\",\"type\":\"النوع\",\"typeRange\":\"نطاق\",\"typeValue\":\"قيمة\",\"typeFormula\":\"معادلة\",\"responseType\":\"نوع الاستجابة\",\"defaultResponseType\":\"نوع الاستجابة الافتراضي\",\"responseTypes\":{\"numeric_range\":\"رقم ضمن نطاق\",\"yes_no\":\"نعم / لا\",\"ok_not_ok\":\"مقبول / غير مقبول\",\"pass_fail\":\"ناجح / راسب\",\"choices\":\"خيارات مهيأة\",\"free_text\":\"نص حر مع قرار\",\"formula_numeric\":\"معادلة باستخدام قراءات رقمية\",\"formula_text\":\"معادلة باستخدام نتيجة نصية\",\"exact_value\":\"قيمة مطابقة\"},\"responseTypeHints\":{\"numeric_range\":\"يدخل المفتش رقمًا، ويجب أن يقع بين الحد الأدنى والحد الأقصى.\",\"exact_value\":\"يدخل المفتش رقمًا، ويجب أن يساوي القيمة المتوقعة.\",\"yes_no\":\"يجيب المفتش بنعم أو لا.\",\"ok_not_ok\":\"يجيب المفتش بسليم أو غير سليم.\",\"pass_fail\":\"يجيب المفتش بناجح أو راسب.\",\"choices\":\"يختار المفتش أحد الخيارات التي تحددها.\",\"free_text\":\"يكتب المفتش ملاحظة، ويقرر النتيجة يدويًا.\",\"formula_numeric\":\"يدخل المفتش حتى عشرة قراءات، وتقرر الصيغة النتيجة.\",\"formula_text\":\"يكتب المفتش نتيجة واحدة، وتقرر الصيغة النتيجة.\"},\"sectionReports\":\"التقارير\",\"sectionActions\":\"الإجراءات\",\"sectionMasterConfig\":\"الإعدادات الأساسية\",\"inspectionReceiving\":\"فحص الاستلام\",\"inspectionReceivingDesc\":\"فحص المادة عند وصولها\",\"inspectionFinal\":\"الفحص النهائي\",\"inspectionFinalDesc\":\"فحص نهائي قبل مغادرة البضاعة\",\"inspectionInProcess\":\"فحص أثناء التصنيع\",\"inspectionInProcessDesc\":\"فحص العمل أثناء تصنيعه\",\"startInspection\":\"بدء الفحص\",\"completeDetailsFirst\":\"أكمل التفاصيل أعلاه لبدء الفحص.\",\"continueInspection\":\"متابعة الفحص\",\"startNewInspection\":\"بدء فحص جديد\",\"inspectionInProgress\":\"الفحص جارٍ\",\"inspectionDetails\":\"تفاصيل الفحص\",\"detailsNeeded\":\"التفاصيل مطلوبة\",\"jumpToQuestion\":\"الانتقال إلى سؤال\",\"question\":\"سؤال {n}\",\"questionOf\":\"السؤال {current} من {total}\",\"questionCount\":\"الأسئلة\",\"answered\":\"تمت الإجابة\",\"notAnswered\":\"بلا إجابة\",\"stillToDo\":\"متبقٍ\",\"stillToDoCount\":\"ما زال {count} سؤالًا بحاجة إلى إجابة\",\"reviewAnswers\":\"راجع إجاباتك\",\"reviewHint\":\"راجع كل إجابة قبل الإرسال. اضغط على أي سؤال للعودة وتغييره.\",\"backToQuestions\":\"العودة إلى الأسئلة\",\"submitInspection\":\"إرسال الفحص\",\"mustBeBetween\":\"يجب أن يكون بين {min} و{max}\",\"mustBeValue\":\"يجب أن يكون {value}\",\"changeTemplateTitle\":\"تغيير القالب؟\",\"changeTemplateWarning\":\"يحدد القالب الأسئلة المطروحة، لذا يؤدي تغييره إلى فقدان الإجابات التي أدخلتها.\",\"changeTemplateAnyway\":\"تغيير القالب\",\"inspectionProgress\":\"اكتمل {done} من {total}\",\"inspectionRemaining\":\"متبقٍ {count}\",\"nextToDo\":\"التالي\",\"noParametersYet\":\"اختر قالبًا لتحميل معاملات الفحص.\",\"addRemark\":\"إضافة ملاحظة\",\"hideRemark\":\"إخفاء الملاحظة\",\"formulaAppliesToReadings\":\"يُطبَّق على القراءات أدناه:\",\"formulaAppliesToResult\":\"يُقارَن بالنتيجة التي تُدخلها أدناه:\",\"formulaExample\":\"مثال:\",\"formulaHintNumeric\":\"تعبير Python يُطبَّق على القراءات التي يدخلها المفتش. استخدم reading_1 إلى reading_10 للقراءات الفردية (وتُحسب القراءة الفارغة 0) وmean لمتوسطها. تُقبل القراءة عندما يكون التعبير صحيحًا، وتُرفض عندما يكون خاطئًا.\",\"formulaHintText\":\"تعبير Python يُطبَّق على النتيجة التي يكتبها المفتش. القيمة المتاحة الوحيدة هي reading_value — النص المدخل في حقل Reading Value. تُقبل القراءة عندما يكون التعبير صحيحًا، وتُرفض عندما يكون خاطئًا.\",\"formulaExampleNumeric\":\"reading_1 > 0.2 and reading_1 < 0.5\",\"formulaExampleText\":\"reading_value in ('A', 'B', 'C')\",\"formulaUnknownVariableNumeric\":\"غير متاح في صيغة على قراءات رقمية: {names}. يمكن للصيغة الرقمية استخدام reading_1 إلى reading_10 وmean.\",\"formulaUnknownVariableText\":\"غير متاح في صيغة على نتيجة نصية: {names}. يمكن لصيغة نصية استخدام reading_value فقط.\",\"possibleChoices\":\"الخيارات والنتائج الممكنة\",\"addChoice\":\"إضافة خيار\",\"choiceValue\":\"الخيار {n}\",\"choiceValuePlaceholder\":\"أدخل خيارًا\",\"removeChoice\":\"إزالة الخيار\",\"freeTextTemplateHint\":\"يدخل المفتش ملاحظة ثم يختار مقبول أو مرفوض.\",\"formulaShownOnTemplate\":\"أدخل القراءات للمعادلة المهيأة في القالب.\",\"enterObservation\":\"أدخل الملاحظة\",\"readingValue\":\"النتيجة\",\"enterResult\":\"أدخل النتيجة\",\"chooseResult\":\"اختر نتيجة\",\"manualDecision\":\"القرار\",\"parameterRemarks\":\"ملاحظات المعلمة\",\"parameterRemarksHint\":\"أضف سياقًا أو وضح هذه النتيجة\",\"inspectionRemarks\":\"ملاحظات الفحص\",\"completeAllParameters\":\"أكمل جميع المعلمات قبل إرسال الفحص.\",\"validRangeRequired\":\"أدخل حدًا أدنى وأقصى صالحين، على ألا يتجاوز الأدنى الأقصى.\",\"expectedValueRequired\":\"أدخل القيمة المطابقة المتوقعة.\",\"formulaRequired\":\"أدخل معادلة القبول.\",\"choiceRequired\":\"أضف خيارًا ممكنًا واحدًا على الأقل.\",\"acceptedChoiceRequired\":\"حدد خيارًا واحدًا على الأقل بأنه مقبول.\",\"min\":\"الحد الأدنى\",\"max\":\"الحد الأقصى\",\"value\":\"القيمة\",\"expectedValue\":\"المتوقع\",\"formula\":\"المعادلة\",\"loadFailedTemplate\":\"فشل تحميل القالب\",\"dashboardTitle\":\"لوحة معلومات الجودة\",\"dashboardSubtitle\":\"تحليلات الفحص والاتجاهات ورؤى الجودة\",\"applyFilters\":\"تطبيق الفلاتر\",\"fromDate\":\"من تاريخ\",\"toDate\":\"إلى تاريخ\",\"allTypes\":\"كل الأنواع\",\"typeIncoming\":\"وارد\",\"typeInProcess\":\"قيد المعالجة\",\"typeOutgoing\":\"صادر\",\"passRate\":\"معدل النجاح\",\"dailyTrend\":\"الاتجاه اليومي\",\"topFailingItems\":\"الأصناف الأكثر فشلًا\",\"inspectionTypes\":\"أنواع الفحص\",\"recentFailures\":\"حالات الفشل الأخيرة\",\"fail\":\"فشل\",\"passCount\":\"P: {n}\",\"failCount\":\"F: {n}\",\"chartPass\":\"مقبول\",\"chartFail\":\"مرفوض\",\"chartCount\":\"العدد\",\"chartNoData\":\"لا توجد بيانات للمرشحات المحددة\",\"chartLegend\":\"مفتاح الخريطة\",\"inspectionType\":\"نوع الفحص\",\"selectType\":\"اختر…\",\"referenceType\":\"نوع المرجع\",\"referenceName\":\"مستند المرجع\",\"referenceNameHint\":\"المستند الذي أُنشئ هذا الفحص بشأنه.\",\"noItemsForReference\":\"لم يتم العثور على أصناف في المستند المرجعي.\",\"allReferenceItemsInspected\":\"تم بالفعل تقديم فحص جودة وارد لجميع الأصناف المتتبعة في هذا المستند المرجعي.\",\"referenceItemsLoadFailed\":\"تعذر تحميل الأصناف من المستند المرجعي.\",\"batchNo\":\"رقم الدفعة\",\"selectBatch\":\"اختر دفعة…\",\"serialNo\":\"الرقم التسلسلي\",\"selectSerial\":\"اختر رقمًا تسلسليًا…\",\"chooseReferenceTypeFirst\":\"اختر نوع المرجع أولاً\",\"selectReference\":\"اختر مستندًا…\",\"sampleSize\":\"حجم العينة\"}"),
+	production: /* @__PURE__ */ JSON.parse("{\"relatedTransferUnavailable\":\"تحويلات بطاقة العمل غير متاحة أو ليس لديك صلاحية الوصول.\",\"jobCardTransfer\":\"طلب بطاقة العمل\",\"manufactureTransfer\":\"تحويل التصنيع\",\"transferredMaterials\":\"المواد المنقولة\",\"transferMaterialAction\":\"نقل المواد\",\"transferMaterialHistoryHelp\":\"يعرض تحويلات التصنيع وطلبات بطاقات العمل المرتبطة. تُميز المسودات والمرتجعات، وتشمل الطباعة المجمعة تحويلات التصنيع.\",\"searchTransferredMaterials\":\"البحث عن صنف أو مستودع أو قيد مخزون\",\"noMatchingTransferredMaterials\":\"لا توجد بنود تحويل مطابقة.\",\"transferWarehouses\":\"من → إلى\",\"releaseWorkOrder\":\"إطلاق أمر العمل\",\"confirmReleaseWorkOrder\":\"إنشاء بطاقات عمل لأمر العمل هذا؟\",\"confirmRelease\":\"تأكيد الإطلاق\",\"workOrderReleased\":\"تم إطلاق أمر العمل وإنشاء بطاقات العمل.\",\"jobCardsAfterRelease\":\"يمكن إنشاء بطاقات العمل بعد تقديم أمر العمل وإطلاقه.\",\"jobProgressTitle\":\"تقدم بطاقات العمل · {name}\",\"viewJobProgress\":\"عرض تقدم العمل\",\"jobProgressHelp\":\"يعتمد التقدم على الكمية المكتملة. يقارن المخطط التواريخ المخططة بالعمل المسجل.\",\"jobCardsCompleted\":\"اكتمل {completed} / {total}\",\"workTab\":\"العمل\",\"viewItemRequests_other\":\"عرض {count} طلبات\",\"viewItemRequests_one\":\"عرض {count} طلب\",\"requestsForItem\":\"طلبات {item}\",\"showAllRequests\":\"عرض جميع الطلبات\",\"jobCardSubmitted\":\"تم تحديث بطاقة العمل بنجاح.\",\"materialRequestsTab\":\"طلبات المواد\",\"requestOtherMaterial\":\"طلب مواد أخرى\",\"filterMaterials\":\"تصفية الأصناف أو العملية\",\"noMatchingMaterials\":\"لا توجد مواد مطابقة.\",\"noRequestsForItem\":\"لا توجد طلبات لهذا الصنف.\",\"cuttingPiecesTab\":\"القطع\",\"cuttingPiecesHelp\":\"هذه القطع مخططة لبطاقة العمل ولا يعني ذلك بالضرورة إنتاجها أو نقلها.\",\"noCuttingPieces\":\"لا توجد قطع مخططة لبطاقة العمل هذه.\",\"cuttingPlanned\":\"مخطط\",\"cuttingSourceSerial\":\"الرقم التسلسلي للمصدر\",\"cuttingWarehouse\":\"مستودع القطع\",\"cuttingShape\":\"الشكل\",\"cuttingDimensions\":\"الأبعاد\",\"cuttingPieceCount\":\"القطع\",\"cuttingEstimatedWeight\":\"الوزن التقديري لكل قطعة\",\"cuttingEstimatedQuantity\":\"الكمية التقديرية لكل قطعة\",\"cuttingPiecesLoadFailed\":\"تعذر تحميل القطع.\",\"cuttingAttachmentTitle\":\"إرفاق مستند القطع\",\"cuttingAttachmentRequired\":\"يجب إرفاق رسم أو مستند داعم قبل الحفظ (بحد أقصى 20 ميغابايت).\",\"cuttingSourceDetailsFailed\":\"تعذر تحميل تفاصيل الرقم التسلسلي المصدر.\",\"cuttingCompanyMismatch\":\"تنتمي شركة المستودع المصدر إلى شركة مختلفة عن بطاقات العمل المحددة.\",\"cuttingPlanUnavailable\":\"خطط القطع غير متاحة. حدّث تطبيق ERP UI وشغّل الترحيل، ثم أعد تحميل الصفحة.\",\"cuttingSession\":\"جلسة القطع\",\"cuttingSessionHelp\":\"ابدأ بطاقات العمل المحددة بعد تأكيد استلام المادة من المخزن. يؤدي الإيقاف إلى تعليق سجلات وقت الجلسة دون إكمال البطاقات.\",\"cuttingSessionActive\":\"بدأها {user} في {date}.\",\"startCuttingSession\":\"بدء جلسة القطع\",\"stopCuttingSession\":\"إيقاف جلسة القطع\",\"cuttingSessionStarted\":\"بدأت جلسة القطع.\",\"cuttingSessionStopped\":\"توقفت جلسة القطع وبطاقات العمل معلقة.\",\"cuttingSessionFailed\":\"تعذر تحديث جلسة القطع.\",\"resolveCuttingSession\":\"إغلاق الجلسة إذا توقفت السجلات\",\"cuttingSessionResolved\":\"أُغلقت الجلسة؛ كانت سجلات وقتها متوقفة بالفعل.\",\"cuttingAcknowledge\":\"تأكيد الاستلام\",\"cuttingReceived\":\"سجل {user} الاستلام في {date}. يسجل هذا التسليم ولا يحجز المخزون.\",\"cuttingReceiptFailed\":\"تعذر تأكيد استلام المادة المصدر.\",\"cuttingSourceRequest\":\"المادة المصدر\",\"cuttingSourceRequestHelp\":\"اطلب الرقم التسلسلي المحدد من المخزن إلى مستودع القطع. لا يحجز الطلب المخزون أو ينقله؛ يجب على المخزن صرفه.\",\"cuttingSaveFirst\":\"احفظ التغييرات قبل طلب المادة.\",\"cuttingRequestAction\":\"طلب المادة المصدر من المخزن\",\"cuttingRequestFailed\":\"تعذر طلب المادة المصدر.\",\"cuttingRequestLoadFailed\":\"تعذر تحميل طلب المادة المصدر\",\"planCutting\":\"تخطيط القطع\",\"cuttingPlans\":\"خطط القطع\",\"cuttingPlanHelp\":\"أنشئ خطة قطع لبطاقة عمل واحدة أو أكثر. لا يحجز حفظ الخطة المخزون أو يبدأ العمل؛ استخدم إجراء الجلسة بعد استلام المادة.\",\"cuttingRequired\":\"القطع مطلوب\",\"markCutting\":\"تحديد للقطع\",\"removeCutting\":\"إزالة تحديد القطع\",\"queueReview\":\"مراجعة العمل\",\"chooseWorkstation\":\"اختر محطة عمل لعرض بطاقات العمل الخاصة بها\",\"noWorkstations\":\"لا توجد محطات عمل متاحة.\",\"workstationJobsHelp\":\"بطاقات العمل المعينة لمحطة العمل هذه\",\"reviewAndStart\":\"مراجعة وبدء\",\"reviewAndResume\":\"مراجعة واستئناف\",\"materialsTab\":\"المواد\",\"requestMaterial\":\"طلب مواد\",\"requestMaterialHelp\":\"سينقل المخزن الصنف إلى مستودع العمل قيد التنفيذ لأمر العمل. أدخل الكمية بوحدة مخزون الصنف. لا يغير هذا النقل إجماليات تحويل مواد قائمة التصنيع.\",\"requestQuantity\":\"الكمية (وحدة المخزون)\",\"requestSource\":\"المستودع المصدر\",\"requestDate\":\"تاريخ الحاجة\",\"materialRequestCreated\":\"أُرسل طلب المواد {name} إلى المخزن.\",\"materialRequestFailed\":\"تعذر إرسال طلب المواد.\",\"materialRequestsTitle\":\"طلبات مواد بطاقة العمل\",\"materialRequestsLoadFailed\":\"تعذر تحميل طلبات المواد\",\"noJobMaterialRequests\":\"لا توجد طلبات مواد مرتبطة ببطاقة العمل هذه.\",\"materialsLoadFailed\":\"تعذر تحميل مواد أمر العمل\",\"noMaterialWorkOrder\":\"لا يرتبط أمر عمل ببطاقة العمل هذه.\",\"workOrderMaterialsHelp\":\"هذه الكميات تخص أمر العمل بالكامل. يوضح عمود العملية المواد المخصصة لكل عملية.\",\"noWorkOrderMaterials\":\"لا توجد مواد مطلوبة لأمر العمل هذا.\",\"materialItem\":\"الصنف\",\"materialRequired\":\"المطلوب\",\"materialTransferred\":\"المنقول\",\"materialOutstanding\":\"غير المنقول\",\"workstationsTitle\":\"محطات العمل\",\"workstationsHelp\":\"عرض بطاقات العمل النشطة حسب محطة العمل\",\"workstationFilter\":\"محطة العمل\",\"allWorkstations\":\"كل محطات العمل\",\"unassignedWorkstation\":\"غير معين\",\"noWorkstationJobs\":\"لا توجد بطاقات عمل نشطة.\",\"approvalHistory\":\"سجل الاعتماد\",\"approvalHistoryError\":\"تعذّر تحميل سجل الاعتماد\",\"noApprovalHistory\":\"لم تُسجَّل أي عمليات اعتماد بعد. تظهر الاعتمادات السابقة، إن وُجدت، على قواعدها أعلاه.\",\"approvalTransactionNote\":\"ملاحظة الاعتماد (اختياري)\",\"viewApprovals\":\"عرض الاعتمادات\",\"approvalAttachmentRequired\":\"المرفق مطلوب\",\"approvalAttachmentHelp\":\"أرفق الدليل قبل اعتماد هذه القاعدة.\",\"approvalAttachment\":\"مرفق الاعتماد\",\"operationDetails\":\"تفاصيل العملية\",\"existingLegacyApproval\":\"متطلب الاعتماد الحالي (ما زال مفروضاً)\",\"approvalFieldsMissing\":\"قواعد الاعتماد غير متاحة في هذا الموقع بعد. اطلب من مسؤولك ترحيل التطبيق وإعادة تشغيله.\",\"operationApprovals\":\"قواعد الاعتماد\",\"operationApprovalsHelp\":\"أضف الاعتمادات المطلوبة قبل بدء هذه العملية أو بعد تسجيل العمل.\",\"addApprovalRule\":\"إضافة قاعدة\",\"noApprovalRules\":\"لا توجد قواعد اعتماد لهذه العملية.\",\"saveRepeatedOperations\":\"احفظ المستند قبل إضافة قواعد إلى العمليات المتكررة.\",\"approvalRuleNumber\":\"القاعدة {number}\",\"removeApprovalRule\":\"إزالة قاعدة الاعتماد\",\"approvalPoint\":\"نقطة الاعتماد\",\"approvalPerspective\":\"منظور\",\"approvalInstruction\":\"توجيه\",\"approvalNote\":\"ملاحظة (اختياري)\",\"subtitle\":\"أوامر العمل وبطاقات المهام والتصنيع\",\"workOrder\":\"أمر العمل\",\"workOrders\":\"أوامر العمل\",\"workOrderDesc\":\"إدارة أوامر العمل\",\"workOrdersSubtitle\":\"تتبع وإدارة أوامر العمل\",\"jobCards\":\"بطاقات المهام\",\"backToJobCards\":\"العودة إلى بطاقات المهام\",\"jobCardsDesc\":\"إدارة أوامر العمل وبطاقات المهام\",\"jobCardsSubtitle\":\"تتبع والتحكم في عمليات الورشة\",\"jobSubtitle\":\"{operation} · أمر العمل: {work_order}\",\"emptyWorkOrders\":\"لا توجد أوامر عمل\",\"emptyJobCards\":\"لا توجد بطاقات مهام\",\"searching\":\"جارٍ البحث عن \\\"{query}\\\"\",\"operation\":\"العملية\",\"item\":\"الصنف\",\"statusCompleted\":\"مكتمل\",\"statusInProgress\":\"قيد التنفيذ\",\"statusUnknown\":\"غير معروف\",\"jobCardTitle\":\"بطاقة المهمة · {name}\",\"startJob\":\"بدء المهمة\",\"pauseJob\":\"إيقاف مؤقت\",\"completeJob\":\"إنهاء\",\"processing\":\"جارٍ المعالجة...\",\"actionFailed\":\"فشل الإجراء\",\"progress\":\"التقدم\",\"jobInProgress\":\"المهمة قيد التنفيذ...\",\"workOrderTitle\":\"أمر العمل · {name}\",\"woQty\":\"الكمية: {produced} / {total}\",\"operations\":\"العمليات\",\"approvalPerspectives\":\"منظورات الاعتماد\",\"approvalInstructions\":\"تعليمات الاعتماد\",\"releaseOperation\":\"إطلاق العملية\",\"selectOperation\":\"اختر عملية\",\"awaitingOperationApproval\":\"تم تسجيل العمل · بانتظار الاعتماد\",\"approvalPending\":\"الاعتماد معلّق\",\"approvalGranted\":\"تم منح الاعتماد\",\"approvalRole\":\"دور المعتمِد\",\"approvedBy\":\"تم الاعتماد بواسطة\",\"approveOperation\":\"اعتماد العملية\",\"workstation\":\"محطة العمل: {name}\",\"projectFilter\":\"المشروع\",\"allProjects\":\"كل المشاريع\",\"clearProject\":\"مسح\",\"ongoingJobCards\":\"بطاقات المهام الجارية\",\"ongoingWorkOrders\":\"أوامر العمل الجارية\",\"browseAll\":\"عرض الكل\",\"emptyOngoingJobCards\":\"لا توجد بطاقات مهام جارية\",\"emptyOngoingWorkOrders\":\"لا توجد أوامر عمل جارية\",\"statusOnHold\":\"متوقف مؤقتًا\",\"statusStopped\":\"متوقف\",\"statusClosed\":\"مغلق\",\"resumeJob\":\"استئناف\",\"stopOrder\":\"إيقاف\",\"reopenOrder\":\"إعادة فتح\",\"startNextJob\":\"بدء البطاقة التالية\",\"startWorkOrder\":\"بدء أمر العمل\",\"transferQuantity\":\"كمية الإنتاج\",\"reviewTransfer\":\"مراجعة نقل المواد\",\"transferReview\":\"نقل المواد\",\"transferUnsaved\":\"النقل جاهز للمراجعة\",\"transferDraft\":\"مسودة · احفظ التغييرات قبل الاعتماد.\",\"transferSubmitted\":\"تم الاعتماد · اكتمل نقل المواد.\",\"transferSavedToast\":\"تم حفظ قيد المخزون {name} كمسودة.\",\"transferActionSaved\":\"اكتمل إجراء قيد المخزون.\",\"transferResult\":\"نقل المواد المعتمد\",\"transferHistory\":\"سجل نقل العمل الجاري\",\"printCombinedTransfers\":\"طباعة جميع التحويلات\",\"combinedTransfers\":\"نقل مواد أمر العمل\",\"transferReportNote\":\"تحويلات العمل الجاري المعتمدة فقط؛ لا يمثل هذا سجل الاستهلاك.\",\"noTransferHistory\":\"لم يتم العثور على تحويلات.\",\"stockEntry\":\"قيد المخزون\",\"transferDate\":\"تاريخ الترحيل\",\"transferReturn\":\"مرتجع\",\"historySubmitted\":\"معتمد\",\"historyDraft\":\"مسودة\",\"printPopupBlocked\":\"اسمح بالنوافذ المنبثقة لطباعة التقرير.\",\"transferHistoryChanged\":\"تغير سجل التحويلات. حدّث أمر العمل وحاول مجدداً.\",\"printTransfer\":\"طباعة قيد المخزون\",\"assignedTracking\":\"أرقام الدفعات والأرقام التسلسلية المخصصة\",\"serialNumber\":\"الرقم التسلسلي\",\"trackingDetailsUnavailable\":\"تعذر تحميل تفاصيل التتبع لهذه الحزم\",\"transferReviewBeforeSave\":\"راجع المواد واحفظ النقل كمسودة.\",\"trackingBundle\":\"حزمة الأرقام التسلسلية والدفعات: {name}\",\"trackingHelp\":\"أدخل تخصيص هذه المادة قبل الاعتماد.\",\"transferBatch\":\"رقم الدفعة\",\"transferSerials\":\"الأرقام التسلسلية (رقم لكل سطر)\",\"scanOrSelectSerial\":\"امسح الرقم التسلسلي واضغط Enter\",\"selectSerial\":\"اختر الرقم التسلسلي\",\"serialNotAvailable\":\"الرقم التسلسلي غير متاح للصنف والمستودع والدفعة.\",\"scanBatch\":\"امسح الدفعة واضغط Enter\",\"selectTracking\":\"اختر الدفعة / الأرقام التسلسلية\",\"selectedTracking\":\"الدفعة والأرقام التسلسلية المحددة\",\"trackingType\":\"النوع\",\"trackingNumber\":\"الرقم\",\"trackingAction\":\"الإجراء\",\"noTrackingSelected\":\"لم يتم اختيار دفعة أو أرقام تسلسلية.\",\"projectDetails\":\"تفاصيل المشروع\",\"projectCompany\":\"الشركة\",\"openProject\":\"فتح المشروع\",\"workOrderProjectMismatch\":\"أمر العمل هذا لا ينتمي إلى المشروع المحدد.\",\"reviewWorkOrder\":\"مراجعة أمر العمل\",\"trackingRequired\":\"المطلوب: {qty} {uom}\",\"trackingLimit\":\"لا يمكن أن يتجاوز عدد الأرقام التسلسلية الكمية المطلوبة.\",\"duplicateSerial\":\"يمكن اختيار الرقم التسلسلي مرة واحدة فقط في هذا النقل.\",\"batchInsufficient\":\"المخزون في هذه الدفعة غير كافٍ لهذا السطر. التقسيم بين دفعات متعددة غير مدعوم بعد.\",\"batchNotAvailable\":\"الدفعة غير متاحة للصنف والمستودع.\",\"transferReviewHelp\":\"اختر بدء أمر العمل لفحص المواد وتجهيز النقل إلى مستودع العمل الجاري.\",\"sourceWarehouse\":\"المستودع المصدر الافتراضي\",\"wipWarehouse\":\"مستودع العمل الجاري\",\"transferMaterials\":\"المواد المراد نقلها\",\"materialsAvailableTab\":\"المتاح\",\"materialsUnavailableTab\":\"غير المتاح\",\"partialMaterialTabsHelp\":\"تظهر المواد المتاحة جزئياً في التبويبين. راجع كميات النقل.\",\"noAvailableMaterials\":\"لا توجد مواد متاحة حالياً في المستودعات المصدر.\",\"noUnavailableMaterials\":\"لم يتم العثور على نقص في المواد.\",\"materialAvailable\":\"لم يتم العثور على نقص في المواد لهذا النقل.\",\"materialShortage\":\"المواد غير كافية في المستودع المصدر\",\"shortageHelp\":\"استلم النقص أو قلل الكمية. يُتحقق من المخزون عند الاعتماد.\",\"shortageExistingDraft\":\"تم فحص مسودة النقل الموجودة. راجع الكميات والمستودعات.\",\"stockShortageDetail\":\"المطلوب {required}، المتاح {available} {uom}\",\"materialAndWarehouse\":\"المادة / المستودع المصدر\",\"stockRequired\":\"المطلوب\",\"stockAvailable\":\"المتاح\",\"stockMissing\":\"النقص\",\"continueDespiteShortage\":\"متابعة مراجعة النقل\",\"jobProgress\":\"المكتمل / الكمية\",\"jobCardsAfterSubmit\":\"تُنشأ بطاقات العمل عند اعتماد أمر العمل.\",\"noWorkOrderJobCards\":\"لا توجد بطاقات عمل لأمر العمل هذا.\",\"noJobCardReady\":\"لا توجد بطاقة مهام جاهزة للبدء في أمر العمل هذا\",\"startedCardToast\":\"تم بدء {name}\",\"jobStartedToast\":\"تم بدء العمل\",\"jobPausedToast\":\"تم إيقاف العمل مؤقتًا\",\"jobResumedToast\":\"تم استئناف العمل\",\"jobCompletedToast\":\"اكتمل العمل\",\"woStoppedToast\":\"تم إيقاف أمر العمل\",\"woReopenedToast\":\"تمت إعادة فتح أمر العمل\",\"completeJobTitle\":\"إكمال المهمة\",\"completeJobFor\":\"بطاقة المهمة {name}\",\"completedQty\":\"الكمية المكتملة\",\"outstandingQty\":\"المتبقي: {qty}\",\"completeConfirm\":\"إكمال المهمة\",\"invalidQty\":\"أدخل كمية صالحة\",\"loadFailed\":\"تعذر تحميل بيانات الإنتاج\",\"overviewAnalysis\":\"{orders} أوامر عمل و{jobs} بطاقات عمل قيد التنفيذ. {waitingOrders} أوامر عمل و{waitingJobs} بطاقات عمل في الانتظار. افتح الصفحة المناسبة لمراجعة قائمة العمل وإدارتها.\",\"tabOngoing\":\"قيد التنفيذ\",\"tabWaiting\":\"في الانتظار\",\"tabCompleted\":\"مكتملة\",\"startWork\":\"بدء العمل\",\"myApprovals\":\"موافقاتي\",\"startWorkTitle\":\"بدء العمل\",\"startWorkHint\":\"اختر مشروعًا لعرض العمل الجاهز للبدء.\",\"nothingToStart\":\"لا يوجد عمل جاهز للبدء\",\"readyJobCards\":\"بطاقات العمل الجاهزة\",\"readyWorkOrders\":\"أوامر العمل الجاهزة\",\"statusSubmitted\":\"مقدمة\",\"statusMaterialTransferred\":\"تم نقل المواد\",\"statusPartiallyTransferred\":\"تم النقل جزئيًا\"}"),
+	quality: /* @__PURE__ */ JSON.parse("{\"serialNoLongerPending\":\"هذا الرقم التسلسلي غير معلق لهذا المرجع. اختر رقماً تسلسلياً معلقاً.\",\"subtitle\":\"الفحص ومراقبة الجودة والتقارير\",\"additionalFieldsSettings\":\"إعدادات الفحص\",\"additionalFieldsSettingsHint\":\"اضبط حقول الفحص الإضافية ومستودع الفحص المعلّق\",\"additionalFieldsSection\":\"حقول فحص الجودة\",\"additionalFieldsInstructions\":\"اختر حقول Quality Inspection المخصصة التي ستظهر في الواجهة. أضف الحقول أولاً عبر Customize Form ثم حدّث هذه الصفحة.\",\"additionalFieldsLoadFailed\":\"تعذر تحميل إعداد حقول فحص الجودة\",\"settingsSaved\":\"تم حفظ الإعدادات\",\"pendingInspectionSection\":\"الفحص المعلّق\",\"pendingInspectionWarehouse\":\"مستودع الفحص المعلّق\",\"pendingInspectionWarehouseHint\":\"يظهر مخزون هذا المستودع في تقرير المتجر > الفحص المعلّق. اتركه فارغًا لاختيار مستودع من التقرير.\",\"additionalFieldLabel\":\"الحقل\",\"additionalFieldType\":\"النوع\",\"additionalFieldVisible\":\"عرض\",\"additionalFieldRequired\":\"مطلوب\",\"additionalFieldOrder\":\"الترتيب\",\"noAdditionalFields\":\"لم يتم العثور على حقول مخصصة مؤهلة في Quality Inspection.\",\"toggleFieldVisible\":\"عرض {label} في Quality Inspection\",\"toggleFieldRequired\":\"اجعل {label} مطلوباً في Quality Inspection\",\"fieldDisplayOrder\":\"ترتيب عرض {label}\",\"selectAdditionalField\":\"اختر {label}\",\"inspectionParameters\":\"معلمات الفحص\",\"inspectionParametersDesc\":\"تحديد معايير الفحص\",\"qualityTemplates\":\"قوالب الجودة\",\"qualityTemplatesDesc\":\"تكوين قوالب الفحص\",\"qualityInspection\":\"فحص الجودة\",\"qualityInspectionDesc\":\"إجراء عمليات الفحص\",\"nonConformance\":\"عدم المطابقة\",\"nonConformanceDesc\":\"تتبع مسائل الجودة\",\"correctiveAction\":\"الإجراء التصحيحي\",\"correctiveActionDesc\":\"إدارة إجراءات التصحيح (CAPA)\",\"qualityProcedure\":\"إجراءات الجودة\",\"qualityProcedureDesc\":\"إجراءات ومستندات الجودة\",\"reportsDesc\":\"تحليل بيانات الجودة\",\"inspections\":\"عمليات الفحص\",\"inspectionsSubtitle\":\"مراقبة وإدارة سجلات فحص الجودة\",\"newInspection\":\"فحص جديد\",\"qcTransfer\":{\"title\":\"طلب نقل مخزون فحص الجودة\",\"hint\":\"أدخل الكميات الفعلية المراد نقلها. سينقلها فريق المخزن بعد تقديم الطلب. الكميات بوحدة مخزون الصنف.\",\"source\":\"مستودع فحص الجودة\",\"acceptedQty\":\"الكمية المقبولة\",\"acceptedWarehouse\":\"مستودع المقبول\",\"rejectedQty\":\"الكمية المرفوضة\",\"rejectedWarehouse\":\"مستودع المرفوض\",\"create\":\"إنشاء طلب النقل\",\"failed\":\"تعذر إنشاء طلب النقل.\"},\"inspectionTitle\":\"الفحص {name}\",\"emptyInspections\":\"لا توجد عمليات فحص\",\"statusPass\":\"ناجح\",\"statusFail\":\"راسب\",\"statusDraft\":\"مسودة\",\"result\":\"النتيجة\",\"template\":\"القالب\",\"item\":\"الصنف\",\"inspectionEditSubtitle\":\"مراجعة وتحديث نتائج الفحص\",\"inspectionNewSubtitle\":\"إنشاء فحص جودة جديد\",\"reading\":\"القراءة {n}\",\"addReading\":\"إضافة قراءة\",\"avg\":\"المتوسط\",\"dev\":\"الانحراف\",\"rangeTolerance\":\"{min} → {max} | التساهل: {tol}%\",\"finalResult\":\"النتيجة النهائية\",\"statusAccepted\":\"مقبول\",\"statusRejected\":\"مرفوض\",\"statusPending\":\"قيد الانتظار\",\"parametersSubtitle\":\"تحديد معايير قابلة للقياس لفحص الجودة\",\"create\":\"إنشاء\",\"emptyParameters\":\"لا توجد معلمات\",\"noGroup\":\"بلا مجموعة\",\"newParameter\":\"معلمة جديدة\",\"parameterTitle\":\"المعلمة {name}\",\"parameterEditSubtitle\":\"تحديث معلمة الفحص\",\"parameterNewSubtitle\":\"إنشاء معلمة قابلة للقياس لفحص الجودة\",\"parameter\":\"المعلمة\",\"parameterGroup\":\"مجموعة المعلمات\",\"parameterGroups\":\"مجموعات المعلمات\",\"parameterGroupsDesc\":\"تنظيم معاملات الفحص في مجموعات\",\"parameterGroupsSubtitle\":\"أنشئ مجموعات للمعاملات المستخدمة في فحوصات الجودة\",\"emptyParameterGroups\":\"لا توجد مجموعات معلمات\",\"newParameterGroup\":\"مجموعة معلمات جديدة\",\"parameterGroupTitle\":\"مجموعة المعلمات {name}\",\"parameterGroupEditSubtitle\":\"أعد تسمية مجموعة المعلمات هذه أو اعرضها أو احذفها\",\"parameterGroupNewSubtitle\":\"أنشئ مجموعة لمعاملات الفحص\",\"parameterGroupName\":\"اسم مجموعة المعلمات\",\"parameterGroupNamePlaceholder\":\"مثال: القياسي\",\"parameterGroupNameRequired\":\"اسم مجموعة المعلمات مطلوب\",\"parameterGroupNameImmutable\":\"اسم المجموعة هو هوية المستند ولا يمكن تعديله. استخدم إعادة التسمية بدلاً من ذلك.\",\"parameterGroupSameName\":\"الاسم الجديد مطابق للاسم الحالي\",\"parameterGroupSaved\":\"تم حفظ مجموعة المعلمات\",\"parameterGroupRenamed\":\"تمت إعادة تسمية مجموعة المعلمات\",\"parameterGroupRenameFailed\":\"فشلت إعادة تسمية مجموعة المعلمات\",\"parameterGroupDeleted\":\"تم حذف مجموعة المعلمات\",\"parameterGroupDeleteConfirm\":\"هل تريد حذف مجموعة المعلمات \\\"{name}\\\"؟ لا يمكن التراجع عن ذلك.\",\"parameterGroupLoadFailed\":\"فشل تحميل مجموعة المعلمات\",\"parameterGroupInUse\":\"تستخدم {count} من المعاملات هذه المجموعة، لذلك لا يمكن حذفها.\",\"parameterGroupMoreParameters\":\"و{count} أخرى\",\"parameterGroupUsageUnknown\":\"تعذر التحقق من المعاملات التي تستخدم هذه المجموعة، لذلك حذفها غير متاح.\",\"parametersInGroup\":\"المعاملات في هذه المجموعة\",\"noParametersInGroup\":\"لا تستخدم أي معاملة هذه المجموعة.\",\"rename\":\"إعادة تسمية\",\"description\":\"الوصف\",\"basicDetails\":\"التفاصيل الأساسية\",\"parameterRequired\":\"المعلمة مطلوبة\",\"loadFailed\":\"فشل تحميل المعلمة\",\"saveFailed\":\"فشل الحفظ\",\"savedSuccess\":\"تم الحفظ بنجاح\",\"templatesSubtitle\":\"تحديد وإدارة معايير الفحص\",\"templatesBreadcrumb\":\"القوالب\",\"emptyTemplates\":\"لا توجد قوالب\",\"newTemplate\":\"قالب جديد\",\"templateTitle\":\"القالب {name}\",\"templateEditSubtitle\":\"تحديث معلمات الفحص\",\"templateNewSubtitle\":\"إنشاء قالب لفحص الجودة\",\"basicInfo\":\"معلومات أساسية\",\"templateName\":\"اسم القالب\",\"templateNameRequired\":\"اسم القالب مطلوب\",\"addOneParameter\":\"أضف معلمة واحدة على الأقل\",\"add\":\"إضافة\",\"remove\":\"إزالة\",\"type\":\"النوع\",\"typeRange\":\"نطاق\",\"typeValue\":\"قيمة\",\"typeFormula\":\"معادلة\",\"responseType\":\"نوع الاستجابة\",\"defaultResponseType\":\"نوع الاستجابة الافتراضي\",\"responseTypes\":{\"numeric_range\":\"رقم ضمن نطاق\",\"yes_no\":\"نعم / لا\",\"ok_not_ok\":\"مقبول / غير مقبول\",\"pass_fail\":\"ناجح / راسب\",\"choices\":\"خيارات مهيأة\",\"free_text\":\"نص حر مع قرار\",\"formula_numeric\":\"معادلة باستخدام قراءات رقمية\",\"formula_text\":\"معادلة باستخدام نتيجة نصية\",\"exact_value\":\"قيمة مطابقة\"},\"responseTypeHints\":{\"numeric_range\":\"يدخل المفتش رقمًا، ويجب أن يقع بين الحد الأدنى والحد الأقصى.\",\"exact_value\":\"يدخل المفتش رقمًا، ويجب أن يساوي القيمة المتوقعة.\",\"yes_no\":\"يجيب المفتش بنعم أو لا.\",\"ok_not_ok\":\"يجيب المفتش بسليم أو غير سليم.\",\"pass_fail\":\"يجيب المفتش بناجح أو راسب.\",\"choices\":\"يختار المفتش أحد الخيارات التي تحددها.\",\"free_text\":\"يكتب المفتش ملاحظة، ويقرر النتيجة يدويًا.\",\"formula_numeric\":\"يدخل المفتش حتى عشرة قراءات، وتقرر الصيغة النتيجة.\",\"formula_text\":\"يكتب المفتش نتيجة واحدة، وتقرر الصيغة النتيجة.\"},\"sectionReports\":\"التقارير\",\"sectionActions\":\"الإجراءات\",\"sectionMasterConfig\":\"الإعدادات الأساسية\",\"inspectionReceiving\":\"فحص الاستلام\",\"inspectionReceivingDesc\":\"فحص المادة عند وصولها\",\"inspectionFinal\":\"الفحص النهائي\",\"inspectionFinalDesc\":\"فحص نهائي قبل مغادرة البضاعة\",\"inspectionInProcess\":\"فحص أثناء التصنيع\",\"inspectionInProcessDesc\":\"فحص العمل أثناء تصنيعه\",\"startInspection\":\"بدء الفحص\",\"completeDetailsFirst\":\"أكمل التفاصيل أعلاه لبدء الفحص.\",\"continueInspection\":\"متابعة الفحص\",\"startNewInspection\":\"بدء فحص جديد\",\"inspectionInProgress\":\"الفحص جارٍ\",\"inspectionDetails\":\"تفاصيل الفحص\",\"detailsNeeded\":\"التفاصيل مطلوبة\",\"jumpToQuestion\":\"الانتقال إلى سؤال\",\"question\":\"سؤال {n}\",\"questionOf\":\"السؤال {current} من {total}\",\"questionCount\":\"الأسئلة\",\"answered\":\"تمت الإجابة\",\"notAnswered\":\"بلا إجابة\",\"stillToDo\":\"متبقٍ\",\"stillToDoCount\":\"ما زال {count} سؤالًا بحاجة إلى إجابة\",\"reviewAnswers\":\"راجع إجاباتك\",\"reviewHint\":\"راجع كل إجابة قبل الإرسال. اضغط على أي سؤال للعودة وتغييره.\",\"backToQuestions\":\"العودة إلى الأسئلة\",\"submitInspection\":\"إرسال الفحص\",\"mustBeBetween\":\"يجب أن يكون بين {min} و{max}\",\"mustBeValue\":\"يجب أن يكون {value}\",\"changeTemplateTitle\":\"تغيير القالب؟\",\"changeTemplateWarning\":\"يحدد القالب الأسئلة المطروحة، لذا يؤدي تغييره إلى فقدان الإجابات التي أدخلتها.\",\"changeTemplateAnyway\":\"تغيير القالب\",\"inspectionProgress\":\"اكتمل {done} من {total}\",\"inspectionRemaining\":\"متبقٍ {count}\",\"nextToDo\":\"التالي\",\"noParametersYet\":\"اختر قالبًا لتحميل معاملات الفحص.\",\"addRemark\":\"إضافة ملاحظة\",\"hideRemark\":\"إخفاء الملاحظة\",\"formulaAppliesToReadings\":\"يُطبَّق على القراءات أدناه:\",\"formulaAppliesToResult\":\"يُقارَن بالنتيجة التي تُدخلها أدناه:\",\"formulaExample\":\"مثال:\",\"formulaHintNumeric\":\"تعبير Python يُطبَّق على القراءات التي يدخلها المفتش. استخدم reading_1 إلى reading_10 للقراءات الفردية (وتُحسب القراءة الفارغة 0) وmean لمتوسطها. تُقبل القراءة عندما يكون التعبير صحيحًا، وتُرفض عندما يكون خاطئًا.\",\"formulaHintText\":\"تعبير Python يُطبَّق على النتيجة التي يكتبها المفتش. القيمة المتاحة الوحيدة هي reading_value — النص المدخل في حقل Reading Value. تُقبل القراءة عندما يكون التعبير صحيحًا، وتُرفض عندما يكون خاطئًا.\",\"formulaExampleNumeric\":\"reading_1 > 0.2 and reading_1 < 0.5\",\"formulaExampleText\":\"reading_value in ('A', 'B', 'C')\",\"formulaUnknownVariableNumeric\":\"غير متاح في صيغة على قراءات رقمية: {names}. يمكن للصيغة الرقمية استخدام reading_1 إلى reading_10 وmean.\",\"formulaUnknownVariableText\":\"غير متاح في صيغة على نتيجة نصية: {names}. يمكن لصيغة نصية استخدام reading_value فقط.\",\"possibleChoices\":\"الخيارات والنتائج الممكنة\",\"addChoice\":\"إضافة خيار\",\"choiceValue\":\"الخيار {n}\",\"choiceValuePlaceholder\":\"أدخل خيارًا\",\"removeChoice\":\"إزالة الخيار\",\"freeTextTemplateHint\":\"يدخل المفتش ملاحظة ثم يختار مقبول أو مرفوض.\",\"formulaShownOnTemplate\":\"أدخل القراءات للمعادلة المهيأة في القالب.\",\"enterObservation\":\"أدخل الملاحظة\",\"readingValue\":\"النتيجة\",\"enterResult\":\"أدخل النتيجة\",\"chooseResult\":\"اختر نتيجة\",\"manualDecision\":\"القرار\",\"parameterRemarks\":\"ملاحظات المعلمة\",\"parameterRemarksHint\":\"أضف سياقًا أو وضح هذه النتيجة\",\"inspectionRemarks\":\"ملاحظات الفحص\",\"completeAllParameters\":\"أكمل جميع المعلمات قبل إرسال الفحص.\",\"validRangeRequired\":\"أدخل حدًا أدنى وأقصى صالحين، على ألا يتجاوز الأدنى الأقصى.\",\"expectedValueRequired\":\"أدخل القيمة المطابقة المتوقعة.\",\"formulaRequired\":\"أدخل معادلة القبول.\",\"choiceRequired\":\"أضف خيارًا ممكنًا واحدًا على الأقل.\",\"acceptedChoiceRequired\":\"حدد خيارًا واحدًا على الأقل بأنه مقبول.\",\"min\":\"الحد الأدنى\",\"max\":\"الحد الأقصى\",\"value\":\"القيمة\",\"expectedValue\":\"المتوقع\",\"formula\":\"المعادلة\",\"loadFailedTemplate\":\"فشل تحميل القالب\",\"dashboardTitle\":\"لوحة معلومات الجودة\",\"dashboardSubtitle\":\"تحليلات الفحص والاتجاهات ورؤى الجودة\",\"applyFilters\":\"تطبيق الفلاتر\",\"fromDate\":\"من تاريخ\",\"toDate\":\"إلى تاريخ\",\"allTypes\":\"كل الأنواع\",\"typeIncoming\":\"وارد\",\"typeInProcess\":\"قيد المعالجة\",\"typeOutgoing\":\"صادر\",\"passRate\":\"معدل النجاح\",\"dailyTrend\":\"الاتجاه اليومي\",\"topFailingItems\":\"الأصناف الأكثر فشلًا\",\"inspectionTypes\":\"أنواع الفحص\",\"recentFailures\":\"حالات الفشل الأخيرة\",\"fail\":\"فشل\",\"passCount\":\"P: {n}\",\"failCount\":\"F: {n}\",\"chartPass\":\"مقبول\",\"chartFail\":\"مرفوض\",\"chartCount\":\"العدد\",\"chartNoData\":\"لا توجد بيانات للمرشحات المحددة\",\"chartLegend\":\"مفتاح الخريطة\",\"inspectionType\":\"نوع الفحص\",\"selectType\":\"اختر…\",\"referenceType\":\"نوع المرجع\",\"referenceName\":\"مستند المرجع\",\"referenceNameHint\":\"المستند الذي أُنشئ هذا الفحص بشأنه.\",\"noItemsForReference\":\"لم يتم العثور على أصناف في المستند المرجعي.\",\"allReferenceItemsInspected\":\"تم بالفعل تقديم فحص جودة وارد لجميع الأصناف المتتبعة في هذا المستند المرجعي.\",\"referenceItemsLoadFailed\":\"تعذر تحميل الأصناف من المستند المرجعي.\",\"batchNo\":\"رقم الدفعة\",\"selectBatch\":\"اختر دفعة…\",\"serialNo\":\"الرقم التسلسلي\",\"selectSerial\":\"اختر رقمًا تسلسليًا…\",\"chooseReferenceTypeFirst\":\"اختر نوع المرجع أولاً\",\"selectReference\":\"اختر مستندًا…\",\"sampleSize\":\"حجم العينة\"}"),
 	reports: {
 		"subtitle": "عرض التحليلات والرؤى والتقارير التشغيلية",
 		"attendance": "تقرير الحضور",
@@ -41224,12 +42510,291 @@ var ops_default = {
 		"csvLeaveType": "نوع الإجازة"
 	},
 	print: {
+		"configureInErpnext": "الإعداد في ERPNext",
+		"defaultFormatHelp": "يستخدم تنسيق الطباعة الافتراضي لهذا النوع من المستندات. افتح التنسيق في ERPNext واختر Set as Default (يتطلب صلاحية). أعد تحميل المعاينة بعد التغيير.",
 		"previewTitle": "معاينة الطباعة",
 		"downloadPdf": "تنزيل PDF",
 		"missingParams": "اسم المستند أو نوع المستند مفقود في الرابط.",
 		"notAvailable": "المستند غير متاح",
 		"loadError": "هذا المستند غير موجود أو ليس لديك صلاحية عرضه.",
 		"goBack": "ارجع"
+	},
+	manufacturing: {
+		"planningMode": "وضع تخطيط التصنيع",
+		"creationDetailsDraftHelp": "لمراجعة المواد أو خيارات التخطيط، أكمل الحقول أدناه. سينشئ الإجراء المحدد مسودة خطة أولاً.",
+		"bomBasedMode": "يعتمد على قائمة المواد",
+		"directPlanningHelp": "اختر المنتج النهائي والكمية. ينشئ النظام قائمة مواد من إعدادات الشركة؛ اطلب المواد الفعلية بشكل منفصل.",
+		"directPlanningCostReview": "تحقق من استهلاك المواد الفعلي وتقييم المنتجات النهائية قبل استخدام هذا المسار في الإنتاج.",
+		"orderQuantity": "كمية أمر البيع: {qty} {uom}",
+		"pendingProductionQuantity": "الإنتاج المتبقي: {qty} {uom}",
+		"pendingSalesItem": "صنف أمر البيع المتبقي",
+		"directPlanningUnavailable": "تم إعداد التخطيط المباشر لهذه الشركة، لكن إنشاء خطط جديدة بهذا الوضع غير متاح بعد. تظل الخطط وأوامر العمل الحالية متاحة.",
+		"steps": {
+			"setup": "الإعداد",
+			"materials": "مراجعة المواد",
+			"plans": "خطط الإنتاج",
+			"orders": "أوامر العمل",
+			"timeline": "الجدول الزمني"
+		},
+		"title": "تصنيع المشروع",
+		"subtitle": "تخطيط الإنتاج ومتابعة التنفيذ حسب المشروع",
+		"project": "المشروع",
+		"newProject": "مشروع جديد",
+		"projectDetails": "تفاصيل المشروع",
+		"createBom": "إنشاء قائمة مواد",
+		"plan": "تخطيط الإنتاج",
+		"source": "مصدر الخطة",
+		"sourceDocument": "المستند المصدر",
+		"select": "اختر مستنداً",
+		"qty": "كمية الإنتاج",
+		"start": "البداية المخططة",
+		"sourceWarehouse": "مستودع المواد الخام",
+		"wipWarehouse": "مستودع العمل قيد التنفيذ",
+		"fgWarehouse": "مستودع المنتجات النهائية",
+		"materialHelp": "اختر قائمة مواد معتمدة أو طلب مواد وأدخل تفاصيل تخطيط الإنتاج.",
+		"preview": "معاينة الأصناف والمواد",
+		"item": "الصنف",
+		"bom": "قائمة المواد",
+		"rawMaterials": "المواد الخام المطلوبة",
+		"required": "المطلوب (وحدة المخزون)",
+		"available": "المتاح (وحدة المخزون)",
+		"plannedPurchase": "كمية الطلب المخططة",
+		"uom": "وحدة الطلب",
+		"savePlan": "حفظ مسودة الخطة ومراجعتها",
+		"plans": "خطط الإنتاج",
+		"noPlans": "لا توجد خطط إنتاج بعد.",
+		"createOrders": "إنشاء مسودات أوامر العمل",
+		"orders": "أوامر العمل والمواد",
+		"transferHelp": "يؤدي بدء عمل المشروع إلى تحويل جميع المواد الخام المتبقية تلقائياً. للأصناف المسلسلة أو الدفعات أو موافقات المخزون، أعد التحويل واعتمده أولاً. المسودات لا تنقل المخزون.",
+		"transfer": "إعداد تحويل المواد",
+		"timeline": "أوامر وبطاقات العمل — مخطط جانت",
+		"timelineLegend": "المخطط: أزرق · الفعلي: أخضر",
+		"execution": "الإنجاز · وقت التنفيذ",
+		"noOrders": "لا توجد أوامر عمل بعد.",
+		"unscheduled": "غير مجدول",
+		"minutes": "دقيقة",
+		"sources": {
+			"Sales Order": "أمر بيع المشروع",
+			"BOM": "قائمة مواد المشروع",
+			"Material Request": "طلب مواد للتصنيع"
+		}
+	},
+	projects: {
+		"health": {
+			"title": "حالة المشروع",
+			"cost": "التكلفة",
+			"quality": "الجودة",
+			"schedule": "الجدول الزمني",
+			"noData": "لا توجد بيانات",
+			"status": {
+				"green": "ضمن الخطة",
+				"orange": "تحذير",
+				"red": "حرج",
+				"no_data": "لا توجد بيانات"
+			},
+			"overBudget": "أعلى من الميزانية بنسبة {percent}%",
+			"qualityCounts": "{accepted} ناجح · {rejected} مرفوض · {pending} معلّق",
+			"daysLate": "متأخر {days} يومًا",
+			"settingsTitle": "حدود حالة المشروع",
+			"settingsDescription": "حدد حدود التحذير والحد الحرج التي تظهر على بطاقات المشاريع.",
+			"settingsLoadFailed": "تعذر تحميل حدود حالة المشروع.",
+			"settingsSaved": "تم حفظ حدود حالة المشروع.",
+			"costSettingsHelp": "تقارن التكلفة ميزانية PreDesign المعتمدة مع أوامر الشراء الملتزم بها والفواتير الفعلية. لا تُجمع الالتزامات والفواتير معًا.",
+			"costWarning": "حد التحذير (% فوق الميزانية)",
+			"costWarningHelp": "اعرض البرتقالي عند بلوغ نسبة التجاوز هذه.",
+			"costCritical": "الحد الحرج (% فوق الميزانية)",
+			"costCriticalHelp": "اعرض الأحمر عند بلوغ هذه النسبة. يجب أن تتجاوز حد التحذير.",
+			"scheduleSettingsHelp": "يستخدم الجدول أحدث موعد انتهاء مخطط وفعلي من خطط العمليات، أو تاريخ استحقاق المشروع عند غياب الخطة.",
+			"scheduleWarning": "حد التحذير (أيام التأخير)",
+			"scheduleWarningHelp": "اعرض البرتقالي عند بلوغ عدد أيام التأخير هذا.",
+			"scheduleCritical": "الحد الحرج (أيام التأخير)",
+			"scheduleCriticalHelp": "اعرض الأحمر عند بلوغ هذا العدد. يجب أن يتجاوز حد التحذير.",
+			"qualitySettingsHelp": "تُحتسب فحوصات الجودة المعتمدة المرتبطة بأوامر العمل أو بطاقات العمل. تُحتسب الفحوصات المسودة كمعلّقة؛ ويظهر عدم توفر البيانات عند غياب الفحوصات.",
+			"pendingWarning": "عدد الفحوصات المعلقة قبل التحذير",
+			"pendingWarningHelp": "اعرض البرتقالي عند بلوغ عدد الفحوصات المعلقة هذا الحد.",
+			"rejectedCritical": "عدد الفحوصات المرفوضة قبل الحالة الحرجة",
+			"rejectedCriticalHelp": "اعرض الأحمر عند هذا العدد؛ والأعداد الأقل من المرفوضة تظهر بالبرتقالي."
+		},
+		"createPermissionDenied": "ليس لديك صلاحية إنشاء هذا المستند.",
+		"newProductionPlan": "خطة إنتاج جديدة",
+		"planCreateDenied": "ليس لديك صلاحية إنشاء خطط الإنتاج.",
+		"planCreateUnavailable": "تعذر التحقق من صلاحيات الإنشاء. أعد تحميل الصفحة.",
+		"newMaterialRequest": "طلب مواد جديد",
+		"newPurchaseOrder": "أمر شراء جديد",
+		"newPurchaseReceipt": "إيصال شراء جديد",
+		"newStockMovement": "حركة مخزون جديدة",
+		"viewFinishedGoods": "عرض المنتجات النهائية ({count})",
+		"finishedGoodsTitle": "المنتجات النهائية · {name}",
+		"viewProjectItems": "عرض الأصناف ({count})",
+		"projectItemsTitle": "أصناف المشروع · {name}",
+		"projectItemsHelp": "تظهر الأصناف المرتبطة بهذا المشروع فقط.",
+		"searchProjectItems": "البحث برمز الصنف أو اسمه أو وصفه",
+		"noMatchingProjectItems": "لا توجد أصناف مطابقة.",
+		"itemCode": "رمز الصنف",
+		"itemDescription": "اسم الصنف / الوصف",
+		"itemQuantity": "الكمية",
+		"receivedLabel": "المستلم",
+		"quickActions": "إجراءات سريعة",
+		"visibleCount": "{total} مستندات مرئية",
+		"receivedQuantity": "المستلم: {qty}",
+		"projectRequests": "طلبات المواد",
+		"projectPurchaseOrders": "أوامر الشراء",
+		"projectReceipts": "إيصالات الشراء",
+		"projectStock": "حركات المخزون",
+		"projectTileStats": "{total} مرئي · {draft} مسودة · {submitted} مقدم",
+		"visibleStatistics": "تظهر الإحصاءات السجلات المتاحة لك.",
+		"newPurchaseRequest": "طلب شراء جديد",
+		"newTransferRequest": "طلب تحويل جديد",
+		"noProjectDocuments": "لا توجد مستندات للمشروع.",
+		"projectId": "معرّف المشروع",
+		"completionShort": "الإنجاز",
+		"noCustomer": "لا يوجد عميل",
+		"noDueDate": "لا يوجد تاريخ استحقاق",
+		"title": "المشاريع",
+		"subtitle": "إدارة المشاريع وقوائم المواد وتخطيط الإنتاج",
+		"planningHubTitle": "التخطيط",
+		"planningHubSubtitle": "إدارة التقديرات وجداول العمليات والموارد وتقارير التكلفة",
+		"active": "نشطة",
+		"inactive": "غير نشطة",
+		"activity": "نشاط المشروع",
+		"search": "البحث باسم المشروع أو معرفه",
+		"emptyActive": "لم يتم العثور على مشاريع نشطة.",
+		"emptyInactive": "لم يتم العثور على مشاريع غير نشطة.",
+		"due": "تاريخ الاستحقاق",
+		"completion": "الإنجاز",
+		"overview": "نظرة عامة على المشروع",
+		"edit": "تعديل المشروع",
+		"boms": "قوائم المواد",
+		"bomHelp": "إنشاء وإدارة المواد المطلوبة لهذا المشروع.",
+		"planning": "تخطيط الإنتاج",
+		"planningHelp": "خطط الإنتاج من قائمة المواد أو أمر البيع أو طلب المواد، ثم أدر أوامر العمل وتابع التنفيذ.",
+		"startPlanning": "بدء تخطيط الإنتاج",
+		"noBoms": "لا توجد قوائم مواد نشطة مرتبطة بهذا المشروع بعد.",
+		"backToProject": "العودة إلى المشروع"
+	},
+	workOrderForm: {
+		"moreItemDetails": "تفاصيل إضافية للصنف",
+		"details": "تفاصيل أمر العمل",
+		"additional": "تفاصيل إضافية"
+	},
+	planningReview: {
+		"title": "المراجعة قبل الحفظ",
+		"prompt": "تحقق مما إذا كانت هذه التفاصيل مطلوبة قبل المتابعة.",
+		"reviewOptions": "راجع عند الحاجة",
+		"detailsAdded": "تمت إضافة التفاصيل",
+		"noneAdded": "لم تتم إضافة تفاصيل"
+	},
+	productionPlanForm: {
+		"goToWorkOrder": "الانتقال إلى أمر العمل",
+		"saveAndSubmit": "حفظ واعتماد",
+		"saveSubmitUnavailable": "الاعتماد غير متاح أو يتطلب إجراء سير عمل. احفظ الخطة واستخدم إجراء الموافقة.",
+		"savedSubmitFailed": "حُفظت الخطة {name}، لكن لم يكتمل الاعتماد: {error}",
+		"materialOptions": "خيارات المواد",
+		"noProducts": "لم تتم إضافة منتجات إلى خطة الإنتاج هذه.",
+		"plannedQuantity": "الكمية المخططة",
+		"plannedStart": "البداية المخططة",
+		"plannedEnd": "النهاية المخططة",
+		"deliveryDate": "تاريخ التسليم",
+		"itemDetailsUnavailable": "تفاصيل الصنف غير متاحة."
+	},
+	bomReview: {
+		"considerSectionsWithVendors": "قبل الحفظ، تحقق من الحاجة إلى العمليات أو الخردة أو قائمة الموردين المعتمدين. راجع المكونات التفصيلية بعد الحفظ.",
+		"vendorNotEnabled": "قائمة الموردين المعتمدين غير مفعلة",
+		"vendorFiles_one": "تمت إضافة ملف مورد واحد",
+		"vendorFiles_other": "تمت إضافة {count} ملفات للموردين",
+		"usePriceList": "استخدام قائمة أسعار شراء (اختياري)",
+		"added": "تمت الإضافة",
+		"lastSaved": "آخر حفظ",
+		"generatedAfterSave": "يُنشأ عند الحفظ",
+		"noSavedItems": "لا توجد أصناف محفوظة",
+		"checkIfNeeded": "راجع عند الحاجة",
+		"considerSections": "قبل الحفظ، تحقق مما إذا كانت العمليات أو الخردة مطلوبة. راجع الأصناف المفصلة بعد حفظ قائمة المواد.",
+		"loadingCurrency": "جارٍ تحميل عملة الشركة…",
+		"currencyError": "تعذر تحميل العملة الافتراضية للشركة المحددة. تحقق من إعدادات الشركة وحاول مجددًا.",
+		"retry": "إعادة المحاولة",
+		"qualityInspection": "فحص الجودة",
+		"needsAttention": "يتطلب الانتباه",
+		"title": "مراجعة قائمة المواد قبل الحفظ",
+		"help": "راجع التفاصيل التالية قبل الحفظ. افتح القسم لإجراء تغييرات.",
+		"confirmSave": "تأكيد وحفظ",
+		"check": "مراجعة",
+		"requiredDetails": "التفاصيل المطلوبة",
+		"operationRows_one": "تم إدخال {count} عملية",
+		"operationRows_other": "تم إدخال {count} عمليات",
+		"operationsDisabled": "العمليات غير مفعّلة",
+		"scrapRows_one": "تم إدخال {count} صنف خردة",
+		"scrapRows_other": "تم إدخال {count} أصناف خردة",
+		"explodedRows_one": "{count} صنف في آخر تفصيل محفوظ",
+		"explodedRows_other": "{count} أصناف في آخر تفصيل محفوظ",
+		"explodedAfterSave": "يحسب ERPNext التفاصيل عند حفظ قائمة المواد"
+	},
+	bomForm: {
+		"approvedVendors": "قائمة الموردين المعتمدين",
+		"details": "تفاصيل قائمة المواد",
+		"materials": "المواد الخام",
+		"explodedItems": "المكونات التفصيلية",
+		"totalAmount": "المبلغ الإجمالي",
+		"totalPurchaseAmount": "إجمالي مبلغ الشراء",
+		"operations": "العمليات",
+		"scrap": "الخردة وفاقد التشغيل",
+		"costing": "التكلفة والعملة",
+		"additional": "تفاصيل إضافية"
+	},
+	bomCreation: {
+		"buyingPriceListRequired": "اختر قائمة أسعار شراء لحساب أسعار مواد قائمة المواد.",
+		"uomConversionMissing": "تحويل وحدة الصنف غير متاح أو لا يزال قيد التحميل. تحقق من الوحدة وحاول مجددًا.",
+		"allProductsHaveBom": "جميع أصناف أوامر البيع المتاحة لها بالفعل قائمة مواد مسودة أو معتمدة في هذا المشروع.",
+		"changeProduct": "تغيير",
+		"searchProducts": "ابحث برمز الصنف أو الاسم أو الوصف أو أمر البيع",
+		"noMatchingProducts": "لا توجد أصناف مطابقة في أوامر البيع.",
+		"productDetails": "عرض تفاصيل المنتج النهائي",
+		"selectProjectFirst": "اختر مشروعًا أولاً لعرض أصناف أوامر البيع الخاصة به.",
+		"selectedCount": "تم تحديد {selected} من {total}",
+		"searchComponents": "ابحث بالرمز أو الاسم أو مجموعة الأصناف",
+		"noMatchingComponents": "لا توجد مكونات تطابق البحث.",
+		"continuePackage": "متابعة",
+		"selectComponents": "مكونات التصميم",
+		"componentsHelp": "اختر مكونات هذه الحزمة. تستخدم BOM مجموعة قطع الغيار مكون التغليف الخاص بها.",
+		"selectAll": "تحديد الكل",
+		"clearAll": "إلغاء الكل",
+		"editDefaults": "إعدادات المكونات",
+		"defaultsHelp": "تطبق التغييرات على الحزم المستقبلية للشركة؛ لا تتغير الأصناف وBOM الموجودة.",
+		"designRouting": "مسار المحول",
+		"componentCode": "رمز المكون",
+		"componentName": "اسم الصنف",
+		"componentGroup": "مجموعة الأصناف",
+		"componentQty": "الكمية",
+		"removeComponent": "إزالة",
+		"addComponent": "إضافة مكون",
+		"saveDefaults": "حفظ الإعدادات",
+		"designPackage": "حزمة التصميم",
+		"designPackageHelp": "إنشاء أصناف المشروع ومسودات BOM للأصناف المؤهلة في أمر بيع معتمد.",
+		"salesOrder": "أمر البيع",
+		"selectOrder": "اختر أمر بيع",
+		"noOrders": "لا توجد أوامر بيع معتمدة ومفتوحة ومتاحة لهذا المشروع.",
+		"packageCreated": "تم إنشاء مسودات BOM:",
+		"packageNoNew": "لم يتم إنشاء BOM جديد. تُستخدم المسودات الموجودة وتُتخطى الأصناف غير المؤهلة.",
+		"createPackage": "إنشاء حزمة التصميم",
+		"creatingPackage": "جارٍ الإنشاء…",
+		"choose": "اختر طريقة إنشاء قائمة المواد",
+		"help": "اختر نقطة بداية، ثم راجع قائمة المواد واحفظها.",
+		"template": "قالب جاهز",
+		"templateHelp": "أعد استخدام قالب محفوظ للمواد والعمليات.",
+		"copy": "نسخ قائمة مواد موجودة",
+		"copyHelp": "ابدأ بمواد وعمليات من قائمة أخرى.",
+		"fresh": "قائمة مواد جديدة",
+		"freshHelp": "أضف الصنف النهائي والمواد والعمليات بنفسك.",
+		"source": "قائمة المواد المصدر",
+		"copyHint": "اختر قائمة مواد من هذه الشركة. تبقى القائمة الأصلية دون تغيير.",
+		"continue": "متابعة إلى قائمة المواد",
+		"templateHint": "اختر قالبًا مفعّلًا لهذه الشركة وراجع الكميات قبل الحفظ.",
+		"manageTemplates": "إدارة القوالب",
+		"newTemplate": "قالب جديد",
+		"fromSalesOrder": "اختر من أوامر بيع المشروع",
+		"noSalesItems": "لا توجد منتجات نهائية مؤهلة في أوامر البيع المعتمدة المتاحة لهذا المشروع.",
+		"fetchingRates": "جارٍ جلب أسعار المواد…",
+		"refreshRates": "جلب أسعار المواد",
+		"deliveryDate": "تاريخ التسليم"
 	}
 };
 var commercial_default = {
@@ -41314,10 +42879,120 @@ var commercial_default = {
 			"item": {
 				"title": "صنف",
 				"description": "إدارة المنتجات والخدمات"
+			},
+			"costAndSchedule": {
+				"title": "التخطيط",
+				"description": "إدارة التقديرات وجداول العمليات والموارد وتقارير التكلفة"
 			}
+		},
+		"costAndSchedule": {
+			"title": "التكلفة والجدول الزمني",
+			"documents": "التقديرات والخطط",
+			"masters": "البيانات الأساسية",
+			"reports": "التقارير",
+			"help": "الأدوات والمساعدة",
+			"totalCost": "إجمالي التكلفة",
+			"ratingDescription": "وصف التصنيف",
+			"formTabs": {
+				"header": "الرأس",
+				"details": "التفاصيل"
+			},
+			"validation": { "endBeforeStart": "لا يمكن أن يسبق تاريخ الانتهاء تاريخ البدء في الصف {row}." },
+			"tiles": {
+				"predesignCost": {
+					"title": "تكلفة ما قبل التصميم",
+					"description": "إنشاء وإدارة تقديرات المواد والخدمات والتكاليف العامة"
+				},
+				"operationSchedulePlan": {
+					"title": "خطة جدول العمليات",
+					"description": "تخطيط تواريخ العمليات حسب مجموعة العمليات"
+				},
+				"costHead": {
+					"title": "مجموعة التكلفة",
+					"description": "تجميع تكاليف المواد والخدمات"
+				},
+				"operationHead": {
+					"title": "مجموعة العمليات",
+					"description": "تجميع عمليات التصنيع"
+				},
+				"resourceType": {
+					"title": "نوع المورد",
+					"description": "إعداد مصادر الموارد ونطاق الإسناد"
+				},
+				"outsourcedTeam": {
+					"title": "فريق خارجي",
+					"description": "إدارة الفرق المرتبطة بالموردين والسعة الافتراضية"
+				},
+				"predesignCostSettings": {
+					"title": "إعدادات تكلفة ما قبل التصميم",
+					"description": "إعداد فرض مجموعة التكلفة وقواعد التقدير"
+				},
+				"predesignCostVariance": {
+					"title": "انحراف تكلفة ما قبل التصميم",
+					"description": "مقارنة التقدير وBOM والتزامات الشراء والفواتير حسب المشروع"
+				},
+				"predesignCostVarianceSummary": {
+					"title": "ملخص انحراف تكلفة ما قبل التصميم",
+					"description": "مقارنة طبقات التكلفة عبر أوامر البيع"
+				},
+				"operationCostSchedule": {
+					"title": "تكلفة وجدول العمليات",
+					"description": "مقارنة الجهد والتكلفة والتواريخ المخططة والفعلية"
+				},
+				"operationCostScheduleSummary": {
+					"title": "ملخص تكلفة وجدول العمليات",
+					"description": "مراجعة حالة تكلفة وجدول العمليات حسب المشروع"
+				},
+				"itemsWithoutCostHead": {
+					"title": "أصناف بلا مجموعة تكلفة",
+					"description": "اعثر على مجموعات التكلفة الناقصة وعيّنها دفعة واحدة"
+				},
+				"operationHeadBackfill": {
+					"title": "استكمال مجموعة العمليات",
+					"description": "عاين التعيينات الفارغة وطبّق الاستكمال الآمن"
+				},
+				"planningUserManual": {
+					"title": "دليل المستخدم للتخطيط",
+					"description": "إرشادات للتقديرات والموارد والجداول"
+				}
+			},
+			"reportTitles": {
+				"predesignCostVariance": "انحراف تكلفة ما قبل التصميم",
+				"predesignCostVarianceSummary": "ملخص انحراف تكلفة ما قبل التصميم",
+				"operationCostSchedule": "تكلفة وجدول العمليات",
+				"operationCostScheduleSummary": "ملخص تكلفة وجدول العمليات"
+			},
+			"reportDescriptions": {
+				"predesignCostVariance": "قارن التقدير المعتمد بتقديرات BOM وأوامر الشراء والفواتير.",
+				"predesignCostVarianceSummary": "قارن طبقات تكلفة المشروع الأربع عبر أوامر البيع.",
+				"operationCostSchedule": "راجع أداء تكلفة وجدول العمليات حسب المشروع أو أمر العمل.",
+				"operationCostScheduleSummary": "راجع تواريخ وجهد العمليات المخطط والفعلي حسب المشروع."
+			},
+			"filters": {
+				"company": "الشركة",
+				"project": "المشروع",
+				"workOrder": "أمر العمل",
+				"costHead": "مجموعة التكلفة",
+				"operationHead": "مجموعة العمليات",
+				"showItemDetail": "عرض تفاصيل الصنف",
+				"includeLandedCost": "تضمين التكاليف الإضافية",
+				"fromDate": "من تاريخ أمر البيع",
+				"toDate": "إلى تاريخ أمر البيع",
+				"customer": "العميل"
+			},
+			"selectFiltersTitle": "اختر عوامل التصفية",
+			"selectFiltersHint": "اضبط عوامل التصفية أعلاه ثم طبّقها لتحميل التقرير.",
+			"selectOperationScopeHint": "اختر الشركة ومشروعاً أو أمر عمل، ثم طبّق عوامل التصفية."
 		}
 	},
 	purchase: {
+		"tools": {
+			"title": "الأدوات",
+			"quotationComparison": {
+				"title": "مقارنة عروض أسعار الموردين",
+				"description": "اختر عروض الأسعار لمقارنة الأسعار والشروط"
+			}
+		},
 		"header": {
 			"title": "المشتريات",
 			"subtitle": "إدارة الموردين وطلب الأسعار وإنشاء الطلبات واستلام البضائع ومعالجة الفواتير"
@@ -41523,6 +43198,77 @@ var reports_default = { reports: {
 	"itemCount_many": "{count} صنفًا",
 	"itemCount_other": "{count} صنف"
 } };
+var esslImport_default = { esslImport: {
+	"title": "استيراد الحضور من eSSL",
+	"subtitle": "استيراد الحضور الشهري وسجلات الدخول من تقرير eSSL",
+	"noAccess": "ليس لديك إذن لاستيراد الحضور.",
+	"instructions": "ارفع تقرير Detailed Work Duration الشهري بصيغة .xls، وراجع مطابقة الموظفين، ثم تحقق قبل الاستيراد. تؤخذ الورديات من ERPNext. يتم تجاوز الأيام التي لا تحتوي على وقتي دخول وخروج صالحين بالكامل.",
+	"company": "الشركة",
+	"file": "تقرير eSSL (.xls)",
+	"selectSource": "اختر الشركة والتقرير أولاً.",
+	"fileLimit": "اختر تقرير .xls ثنائيًا أصغر من 5 ميغابايت.",
+	"submit": "اعتماد سجلات الحضور المنشأة",
+	"draftHint": "ينشأ الحضور كمسودات افتراضيًا. يتطلب الاعتماد صلاحية، ويعطل هذا الخيار عند وجود سير عمل للموافقة على الحضور.",
+	"preview": "معاينة / تحقق",
+	"import": "استيراد",
+	"running": "الاستيراد {status}. يتم تحديث الصفحة عند انتهاء المعالجة في الخلفية.",
+	"job": {
+		"Queued": "في الانتظار",
+		"Running": "قيد التشغيل"
+	},
+	"result": "نتيجة الاستيراد",
+	"totals": "تم إنشاء {attendance} سجل حضور · إنشاء {created} سجل دخول · إعادة استخدام {reused} سجل · تجاوز {skipped} يوم · {failed} يوم فاشل أو غير صالح",
+	"mapping": "مطابقة الموظفين",
+	"skipEmployee": "تجاوز مستخدم البصمة هذا",
+	"mappingHint": "تقارن الاقتراحات رموز وأرقام الموظفين والأسماء المتطابقة، وليس معرفات الأجهزة. صحح المطابقة عند الحاجة ثم تحقق مجددًا. للمستخدمين التجريبيين دون موظف في ERPNext، اختر تجاوز المستخدم. تُستبعد جميع أيامه ويُحفظ الاختيار ويمكن تغييره لاحقًا.",
+	"code": "رمز التقرير",
+	"name": "اسم التقرير",
+	"employee": "موظف ERPNext",
+	"match": "المطابقة",
+	"previewTotals": "{total} يوم · {eligible} للإنشاء · {skipped} متجاوز أو غير محسوم",
+	"blocked": "أكمل مطابقة الموظفين وصحح الأخطاء ثم تحقق مجددًا.",
+	"date": "التاريخ",
+	"status": "الحالة",
+	"in": "وقت الدخول",
+	"out": "وقت الخروج",
+	"hours": "ساعات العمل",
+	"shift": "وردية ERPNext",
+	"notes": "الإجراء / الملاحظات",
+	"previous": "السابق",
+	"next": "التالي",
+	"rememberHint": "تحفظ المطابقات التي راجعتها للشركة عند الاستيراد. ويمكن حفظها دون استيراد أيضًا.",
+	"saveMappings": "حفظ المطابقات",
+	"mappingSaved": "تم حفظ {count} مطابقة موظف للاستيرادات القادمة.",
+	"savedMatch": "مطابقة محفوظة",
+	"needsMapping": "اختر موظفًا",
+	"editedMatch": "تم التعديل — تحقق أو احفظ",
+	"source": "التقرير وإعدادات الاستيراد",
+	"employeesCount": "الموظفون",
+	"unmappedCount": "بحاجة للمطابقة",
+	"daysCount": "أيام التقرير",
+	"readyCount": "جاهز للاستيراد",
+	"reviewTabs": "مراجعة الاستيراد",
+	"attendancePreview": "معاينة الحضور",
+	"searchEmployees": "ابحث بالرمز أو الاسم أو الموظف",
+	"unmappedOnly": "الموظفون غير المطابقين فقط",
+	"allMapped": "لا توجد مطابقات معلقة. ألغِ التصفية لمراجعة الموظفين المطابقين أو تغييرهم.",
+	"noResults": "لا توجد سجلات مطابقة.",
+	"searchDays": "ابحث بالموظف أو التاريخ أو الحالة",
+	"filterDays": "تصفية أيام الحضور",
+	"filters": {
+		"all": "كل الأيام",
+		"eligible": "جاهز للاستيراد",
+		"skipped": "متجاوز / غير محسوم",
+		"attention": "تحذيرات / أخطاء"
+	},
+	"sourceErrors": "مشاكل المصدر: {count}",
+	"matrixHint": "P = حاضر · ½P = نصف يوم. تعرض الخلايا حالة التقرير وساعات العمل. انقر يومًا لعرض أوقات الدخول والملاحظات.",
+	"noReportDay": "لا يوجد سجل في التقرير لهذا اليوم؛ لن يتم إنشاء حضور.",
+	"filteredDay": "هذا اليوم مخفي بسبب عامل التصفية الحالي.",
+	"dayDetails": "تفاصيل اليوم",
+	"closeDetails": "إغلاق التفاصيل",
+	"editMappings": "تعديل مطابقات الموظفين"
+} };
 //#endregion
 //#region src/i18n/index.js
 /** Shallow-merge module bundles over the core translation bundle. */
@@ -41548,9 +43294,9 @@ function applyDocumentLanguage(language) {
 }
 instance$1.use(Browser).use(initReactI18next).init({
 	resources: {
-		en: { translation: withModules(translation_default$2, approvals_default$2, ess_default$2, store_default$2, ops_default$2, commercial_default$2, reports_default$2) },
-		hi: { translation: withModules(translation_default$1, approvals_default$1, ess_default$1, store_default$1, ops_default$1, commercial_default$1, reports_default$1) },
-		ar: { translation: withModules(translation_default, approvals_default, ess_default, store_default, ops_default, commercial_default, reports_default) }
+		en: { translation: withModules(translation_default$2, approvals_default$2, ess_default$2, store_default$2, ops_default$2, commercial_default$2, reports_default$2, esslImport_default$2) },
+		hi: { translation: withModules(translation_default$1, approvals_default$1, ess_default$1, store_default$1, ops_default$1, commercial_default$1, reports_default$1, esslImport_default$1) },
+		ar: { translation: withModules(translation_default, approvals_default, ess_default, store_default, ops_default, commercial_default, reports_default, esslImport_default) }
 	},
 	supportedLngs: SUPPORTED_LANGUAGES,
 	fallbackLng: "en",
@@ -41628,86 +43374,6 @@ function ToastProvider({ children }) {
 	});
 }
 var useToast = () => (0, import_react.useContext)(ToastContext);
-//#endregion
-//#region src/components/dashboard/DashboardShell.jsx
-/**
-* Shared page wrapper for all dashboards / hub landings.
-* Owns max-width, top padding, and vertical rhythm.
-*/
-function DashboardShell({ children, className = "" }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: `mx-auto w-full max-w-[1600px] space-y-4 pt-4 md:space-y-6 ${className}`,
-		children
-	});
-}
-//#endregion
-//#region node_modules/clsx/dist/clsx.mjs
-function r(e) {
-	var t, f, n = "";
-	if ("string" == typeof e || "number" == typeof e) n += e;
-	else if ("object" == typeof e) if (Array.isArray(e)) {
-		var o = e.length;
-		for (t = 0; t < o; t++) e[t] && (f = r(e[t])) && (n && (n += " "), n += f);
-	} else for (f in e) e[f] && (n && (n += " "), n += f);
-	return n;
-}
-function clsx() {
-	for (var e, t, f = 0, n = "", o = arguments.length; f < o; f++) (e = arguments[f]) && (t = r(e)) && (n && (n += " "), n += t);
-	return n;
-}
-//#endregion
-//#region node_modules/class-variance-authority/dist/index.mjs
-/**
-* Copyright 2022 Joe Bell. All rights reserved.
-*
-* This file is licensed to you under the Apache License, Version 2.0
-* (the "License"); you may not use this file except in compliance with the
-* License. You may obtain a copy of the License at
-*
-*   http://www.apache.org/licenses/LICENSE-2.0
-*
-* Unless required by applicable law or agreed to in writing, software
-* distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
-* WARRANTIES OR REPRESENTATIONS OF ANY KIND, either express or implied. See the
-* License for the specific language governing permissions and limitations under
-* the License.
-*/ var falsyToString = (value) => typeof value === "boolean" ? `${value}` : value === 0 ? "0" : value;
-var cx = clsx;
-var cva = (base, config) => (props) => {
-	var _config_compoundVariants;
-	if ((config === null || config === void 0 ? void 0 : config.variants) == null) return cx(base, props === null || props === void 0 ? void 0 : props.class, props === null || props === void 0 ? void 0 : props.className);
-	const { variants, defaultVariants } = config;
-	const getVariantClassNames = Object.keys(variants).map((variant) => {
-		const variantProp = props === null || props === void 0 ? void 0 : props[variant];
-		const defaultVariantProp = defaultVariants === null || defaultVariants === void 0 ? void 0 : defaultVariants[variant];
-		if (variantProp === null) return null;
-		const variantKey = falsyToString(variantProp) || falsyToString(defaultVariantProp);
-		return variants[variant][variantKey];
-	});
-	const propsWithoutUndefined = props && Object.entries(props).reduce((acc, param) => {
-		let [key, value] = param;
-		if (value === void 0) return acc;
-		acc[key] = value;
-		return acc;
-	}, {});
-	return cx(base, getVariantClassNames, config === null || config === void 0 ? void 0 : (_config_compoundVariants = config.compoundVariants) === null || _config_compoundVariants === void 0 ? void 0 : _config_compoundVariants.reduce((acc, param) => {
-		let { class: cvClass, className: cvClassName, ...compoundVariantOptions } = param;
-		return Object.entries(compoundVariantOptions).every((param) => {
-			let [key, value] = param;
-			return Array.isArray(value) ? value.includes({
-				...defaultVariants,
-				...propsWithoutUndefined
-			}[key]) : {
-				...defaultVariants,
-				...propsWithoutUndefined
-			}[key] === value;
-		}) ? [
-			...acc,
-			cvClass,
-			cvClassName
-		] : acc;
-	}, []), props === null || props === void 0 ? void 0 : props.class, props === null || props === void 0 ? void 0 : props.className);
-};
 //#endregion
 //#region node_modules/cn/dist/tables.js
 var P = 48;
@@ -42871,9 +44537,133 @@ var instance = /* @__PURE__ */ createEngine(tables_generated_default);
 var cn = /* @__PURE__ */ wrapClsx(instance.mergeString, instance);
 instance.merge;
 //#endregion
+//#region src/config/containers.js
+/**
+* The ONLY three container widths this app is allowed to have
+* (design language §6, docs/UI_DESIGN_REVIEW.md).
+*
+*   list  1600px — hub landings and list pages, where density is the point
+*   form   1100px — forms, where the eye has to travel back and forth
+*   read    5xl  — long-form reading surfaces (settings prose, previews)
+*
+* Lives in config/ rather than in components/PageContainer.jsx because a page
+* root whose class is a conditional expression (GenericForm builds four
+* variants in one ternary) cannot wrap itself in the component — it has to
+* interpolate the width. Exporting the table from the component file would
+* also trip react-refresh/only-export-components.
+*/
+var CONTAINER_TIER = {
+	list: "max-w-[1600px]",
+	form: "max-w-[1100px]",
+	read: "max-w-5xl"
+};
+//#endregion
+//#region src/components/PageContainer.jsx
+/**
+* Page root wrapper: exactly one of the three widths in config/containers.js.
+*
+* It deliberately carries NO vertical padding: `<main>` in layout/AppShell.jsx
+* owns top and bottom padding for every shellMode, because pages used to each
+* pick their own (pt-1 / pt-2 / pt-4 / py-6) on top of whatever the shell
+* already applied, so the same page sat 8px, 16px, 24px or 40px below the top
+* bar depending on which route it was reached from. Padding here as well would
+* double it again.
+*/
+function PageContainer({ variant = "list", className = "", children }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: cn("mx-auto w-full", CONTAINER_TIER[variant] || CONTAINER_TIER.list, className),
+		children
+	});
+}
+//#endregion
+//#region src/components/dashboard/DashboardShell.jsx
+/**
+* Shared page wrapper for all dashboards / hub landings.
+*
+* Now just the `list` tier of PageContainer plus the hub's vertical rhythm:
+* the width itself lives in one place (components/PageContainer.jsx) so a hub
+* can no longer quietly opt out with a className override — pass a `variant`
+* instead. Vertical padding is owned by <main>, see PageContainer's note.
+*/
+function DashboardShell({ children, className = "" }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageContainer, {
+		variant: "list",
+		className: `space-y-3 md:space-y-4 ${className}`,
+		children
+	});
+}
+//#endregion
+//#region node_modules/clsx/dist/clsx.mjs
+function r(e) {
+	var t, f, n = "";
+	if ("string" == typeof e || "number" == typeof e) n += e;
+	else if ("object" == typeof e) if (Array.isArray(e)) {
+		var o = e.length;
+		for (t = 0; t < o; t++) e[t] && (f = r(e[t])) && (n && (n += " "), n += f);
+	} else for (f in e) e[f] && (n && (n += " "), n += f);
+	return n;
+}
+function clsx() {
+	for (var e, t, f = 0, n = "", o = arguments.length; f < o; f++) (e = arguments[f]) && (t = r(e)) && (n && (n += " "), n += t);
+	return n;
+}
+//#endregion
+//#region node_modules/class-variance-authority/dist/index.mjs
+/**
+* Copyright 2022 Joe Bell. All rights reserved.
+*
+* This file is licensed to you under the Apache License, Version 2.0
+* (the "License"); you may not use this file except in compliance with the
+* License. You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+* WARRANTIES OR REPRESENTATIONS OF ANY KIND, either express or implied. See the
+* License for the specific language governing permissions and limitations under
+* the License.
+*/ var falsyToString = (value) => typeof value === "boolean" ? `${value}` : value === 0 ? "0" : value;
+var cx = clsx;
+var cva = (base, config) => (props) => {
+	var _config_compoundVariants;
+	if ((config === null || config === void 0 ? void 0 : config.variants) == null) return cx(base, props === null || props === void 0 ? void 0 : props.class, props === null || props === void 0 ? void 0 : props.className);
+	const { variants, defaultVariants } = config;
+	const getVariantClassNames = Object.keys(variants).map((variant) => {
+		const variantProp = props === null || props === void 0 ? void 0 : props[variant];
+		const defaultVariantProp = defaultVariants === null || defaultVariants === void 0 ? void 0 : defaultVariants[variant];
+		if (variantProp === null) return null;
+		const variantKey = falsyToString(variantProp) || falsyToString(defaultVariantProp);
+		return variants[variant][variantKey];
+	});
+	const propsWithoutUndefined = props && Object.entries(props).reduce((acc, param) => {
+		let [key, value] = param;
+		if (value === void 0) return acc;
+		acc[key] = value;
+		return acc;
+	}, {});
+	return cx(base, getVariantClassNames, config === null || config === void 0 ? void 0 : (_config_compoundVariants = config.compoundVariants) === null || _config_compoundVariants === void 0 ? void 0 : _config_compoundVariants.reduce((acc, param) => {
+		let { class: cvClass, className: cvClassName, ...compoundVariantOptions } = param;
+		return Object.entries(compoundVariantOptions).every((param) => {
+			let [key, value] = param;
+			return Array.isArray(value) ? value.includes({
+				...defaultVariants,
+				...propsWithoutUndefined
+			}[key]) : {
+				...defaultVariants,
+				...propsWithoutUndefined
+			}[key] === value;
+		}) ? [
+			...acc,
+			cvClass,
+			cvClassName
+		] : acc;
+	}, []), props === null || props === void 0 ? void 0 : props.class, props === null || props === void 0 ? void 0 : props.className);
+};
+//#endregion
 //#region node_modules/@radix-ui/react-compose-refs/dist/index.mjs
-var __defProp$23 = Object.defineProperty;
-var __name$23 = (target, value) => __defProp$23(target, "name", {
+var __defProp$27 = Object.defineProperty;
+var __name$27 = (target, value) => __defProp$27(target, "name", {
 	value,
 	configurable: true
 });
@@ -42881,7 +44671,7 @@ function setRef$1(ref, value) {
 	if (typeof ref === "function") return ref(value);
 	else if (ref !== null && ref !== void 0) ref.current = value;
 }
-__name$23(setRef$1, "setRef");
+__name$27(setRef$1, "setRef");
 function composeRefs(...refs) {
 	return (node) => {
 		let hasCleanup = false;
@@ -42899,15 +44689,15 @@ function composeRefs(...refs) {
 		};
 	};
 }
-__name$23(composeRefs, "composeRefs");
+__name$27(composeRefs, "composeRefs");
 function useComposedRefs(...refs) {
 	return import_react.useCallback(composeRefs(...refs), refs);
 }
-__name$23(useComposedRefs, "useComposedRefs");
+__name$27(useComposedRefs, "useComposedRefs");
 //#endregion
 //#region node_modules/@radix-ui/react-slot/dist/index.mjs
-var __defProp$22 = Object.defineProperty;
-var __name$22 = (target, value) => __defProp$22(target, "name", {
+var __defProp$26 = Object.defineProperty;
+var __name$26 = (target, value) => __defProp$26(target, "name", {
 	value,
 	configurable: true
 });
@@ -42944,18 +44734,18 @@ function createSlot(ownerName) {
 	Slot2.displayName = `${ownerName}.Slot`;
 	return Slot2;
 }
-__name$22(createSlot, "createSlot");
-var Slot$3 = /* @__PURE__ */ createSlot("Slot");
+__name$26(createSlot, "createSlot");
+var Slot$4 = /* @__PURE__ */ createSlot("Slot");
 var SLOTTABLE_IDENTIFIER = Symbol.for("radix.slottable");
 /* @__NO_SIDE_EFFECTS__ */
 function createSlottable(ownerName) {
-	const Slottable2 = /* @__PURE__ */ __name$22((props) => "child" in props ? props.children(props.child) : props.children, "Slottable");
+	const Slottable2 = /* @__PURE__ */ __name$26((props) => "child" in props ? props.children(props.child) : props.children, "Slottable");
 	Slottable2.displayName = `${ownerName}.Slottable`;
 	Slottable2.__radixId = SLOTTABLE_IDENTIFIER;
 	return Slottable2;
 }
-__name$22(createSlottable, "createSlottable");
-var getSlottableElementFromSlottable = /* @__PURE__ */ __name$22((slottable, child) => {
+__name$26(createSlottable, "createSlottable");
+var getSlottableElementFromSlottable = /* @__PURE__ */ __name$26((slottable, child) => {
 	if ("child" in slottable.props) {
 		const child2 = slottable.props.child;
 		if (!import_react.isValidElement(child2)) return null;
@@ -42986,7 +44776,7 @@ function mergeProps(slotProps, childProps) {
 		...overrideProps
 	};
 }
-__name$22(mergeProps, "mergeProps");
+__name$26(mergeProps, "mergeProps");
 function getElementRef$1(element) {
 	let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
 	let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
@@ -42996,31 +44786,31 @@ function getElementRef$1(element) {
 	if (mayWarn) return element.props.ref;
 	return element.props.ref || element.ref;
 }
-__name$22(getElementRef$1, "getElementRef");
+__name$26(getElementRef$1, "getElementRef");
 function isSlottable(child) {
 	return import_react.isValidElement(child) && typeof child.type === "function" && "__radixId" in child.type && child.type.__radixId === SLOTTABLE_IDENTIFIER;
 }
-__name$22(isSlottable, "isSlottable");
+__name$26(isSlottable, "isSlottable");
 var REACT_LAZY_TYPE = Symbol.for("react.lazy");
 function isLazyComponent(element) {
 	return element != null && typeof element === "object" && "$$typeof" in element && element.$$typeof === REACT_LAZY_TYPE && "_payload" in element && isPromiseLike(element._payload);
 }
-__name$22(isLazyComponent, "isLazyComponent");
+__name$26(isLazyComponent, "isLazyComponent");
 function isPromiseLike(value) {
 	return typeof value === "object" && value !== null && "then" in value;
 }
-__name$22(isPromiseLike, "isPromiseLike");
-var createSlotError = /* @__PURE__ */ __name$22((ownerName) => {
+__name$26(isPromiseLike, "isPromiseLike");
+var createSlotError = /* @__PURE__ */ __name$26((ownerName) => {
 	return `${ownerName} failed to slot onto its children. Expected a single React element child or \`Slottable\`.`;
 }, "createSlotError");
-var createSlottableError = /* @__PURE__ */ __name$22((ownerName) => {
+var createSlottableError = /* @__PURE__ */ __name$26((ownerName) => {
 	return `${ownerName} failed to slot onto its \`Slottable\`. Expected \`Slottable\` to receive a single React element child.`;
 }, "createSlottableError");
 var use = import_react[" use ".trim().toString()];
 //#endregion
 //#region node_modules/@radix-ui/react-primitive/dist/index.mjs
-var __defProp$21 = Object.defineProperty;
-var __name$21 = (target, value) => __defProp$21(target, "name", {
+var __defProp$25 = Object.defineProperty;
+var __name$25 = (target, value) => __defProp$25(target, "name", {
 	value,
 	configurable: true
 });
@@ -43062,7 +44852,7 @@ var Primitive = [
 function dispatchDiscreteCustomEvent(target, event) {
 	if (target) import_react_dom.flushSync(() => target.dispatchEvent(event));
 }
-__name$21(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
+__name$25(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
 //#endregion
 //#region node_modules/@radix-ui/react-visually-hidden/dist/index.mjs
 var VISUALLY_HIDDEN_STYLES = Object.freeze({
@@ -43079,8 +44869,8 @@ var VISUALLY_HIDDEN_STYLES = Object.freeze({
 });
 //#endregion
 //#region node_modules/@radix-ui/react-context/dist/index.mjs
-var __defProp$20 = Object.defineProperty;
-var __name$20 = (target, value) => __defProp$20(target, "name", {
+var __defProp$24 = Object.defineProperty;
+var __name$24 = (target, value) => __defProp$24(target, "name", {
 	value,
 	configurable: true
 });
@@ -43088,7 +44878,7 @@ var __name$20 = (target, value) => __defProp$20(target, "name", {
 function createContext2(rootComponentName, defaultContext) {
 	const Context = import_react.createContext(defaultContext);
 	Context.displayName = rootComponentName + "Context";
-	const Provider = /* @__PURE__ */ __name$20((props) => {
+	const Provider = /* @__PURE__ */ __name$24((props) => {
 		const { children, ...context } = props;
 		const value = import_react.useMemo(() => context, Object.values(context));
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Context.Provider, {
@@ -43105,10 +44895,10 @@ function createContext2(rootComponentName, defaultContext) {
 		if (optional) return void 0;
 		throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
 	}
-	__name$20(useContext2, "useContext");
+	__name$24(useContext2, "useContext");
 	return [Provider, useContext2];
 }
-__name$20(createContext2, "createContext");
+__name$24(createContext2, "createContext");
 /* @__NO_SIDE_EFFECTS__ */
 function createContextScope(scopeName, createContextScopeDeps = []) {
 	let defaultContexts = [];
@@ -43117,7 +44907,7 @@ function createContextScope(scopeName, createContextScopeDeps = []) {
 		BaseContext.displayName = rootComponentName + "Context";
 		const index = defaultContexts.length;
 		defaultContexts = [...defaultContexts, defaultContext];
-		const Provider = /* @__PURE__ */ __name$20((props) => {
+		const Provider = /* @__PURE__ */ __name$24((props) => {
 			const { scope, children, ...context } = props;
 			const Context = scope?.[scopeName]?.[index] || BaseContext;
 			const value = import_react.useMemo(() => context, Object.values(context));
@@ -43136,15 +44926,15 @@ function createContextScope(scopeName, createContextScopeDeps = []) {
 			if (optional) return void 0;
 			throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
 		}
-		__name$20(useContext2, "useContext");
+		__name$24(useContext2, "useContext");
 		return [Provider, useContext2];
 	}
-	__name$20(createContext3, "createContext");
-	const createScope = /* @__PURE__ */ __name$20(() => {
+	__name$24(createContext3, "createContext");
+	const createScope = /* @__PURE__ */ __name$24(() => {
 		const scopeContexts = defaultContexts.map((defaultContext) => {
 			return import_react.createContext(defaultContext);
 		});
-		return /* @__PURE__ */ __name$20(function useScope(scope) {
+		return /* @__PURE__ */ __name$24(function useScope(scope) {
 			const contexts = scope?.[scopeName] || scopeContexts;
 			return import_react.useMemo(() => ({ [`__scope${scopeName}`]: {
 				...scope,
@@ -43155,16 +44945,16 @@ function createContextScope(scopeName, createContextScopeDeps = []) {
 	createScope.scopeName = scopeName;
 	return [createContext3, composeContextScopes(createScope, ...createContextScopeDeps)];
 }
-__name$20(createContextScope, "createContextScope");
+__name$24(createContextScope, "createContextScope");
 function composeContextScopes(...scopes) {
 	const baseScope = scopes[0];
 	if (scopes.length === 1) return baseScope;
-	const createScope = /* @__PURE__ */ __name$20(() => {
+	const createScope = /* @__PURE__ */ __name$24(() => {
 		const scopeHooks = scopes.map((createScope2) => ({
 			useScope: createScope2(),
 			scopeName: createScope2.scopeName
 		}));
-		return /* @__PURE__ */ __name$20(function useComposedScopes(overrideScopes) {
+		return /* @__PURE__ */ __name$24(function useComposedScopes(overrideScopes) {
 			const nextScopes = scopeHooks.reduce((nextScopes2, { useScope, scopeName }) => {
 				const currentScope = useScope(overrideScopes)[`__scope${scopeName}`];
 				return {
@@ -43178,11 +44968,11 @@ function composeContextScopes(...scopes) {
 	createScope.scopeName = baseScope.scopeName;
 	return createScope;
 }
-__name$20(composeContextScopes, "composeContextScopes");
+__name$24(composeContextScopes, "composeContextScopes");
 //#endregion
 //#region node_modules/@radix-ui/react-collection/dist/index.mjs
-var __defProp$19 = Object.defineProperty;
-var __name$19 = (target, value) => __defProp$19(target, "name", {
+var __defProp$23 = Object.defineProperty;
+var __name$23 = (target, value) => __defProp$23(target, "name", {
 	value,
 	configurable: true
 });
@@ -43194,7 +44984,7 @@ function createCollection(name) {
 		collectionRef: { current: null },
 		itemMap: /* @__PURE__ */ new Map()
 	});
-	const CollectionProvider = /* @__PURE__ */ __name$19((props) => {
+	const CollectionProvider = /* @__PURE__ */ __name$23((props) => {
 		const { scope, children } = props;
 		const ref = import_react.useRef(null);
 		const itemMap = import_react.useRef(/* @__PURE__ */ new Map()).current;
@@ -43247,7 +45037,7 @@ function createCollection(name) {
 			return Array.from(context.itemMap.values()).sort((a, b) => orderedNodes.indexOf(a.ref.current) - orderedNodes.indexOf(b.ref.current));
 		}, [context.collectionRef, context.itemMap]);
 	}
-	__name$19(useCollection, "useCollection");
+	__name$23(useCollection, "useCollection");
 	return [
 		{
 			Provider: CollectionProvider,
@@ -43258,11 +45048,11 @@ function createCollection(name) {
 		createCollectionScope
 	];
 }
-__name$19(createCollection, "createCollection");
+__name$23(createCollection, "createCollection");
 var __instanciated = /* @__PURE__ */ new WeakMap();
 var OrderedDict = class _OrderedDict extends Map {
 	static {
-		__name$19(this, "OrderedDict");
+		__name$23(this, "OrderedDict");
 	}
 	#keys;
 	constructor(entries) {
@@ -43529,18 +45319,18 @@ function at(array, index) {
 	const actualIndex = toSafeIndex(array, index);
 	return actualIndex === -1 ? void 0 : array[actualIndex];
 }
-__name$19(at, "at");
+__name$23(at, "at");
 function toSafeIndex(array, index) {
 	const length = array.length;
 	const relativeIndex = toSafeInteger(index);
 	const actualIndex = relativeIndex >= 0 ? relativeIndex : length + relativeIndex;
 	return actualIndex < 0 || actualIndex >= length ? -1 : actualIndex;
 }
-__name$19(toSafeIndex, "toSafeIndex");
+__name$23(toSafeIndex, "toSafeIndex");
 function toSafeInteger(number) {
 	return number !== number || number === 0 ? 0 : Math.trunc(number);
 }
-__name$19(toSafeInteger, "toSafeInteger");
+__name$23(toSafeInteger, "toSafeInteger");
 /* @__NO_SIDE_EFFECTS__ */
 function createCollection2(name) {
 	const PROVIDER_NAME = name + "CollectionProvider";
@@ -43550,16 +45340,16 @@ function createCollection2(name) {
 		collectionRef: { current: null },
 		collectionRefObject: { current: null },
 		itemMap: new OrderedDict(),
-		setItemMap: /* @__PURE__ */ __name$19(() => void 0, "setItemMap")
+		setItemMap: /* @__PURE__ */ __name$23(() => void 0, "setItemMap")
 	});
-	const CollectionProvider = /* @__PURE__ */ __name$19(({ state, ...props }) => {
+	const CollectionProvider = /* @__PURE__ */ __name$23(({ state, ...props }) => {
 		return state ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollectionProviderImpl, {
 			...props,
 			state
 		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollectionInit, { ...props });
 	}, "CollectionProvider");
 	CollectionProvider.displayName = PROVIDER_NAME;
-	const CollectionInit = /* @__PURE__ */ __name$19((props) => {
+	const CollectionInit = /* @__PURE__ */ __name$23((props) => {
 		const state = useInitCollection();
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollectionProviderImpl, {
 			...props,
@@ -43567,7 +45357,7 @@ function createCollection2(name) {
 		});
 	}, "CollectionInit");
 	CollectionInit.displayName = PROVIDER_NAME + "Init";
-	const CollectionProviderImpl = /* @__PURE__ */ __name$19((props) => {
+	const CollectionProviderImpl = /* @__PURE__ */ __name$23((props) => {
 		const { scope, children, state } = props;
 		const ref = import_react.useRef(null);
 		const [collectionElement, setCollectionElement] = import_react.useState(null);
@@ -43655,12 +45445,12 @@ function createCollection2(name) {
 	function useInitCollection() {
 		return import_react.useState(new OrderedDict());
 	}
-	__name$19(useInitCollection, "useInitCollection");
+	__name$23(useInitCollection, "useInitCollection");
 	function useCollection(scope) {
 		const { itemMap } = useCollectionContext(name + "CollectionConsumer", scope);
 		return itemMap;
 	}
-	__name$19(useCollection, "useCollection");
+	__name$23(useCollection, "useCollection");
 	return [{
 		Provider: CollectionProvider,
 		Slot: CollectionSlot,
@@ -43671,7 +45461,7 @@ function createCollection2(name) {
 		useInitCollection
 	}];
 }
-__name$19(createCollection2, "createCollection");
+__name$23(createCollection2, "createCollection");
 function shallowEqual(a, b) {
 	if (a === b) return true;
 	if (typeof a !== "object" || typeof b !== "object") return false;
@@ -43685,15 +45475,15 @@ function shallowEqual(a, b) {
 	}
 	return true;
 }
-__name$19(shallowEqual, "shallowEqual");
+__name$23(shallowEqual, "shallowEqual");
 function isElementPreceding(a, b) {
 	return !!(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_PRECEDING);
 }
-__name$19(isElementPreceding, "isElementPreceding");
+__name$23(isElementPreceding, "isElementPreceding");
 function sortByDocumentPosition(a, b) {
 	return !a[1].element || !b[1].element ? 0 : isElementPreceding(a[1].element, b[1].element) ? -1 : 1;
 }
-__name$19(sortByDocumentPosition, "sortByDocumentPosition");
+__name$23(sortByDocumentPosition, "sortByDocumentPosition");
 function getChildListObserver(callback) {
 	return new MutationObserver((mutationsList) => {
 		for (const mutation of mutationsList) if (mutation.type === "childList") {
@@ -43702,32 +45492,32 @@ function getChildListObserver(callback) {
 		}
 	});
 }
-__name$19(getChildListObserver, "getChildListObserver");
+__name$23(getChildListObserver, "getChildListObserver");
 //#endregion
 //#region node_modules/@radix-ui/primitive/dist/index.mjs
-var __defProp$18 = Object.defineProperty;
-var __name$18 = (target, value) => __defProp$18(target, "name", {
+var __defProp$22 = Object.defineProperty;
+var __name$22 = (target, value) => __defProp$22(target, "name", {
 	value,
 	configurable: true
 });
 var canUseDOM = !!(typeof window !== "undefined" && window.document && window.document.createElement);
 function composeEventHandlers(originalEventHandler, ourEventHandler, { checkForDefaultPrevented = true } = {}) {
-	return /* @__PURE__ */ __name$18(function handleEvent(event) {
+	return /* @__PURE__ */ __name$22(function handleEvent(event) {
 		originalEventHandler?.(event);
 		if (checkForDefaultPrevented === false || !event || !event.defaultPrevented) return ourEventHandler?.(event);
 	}, "handleEvent");
 }
-__name$18(composeEventHandlers, "composeEventHandlers");
+__name$22(composeEventHandlers, "composeEventHandlers");
 function getOwnerWindow(element) {
 	if (!canUseDOM) throw new Error("Cannot access window outside of the DOM");
 	return element?.ownerDocument?.defaultView ?? window;
 }
-__name$18(getOwnerWindow, "getOwnerWindow");
+__name$22(getOwnerWindow, "getOwnerWindow");
 function getOwnerDocument(element) {
 	if (!canUseDOM) throw new Error("Cannot access document outside of the DOM");
 	return element?.ownerDocument ?? document;
 }
-__name$18(getOwnerDocument, "getOwnerDocument");
+__name$22(getOwnerDocument, "getOwnerDocument");
 function getActiveElement(node, activeDescendant = false) {
 	const { activeElement } = getOwnerDocument(node);
 	if (!activeElement?.nodeName) return null;
@@ -43741,18 +45531,18 @@ function getActiveElement(node, activeDescendant = false) {
 	}
 	return activeElement;
 }
-__name$18(getActiveElement, "getActiveElement");
+__name$22(getActiveElement, "getActiveElement");
 function isFrame(element) {
 	return element.tagName === "IFRAME";
 }
-__name$18(isFrame, "isFrame");
+__name$22(isFrame, "isFrame");
 //#endregion
 //#region node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
 var useLayoutEffect2 = globalThis?.document ? import_react.useLayoutEffect : () => {};
 //#endregion
 //#region node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
-var __defProp$17 = Object.defineProperty;
-var __name$17 = (target, value) => __defProp$17(target, "name", {
+var __defProp$21 = Object.defineProperty;
+var __name$21 = (target, value) => __defProp$21(target, "name", {
 	value,
 	configurable: true
 });
@@ -43771,16 +45561,16 @@ function useEffectEvent(callback) {
 	});
 	return import_react.useMemo(() => ((...args) => ref.current?.(...args)), []);
 }
-__name$17(useEffectEvent, "useEffectEvent");
+__name$21(useEffectEvent, "useEffectEvent");
 //#endregion
 //#region node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
-var __defProp$16 = Object.defineProperty;
-var __name$16 = (target, value) => __defProp$16(target, "name", {
+var __defProp$20 = Object.defineProperty;
+var __name$20 = (target, value) => __defProp$20(target, "name", {
 	value,
 	configurable: true
 });
 var useInsertionEffect = import_react[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
-function useControllableState({ prop, defaultProp, onChange = /* @__PURE__ */ __name$16(() => {}, "onChange"), caller }) {
+function useControllableState({ prop, defaultProp, onChange = /* @__PURE__ */ __name$20(() => {}, "onChange"), caller }) {
 	const [uncontrolledProp, setUncontrolledProp, onChangeRef] = useUncontrolledState({
 		defaultProp,
 		onChange
@@ -43798,7 +45588,7 @@ function useControllableState({ prop, defaultProp, onChange = /* @__PURE__ */ __
 		onChangeRef
 	])];
 }
-__name$16(useControllableState, "useControllableState");
+__name$20(useControllableState, "useControllableState");
 function useUncontrolledState({ defaultProp, onChange }) {
 	const [value, setValue] = import_react.useState(defaultProp);
 	const prevValueRef = import_react.useRef(value);
@@ -43818,11 +45608,11 @@ function useUncontrolledState({ defaultProp, onChange }) {
 		onChangeRef
 	];
 }
-__name$16(useUncontrolledState, "useUncontrolledState");
+__name$20(useUncontrolledState, "useUncontrolledState");
 function isFunction$2(value) {
 	return typeof value === "function";
 }
-__name$16(isFunction$2, "isFunction");
+__name$20(isFunction$2, "isFunction");
 var SYNC_STATE = Symbol("RADIX:SYNC_STATE");
 function useControllableStateReducer(reducer, userArgs, initialArg, init) {
 	const { prop: controlledState, defaultProp, onChange: onChangeProp, caller } = userArgs;
@@ -43873,11 +45663,11 @@ function useControllableStateReducer(reducer, userArgs, initialArg, init) {
 	]);
 	return [state, dispatch];
 }
-__name$16(useControllableStateReducer, "useControllableStateReducer");
+__name$20(useControllableStateReducer, "useControllableStateReducer");
 //#endregion
 //#region node_modules/@radix-ui/react-presence/dist/index.mjs
-var __defProp$15 = Object.defineProperty;
-var __name$15 = (target, value) => __defProp$15(target, "name", {
+var __defProp$19 = Object.defineProperty;
+var __name$19 = (target, value) => __defProp$19(target, "name", {
 	value,
 	configurable: true
 });
@@ -43886,8 +45676,8 @@ function useStateMachine(initialState, machine) {
 		return machine[state][event] ?? state;
 	}, initialState);
 }
-__name$15(useStateMachine, "useStateMachine");
-var Presence = /* @__PURE__ */ __name$15((props) => {
+__name$19(useStateMachine, "useStateMachine");
+var Presence = /* @__PURE__ */ __name$19((props) => {
 	const { present, children } = props;
 	const presence = usePresence(present);
 	const child = typeof children === "function" ? children({ present: presence.isPresent }) : import_react.Children.only(children);
@@ -43936,7 +45726,7 @@ function usePresence(present) {
 		if (node) {
 			let timeoutId;
 			const ownerWindow = node.ownerDocument.defaultView ?? window;
-			const handleAnimationEnd = /* @__PURE__ */ __name$15((event) => {
+			const handleAnimationEnd = /* @__PURE__ */ __name$19((event) => {
 				const isCurrentAnimation = getAnimationName(stylesRef.current).includes(CSS.escape(event.animationName));
 				if (event.target === node && isCurrentAnimation) {
 					send("ANIMATION_END");
@@ -43949,7 +45739,7 @@ function usePresence(present) {
 					}
 				}
 			}, "handleAnimationEnd");
-			const handleAnimationStart = /* @__PURE__ */ __name$15((event) => {
+			const handleAnimationStart = /* @__PURE__ */ __name$19((event) => {
 				if (event.target === node) prevAnimationNameRef.current = getAnimationName(stylesRef.current);
 			}, "handleAnimationStart");
 			node.addEventListener("animationstart", handleAnimationStart);
@@ -43975,12 +45765,12 @@ function usePresence(present) {
 		}, [])
 	};
 }
-__name$15(usePresence, "usePresence");
+__name$19(usePresence, "usePresence");
 function setRef(ref, value) {
 	if (typeof ref === "function") return ref(value);
 	else if (ref !== null && ref !== void 0) ref.current = value;
 }
-__name$15(setRef, "setRef");
+__name$19(setRef, "setRef");
 function useStableComposedRefs(...refs) {
 	const refsRef = import_react.useRef(refs);
 	refsRef.current = refs;
@@ -44001,11 +45791,11 @@ function useStableComposedRefs(...refs) {
 		};
 	}, []);
 }
-__name$15(useStableComposedRefs, "useStableComposedRefs");
+__name$19(useStableComposedRefs, "useStableComposedRefs");
 function getAnimationName(styles) {
 	return styles?.animationName || "none";
 }
-__name$15(getAnimationName, "getAnimationName");
+__name$19(getAnimationName, "getAnimationName");
 function getElementRef(element) {
 	let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
 	let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
@@ -44015,28 +45805,28 @@ function getElementRef(element) {
 	if (mayWarn) return element.props.ref;
 	return element.props.ref || element.ref;
 }
-__name$15(getElementRef, "getElementRef");
+__name$19(getElementRef, "getElementRef");
 //#endregion
 //#region node_modules/@radix-ui/react-id/dist/index.mjs
-var __defProp$14 = Object.defineProperty;
-var __name$14 = (target, value) => __defProp$14(target, "name", {
+var __defProp$18 = Object.defineProperty;
+var __name$18 = (target, value) => __defProp$18(target, "name", {
 	value,
 	configurable: true
 });
 var useReactId = import_react[" useId ".trim().toString()] || (() => void 0);
 var count$1 = 0;
-function useId$1(deterministicId) {
+function useId$2(deterministicId) {
 	const [id, setId] = import_react.useState(useReactId());
 	useLayoutEffect2(() => {
 		if (!deterministicId) setId((reactId) => reactId ?? String(count$1++));
 	}, [deterministicId]);
 	return deterministicId || (id ? `radix-${id}` : "");
 }
-__name$14(useId$1, "useId");
+__name$18(useId$2, "useId");
 //#endregion
 //#region node_modules/@radix-ui/react-direction/dist/index.mjs
-var __defProp$13 = Object.defineProperty;
-var __name$13 = (target, value) => __defProp$13(target, "name", {
+var __defProp$17 = Object.defineProperty;
+var __name$17 = (target, value) => __defProp$17(target, "name", {
 	value,
 	configurable: true
 });
@@ -44045,11 +45835,11 @@ function useDirection(localDir) {
 	const globalDir = import_react.useContext(DirectionContext);
 	return localDir || globalDir || "ltr";
 }
-__name$13(useDirection, "useDirection");
+__name$17(useDirection, "useDirection");
 //#endregion
 //#region node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
-var __defProp$12 = Object.defineProperty;
-var __name$12 = (target, value) => __defProp$12(target, "name", {
+var __defProp$16 = Object.defineProperty;
+var __name$16 = (target, value) => __defProp$16(target, "name", {
 	value,
 	configurable: true
 });
@@ -44060,11 +45850,11 @@ function useCallbackRef$1(callback) {
 	});
 	return import_react.useMemo(() => ((...args) => callbackRef.current?.(...args)), []);
 }
-__name$12(useCallbackRef$1, "useCallbackRef");
+__name$16(useCallbackRef$1, "useCallbackRef");
 //#endregion
 //#region node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs
-var __defProp$11 = Object.defineProperty;
-var __name$11 = (target, value) => __defProp$11(target, "name", {
+var __defProp$15 = Object.defineProperty;
+var __name$15 = (target, value) => __defProp$15(target, "name", {
 	value,
 	configurable: true
 });
@@ -44078,7 +45868,7 @@ var DismissableLayerContext = import_react.createContext({
 	branches: /* @__PURE__ */ new Set(),
 	dismissableSurfaces: /* @__PURE__ */ new Set()
 });
-var DismissableLayer = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$11(function DismissableLayer2(props, forwardedRef) {
+var DismissableLayer = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$15(function DismissableLayer2(props, forwardedRef) {
 	const { disableOutsidePointerEvents = false, deferPointerDownOutside = false, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, onDismiss, ...layerProps } = props;
 	const context = import_react.useContext(DismissableLayerContext);
 	const [node, setNode] = import_react.useState(null);
@@ -44165,7 +45955,7 @@ var DismissableLayer = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ _
 		};
 	}, [node, context]);
 	import_react.useEffect(() => {
-		const handleUpdate = /* @__PURE__ */ __name$11(() => force({}), "handleUpdate");
+		const handleUpdate = /* @__PURE__ */ __name$15(() => force({}), "handleUpdate");
 		document.addEventListener(CONTEXT_UPDATE, handleUpdate);
 		return () => document.removeEventListener(CONTEXT_UPDATE, handleUpdate);
 	}, []);
@@ -44193,8 +45983,8 @@ function useDismissableLayerSurface() {
 	}, [node, context.dismissableSurfaces]);
 	return setNode;
 }
-__name$11(useDismissableLayerSurface, "useDismissableLayerSurface");
-var IS_TRUE = /* @__PURE__ */ __name$11(() => true, "IS_TRUE");
+__name$15(useDismissableLayerSurface, "useDismissableLayerSurface");
+var IS_TRUE = /* @__PURE__ */ __name$15(() => true, "IS_TRUE");
 function usePointerDownOutside(onPointerDownOutside, args) {
 	const { ownerDocument = globalThis?.document, deferPointerDownOutside = false, isDeferredPointerDownOutsideRef, dismissableSurfaces, shouldHandlePointerDownOutside = IS_TRUE } = args;
 	const handlePointerDownOutside = useCallbackRef$1(onPointerDownOutside);
@@ -44208,11 +45998,11 @@ function usePointerDownOutside(onPointerDownOutside, args) {
 			isDeferredPointerDownOutsideRef.current = false;
 			interceptedOutsideInteractionEventsRef.current.clear();
 		}
-		__name$11(resetOutsideInteraction, "resetOutsideInteraction");
+		__name$15(resetOutsideInteraction, "resetOutsideInteraction");
 		function isOutsideInteractionIntercepted() {
 			return Array.from(interceptedOutsideInteractionEventsRef.current.values()).some(Boolean);
 		}
-		__name$11(isOutsideInteractionIntercepted, "isOutsideInteractionIntercepted");
+		__name$15(isOutsideInteractionIntercepted, "isOutsideInteractionIntercepted");
 		function handleInteractionCapture(event) {
 			if (!isPointerDownOutsideRef.current) return;
 			const target = event.target;
@@ -44221,12 +46011,12 @@ function usePointerDownOutside(onPointerDownOutside, args) {
 				if (isPointerDownOutsideRef.current) handleClickRef.current();
 			}, 0);
 		}
-		__name$11(handleInteractionCapture, "handleInteractionCapture");
+		__name$15(handleInteractionCapture, "handleInteractionCapture");
 		function handleInteractionBubble(event) {
 			if (isPointerDownOutsideRef.current) interceptedOutsideInteractionEventsRef.current.set(event.type, false);
 		}
-		__name$11(handleInteractionBubble, "handleInteractionBubble");
-		const handlePointerDown = /* @__PURE__ */ __name$11((event) => {
+		__name$15(handleInteractionBubble, "handleInteractionBubble");
+		const handlePointerDown = /* @__PURE__ */ __name$15((event) => {
 			if (event.target && !isPointerInsideReactTreeRef.current) {
 				let handleAndDispatchPointerDownOutsideEvent2 = function() {
 					ownerDocument.removeEventListener("click", handleClickRef.current);
@@ -44234,7 +46024,7 @@ function usePointerDownOutside(onPointerDownOutside, args) {
 					resetOutsideInteraction();
 					if (!wasOutsideInteractionIntercepted) handleAndDispatchCustomEvent(POINTER_DOWN_OUTSIDE, handlePointerDownOutside, eventDetail, { discrete: true });
 				};
-				__name$11(handleAndDispatchPointerDownOutsideEvent2, "handleAndDispatchPointerDownOutsideEvent");
+				__name$15(handleAndDispatchPointerDownOutsideEvent2, "handleAndDispatchPointerDownOutsideEvent");
 				if (!shouldHandlePointerDownOutside(event.target)) {
 					ownerDocument.removeEventListener("click", handleClickRef.current);
 					resetOutsideInteraction();
@@ -44289,30 +46079,30 @@ function usePointerDownOutside(onPointerDownOutside, args) {
 		dismissableSurfaces,
 		shouldHandlePointerDownOutside
 	]);
-	return { onPointerDownCapture: /* @__PURE__ */ __name$11(() => isPointerInsideReactTreeRef.current = true, "onPointerDownCapture") };
+	return { onPointerDownCapture: /* @__PURE__ */ __name$15(() => isPointerInsideReactTreeRef.current = true, "onPointerDownCapture") };
 }
-__name$11(usePointerDownOutside, "usePointerDownOutside");
+__name$15(usePointerDownOutside, "usePointerDownOutside");
 function useFocusOutside(onFocusOutside, ownerDocument = globalThis?.document) {
 	const handleFocusOutside = useCallbackRef$1(onFocusOutside);
 	const isFocusInsideReactTreeRef = import_react.useRef(false);
 	import_react.useEffect(() => {
-		const handleFocus = /* @__PURE__ */ __name$11((event) => {
+		const handleFocus = /* @__PURE__ */ __name$15((event) => {
 			if (event.target && !isFocusInsideReactTreeRef.current) handleAndDispatchCustomEvent(FOCUS_OUTSIDE, handleFocusOutside, { originalEvent: event }, { discrete: false });
 		}, "handleFocus");
 		ownerDocument.addEventListener("focusin", handleFocus);
 		return () => ownerDocument.removeEventListener("focusin", handleFocus);
 	}, [ownerDocument, handleFocusOutside]);
 	return {
-		onFocusCapture: /* @__PURE__ */ __name$11(() => isFocusInsideReactTreeRef.current = true, "onFocusCapture"),
-		onBlurCapture: /* @__PURE__ */ __name$11(() => isFocusInsideReactTreeRef.current = false, "onBlurCapture")
+		onFocusCapture: /* @__PURE__ */ __name$15(() => isFocusInsideReactTreeRef.current = true, "onFocusCapture"),
+		onBlurCapture: /* @__PURE__ */ __name$15(() => isFocusInsideReactTreeRef.current = false, "onBlurCapture")
 	};
 }
-__name$11(useFocusOutside, "useFocusOutside");
+__name$15(useFocusOutside, "useFocusOutside");
 function dispatchUpdate() {
 	const event = new CustomEvent(CONTEXT_UPDATE);
 	document.dispatchEvent(event);
 }
-__name$11(dispatchUpdate, "dispatchUpdate");
+__name$15(dispatchUpdate, "dispatchUpdate");
 function handleAndDispatchCustomEvent(name, handler, detail, { discrete }) {
 	const target = detail.originalEvent.target;
 	const event = new CustomEvent(name, {
@@ -44324,21 +46114,21 @@ function handleAndDispatchCustomEvent(name, handler, detail, { discrete }) {
 	if (discrete) dispatchDiscreteCustomEvent(target, event);
 	else target.dispatchEvent(event);
 }
-__name$11(handleAndDispatchCustomEvent, "handleAndDispatchCustomEvent");
+__name$15(handleAndDispatchCustomEvent, "handleAndDispatchCustomEvent");
 //#endregion
 //#region node_modules/@radix-ui/react-focus-scope/dist/index.mjs
-var __defProp$10 = Object.defineProperty;
-var __name$10 = (target, value) => __defProp$10(target, "name", {
+var __defProp$14 = Object.defineProperty;
+var __name$14 = (target, value) => __defProp$14(target, "name", {
 	value,
 	configurable: true
 });
 var AUTOFOCUS_ON_MOUNT = "focusScope.autoFocusOnMount";
 var AUTOFOCUS_ON_UNMOUNT = "focusScope.autoFocusOnUnmount";
-var EVENT_OPTIONS = {
+var EVENT_OPTIONS$1 = {
 	bubbles: false,
 	cancelable: true
 };
-var FocusScope = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$10(function FocusScope2(props, forwardedRef) {
+var FocusScope = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$14(function FocusScope2(props, forwardedRef) {
 	const { loop = false, trapped = false, onMountAutoFocus: onMountAutoFocusProp, onUnmountAutoFocus: onUnmountAutoFocusProp, ...scopeProps } = props;
 	const [container, setContainer] = import_react.useState(null);
 	const onMountAutoFocus = useCallbackRef$1(onMountAutoFocusProp);
@@ -44370,9 +46160,9 @@ var FocusScope = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$
 				if (document.activeElement !== document.body) return;
 				for (const mutation of mutations) if (mutation.removedNodes.length > 0) focus(container);
 			};
-			__name$10(handleFocusIn2, "handleFocusIn");
-			__name$10(handleFocusOut2, "handleFocusOut");
-			__name$10(handleMutations2, "handleMutations");
+			__name$14(handleFocusIn2, "handleFocusIn");
+			__name$14(handleFocusOut2, "handleFocusOut");
+			__name$14(handleMutations2, "handleMutations");
 			document.addEventListener("focusin", handleFocusIn2);
 			document.addEventListener("focusout", handleFocusOut2);
 			const mutationObserver = new MutationObserver(handleMutations2);
@@ -44396,18 +46186,18 @@ var FocusScope = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$
 			focusScopesStack.add(focusScope);
 			const previouslyFocusedElement = document.activeElement;
 			if (!container.contains(previouslyFocusedElement)) {
-				const mountEvent = new CustomEvent(AUTOFOCUS_ON_MOUNT, EVENT_OPTIONS);
+				const mountEvent = new CustomEvent(AUTOFOCUS_ON_MOUNT, EVENT_OPTIONS$1);
 				container.addEventListener(AUTOFOCUS_ON_MOUNT, onMountAutoFocus);
 				container.dispatchEvent(mountEvent);
 				if (!mountEvent.defaultPrevented) {
-					focusFirst(removeLinks(getTabbableCandidates(container)), { select: true });
+					focusFirst$2(removeLinks(getTabbableCandidates(container)), { select: true });
 					if (document.activeElement === previouslyFocusedElement) focus(container);
 				}
 			}
 			return () => {
 				container.removeEventListener(AUTOFOCUS_ON_MOUNT, onMountAutoFocus);
 				setTimeout(() => {
-					const unmountEvent = new CustomEvent(AUTOFOCUS_ON_UNMOUNT, EVENT_OPTIONS);
+					const unmountEvent = new CustomEvent(AUTOFOCUS_ON_UNMOUNT, EVENT_OPTIONS$1);
 					container.addEventListener(AUTOFOCUS_ON_UNMOUNT, onUnmountAutoFocus);
 					container.dispatchEvent(unmountEvent);
 					if (!unmountEvent.defaultPrevented) focus(previouslyFocusedElement ?? document.body, { select: true });
@@ -44452,22 +46242,22 @@ var FocusScope = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$
 		onKeyDown: handleKeyDown
 	});
 }, "FocusScope"));
-function focusFirst(candidates, { select = false } = {}) {
+function focusFirst$2(candidates, { select = false } = {}) {
 	const previouslyFocusedElement = document.activeElement;
 	for (const candidate of candidates) {
 		focus(candidate, { select });
 		if (document.activeElement !== previouslyFocusedElement) return;
 	}
 }
-__name$10(focusFirst, "focusFirst");
+__name$14(focusFirst$2, "focusFirst");
 function getTabbableEdges(container) {
 	const candidates = getTabbableCandidates(container);
 	return [findVisible(candidates, container), findVisible(candidates.reverse(), container)];
 }
-__name$10(getTabbableEdges, "getTabbableEdges");
+__name$14(getTabbableEdges, "getTabbableEdges");
 function getTabbableCandidates(container) {
 	const nodes = [];
-	const walker = document.createTreeWalker(container, NodeFilter.SHOW_ELEMENT, { acceptNode: /* @__PURE__ */ __name$10((node) => {
+	const walker = document.createTreeWalker(container, NodeFilter.SHOW_ELEMENT, { acceptNode: /* @__PURE__ */ __name$14((node) => {
 		const isHiddenInput = node.tagName === "INPUT" && node.type === "hidden";
 		if (node.disabled || node.hidden || isHiddenInput) return NodeFilter.FILTER_SKIP;
 		return node.tabIndex >= 0 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
@@ -44475,12 +46265,12 @@ function getTabbableCandidates(container) {
 	while (walker.nextNode()) nodes.push(walker.currentNode);
 	return nodes;
 }
-__name$10(getTabbableCandidates, "getTabbableCandidates");
+__name$14(getTabbableCandidates, "getTabbableCandidates");
 function findVisible(elements, container) {
 	const canUseCheckVisibility = typeof container.checkVisibility === "function" && container.checkVisibility({ checkVisibilityCSS: true });
 	for (const element of elements) if (!(canUseCheckVisibility ? !element.checkVisibility({ checkVisibilityCSS: true }) : isHidden(element, { upTo: container }))) return element;
 }
-__name$10(findVisible, "findVisible");
+__name$14(findVisible, "findVisible");
 function isHidden(node, { upTo }) {
 	if (getComputedStyle(node).visibility === "hidden") return true;
 	while (node) {
@@ -44490,11 +46280,11 @@ function isHidden(node, { upTo }) {
 	}
 	return false;
 }
-__name$10(isHidden, "isHidden");
+__name$14(isHidden, "isHidden");
 function isSelectableInput(element) {
 	return element instanceof HTMLInputElement && "select" in element;
 }
-__name$10(isSelectableInput, "isSelectableInput");
+__name$14(isSelectableInput, "isSelectableInput");
 function focus(element, { select = false } = {}) {
 	if (element && element.focus) {
 		const previouslyFocusedElement = document.activeElement;
@@ -44502,7 +46292,7 @@ function focus(element, { select = false } = {}) {
 		if (element !== previouslyFocusedElement && isSelectableInput(element) && select) element.select();
 	}
 }
-__name$10(focus, "focus");
+__name$14(focus, "focus");
 var focusScopesStack = createFocusScopesStack();
 function createFocusScopesStack() {
 	let stack = [];
@@ -44519,26 +46309,26 @@ function createFocusScopesStack() {
 		}
 	};
 }
-__name$10(createFocusScopesStack, "createFocusScopesStack");
+__name$14(createFocusScopesStack, "createFocusScopesStack");
 function arrayRemove(array, item) {
 	const updatedArray = [...array];
 	const index = updatedArray.indexOf(item);
 	if (index !== -1) updatedArray.splice(index, 1);
 	return updatedArray;
 }
-__name$10(arrayRemove, "arrayRemove");
+__name$14(arrayRemove, "arrayRemove");
 function removeLinks(items) {
 	return items.filter((item) => item.tagName !== "A");
 }
-__name$10(removeLinks, "removeLinks");
+__name$14(removeLinks, "removeLinks");
 //#endregion
 //#region node_modules/@radix-ui/react-portal/dist/index.mjs
-var __defProp$9 = Object.defineProperty;
-var __name$9 = (target, value) => __defProp$9(target, "name", {
+var __defProp$13 = Object.defineProperty;
+var __name$13 = (target, value) => __defProp$13(target, "name", {
 	value,
 	configurable: true
 });
-var Portal$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$9(function Portal2(props, forwardedRef) {
+var Portal$2 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$13(function Portal2(props, forwardedRef) {
 	const { container: containerProp, ...portalProps } = props;
 	const [mounted, setMounted] = import_react.useState(false);
 	useLayoutEffect2(() => setMounted(true), []);
@@ -44550,8 +46340,8 @@ var Portal$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$9(
 }, "Portal"));
 //#endregion
 //#region node_modules/@radix-ui/react-focus-guards/dist/index.mjs
-var __defProp$8 = Object.defineProperty;
-var __name$8 = (target, value) => __defProp$8(target, "name", {
+var __defProp$12 = Object.defineProperty;
+var __name$12 = (target, value) => __defProp$12(target, "name", {
 	value,
 	configurable: true
 });
@@ -44561,7 +46351,7 @@ function FocusGuards(props) {
 	useFocusGuards();
 	return props.children;
 }
-__name$8(FocusGuards, "FocusGuards");
+__name$12(FocusGuards, "FocusGuards");
 function useFocusGuards() {
 	import_react.useEffect(() => {
 		if (!guards) guards = {
@@ -44582,7 +46372,7 @@ function useFocusGuards() {
 		};
 	}, []);
 }
-__name$8(useFocusGuards, "useFocusGuards");
+__name$12(useFocusGuards, "useFocusGuards");
 function createFocusGuard() {
 	const element = document.createElement("span");
 	element.setAttribute("data-radix-focus-guard", "");
@@ -44593,7 +46383,7 @@ function createFocusGuard() {
 	element.style.pointerEvents = "none";
 	return element;
 }
-__name$8(createFocusGuard, "createFocusGuard");
+__name$12(createFocusGuard, "createFocusGuard");
 //#endregion
 //#region node_modules/tslib/tslib.es6.mjs
 var __assign = function() {
@@ -45415,15 +47205,15 @@ var hideOthers = function(originalTarget, parentNode, markerName) {
 };
 //#endregion
 //#region node_modules/@radix-ui/react-dialog/dist/index.mjs
-var __defProp$7 = Object.defineProperty;
-var __name$7 = (target, value) => __defProp$7(target, "name", {
+var __defProp$11 = Object.defineProperty;
+var __name$11 = (target, value) => __defProp$11(target, "name", {
 	value,
 	configurable: true
 });
 var DIALOG_NAME = "Dialog";
 var [createDialogContext, createDialogScope] = /* @__PURE__ */ createContextScope(DIALOG_NAME);
 var [DialogProvider, useDialogContext] = createDialogContext(DIALOG_NAME);
-var Dialog$1 = /* @__PURE__ */ __name$7((props) => {
+var Dialog$1 = /* @__PURE__ */ __name$11((props) => {
 	const { __scopeDialog, children, open: openProp, defaultOpen, onOpenChange, modal = true } = props;
 	const triggerRef = import_react.useRef(null);
 	const contentRef = import_react.useRef(null);
@@ -45439,9 +47229,9 @@ var Dialog$1 = /* @__PURE__ */ __name$7((props) => {
 		scope: __scopeDialog,
 		triggerRef,
 		contentRef,
-		contentId: useId$1(),
-		titleId: useId$1(),
-		descriptionId: useId$1(),
+		contentId: useId$2(),
+		titleId: useId$2(),
+		descriptionId: useId$2(),
 		titlePresent: titleCount > 0,
 		descriptionPresent: descriptionCount > 0,
 		setTitleCount,
@@ -45453,17 +47243,17 @@ var Dialog$1 = /* @__PURE__ */ __name$7((props) => {
 		children
 	});
 }, "Dialog");
-var PORTAL_NAME$1 = "DialogPortal";
-var [PortalProvider$2, usePortalContext$2] = createDialogContext(PORTAL_NAME$1, { forceMount: void 0 });
-var DialogPortal$1 = /* @__PURE__ */ __name$7((props) => {
+var PORTAL_NAME$2 = "DialogPortal";
+var [PortalProvider$3, usePortalContext$3] = createDialogContext(PORTAL_NAME$2, { forceMount: void 0 });
+var DialogPortal$1 = /* @__PURE__ */ __name$11((props) => {
 	const { __scopeDialog, forceMount, children, container } = props;
-	const context = useDialogContext(PORTAL_NAME$1, __scopeDialog);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PortalProvider$2, {
+	const context = useDialogContext(PORTAL_NAME$2, __scopeDialog);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PortalProvider$3, {
 		scope: __scopeDialog,
 		forceMount,
 		children: import_react.Children.map(children, (child) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Presence, {
 			present: forceMount || context.open,
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Portal$1, {
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Portal$2, {
 				asChild: true,
 				container,
 				children: child
@@ -45472,8 +47262,8 @@ var DialogPortal$1 = /* @__PURE__ */ __name$7((props) => {
 	});
 }, "DialogPortal");
 var OVERLAY_NAME = "DialogOverlay";
-var DialogOverlay$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$7(function DialogOverlay2(props, forwardedRef) {
-	const portalContext = usePortalContext$2(OVERLAY_NAME, props.__scopeDialog);
+var DialogOverlay$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$11(function DialogOverlay2(props, forwardedRef) {
+	const portalContext = usePortalContext$3(OVERLAY_NAME, props.__scopeDialog);
 	const { forceMount = portalContext.forceMount, ...overlayProps } = props;
 	const context = useDialogContext(OVERLAY_NAME, props.__scopeDialog);
 	return context.modal ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Presence, {
@@ -45484,13 +47274,13 @@ var DialogOverlay$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __
 		})
 	}) : null;
 }, "DialogOverlay"));
-var Slot$2 = /* @__PURE__ */ createSlot("DialogOverlay.RemoveScroll");
-var DialogOverlayImpl = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$7(function DialogOverlayImpl2(props, forwardedRef) {
+var Slot$3 = /* @__PURE__ */ createSlot("DialogOverlay.RemoveScroll");
+var DialogOverlayImpl = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$11(function DialogOverlayImpl2(props, forwardedRef) {
 	const { __scopeDialog, ...overlayProps } = props;
 	const context = useDialogContext(OVERLAY_NAME, __scopeDialog);
 	const composedRefs = useComposedRefs(forwardedRef, useDismissableLayerSurface());
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReactRemoveScroll, {
-		as: Slot$2,
+		as: Slot$3,
 		allowPinchZoom: true,
 		shards: [context.contentRef],
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.div, {
@@ -45504,11 +47294,11 @@ var DialogOverlayImpl = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ 
 		})
 	});
 }, "DialogOverlayImpl"));
-var CONTENT_NAME$3 = "DialogContent";
-var DialogContent$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$7(function DialogContent2(props, forwardedRef) {
-	const portalContext = usePortalContext$2(CONTENT_NAME$3, props.__scopeDialog);
+var CONTENT_NAME$5 = "DialogContent";
+var DialogContent$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$11(function DialogContent2(props, forwardedRef) {
+	const portalContext = usePortalContext$3(CONTENT_NAME$5, props.__scopeDialog);
 	const { forceMount = portalContext.forceMount, ...contentProps } = props;
-	const context = useDialogContext(CONTENT_NAME$3, props.__scopeDialog);
+	const context = useDialogContext(CONTENT_NAME$5, props.__scopeDialog);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Presence, {
 		present: forceMount || context.open,
 		children: context.modal ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogContentModal, {
@@ -45520,8 +47310,8 @@ var DialogContent$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __
 		})
 	});
 }, "DialogContent"));
-var DialogContentModal = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$7(function DialogContentModal2(props, forwardedRef) {
-	const context = useDialogContext(CONTENT_NAME$3, props.__scopeDialog);
+var DialogContentModal = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$11(function DialogContentModal2(props, forwardedRef) {
+	const context = useDialogContext(CONTENT_NAME$5, props.__scopeDialog);
 	const contentRef = import_react.useRef(null);
 	const composedRefs = useComposedRefs(forwardedRef, context.contentRef, contentRef);
 	import_react.useEffect(() => {
@@ -45545,8 +47335,8 @@ var DialogContentModal = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */
 		onFocusOutside: composeEventHandlers(props.onFocusOutside, (event) => event.preventDefault())
 	});
 }, "DialogContentModal"));
-var DialogContentNonModal = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$7(function DialogContentNonModal2(props, forwardedRef) {
-	const context = useDialogContext(CONTENT_NAME$3, props.__scopeDialog);
+var DialogContentNonModal = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$11(function DialogContentNonModal2(props, forwardedRef) {
+	const context = useDialogContext(CONTENT_NAME$5, props.__scopeDialog);
 	const hasInteractedOutsideRef = import_react.useRef(false);
 	const hasPointerDownOutsideRef = import_react.useRef(false);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogContentImpl, {
@@ -45575,9 +47365,9 @@ var DialogContentNonModal = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__
 		}
 	});
 }, "DialogContentNonModal"));
-var DialogContentImpl = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$7(function DialogContentImpl2(props, forwardedRef) {
+var DialogContentImpl = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$11(function DialogContentImpl2(props, forwardedRef) {
 	const { __scopeDialog, trapFocus, onOpenAutoFocus, onCloseAutoFocus, ...contentProps } = props;
-	const context = useDialogContext(CONTENT_NAME$3, __scopeDialog);
+	const context = useDialogContext(CONTENT_NAME$5, __scopeDialog);
 	useFocusGuards();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FocusScope, {
 		asChild: true,
@@ -45599,7 +47389,7 @@ var DialogContentImpl = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ 
 	}) });
 }, "DialogContentImpl"));
 var TITLE_NAME = "DialogTitle";
-var DialogTitle$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$7(function DialogTitle2(props, forwardedRef) {
+var DialogTitle$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$11(function DialogTitle2(props, forwardedRef) {
 	const { __scopeDialog, ...titleProps } = props;
 	const context = useDialogContext(TITLE_NAME, __scopeDialog);
 	const { setTitleCount } = context;
@@ -45614,7 +47404,7 @@ var DialogTitle$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __na
 	});
 }, "DialogTitle"));
 var DESCRIPTION_NAME = "DialogDescription";
-var DialogDescription = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$7(function DialogDescription2(props, forwardedRef) {
+var DialogDescription = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$11(function DialogDescription2(props, forwardedRef) {
 	const { __scopeDialog, ...descriptionProps } = props;
 	const context = useDialogContext(DESCRIPTION_NAME, __scopeDialog);
 	const { setDescriptionCount } = context;
@@ -45629,7 +47419,7 @@ var DialogDescription = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ 
 	});
 }, "DialogDescription"));
 var CLOSE_NAME = "DialogClose";
-var DialogClose = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$7(function DialogClose2(props, forwardedRef) {
+var DialogClose = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$11(function DialogClose2(props, forwardedRef) {
 	const { __scopeDialog, ...closeProps } = props;
 	const context = useDialogContext(CLOSE_NAME, __scopeDialog);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.button, {
@@ -45642,11 +47432,11 @@ var DialogClose = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name
 function getState$2(open) {
 	return open ? "open" : "closed";
 }
-__name$7(getState$2, "getState");
+__name$11(getState$2, "getState");
 //#endregion
 //#region node_modules/@radix-ui/react-use-size/dist/index.mjs
-var __defProp$6 = Object.defineProperty;
-var __name$6 = (target, value) => __defProp$6(target, "name", {
+var __defProp$10 = Object.defineProperty;
+var __name$10 = (target, value) => __defProp$10(target, "name", {
 	value,
 	configurable: true
 });
@@ -45684,11 +47474,11 @@ function useSize(element) {
 	}, [element]);
 	return size;
 }
-__name$6(useSize, "useSize");
+__name$10(useSize, "useSize");
 //#endregion
 //#region node_modules/@radix-ui/react-checkbox/dist/index.mjs
-var __defProp$5 = Object.defineProperty;
-var __name$5 = (target, value) => __defProp$5(target, "name", {
+var __defProp$9 = Object.defineProperty;
+var __name$9 = (target, value) => __defProp$9(target, "name", {
 	value,
 	configurable: true
 });
@@ -45721,7 +47511,7 @@ function CheckboxProvider(props) {
 		userInteractionCount,
 		onUserInteraction,
 		required,
-		defaultChecked: isIndeterminate(defaultChecked) ? false : defaultChecked,
+		defaultChecked: isIndeterminate$1(defaultChecked) ? false : defaultChecked,
 		isFormControl,
 		bubbleInput,
 		setBubbleInput
@@ -45732,16 +47522,16 @@ function CheckboxProvider(props) {
 		children: isFunction$1(internal_do_not_use_render) ? internal_do_not_use_render(context) : children
 	});
 }
-__name$5(CheckboxProvider, "CheckboxProvider");
-var TRIGGER_NAME$2 = "CheckboxTrigger";
-var CheckboxTrigger = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$5(function CheckboxTrigger2({ __scopeCheckbox, onKeyDown, onClick, ...checkboxProps }, forwardedRef) {
-	const { control, value, disabled, checked, required, setControl, setChecked, hasConsumerStoppedPropagationRef, onUserInteraction, isFormControl, bubbleInput } = useCheckboxContext(TRIGGER_NAME$2, __scopeCheckbox);
+__name$9(CheckboxProvider, "CheckboxProvider");
+var TRIGGER_NAME$3 = "CheckboxTrigger";
+var CheckboxTrigger = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$9(function CheckboxTrigger2({ __scopeCheckbox, onKeyDown, onClick, ...checkboxProps }, forwardedRef) {
+	const { control, value, disabled, checked, required, setControl, setChecked, hasConsumerStoppedPropagationRef, onUserInteraction, isFormControl, bubbleInput } = useCheckboxContext(TRIGGER_NAME$3, __scopeCheckbox);
 	const composedRefs = useComposedRefs(forwardedRef, setControl);
 	const initialCheckedStateRef = import_react.useRef(checked);
 	import_react.useEffect(() => {
 		const form = control?.form;
 		if (form) {
-			const reset = /* @__PURE__ */ __name$5(() => setChecked(initialCheckedStateRef.current), "reset");
+			const reset = /* @__PURE__ */ __name$9(() => setChecked(initialCheckedStateRef.current), "reset");
 			form.addEventListener("reset", reset);
 			return () => form.removeEventListener("reset", reset);
 		}
@@ -45749,7 +47539,7 @@ var CheckboxTrigger = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.button, {
 		type: "button",
 		role: "checkbox",
-		"aria-checked": isIndeterminate(checked) ? "mixed" : checked,
+		"aria-checked": isIndeterminate$1(checked) ? "mixed" : checked,
 		"aria-required": required,
 		"data-state": getState$1(checked),
 		"data-disabled": disabled ? "" : void 0,
@@ -45762,7 +47552,7 @@ var CheckboxTrigger = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __
 		}),
 		onClick: composeEventHandlers(onClick, (event) => {
 			onUserInteraction();
-			setChecked((prevChecked) => isIndeterminate(prevChecked) ? true : !prevChecked);
+			setChecked((prevChecked) => isIndeterminate$1(prevChecked) ? true : !prevChecked);
 			if (bubbleInput && isFormControl) {
 				hasConsumerStoppedPropagationRef.current = event.isPropagationStopped();
 				if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation();
@@ -45770,7 +47560,7 @@ var CheckboxTrigger = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __
 		})
 	});
 }, "CheckboxTrigger"));
-var Checkbox$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$5(function Checkbox2(props, forwardedRef) {
+var Checkbox$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$9(function Checkbox2(props, forwardedRef) {
 	const { __scopeCheckbox, name, checked, defaultChecked, required, disabled, value, onCheckedChange, form, ...checkboxProps } = props;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CheckboxProvider, {
 		__scopeCheckbox,
@@ -45790,11 +47580,11 @@ var Checkbox$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$
 	});
 }, "Checkbox"));
 var INDICATOR_NAME = "CheckboxIndicator";
-var CheckboxIndicator = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$5(function CheckboxIndicator2(props, forwardedRef) {
+var CheckboxIndicator = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$9(function CheckboxIndicator2(props, forwardedRef) {
 	const { __scopeCheckbox, forceMount, ...indicatorProps } = props;
 	const context = useCheckboxContext(INDICATOR_NAME, __scopeCheckbox);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Presence, {
-		present: forceMount || isIndeterminate(context.checked) || context.checked === true,
+		present: forceMount || isIndeterminate$1(context.checked) || context.checked === true,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.span, {
 			"data-state": getState$1(context.checked),
 			"data-disabled": context.disabled ? "" : void 0,
@@ -45808,7 +47598,7 @@ var CheckboxIndicator = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ 
 	});
 }, "CheckboxIndicator"));
 var BUBBLE_INPUT_NAME$1 = "CheckboxBubbleInput";
-var CheckboxBubbleInput = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$5(function CheckboxBubbleInput2({ __scopeCheckbox, onClick, ...props }, forwardedRef) {
+var CheckboxBubbleInput = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$9(function CheckboxBubbleInput2({ __scopeCheckbox, onClick, ...props }, forwardedRef) {
 	const { control, hasConsumerStoppedPropagationRef, userInteractionCount, checked, defaultChecked, required, disabled, name, value, form, bubbleInput, setBubbleInput } = useCheckboxContext(BUBBLE_INPUT_NAME$1, __scopeCheckbox);
 	const composedRefs = useComposedRefs(forwardedRef, setBubbleInput);
 	const controlSize = useSize(control);
@@ -45828,8 +47618,8 @@ var CheckboxBubbleInput = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ *
 		if (checkedChanged && setChecked) {
 			shouldStopClickPropagationRef.current = !isUserInteraction;
 			const event = new Event("click", { bubbles });
-			input.indeterminate = isIndeterminate(checked);
-			setChecked.call(input, isIndeterminate(checked) ? false : checked);
+			input.indeterminate = isIndeterminate$1(checked);
+			setChecked.call(input, isIndeterminate$1(checked) ? false : checked);
 			input.dispatchEvent(event);
 			shouldStopClickPropagationRef.current = false;
 		}
@@ -45839,7 +47629,7 @@ var CheckboxBubbleInput = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ *
 		hasConsumerStoppedPropagationRef,
 		userInteractionCount
 	]);
-	const defaultCheckedRef = import_react.useRef(isIndeterminate(checked) ? false : checked);
+	const defaultCheckedRef = import_react.useRef(isIndeterminate$1(checked) ? false : checked);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.input, {
 		type: "checkbox",
 		"aria-hidden": true,
@@ -45869,15 +47659,15 @@ var CheckboxBubbleInput = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ *
 function isFunction$1(value) {
 	return typeof value === "function";
 }
-__name$5(isFunction$1, "isFunction");
-function isIndeterminate(checked) {
+__name$9(isFunction$1, "isFunction");
+function isIndeterminate$1(checked) {
 	return checked === "indeterminate";
 }
-__name$5(isIndeterminate, "isIndeterminate");
+__name$9(isIndeterminate$1, "isIndeterminate");
 function getState$1(checked) {
-	return isIndeterminate(checked) ? "indeterminate" : checked ? "checked" : "unchecked";
+	return isIndeterminate$1(checked) ? "indeterminate" : checked ? "checked" : "unchecked";
 }
-__name$5(getState$1, "getState");
+__name$9(getState$1, "getState");
 //#endregion
 //#region node_modules/@floating-ui/utils/dist/floating-ui.utils.mjs
 /**
@@ -47509,15 +49299,15 @@ var arrow = (options, deps) => {
 };
 //#endregion
 //#region node_modules/@radix-ui/react-popper/dist/index.mjs
-var __defProp$4 = Object.defineProperty;
-var __name$4 = (target, value) => __defProp$4(target, "name", {
+var __defProp$8 = Object.defineProperty;
+var __name$8 = (target, value) => __defProp$8(target, "name", {
 	value,
 	configurable: true
 });
 var POPPER_NAME = "Popper";
 var [createPopperContext, createPopperScope] = /* @__PURE__ */ createContextScope(POPPER_NAME);
 var [PopperProvider, usePopperContext] = createPopperContext(POPPER_NAME);
-var Popper = /* @__PURE__ */ __name$4((props) => {
+var Popper = /* @__PURE__ */ __name$8((props) => {
 	const { __scopePopper, children } = props;
 	const [anchor, setAnchor] = import_react.useState(null);
 	const [placementState, setPlacementState] = import_react.useState(void 0);
@@ -47531,7 +49321,7 @@ var Popper = /* @__PURE__ */ __name$4((props) => {
 	});
 }, "Popper");
 var ANCHOR_NAME = "PopperAnchor";
-var PopperAnchor = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$4(function PopperAnchor2(props, forwardedRef) {
+var PopperAnchor = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$8(function PopperAnchor2(props, forwardedRef) {
 	const { __scopePopper, virtualRef, ...anchorProps } = props;
 	const context = usePopperContext(ANCHOR_NAME, __scopePopper);
 	const ref = import_react.useRef(null);
@@ -47557,11 +49347,11 @@ var PopperAnchor = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __nam
 		ref: composedRefs
 	});
 }, "PopperAnchor"));
-var CONTENT_NAME$2 = "PopperContent";
-var [PopperContentProvider, useContentContext] = createPopperContext(CONTENT_NAME$2);
-var PopperContent = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$4(function PopperContent2(props, forwardedRef) {
+var CONTENT_NAME$4 = "PopperContent";
+var [PopperContentProvider, useContentContext] = createPopperContext(CONTENT_NAME$4);
+var PopperContent = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$8(function PopperContent2(props, forwardedRef) {
 	const { __scopePopper, side = "bottom", sideOffset = 0, align = "center", alignOffset = 0, arrowPadding = 0, avoidCollisions = true, collisionBoundary = [], collisionPadding: collisionPaddingProp = 0, sticky = "partial", hideWhenDetached = false, updatePositionStrategy = "optimized", onPlaced, ...contentProps } = props;
-	const context = usePopperContext(CONTENT_NAME$2, __scopePopper);
+	const context = usePopperContext(CONTENT_NAME$4, __scopePopper);
 	const [content, setContent] = import_react.useState(null);
 	const composedRefs = useComposedRefs(forwardedRef, setContent);
 	const [arrow$4, setArrow] = import_react.useState(null);
@@ -47586,7 +49376,7 @@ var PopperContent = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __na
 	const { refs, floatingStyles, placement, isPositioned, middlewareData } = useFloating({
 		strategy: "fixed",
 		placement: desiredPlacement,
-		whileElementsMounted: /* @__PURE__ */ __name$4((...args) => {
+		whileElementsMounted: /* @__PURE__ */ __name$8((...args) => {
 			return autoUpdate(...args, { animationFrame: updatePositionStrategy === "always" });
 		}, "whileElementsMounted"),
 		elements: { reference: context.anchor },
@@ -47604,7 +49394,7 @@ var PopperContent = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __na
 			avoidCollisions && flip({ ...detectOverflowOptions }),
 			size({
 				...detectOverflowOptions,
-				apply: /* @__PURE__ */ __name$4(({ elements, rects, availableWidth, availableHeight }) => {
+				apply: /* @__PURE__ */ __name$8(({ elements, rects, availableWidth, availableHeight }) => {
 					const { width: anchorWidth, height: anchorHeight } = rects.reference;
 					const contentStyle = elements.floating.style;
 					contentStyle.setProperty("--radix-popper-available-width", `${availableWidth}px`);
@@ -47686,8 +49476,8 @@ var PopperContent = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __na
 function isNotNull(value) {
 	return value !== null;
 }
-__name$4(isNotNull, "isNotNull");
-var transformOrigin = /* @__PURE__ */ __name$4((options) => ({
+__name$8(isNotNull, "isNotNull");
+var transformOrigin = /* @__PURE__ */ __name$8((options) => ({
 	name: "transformOrigin",
 	options,
 	fn(data) {
@@ -47728,10 +49518,836 @@ function getSideAndAlignFromPlacement(placement) {
 	const [side, align = "center"] = placement.split("-");
 	return [side, align];
 }
-__name$4(getSideAndAlignFromPlacement, "getSideAndAlignFromPlacement");
-var Root2$1 = Popper;
+__name$8(getSideAndAlignFromPlacement, "getSideAndAlignFromPlacement");
+var Root2$2 = Popper;
 var Anchor = PopperAnchor;
 var Content = PopperContent;
+//#endregion
+//#region node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
+var __defProp$7 = Object.defineProperty;
+var __name$7 = (target, value) => __defProp$7(target, "name", {
+	value,
+	configurable: true
+});
+var _isHydrated = false;
+function useIsHydrated() {
+	const [isHydrated, setIsHydrated] = import_react.useState(_isHydrated);
+	import_react.useEffect(() => {
+		if (!_isHydrated) {
+			_isHydrated = true;
+			setIsHydrated(true);
+		}
+	}, []);
+	return isHydrated;
+}
+__name$7(useIsHydrated, "useIsHydrated");
+var useReactSyncExternalStore = import_react[" useSyncExternalStore ".trim().toString()];
+function subscribe() {
+	return () => {};
+}
+__name$7(subscribe, "subscribe");
+function useIsHydratedModern() {
+	return useReactSyncExternalStore(subscribe, () => true, () => false);
+}
+__name$7(useIsHydratedModern, "useIsHydratedModern");
+var useIsHydrated2 = typeof useReactSyncExternalStore === "function" ? useIsHydratedModern : useIsHydrated;
+//#endregion
+//#region node_modules/@radix-ui/react-roving-focus/dist/index.mjs
+var __defProp$6 = Object.defineProperty;
+var __name$6 = (target, value) => __defProp$6(target, "name", {
+	value,
+	configurable: true
+});
+var ENTRY_FOCUS = "rovingFocusGroup.onEntryFocus";
+var EVENT_OPTIONS = {
+	bubbles: false,
+	cancelable: true
+};
+var GROUP_NAME = "RovingFocusGroup";
+var [Collection$2, useCollection$2, createCollectionScope$2] = /* @__PURE__ */ createCollection(GROUP_NAME);
+var [createRovingFocusGroupContext, createRovingFocusGroupScope] = /* @__PURE__ */ createContextScope(GROUP_NAME, [createCollectionScope$2]);
+var [RovingFocusProvider, useRovingFocusContext] = createRovingFocusGroupContext(GROUP_NAME);
+var RovingFocusGroup = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$6(function RovingFocusGroup2(props, forwardedRef) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection$2.Provider, {
+		scope: props.__scopeRovingFocusGroup,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection$2.Slot, {
+			scope: props.__scopeRovingFocusGroup,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RovingFocusGroupImpl, {
+				...props,
+				ref: forwardedRef
+			})
+		})
+	});
+}, "RovingFocusGroup"));
+var RovingFocusGroupImpl = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$6(function RovingFocusGroupImpl2(props, forwardedRef) {
+	const { __scopeRovingFocusGroup, orientation, loop = false, dir, currentTabStopId: currentTabStopIdProp, defaultCurrentTabStopId, onCurrentTabStopIdChange, onEntryFocus, preventScrollOnEntryFocus = false, ...groupProps } = props;
+	const ref = import_react.useRef(null);
+	const composedRefs = useComposedRefs(forwardedRef, ref);
+	const direction = useDirection(dir);
+	const [currentTabStopId, setCurrentTabStopId] = useControllableState({
+		prop: currentTabStopIdProp,
+		defaultProp: defaultCurrentTabStopId ?? null,
+		onChange: onCurrentTabStopIdChange,
+		caller: GROUP_NAME
+	});
+	const [isTabbingBackOut, setIsTabbingBackOut] = import_react.useState(false);
+	const handleEntryFocus = useCallbackRef$1(onEntryFocus);
+	const getItems = useCollection$2(__scopeRovingFocusGroup);
+	const isClickFocusRef = import_react.useRef(false);
+	const [focusableItemsCount, setFocusableItemsCount] = import_react.useState(0);
+	import_react.useEffect(() => {
+		const node = ref.current;
+		if (node) {
+			node.addEventListener(ENTRY_FOCUS, handleEntryFocus);
+			return () => node.removeEventListener(ENTRY_FOCUS, handleEntryFocus);
+		}
+	}, [handleEntryFocus]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RovingFocusProvider, {
+		scope: __scopeRovingFocusGroup,
+		orientation,
+		dir: direction,
+		loop,
+		currentTabStopId,
+		onItemFocus: import_react.useCallback((tabStopId) => setCurrentTabStopId(tabStopId), [setCurrentTabStopId]),
+		onItemShiftTab: import_react.useCallback(() => setIsTabbingBackOut(true), []),
+		onFocusableItemAdd: import_react.useCallback(() => setFocusableItemsCount((prevCount) => prevCount + 1), []),
+		onFocusableItemRemove: import_react.useCallback(() => setFocusableItemsCount((prevCount) => prevCount - 1), []),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.div, {
+			tabIndex: isTabbingBackOut || focusableItemsCount === 0 ? -1 : 0,
+			"data-orientation": orientation,
+			...groupProps,
+			ref: composedRefs,
+			style: {
+				outline: "none",
+				...props.style
+			},
+			onMouseDown: composeEventHandlers(props.onMouseDown, () => {
+				isClickFocusRef.current = true;
+			}),
+			onFocus: composeEventHandlers(props.onFocus, (event) => {
+				const isKeyboardFocus = !isClickFocusRef.current;
+				if (event.target === event.currentTarget && isKeyboardFocus && !isTabbingBackOut) {
+					const entryFocusEvent = new CustomEvent(ENTRY_FOCUS, EVENT_OPTIONS);
+					event.currentTarget.dispatchEvent(entryFocusEvent);
+					if (!entryFocusEvent.defaultPrevented) {
+						const items = getItems().filter((item) => item.focusable);
+						focusFirst$1([
+							items.find((item) => item.active),
+							items.find((item) => item.id === currentTabStopId),
+							...items
+						].filter(Boolean).map((item) => item.ref.current), preventScrollOnEntryFocus);
+					}
+				}
+				isClickFocusRef.current = false;
+			}),
+			onBlur: composeEventHandlers(props.onBlur, () => setIsTabbingBackOut(false))
+		})
+	});
+}, "RovingFocusGroupImpl"));
+var ITEM_NAME$2 = "RovingFocusGroupItem";
+var RovingFocusGroupItem = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$6(function RovingFocusGroupItem2(props, forwardedRef) {
+	const { __scopeRovingFocusGroup, focusable = true, active = false, tabStopId, children, ...itemProps } = props;
+	const autoId = useId$2();
+	const id = tabStopId || autoId;
+	const context = useRovingFocusContext(ITEM_NAME$2, __scopeRovingFocusGroup);
+	const isCurrentTabStop = context.currentTabStopId === id;
+	const getItems = useCollection$2(__scopeRovingFocusGroup);
+	const { onFocusableItemAdd, onFocusableItemRemove, currentTabStopId } = context;
+	const isHydrated = useIsHydrated2();
+	useLayoutEffect2(() => {
+		if (!isHydrated || !focusable) return;
+		onFocusableItemAdd();
+		return () => onFocusableItemRemove();
+	}, [
+		isHydrated,
+		focusable,
+		onFocusableItemAdd,
+		onFocusableItemRemove
+	]);
+	import_react.useEffect(() => {
+		if (isHydrated || !focusable) return;
+		onFocusableItemAdd();
+		return () => onFocusableItemRemove();
+	}, [
+		isHydrated,
+		focusable,
+		onFocusableItemAdd,
+		onFocusableItemRemove
+	]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection$2.ItemSlot, {
+		scope: __scopeRovingFocusGroup,
+		id,
+		focusable,
+		active,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.span, {
+			tabIndex: isCurrentTabStop ? 0 : -1,
+			"data-orientation": context.orientation,
+			...itemProps,
+			ref: forwardedRef,
+			onMouseDown: composeEventHandlers(props.onMouseDown, (event) => {
+				if (!focusable) event.preventDefault();
+				else context.onItemFocus(id);
+			}),
+			onFocus: composeEventHandlers(props.onFocus, () => context.onItemFocus(id)),
+			onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
+				if (event.key === "Tab" && event.shiftKey) {
+					context.onItemShiftTab();
+					return;
+				}
+				if (event.target !== event.currentTarget) return;
+				const focusIntent = getFocusIntent(event, context.orientation, context.dir);
+				if (focusIntent !== void 0) {
+					if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+					event.preventDefault();
+					let candidateNodes = getItems().filter((item) => item.focusable).map((item) => item.ref.current);
+					if (focusIntent === "last") candidateNodes.reverse();
+					else if (focusIntent === "prev" || focusIntent === "next") {
+						if (focusIntent === "prev") candidateNodes.reverse();
+						const currentIndex = candidateNodes.indexOf(event.currentTarget);
+						candidateNodes = context.loop ? wrapArray$2(candidateNodes, currentIndex + 1) : candidateNodes.slice(currentIndex + 1);
+					}
+					setTimeout(() => focusFirst$1(candidateNodes));
+				}
+			}),
+			children: typeof children === "function" ? children({
+				isCurrentTabStop,
+				hasTabStop: currentTabStopId != null
+			}) : children
+		})
+	});
+}, "RovingFocusGroupItem"));
+var MAP_KEY_TO_FOCUS_INTENT = {
+	ArrowLeft: "prev",
+	ArrowUp: "prev",
+	ArrowRight: "next",
+	ArrowDown: "next",
+	PageUp: "first",
+	Home: "first",
+	PageDown: "last",
+	End: "last"
+};
+function getDirectionAwareKey(key, dir) {
+	if (dir !== "rtl") return key;
+	return key === "ArrowLeft" ? "ArrowRight" : key === "ArrowRight" ? "ArrowLeft" : key;
+}
+__name$6(getDirectionAwareKey, "getDirectionAwareKey");
+function getFocusIntent(event, orientation, dir) {
+	const key = getDirectionAwareKey(event.key, dir);
+	if (orientation === "vertical" && ["ArrowLeft", "ArrowRight"].includes(key)) return void 0;
+	if (orientation === "horizontal" && ["ArrowUp", "ArrowDown"].includes(key)) return void 0;
+	return MAP_KEY_TO_FOCUS_INTENT[key];
+}
+__name$6(getFocusIntent, "getFocusIntent");
+function focusFirst$1(candidates, preventScroll = false) {
+	const PREVIOUSLY_FOCUSED_ELEMENT = document.activeElement;
+	for (const candidate of candidates) {
+		if (candidate === PREVIOUSLY_FOCUSED_ELEMENT) return;
+		candidate.focus({ preventScroll });
+		if (document.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return;
+	}
+}
+__name$6(focusFirst$1, "focusFirst");
+function wrapArray$2(array, startIndex) {
+	return array.map((_, index) => array[(startIndex + index) % array.length]);
+}
+__name$6(wrapArray$2, "wrapArray");
+var Root = RovingFocusGroup;
+var Item = RovingFocusGroupItem;
+//#endregion
+//#region node_modules/@radix-ui/react-menu/dist/index.mjs
+var __defProp$5 = Object.defineProperty;
+var __name$5 = (target, value) => __defProp$5(target, "name", {
+	value,
+	configurable: true
+});
+var SELECTION_KEYS$1 = ["Enter", " "];
+var FIRST_KEYS = [
+	"ArrowDown",
+	"PageUp",
+	"Home"
+];
+var LAST_KEYS = [
+	"ArrowUp",
+	"PageDown",
+	"End"
+];
+var FIRST_LAST_KEYS = [...FIRST_KEYS, ...LAST_KEYS];
+[...SELECTION_KEYS$1], [...SELECTION_KEYS$1];
+var MENU_NAME = "Menu";
+var [Collection$1, useCollection$1, createCollectionScope$1] = /* @__PURE__ */ createCollection(MENU_NAME);
+var [createMenuContext, createMenuScope] = /* @__PURE__ */ createContextScope(MENU_NAME, [
+	createCollectionScope$1,
+	createPopperScope,
+	createRovingFocusGroupScope
+]);
+var usePopperScope$2 = createPopperScope();
+var useRovingFocusGroupScope = createRovingFocusGroupScope();
+var [MenuProvider, useMenuContext] = createMenuContext(MENU_NAME);
+var [MenuRootProvider, useMenuRootContext] = createMenuContext(MENU_NAME);
+var Menu = /* @__PURE__ */ __name$5((props) => {
+	const { __scopeMenu, open = false, children, dir, onOpenChange, modal = true } = props;
+	const popperScope = usePopperScope$2(__scopeMenu);
+	const [content, setContent] = import_react.useState(null);
+	const isUsingKeyboardRef = import_react.useRef(false);
+	const handleOpenChange = useCallbackRef$1(onOpenChange);
+	const direction = useDirection(dir);
+	import_react.useEffect(() => {
+		const handleKeyDown = /* @__PURE__ */ __name$5(() => {
+			isUsingKeyboardRef.current = true;
+			document.addEventListener("pointerdown", handlePointer, {
+				capture: true,
+				once: true
+			});
+			document.addEventListener("pointermove", handlePointer, {
+				capture: true,
+				once: true
+			});
+		}, "handleKeyDown");
+		const handlePointer = /* @__PURE__ */ __name$5(() => isUsingKeyboardRef.current = false, "handlePointer");
+		document.addEventListener("keydown", handleKeyDown, { capture: true });
+		return () => {
+			document.removeEventListener("keydown", handleKeyDown, { capture: true });
+			document.removeEventListener("pointerdown", handlePointer, { capture: true });
+			document.removeEventListener("pointermove", handlePointer, { capture: true });
+		};
+	}, []);
+	import_react.useEffect(() => {
+		if (!open) return;
+		const handleBlur = /* @__PURE__ */ __name$5(() => handleOpenChange(false), "handleBlur");
+		window.addEventListener("blur", handleBlur);
+		return () => window.removeEventListener("blur", handleBlur);
+	}, [open, handleOpenChange]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root2$2, {
+		...popperScope,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuProvider, {
+			scope: __scopeMenu,
+			open,
+			onOpenChange: handleOpenChange,
+			content,
+			onContentChange: setContent,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuRootProvider, {
+				scope: __scopeMenu,
+				onClose: import_react.useCallback(() => handleOpenChange(false), [handleOpenChange]),
+				isUsingKeyboardRef,
+				dir: direction,
+				modal,
+				children
+			})
+		})
+	});
+}, "Menu");
+var MenuAnchor = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$5(function MenuAnchor2(props, forwardedRef) {
+	const { __scopeMenu, ...anchorProps } = props;
+	const popperScope = usePopperScope$2(__scopeMenu);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Anchor, {
+		...popperScope,
+		...anchorProps,
+		ref: forwardedRef
+	});
+}, "MenuAnchor"));
+var PORTAL_NAME$1 = "MenuPortal";
+var [PortalProvider$2, usePortalContext$2] = createMenuContext(PORTAL_NAME$1, { forceMount: void 0 });
+var MenuPortal = /* @__PURE__ */ __name$5((props) => {
+	const { __scopeMenu, forceMount, children, container } = props;
+	const context = useMenuContext(PORTAL_NAME$1, __scopeMenu);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PortalProvider$2, {
+		scope: __scopeMenu,
+		forceMount,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Presence, {
+			present: forceMount || context.open,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Portal$2, {
+				asChild: true,
+				container,
+				children
+			})
+		})
+	});
+}, "MenuPortal");
+var CONTENT_NAME$3 = "MenuContent";
+var [MenuContentProvider, useMenuContentContext] = createMenuContext(CONTENT_NAME$3);
+var MenuContent = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$5(function MenuContent2(props, forwardedRef) {
+	const portalContext = usePortalContext$2(CONTENT_NAME$3, props.__scopeMenu);
+	const { forceMount = portalContext.forceMount, ...contentProps } = props;
+	const context = useMenuContext(CONTENT_NAME$3, props.__scopeMenu);
+	const rootContext = useMenuRootContext(CONTENT_NAME$3, props.__scopeMenu);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection$1.Provider, {
+		scope: props.__scopeMenu,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Presence, {
+			present: forceMount || context.open,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection$1.Slot, {
+				scope: props.__scopeMenu,
+				children: rootContext.modal ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuRootContentModal, {
+					...contentProps,
+					ref: forwardedRef
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuRootContentNonModal, {
+					...contentProps,
+					ref: forwardedRef
+				})
+			})
+		})
+	});
+}, "MenuContent"));
+var MenuRootContentModal = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$5(function MenuRootContentModal2(props, forwardedRef) {
+	const context = useMenuContext(CONTENT_NAME$3, props.__scopeMenu);
+	const ref = import_react.useRef(null);
+	const composedRefs = useComposedRefs(forwardedRef, ref);
+	import_react.useEffect(() => {
+		const content = ref.current;
+		if (content) return hideOthers(content);
+	}, []);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuContentImpl, {
+		...props,
+		ref: composedRefs,
+		trapFocus: context.open,
+		disableOutsidePointerEvents: context.open,
+		disableOutsideScroll: true,
+		onFocusOutside: composeEventHandlers(props.onFocusOutside, (event) => event.preventDefault(), { checkForDefaultPrevented: false }),
+		onDismiss: () => context.onOpenChange(false)
+	});
+}, "MenuRootContentModal"));
+var MenuRootContentNonModal = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$5(function MenuRootContentNonModal2(props, forwardedRef) {
+	const context = useMenuContext(CONTENT_NAME$3, props.__scopeMenu);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuContentImpl, {
+		...props,
+		ref: forwardedRef,
+		trapFocus: false,
+		disableOutsidePointerEvents: false,
+		disableOutsideScroll: false,
+		onDismiss: () => context.onOpenChange(false)
+	});
+}, "MenuRootContentNonModal"));
+var Slot$2 = /* @__PURE__ */ createSlot("MenuContent.ScrollLock");
+var MenuContentImpl = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$5(function MenuContentImpl2(props, forwardedRef) {
+	const { __scopeMenu, loop = false, trapFocus, onOpenAutoFocus, onCloseAutoFocus, disableOutsidePointerEvents, onEntryFocus, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, onDismiss, disableOutsideScroll, ...contentProps } = props;
+	const context = useMenuContext(CONTENT_NAME$3, __scopeMenu);
+	const rootContext = useMenuRootContext(CONTENT_NAME$3, __scopeMenu);
+	const popperScope = usePopperScope$2(__scopeMenu);
+	const rovingFocusGroupScope = useRovingFocusGroupScope(__scopeMenu);
+	const getItems = useCollection$1(__scopeMenu);
+	const [currentItemId, setCurrentItemId] = import_react.useState(null);
+	const contentRef = import_react.useRef(null);
+	const composedRefs = useComposedRefs(forwardedRef, contentRef, context.onContentChange);
+	const timerRef = import_react.useRef(0);
+	const searchRef = import_react.useRef("");
+	const pointerGraceTimerRef = import_react.useRef(0);
+	const pointerGraceIntentRef = import_react.useRef(null);
+	const pointerDirRef = import_react.useRef("right");
+	const lastPointerXRef = import_react.useRef(0);
+	const ScrollLockWrapper = disableOutsideScroll ? ReactRemoveScroll : import_react.Fragment;
+	const scrollLockWrapperProps = disableOutsideScroll ? {
+		as: Slot$2,
+		allowPinchZoom: true
+	} : void 0;
+	const handleTypeaheadSearch = /* @__PURE__ */ __name$5((key) => {
+		const search = searchRef.current + key;
+		const items = getItems().filter((item) => !item.disabled);
+		const currentItem = document.activeElement;
+		const currentMatch = items.find((item) => item.ref.current === currentItem)?.textValue;
+		const nextMatch = getNextMatch(items.map((item) => item.textValue), search, currentMatch);
+		const newItem = items.find((item) => item.textValue === nextMatch)?.ref.current;
+		(/* @__PURE__ */ __name$5((function updateSearch(value) {
+			searchRef.current = value;
+			window.clearTimeout(timerRef.current);
+			if (value !== "") timerRef.current = window.setTimeout(() => updateSearch(""), 1e3);
+		}), "updateSearch"))(search);
+		if (newItem) setTimeout(() => newItem.focus());
+	}, "handleTypeaheadSearch");
+	import_react.useEffect(() => {
+		return () => window.clearTimeout(timerRef.current);
+	}, []);
+	useFocusGuards();
+	const isPointerMovingToSubmenu = import_react.useCallback((event) => {
+		return pointerDirRef.current === pointerGraceIntentRef.current?.side && isPointerInGraceArea(event, pointerGraceIntentRef.current?.area);
+	}, []);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuContentProvider, {
+		scope: __scopeMenu,
+		searchRef,
+		onItemEnter: import_react.useCallback((event) => {
+			if (isPointerMovingToSubmenu(event)) event.preventDefault();
+		}, [isPointerMovingToSubmenu]),
+		onItemLeave: import_react.useCallback((event) => {
+			if (isPointerMovingToSubmenu(event)) return;
+			contentRef.current?.focus();
+			setCurrentItemId(null);
+		}, [isPointerMovingToSubmenu]),
+		onTriggerLeave: import_react.useCallback((event) => {
+			if (isPointerMovingToSubmenu(event)) event.preventDefault();
+		}, [isPointerMovingToSubmenu]),
+		pointerGraceTimerRef,
+		onPointerGraceIntentChange: import_react.useCallback((intent) => {
+			pointerGraceIntentRef.current = intent;
+		}, []),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ScrollLockWrapper, {
+			...scrollLockWrapperProps,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FocusScope, {
+				asChild: true,
+				trapped: trapFocus,
+				onMountAutoFocus: composeEventHandlers(onOpenAutoFocus, (event) => {
+					event.preventDefault();
+					contentRef.current?.focus({ preventScroll: true });
+				}),
+				onUnmountAutoFocus: onCloseAutoFocus,
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DismissableLayer, {
+					asChild: true,
+					disableOutsidePointerEvents,
+					onEscapeKeyDown,
+					onPointerDownOutside,
+					onFocusOutside,
+					onInteractOutside,
+					onDismiss,
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root, {
+						asChild: true,
+						...rovingFocusGroupScope,
+						dir: rootContext.dir,
+						orientation: "vertical",
+						loop,
+						currentTabStopId: currentItemId,
+						onCurrentTabStopIdChange: setCurrentItemId,
+						onEntryFocus: composeEventHandlers(onEntryFocus, (event) => {
+							if (!rootContext.isUsingKeyboardRef.current) event.preventDefault();
+						}),
+						preventScrollOnEntryFocus: true,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Content, {
+							role: "menu",
+							"aria-orientation": "vertical",
+							"data-state": getOpenState(context.open),
+							"data-radix-menu-content": "",
+							dir: rootContext.dir,
+							...popperScope,
+							...contentProps,
+							ref: composedRefs,
+							style: {
+								outline: "none",
+								...contentProps.style
+							},
+							onKeyDown: composeEventHandlers(contentProps.onKeyDown, (event) => {
+								const isKeyDownInside = event.target.closest("[data-radix-menu-content]") === event.currentTarget;
+								const isModifierKey = event.ctrlKey || event.altKey || event.metaKey;
+								const isCharacterKey = event.key.length === 1;
+								if (isKeyDownInside) {
+									if (event.key === "Tab") event.preventDefault();
+									if (!isModifierKey && isCharacterKey) handleTypeaheadSearch(event.key);
+								}
+								const content = contentRef.current;
+								if (event.target !== content) return;
+								if (!FIRST_LAST_KEYS.includes(event.key)) return;
+								event.preventDefault();
+								const candidateNodes = getItems().filter((item) => !item.disabled).map((item) => item.ref.current);
+								if (LAST_KEYS.includes(event.key)) candidateNodes.reverse();
+								focusFirst(candidateNodes);
+							}),
+							onBlur: composeEventHandlers(props.onBlur, (event) => {
+								if (!event.currentTarget.contains(event.target)) {
+									window.clearTimeout(timerRef.current);
+									searchRef.current = "";
+								}
+							}),
+							onPointerMove: composeEventHandlers(props.onPointerMove, whenMouse((event) => {
+								const target = event.target;
+								const pointerXHasChanged = lastPointerXRef.current !== event.clientX;
+								if (event.currentTarget.contains(target) && pointerXHasChanged) {
+									pointerDirRef.current = event.clientX > lastPointerXRef.current ? "right" : "left";
+									lastPointerXRef.current = event.clientX;
+								}
+							}))
+						})
+					})
+				})
+			})
+		})
+	});
+}, "MenuContentImpl"));
+var ITEM_NAME$1 = "MenuItem";
+var ITEM_SELECT = "menu.itemSelect";
+var MenuItem = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$5(function MenuItem2(props, forwardedRef) {
+	const { disabled = false, onSelect, ...itemProps } = props;
+	const ref = import_react.useRef(null);
+	const rootContext = useMenuRootContext(ITEM_NAME$1, props.__scopeMenu);
+	const contentContext = useMenuContentContext(ITEM_NAME$1, props.__scopeMenu);
+	const composedRefs = useComposedRefs(forwardedRef, ref);
+	const isPointerDownRef = import_react.useRef(false);
+	const handleSelect = /* @__PURE__ */ __name$5(() => {
+		const menuItem = ref.current;
+		if (!disabled && menuItem) {
+			const itemSelectEvent = new CustomEvent(ITEM_SELECT, {
+				bubbles: true,
+				cancelable: true
+			});
+			menuItem.addEventListener(ITEM_SELECT, (event) => onSelect?.(event), { once: true });
+			dispatchDiscreteCustomEvent(menuItem, itemSelectEvent);
+			if (itemSelectEvent.defaultPrevented) isPointerDownRef.current = false;
+			else rootContext.onClose();
+		}
+	}, "handleSelect");
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuItemImpl, {
+		...itemProps,
+		ref: composedRefs,
+		disabled,
+		onClick: composeEventHandlers(props.onClick, handleSelect),
+		onPointerDown: (event) => {
+			props.onPointerDown?.(event);
+			isPointerDownRef.current = true;
+		},
+		onPointerUp: composeEventHandlers(props.onPointerUp, (event) => {
+			if (!isPointerDownRef.current) event.currentTarget?.click();
+		}),
+		onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
+			if (disabled || event.target !== event.currentTarget) return;
+			if (contentContext.searchRef.current !== "" && event.key === " ") return;
+			if (SELECTION_KEYS$1.includes(event.key)) {
+				event.currentTarget.click();
+				event.preventDefault();
+			}
+		})
+	});
+}, "MenuItem"));
+var MenuItemImpl = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$5(function MenuItemImpl2(props, forwardedRef) {
+	const { __scopeMenu, disabled = false, textValue, ...itemProps } = props;
+	const contentContext = useMenuContentContext(ITEM_NAME$1, __scopeMenu);
+	const rovingFocusGroupScope = useRovingFocusGroupScope(__scopeMenu);
+	const ref = import_react.useRef(null);
+	const composedRefs = useComposedRefs(forwardedRef, ref);
+	const [isFocused, setIsFocused] = import_react.useState(false);
+	const [textContent, setTextContent] = import_react.useState("");
+	import_react.useEffect(() => {
+		const menuItem = ref.current;
+		if (menuItem) setTextContent((menuItem.textContent ?? "").trim());
+	}, [itemProps.children]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Collection$1.ItemSlot, {
+		scope: __scopeMenu,
+		disabled,
+		textValue: textValue ?? textContent,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item, {
+			asChild: true,
+			...rovingFocusGroupScope,
+			focusable: !disabled,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.div, {
+				role: "menuitem",
+				"data-highlighted": isFocused ? "" : void 0,
+				"aria-disabled": disabled || void 0,
+				"data-disabled": disabled ? "" : void 0,
+				...itemProps,
+				ref: composedRefs,
+				onPointerMove: composeEventHandlers(props.onPointerMove, whenMouse((event) => {
+					if (disabled) contentContext.onItemLeave(event);
+					else {
+						contentContext.onItemEnter(event);
+						if (!event.defaultPrevented) event.currentTarget.focus({ preventScroll: true });
+					}
+				})),
+				onPointerLeave: composeEventHandlers(props.onPointerLeave, whenMouse((event) => contentContext.onItemLeave(event))),
+				onFocus: composeEventHandlers(props.onFocus, () => setIsFocused(true)),
+				onBlur: composeEventHandlers(props.onBlur, () => setIsFocused(false))
+			})
+		})
+	});
+}, "MenuItemImpl"));
+var [RadioGroupProvider, useRadioGroupContext] = createMenuContext("MenuRadioGroup", {
+	value: void 0,
+	onValueChange: /* @__PURE__ */ __name$5(() => {}, "onValueChange")
+});
+var [ItemIndicatorProvider, useItemIndicatorContext] = createMenuContext("MenuItemIndicator", { checked: false });
+var [MenuSubProvider, useMenuSubContext] = createMenuContext("MenuSub");
+function getOpenState(open) {
+	return open ? "open" : "closed";
+}
+__name$5(getOpenState, "getOpenState");
+function isIndeterminate(checked) {
+	return checked === "indeterminate";
+}
+__name$5(isIndeterminate, "isIndeterminate");
+function getCheckedState(checked) {
+	return isIndeterminate(checked) ? "indeterminate" : checked ? "checked" : "unchecked";
+}
+__name$5(getCheckedState, "getCheckedState");
+function focusFirst(candidates) {
+	const PREVIOUSLY_FOCUSED_ELEMENT = document.activeElement;
+	for (const candidate of candidates) {
+		if (candidate === PREVIOUSLY_FOCUSED_ELEMENT) return;
+		candidate.focus();
+		if (document.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return;
+	}
+}
+__name$5(focusFirst, "focusFirst");
+function wrapArray$1(array, startIndex) {
+	return array.map((_, index) => array[(startIndex + index) % array.length]);
+}
+__name$5(wrapArray$1, "wrapArray");
+function getNextMatch(values, search, currentMatch) {
+	const normalizedSearch = search.length > 1 && Array.from(search).every((char) => char === search[0]) ? search[0] : search;
+	const currentMatchIndex = currentMatch ? values.indexOf(currentMatch) : -1;
+	let wrappedValues = wrapArray$1(values, Math.max(currentMatchIndex, 0));
+	if (normalizedSearch.length === 1) wrappedValues = wrappedValues.filter((v) => v !== currentMatch);
+	const nextMatch = wrappedValues.find((value) => value.toLowerCase().startsWith(normalizedSearch.toLowerCase()));
+	return nextMatch !== currentMatch ? nextMatch : void 0;
+}
+__name$5(getNextMatch, "getNextMatch");
+function isPointInPolygon(point, polygon) {
+	const { x, y } = point;
+	let inside = false;
+	for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+		const ii = polygon[i];
+		const jj = polygon[j];
+		const xi = ii.x;
+		const yi = ii.y;
+		const xj = jj.x;
+		const yj = jj.y;
+		if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+	}
+	return inside;
+}
+__name$5(isPointInPolygon, "isPointInPolygon");
+function isPointerInGraceArea(event, area) {
+	if (!area) return false;
+	return isPointInPolygon({
+		x: event.clientX,
+		y: event.clientY
+	}, area);
+}
+__name$5(isPointerInGraceArea, "isPointerInGraceArea");
+function whenMouse(handler) {
+	return (event) => event.pointerType === "mouse" ? handler(event) : void 0;
+}
+__name$5(whenMouse, "whenMouse");
+var Root3 = Menu;
+var Anchor2 = MenuAnchor;
+var Portal$1 = MenuPortal;
+var Content2$2 = MenuContent;
+var Item2$1 = MenuItem;
+//#endregion
+//#region node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs
+var __defProp$4 = Object.defineProperty;
+var __name$4 = (target, value) => __defProp$4(target, "name", {
+	value,
+	configurable: true
+});
+var DROPDOWN_MENU_NAME = "DropdownMenu";
+var [createDropdownMenuContext, createDropdownMenuScope] = /* @__PURE__ */ createContextScope(DROPDOWN_MENU_NAME, [createMenuScope]);
+var useMenuScope = createMenuScope();
+var [DropdownMenuProvider, useDropdownMenuContext] = createDropdownMenuContext(DROPDOWN_MENU_NAME);
+var DropdownMenu$1 = /* @__PURE__ */ __name$4((props) => {
+	const { __scopeDropdownMenu, children, dir, open: openProp, defaultOpen, onOpenChange, modal = true } = props;
+	const menuScope = useMenuScope(__scopeDropdownMenu);
+	const triggerRef = import_react.useRef(null);
+	const [open, setOpen] = useControllableState({
+		prop: openProp,
+		defaultProp: defaultOpen ?? false,
+		onChange: onOpenChange,
+		caller: DROPDOWN_MENU_NAME
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DropdownMenuProvider, {
+		scope: __scopeDropdownMenu,
+		triggerId: useId$2(),
+		triggerRef,
+		contentId: useId$2(),
+		open,
+		onOpenChange: setOpen,
+		onOpenToggle: import_react.useCallback(() => setOpen((prevOpen) => !prevOpen), [setOpen]),
+		modal,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root3, {
+			...menuScope,
+			open,
+			onOpenChange: setOpen,
+			dir,
+			modal,
+			children
+		})
+	});
+}, "DropdownMenu");
+var TRIGGER_NAME$2 = "DropdownMenuTrigger";
+var DropdownMenuTrigger$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$4(function DropdownMenuTrigger2(props, forwardedRef) {
+	const { __scopeDropdownMenu, disabled = false, ...triggerProps } = props;
+	const context = useDropdownMenuContext(TRIGGER_NAME$2, __scopeDropdownMenu);
+	const menuScope = useMenuScope(__scopeDropdownMenu);
+	const composedRefs = useComposedRefs(forwardedRef, context.triggerRef);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Anchor2, {
+		asChild: true,
+		...menuScope,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.button, {
+			type: "button",
+			id: context.triggerId,
+			"aria-haspopup": "menu",
+			"aria-expanded": context.open,
+			"aria-controls": context.open ? context.contentId : void 0,
+			"data-state": context.open ? "open" : "closed",
+			"data-disabled": disabled ? "" : void 0,
+			disabled,
+			...triggerProps,
+			ref: composedRefs,
+			onPointerDown: composeEventHandlers(props.onPointerDown, (event) => {
+				if (!disabled && event.button === 0 && event.ctrlKey === false) {
+					context.onOpenToggle();
+					if (!context.open) event.preventDefault();
+				}
+			}),
+			onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
+				if (disabled) return;
+				if (["Enter", " "].includes(event.key)) context.onOpenToggle();
+				if (event.key === "ArrowDown") context.onOpenChange(true);
+				if ([
+					"Enter",
+					" ",
+					"ArrowDown"
+				].includes(event.key)) event.preventDefault();
+			})
+		})
+	});
+}, "DropdownMenuTrigger"));
+var DropdownMenuPortal = /* @__PURE__ */ __name$4((props) => {
+	const { __scopeDropdownMenu, ...portalProps } = props;
+	const menuScope = useMenuScope(__scopeDropdownMenu);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Portal$1, {
+		...menuScope,
+		...portalProps
+	});
+}, "DropdownMenuPortal");
+var CONTENT_NAME$2 = "DropdownMenuContent";
+var DropdownMenuContent$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$4(function DropdownMenuContent2(props, forwardedRef) {
+	const { __scopeDropdownMenu, ...contentProps } = props;
+	const context = useDropdownMenuContext(CONTENT_NAME$2, __scopeDropdownMenu);
+	const menuScope = useMenuScope(__scopeDropdownMenu);
+	const hasInteractedOutsideRef = import_react.useRef(false);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Content2$2, {
+		id: context.contentId,
+		"aria-labelledby": context.triggerId,
+		...menuScope,
+		...contentProps,
+		ref: forwardedRef,
+		onCloseAutoFocus: composeEventHandlers(props.onCloseAutoFocus, (event) => {
+			if (!hasInteractedOutsideRef.current) context.triggerRef.current?.focus();
+			hasInteractedOutsideRef.current = false;
+			event.preventDefault();
+		}),
+		onInteractOutside: composeEventHandlers(props.onInteractOutside, (event) => {
+			const originalEvent = event.detail.originalEvent;
+			const ctrlLeftClick = originalEvent.button === 0 && originalEvent.ctrlKey === true;
+			const isRightClick = originalEvent.button === 2 || ctrlLeftClick;
+			if (!context.modal || isRightClick) hasInteractedOutsideRef.current = true;
+		}),
+		style: {
+			...props.style,
+			"--radix-dropdown-menu-content-transform-origin": "var(--radix-popper-transform-origin)",
+			"--radix-dropdown-menu-content-available-width": "var(--radix-popper-available-width)",
+			"--radix-dropdown-menu-content-available-height": "var(--radix-popper-available-height)",
+			"--radix-dropdown-menu-trigger-width": "var(--radix-popper-anchor-width)",
+			"--radix-dropdown-menu-trigger-height": "var(--radix-popper-anchor-height)"
+		}
+	});
+}, "DropdownMenuContent"));
+var DropdownMenuItem$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$4(function DropdownMenuItem2(props, forwardedRef) {
+	const { __scopeDropdownMenu, ...itemProps } = props;
+	const menuScope = useMenuScope(__scopeDropdownMenu);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item2$1, {
+		...menuScope,
+		...itemProps,
+		ref: forwardedRef
+	});
+}, "DropdownMenuItem"));
+var Root2$1 = DropdownMenu$1;
+var Trigger$1 = DropdownMenuTrigger$1;
+var Portal2 = DropdownMenuPortal;
+var Content2$1 = DropdownMenuContent$1;
+var Item2 = DropdownMenuItem$1;
 //#endregion
 //#region node_modules/@radix-ui/react-use-previous/dist/index.mjs
 var __defProp$3 = Object.defineProperty;
@@ -47786,11 +50402,11 @@ var Popover$1 = /* @__PURE__ */ __name$1((props) => {
 		onChange: onOpenChange,
 		caller: POPOVER_NAME
 	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root2$1, {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root2$2, {
 		...popperScope,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopoverProvider, {
 			scope: __scopePopover,
-			contentId: useId$1(),
+			contentId: useId$2(),
 			triggerRef,
 			open,
 			onOpenChange: setOpen,
@@ -47835,7 +50451,7 @@ var PopoverPortal = /* @__PURE__ */ __name$1((props) => {
 		forceMount,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Presence, {
 			present: forceMount || context.open,
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Portal$1, {
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Portal$2, {
 				asChild: true,
 				container,
 				children
@@ -48022,7 +50638,7 @@ function SelectProvider(props) {
 	]);
 	const isFormControl = trigger ? !!form || !!trigger.closest("form") : true;
 	const [nativeOptionsSet, setNativeOptionsSet] = import_react.useState(/* @__PURE__ */ new Set());
-	const contentId = useId$1();
+	const contentId = useId$2();
 	const nativeSelectKey = Array.from(nativeOptionsSet).map((option) => option.props.value).join(";");
 	const handleNativeOptionAdd = import_react.useCallback((option) => {
 		setNativeOptionsSet((prev) => new Set(prev).add(option));
@@ -48057,7 +50673,7 @@ function SelectProvider(props) {
 		nativeSelectKey,
 		isFormControl
 	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root2$1, {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root2$2, {
 		...popperScope,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectProviderImpl, {
 			scope: __scopeSelect,
@@ -48183,7 +50799,7 @@ var SelectPortal = /* @__PURE__ */ __name((props) => {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PortalProvider, {
 		scope: props.__scopeSelect,
 		forceMount,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Portal$1, {
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Portal$2, {
 			asChild: true,
 			...portalProps
 		})
@@ -48621,7 +51237,7 @@ var SelectItem$1 = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __nam
 	const [textValue, setTextValue] = import_react.useState(textValueProp ?? "");
 	const [isFocused, setIsFocused] = import_react.useState(false);
 	const composedRefs = useComposedRefs(forwardedRef, useCallbackRef$1((node) => contentContext.itemRefCallback?.(node, value, disabled)));
-	const textId = useId$1();
+	const textId = useId$2();
 	const pointerTypeRef = import_react.useRef("touch");
 	const handleSelect = /* @__PURE__ */ __name(() => {
 		if (!disabled) {
@@ -48909,7 +51525,7 @@ function wrapArray(array, startIndex) {
 __name(wrapArray, "wrapArray");
 //#endregion
 //#region src/components/ui/badge.jsx
-var badgeVariants = cva("group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!", {
+var badgeVariants = cva("group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!", {
 	variants: { variant: {
 		default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
 		secondary: "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
@@ -48921,10 +51537,52 @@ var badgeVariants = cva("group/badge inline-flex h-5 w-fit shrink-0 items-center
 	defaultVariants: { variant: "default" }
 });
 function Badge({ className, variant = "default", asChild = false, ...props }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "span", {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$4 : "span", {
 		"data-slot": "badge",
 		"data-variant": variant,
 		className: cn(badgeVariants({ variant }), className),
+		...props
+	});
+}
+//#endregion
+//#region src/components/ui/button.jsx
+var buttonVariants = cva("group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", {
+	variants: {
+		variant: {
+			default: "bg-primary text-primary-foreground hover:bg-primary/80",
+			outline: "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+			secondary: "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+			ghost: "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+			destructive: "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+			success: "bg-success text-white hover:bg-success/85 focus-visible:border-success/40 focus-visible:ring-success/20 dark:bg-success dark:hover:bg-success/85",
+			link: "text-primary underline-offset-4 hover:underline"
+		},
+		size: {
+			default: "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
+			xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3",
+			sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+			lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
+			icon: "size-8",
+			"icon-xs": "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
+			"icon-sm": "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
+			"icon-lg": "size-9"
+		}
+	},
+	defaultVariants: {
+		variant: "default",
+		size: "default"
+	}
+});
+function Button({ className, variant = "default", size = "default", asChild = false, ...props }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$4 : "button", {
+		"data-slot": "button",
+		"data-variant": variant,
+		"data-size": size,
+		className: cn(buttonVariants({
+			variant,
+			size,
+			className
+		})),
 		...props
 	});
 }
@@ -48933,9 +51591,11 @@ function Badge({ className, variant = "default", asChild = false, ...props }) {
 var DEFAULT_COLOR$1 = "var(--brand-primary)";
 /**
 * Module tile used across hub pages (Dashboard, HR, Sales, ...).
-* API unchanged: { tile: { icon, title, description, color?, badge?, createRoute?, titleKey?, descriptionKey? }, onClick }
-* `tile.icon` accepts either a legacy bootstrap icon class string
-* ("bi-box-seam") or a React component (lucide icons).
+* API: { tile: { icon, title, description, color?, badge?, badgeTone?, createRoute?, titleKey?, descriptionKey? }, onClick }
+* `badgeTone: "muted"` for a count that is NOT an alarm (0 pending); default is the danger tint.
+* `tile.icon` is a lucide-react component (config resolves string names via
+* PURPOSE_ICONS); string icon classes are no longer supported — the
+* bootstrap-icons dependency they referred to was removed.
 * Optional `titleKey`/`descriptionKey` resolve through i18next when present.
 * Sharp base — corners injected by parent via gridCorners.
 */
@@ -48946,8 +51606,8 @@ function ActionTile({ tile, onClick, className = "" }) {
 	const isStringIcon = typeof Icon === "string";
 	const title = tile.titleKey ? t(tile.titleKey) : tile.title;
 	const description = tile.descriptionKey ? t(tile.descriptionKey) : tile.description;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: `group flex h-full cursor-pointer flex-col bg-card p-4 text-card-foreground ring-1 ring-foreground/10 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 hover:ring-primary/40 ${className}`,
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: `group flex h-full cursor-pointer flex-col bg-card p-3 text-card-foreground ring-1 ring-foreground/10 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 hover:ring-primary/40 focus-visible:outline-2 focus-visible:outline-ring ${className}`,
 		onClick: () => onClick(tile),
 		role: "button",
 		tabIndex: 0,
@@ -48957,11 +51617,11 @@ function ActionTile({ tile, onClick, className = "" }) {
 				onClick(tile);
 			}
 		},
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "mb-3 flex items-start gap-3",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex items-center gap-2.5",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "flex size-11 shrink-0 items-center justify-center rounded-xl",
+					className: "flex size-9 shrink-0 items-center justify-center rounded-lg",
 					style: { background: `color-mix(in srgb, ${color} 12%, transparent)` },
 					children: isStringIcon ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
 						className: Icon,
@@ -48978,31 +51638,32 @@ function ActionTile({ tile, onClick, className = "" }) {
 					className: "min-w-0 flex-1",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "truncate font-semibold",
+						title,
 						children: title
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "mt-0.5 truncate text-sm text-muted-foreground",
+						className: "truncate text-xs text-muted-foreground",
+						title: description,
 						children: description
 					})]
 				}),
 				tile.badge ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
 					variant: "outline",
-					className: "shrink-0 bg-destructive/15 text-destructive ring-destructive/30 dark:text-destructive",
+					className: tile.badgeTone === "muted" ? "shrink-0 tabular-nums" : "shrink-0 bg-destructive/15 text-destructive ring-destructive/30 dark:text-destructive",
 					children: tile.badge
-				}) : null
+				}) : null,
+				tile.createRoute && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+					size: "icon-lg",
+					className: "shrink-0 rounded-full",
+					onClick: (e) => {
+						e.stopPropagation();
+						onClick(tile, true);
+					},
+					"aria-label": t("common.new"),
+					type: "button",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4" })
+				})
 			]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "mt-auto flex justify-end",
-			children: tile.createRoute && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				className: "flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/85",
-				onClick: (e) => {
-					e.stopPropagation();
-					onClick(tile, true);
-				},
-				"aria-label": "Create",
-				type: "button",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4" })
-			})
-		})]
+		})
 	});
 }
 //#endregion
@@ -49017,65 +51678,61 @@ function gridCorners() {
 }
 //#endregion
 //#region src/components/dashboard/ModuleGrid.jsx
-/**
-* The class each column count lays out as.
-*
-* FOUR is the default, and it is a real saving rather than a cosmetic one:
-* ActionTile clamps both its title and its description with `truncate`, so a
-* tile's height is set by its icon block and padding, not by its text. A
-* narrower column clips the label instead of wrapping it, so rows are
-* removed rather than made taller.
-*
-* `1` is here for a section that holds a single tile, which reads better
-* full width than as a lonely quarter.
-*
-* No `2xl` step. The breakpoint exists in the Tailwind theme, but this build
-* emits no `2xl:` utility at all -- a pre-existing `2xl:col-span-*` in
-* ApprovalPreview is missing from the built CSS too. Adding one would have
-* looked correct and done nothing.
-*/
 var COL_CLASSES = {
-	1: "grid-cols-1",
-	2: "grid-cols-1 xl:grid-cols-2",
-	3: "grid-cols-1 xl:grid-cols-3",
-	4: "grid-cols-1 xl:grid-cols-4"
+	1: "sm:grid-cols-1",
+	2: "sm:grid-cols-2",
+	3: "sm:grid-cols-2 lg:grid-cols-3",
+	4: "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
 };
-/**
-* Uniform ActionTile grid.
-*
-* `cols` is how many columns the grid lays out at `xl` and up; one column
-* below that. It defaults to four, which is what every hub has always used.
-*
-* items: tile objects; onClick(tile, isCreate?) shared handler.
-* Outer-perimeter corners injected per cell via gridCorners.
-*/
-function ModuleGrid({ items = [], onClick, cols = 4 }) {
+function ModuleGrid({ items = [], onClick, cols = 4, mobileCols = 2 }) {
 	if (!items.length) return null;
-	const columnCount = COL_CLASSES[cols] ? cols : 4;
-	const breakpoints = columnCount > 1 ? [{ cols: 1 }, {
-		min: "xl",
-		cols: columnCount
-	}] : [{ cols: 1 }];
+	const count = COL_CLASSES[cols] ? cols : 4;
+	const mobile = mobileCols === 2 && count > 1 ? 2 : 1;
+	const breakpoints = [
+		{ cols: mobile },
+		...count >= 2 ? [{
+			min: "sm",
+			cols: 2
+		}] : [],
+		...count >= 3 ? [{
+			min: "lg",
+			cols: 3
+		}] : [],
+		...count >= 4 ? [{
+			min: "xl",
+			cols: 4
+		}] : []
+	];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: cn("grid gap-4", COL_CLASSES[columnCount]),
-		children: items.map((tile, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionTile, {
+		className: cn("grid gap-2", mobile === 2 ? "grid-cols-2" : "grid-cols-1", COL_CLASSES[count]),
+		children: items.map((tile, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionTile, {
 			tile,
 			onClick,
 			className: gridCorners({
 				breakpoints,
-				index: i,
+				index,
 				count: items.length
 			})
-		}, tile.key ?? tile.route ?? tile.title ?? i))
+		}, tile.key ?? tile.route ?? tile.title ?? index))
 	});
 }
 //#endregion
 //#region src/components/Section.jsx
-function Section({ title, children }) {
+/**
+* The app's section heading (design language §7).
+*
+* `as` / `titleId` exist so a call site can keep heading semantics and its
+* aria-labelledby wiring: the Dashboard's two sections are `<h2>`s referenced
+* by a `<section aria-labelledby>`, and rendering them as divs would quietly
+* remove the page's only top-level headings for screen-reader users.
+*/
+function Section({ title, as, titleId, className = "", children }) {
+	const TitleTag = as || "div";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "mb-3",
-		children: [title && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "mb-3 text-sm font-semibold text-foreground",
+		className: `mb-3 ${className}`,
+		children: [title && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TitleTag, {
+			id: titleId,
+			className: `mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground`,
 			children: title
 		}), children]
 	});
@@ -49337,19 +51994,63 @@ function openInDesk(doctype, name, isNew = false) {
 *   statusField → drives the status badge color
 */
 var DOCTYPE_CONFIG = {
+	"UI Operation Approval Perspective": {
+		list: {
+			titleField: "perspective_name",
+			statusField: "enabled"
+		},
+		searchFields: ["perspective_name"]
+	},
+	"UI Operation Approval Instruction": {
+		list: {
+			titleField: "instruction_name",
+			subtitleField: "perspective",
+			metaField: "approval_point",
+			statusField: "enabled"
+		},
+		searchFields: ["instruction_name"]
+	},
+	Operation: {
+		list: {
+			titleField: "name",
+			subtitleField: "description"
+		},
+		searchFields: ["name"]
+	},
+	"UI BOM Template": {
+		list: {
+			titleField: "template_name",
+			subtitleField: "item",
+			metaField: "company",
+			statusField: "enabled"
+		},
+		searchFields: ["template_name", "item"],
+		form: { layout: "tabs" }
+	},
 	Employee: {
 		list: {
 			titleField: "employee_name",
 			subtitleField: "designation",
 			metaField: "department",
-			statusField: "status"
+			statusField: "status",
+			views: ["list", "kanban"],
+			defaultView: "kanban",
+			sortFields: [
+				"modified",
+				"creation",
+				"status"
+			],
+			cardFields: ["company", "date_of_joining"],
+			imageField: "image",
+			cardIcon: "user",
+			groupByStatus: false,
+			cardTitleLines: 2
 		},
 		searchFields: [
 			"employee_name",
 			"employee",
 			"designation"
 		],
-		printFormat: "Employee Appointment Letter",
 		form: { layout: "stepper" }
 	},
 	Department: {
@@ -49428,8 +52129,49 @@ var DOCTYPE_CONFIG = {
 			statusField: "docstatus"
 		},
 		searchFields: ["employee_name", "employee"],
-		readOnly: true,
-		printFormat: "Salary Slip"
+		readOnly: true
+	},
+	ToDo: {
+		nativeForm: true,
+		list: {
+			titleField: "description",
+			titleFieldIsHtml: true,
+			titleMaxLength: 100,
+			titleHeaderKey: "common.description",
+			subtitleField: "reference_type",
+			metaField: "date",
+			metaHeaderKey: "common.dueDate",
+			statusField: "status",
+			additionalColumns: [
+				{
+					field: "custom_for_information_only",
+					headerKey: "dashboard.myTodos.taskType",
+					format: "todoKind",
+					hideBelow: "md"
+				},
+				{
+					field: "priority",
+					headerKey: "common.priority",
+					hideBelow: "lg"
+				},
+				{
+					field: "assigned_by",
+					headerKey: "common.assignedBy",
+					hideBelow: "lg"
+				},
+				{
+					field: "reference_name",
+					headerKey: "common.referenceDocument",
+					hideBelow: "lg"
+				}
+			]
+		},
+		searchFields: ["description", "reference_name"],
+		form: {
+			titleField: "description",
+			titleFieldIsHtml: true,
+			titleMaxLength: 100
+		}
 	},
 	"Job Opening": {
 		list: {
@@ -49520,6 +52262,88 @@ var DOCTYPE_CONFIG = {
 		},
 		searchFields: ["item_name", "item_code"]
 	},
+	"PreDesign Cost": {
+		list: {
+			titleField: "customer",
+			subtitleField: "name",
+			metaField: "cost_date",
+			additionalColumns: [{
+				field: "rating_description",
+				headerKey: "sales.costAndSchedule.ratingDescription"
+			}, {
+				field: "total_cost",
+				headerKey: "sales.costAndSchedule.totalCost",
+				format: "currency",
+				currencyField: "currency"
+			}],
+			currencyField: "currency",
+			statusField: "status"
+		},
+		searchFields: [
+			"name",
+			"customer",
+			"project",
+			"sales_order"
+		],
+		form: {
+			layout: "tabs",
+			tabLabelKeys: ["sales.costAndSchedule.formTabs.header", "sales.costAndSchedule.formTabs.details"],
+			mergeSectionFieldnamesIntoFirstTab: ["section_totals"]
+		}
+	},
+	"Operation Schedule Plan": {
+		list: {
+			titleField: "project",
+			subtitleField: "customer",
+			metaField: "company",
+			statusField: "docstatus"
+		},
+		searchFields: [
+			"name",
+			"project",
+			"customer",
+			"sales_order"
+		]
+	},
+	"Cost Head": {
+		list: {
+			titleField: "cost_head_name",
+			subtitleField: "line_type",
+			metaField: "parent_cost_head",
+			statusField: "disabled"
+		},
+		searchFields: ["cost_head_name", "parent_cost_head"],
+		readOnlyFields: ["cost_head_name"]
+	},
+	"Operation Head": {
+		list: {
+			titleField: "operation_head_name",
+			subtitleField: "parent_operation_head",
+			metaField: "sort_order",
+			statusField: "disabled"
+		},
+		searchFields: ["operation_head_name", "parent_operation_head"],
+		readOnlyFields: ["operation_head_name"]
+	},
+	"Resource Type": {
+		list: {
+			titleField: "resource_type_name",
+			subtitleField: "resource_source",
+			metaField: "assignment_scope",
+			statusField: "is_active"
+		},
+		searchFields: ["resource_type_name", "resource_source"],
+		readOnlyFields: ["resource_type_name"]
+	},
+	"Outsourced Team": {
+		list: {
+			titleField: "team_name",
+			subtitleField: "supplier",
+			metaField: "capacity_unit",
+			statusField: "is_active"
+		},
+		searchFields: ["team_name", "supplier"]
+	},
 	Supplier: {
 		list: {
 			titleField: "supplier_name",
@@ -49588,6 +52412,69 @@ var DOCTYPE_CONFIG = {
 		},
 		searchFields: ["warehouse_name"]
 	},
+	Project: {
+		list: {
+			titleField: "project_name",
+			subtitleField: "name",
+			metaField: "modified",
+			statusField: "status",
+			views: ["list", "kanban"],
+			defaultView: "kanban",
+			sortFields: [
+				"modified",
+				"creation",
+				"project_name",
+				"status"
+			],
+			defaultSort: {
+				field: "modified",
+				direction: "desc"
+			},
+			cardFields: [
+				"customer",
+				"priority",
+				"expected_end_date"
+			],
+			groupByStatus: false,
+			cardIcon: "folder"
+		},
+		searchFields: ["name", "project_name"],
+		form: { layout: "tabs" }
+	},
+	"Production Plan": {
+		list: {
+			titleField: "name",
+			subtitleField: "project",
+			metaField: "posting_date",
+			statusField: "status"
+		},
+		searchFields: ["name", "project"],
+		form: { layout: "tabs" }
+	},
+	"Work Order": {
+		list: {
+			titleField: "name",
+			subtitleField: "production_item",
+			metaField: "planned_start_date",
+			statusField: "status"
+		},
+		searchFields: [
+			"name",
+			"production_item",
+			"project"
+		],
+		form: { layout: "tabs" }
+	},
+	"Stock Entry": {
+		list: {
+			titleField: "name",
+			subtitleField: "stock_entry_type",
+			metaField: "posting_date",
+			statusField: "docstatus"
+		},
+		searchFields: ["name", "work_order"],
+		form: { layout: "tabs" }
+	},
 	BOM: {
 		list: {
 			titleField: "item_name",
@@ -49616,6 +52503,24 @@ var DOCTYPE_CONFIG = {
 		},
 		searchFields: ["name"],
 		nativeForm: true
+	},
+	"Material Request": {
+		list: {
+			titleField: "title",
+			subtitleField: "material_request_type",
+			metaField: "transaction_date",
+			statusField: "status"
+		},
+		searchFields: ["title", "material_request_type"]
+	},
+	"Cutting Plan": {
+		list: {
+			titleField: "source_serial_no",
+			subtitleField: "company",
+			metaField: "modified",
+			statusField: ""
+		},
+		searchFields: ["source_serial_no", "company"]
 	},
 	"Plate Offcut": {
 		list: {
@@ -49665,6 +52570,15 @@ var DOCTYPE_CONFIG = {
 			statusField: ""
 		},
 		searchFields: ["quality_procedure_name"]
+	},
+	"Quality Inspection": {
+		list: {
+			titleField: "item_code",
+			subtitleField: "quality_inspection_template",
+			metaField: "report_date",
+			statusField: "status"
+		},
+		searchFields: ["item_code", "reference_name"]
 	}
 };
 /**
@@ -49903,9 +52817,9 @@ function StoreDashboard() {
 				variant: "btn-outline-primary",
 				onClick: () => navigate("/store/supplier-quotation-settings")
 			}] : [], {
-				label: t("store.mr.allTitle"),
+				label: t("store.giveItems.pendingTitle"),
 				variant: "btn-outline-primary",
-				onClick: () => navigate("/store/material-request")
+				onClick: () => navigate("/store/indents")
 			}]
 		});
 		return () => setHeader({});
@@ -49947,48 +52861,39 @@ function Input({ className, type, ...props }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 		type,
 		"data-slot": "input",
-		className: cn("h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40", className),
+		className: cn("h-8 w-full min-w-0 rounded-md border border-input bg-background px-2.5 py-0.5 text-base shadow-xs transition-[border-color,box-shadow] outline-none hover:border-foreground/30 file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 md:h-7 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40", className),
 		...props
 	});
 }
 //#endregion
-//#region src/components/ui/button.jsx
-var buttonVariants = cva("group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", {
-	variants: {
-		variant: {
-			default: "bg-primary text-primary-foreground hover:bg-primary/80",
-			outline: "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-			secondary: "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
-			ghost: "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-			destructive: "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-			link: "text-primary underline-offset-4 hover:underline"
-		},
-		size: {
-			default: "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
-			xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3",
-			sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-			lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
-			icon: "size-8",
-			"icon-xs": "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-			"icon-sm": "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-			"icon-lg": "size-9"
-		}
-	},
-	defaultVariants: {
-		variant: "default",
-		size: "default"
-	}
-});
-function Button({ className, variant = "default", size = "default", asChild = false, ...props }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "button", {
-		"data-slot": "button",
+//#region src/components/ui/dropdown-menu.jsx
+function DropdownMenu({ ...props }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root2$1, {
+		"data-slot": "dropdown-menu",
+		...props
+	});
+}
+function DropdownMenuTrigger({ ...props }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trigger$1, {
+		"data-slot": "dropdown-menu-trigger",
+		...props
+	});
+}
+function DropdownMenuContent({ className, align = "start", sideOffset = 4, ...props }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Portal2, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Content2$1, {
+		"data-slot": "dropdown-menu-content",
+		sideOffset,
+		align,
+		className: cn("z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className),
+		...props
+	}) });
+}
+function DropdownMenuItem({ className, inset, variant = "default", ...props }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item2, {
+		"data-slot": "dropdown-menu-item",
+		"data-inset": inset,
 		"data-variant": variant,
-		"data-size": size,
-		className: cn(buttonVariants({
-			variant,
-			size,
-			className
-		})),
+		className: cn("group/dropdown-menu-item relative flex items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive", className),
 		...props
 	});
 }
@@ -50147,8 +53052,8 @@ function useElementWidth() {
 function mapVariant(variant = "") {
 	switch (variant) {
 		case "btn-success": return {
-			variant: "default",
-			className: "bg-emerald-600 text-white hover:bg-emerald-600/85"
+			variant: "success",
+			className: ""
 		};
 		case "btn-outline-primary": return {
 			variant: "outline",
@@ -50256,15 +53161,16 @@ function LinkField({ doctype, value, onChange, placeholder, disabled = false, fi
 			requestId.current += 1;
 		};
 	}, []);
-	const updatePosition = () => {
+	const updatePosition = (0, import_react.useCallback)(() => {
 		if (!inputRef.current) return;
 		const rect = inputRef.current.getBoundingClientRect();
+		const width = doctype === "Item" ? Math.min(Math.max(rect.width, 560), window.innerWidth - 24) : rect.width;
 		setPosition({
 			top: rect.bottom,
-			left: rect.left,
-			width: rect.width
+			left: doctype === "Item" ? Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) : rect.left,
+			width
 		});
-	};
+	}, [doctype]);
 	(0, import_react.useEffect)(() => {
 		if (show) {
 			updatePosition();
@@ -50275,7 +53181,7 @@ function LinkField({ doctype, value, onChange, placeholder, disabled = false, fi
 			window.removeEventListener("scroll", updatePosition, true);
 			window.removeEventListener("resize", updatePosition);
 		};
-	}, [show]);
+	}, [show, updatePosition]);
 	const runSearch = (txt) => {
 		const id = ++requestId.current;
 		setLoading(true);
@@ -50365,7 +53271,10 @@ function LinkField({ doctype, value, onChange, placeholder, disabled = false, fi
 		}
 	};
 	const dropdown = show && (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "pointer-events-auto fixed z-[2000] max-h-72 overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10",
+		"data-linkfield-popup": "true",
+		className: "pointer-events-auto fixed z-[2000] max-h-72 overflow-y-auto overscroll-contain rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10",
+		onWheel: (event) => event.stopPropagation(),
+		onTouchMove: (event) => event.stopPropagation(),
 		style: {
 			top: position.top,
 			left: position.left,
@@ -50382,10 +53291,10 @@ function LinkField({ doctype, value, onChange, placeholder, disabled = false, fi
 				onMouseDown: (e) => e.preventDefault(),
 				onClick: () => commit(opt.value),
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "text-sm font-medium",
+					className: doctype === "Item" ? "whitespace-normal break-words text-sm font-medium [overflow-wrap:anywhere]" : "text-sm font-medium",
 					children: opt.value
 				}), opt.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "truncate text-xs text-muted-foreground",
+					className: doctype === "Item" ? "whitespace-normal break-words text-xs text-muted-foreground [overflow-wrap:anywhere]" : "truncate text-xs text-muted-foreground",
 					children: opt.description
 				})]
 			}, opt.value)),
@@ -50401,6 +53310,7 @@ function LinkField({ doctype, value, onChange, placeholder, disabled = false, fi
 			ref: inputRef,
 			type: "text",
 			value: query,
+			title: doctype === "Item" ? query : void 0,
 			onChange: (e) => handleSearch(e.target.value),
 			onFocus: handleFocus,
 			onBlur: handleBlur,
@@ -50432,7 +53342,7 @@ function SelectTrigger({ className, size = "default", children, ...props }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SelectTrigger$1, {
 		"data-slot": "select-trigger",
 		"data-size": size,
-		className: cn("flex w-fit cursor-pointer items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent py-2 pe-2 ps-2.5 text-sm whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", className),
+		className: cn("flex w-fit cursor-pointer items-center justify-between gap-1.5 rounded-md border border-input bg-background py-0.5 pe-2 ps-2.5 text-sm whitespace-nowrap shadow-xs transition-[border-color,box-shadow] outline-none select-none hover:border-foreground/30 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=sm]:h-7 md:data-[size=default]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", className),
 		...props,
 		children: [children, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectIcon, {
 			asChild: true,
@@ -50487,6 +53397,9 @@ function SelectScrollDownButton({ className, ...props }) {
 	});
 }
 //#endregion
+//#region src/components/FormField/feedbackContext.js
+var FormFeedbackContext = (0, import_react.createContext)({ toastOnly: false });
+//#endregion
 //#region src/components/FormField/index.jsx
 /**
 * FormField: label + control + optional hint/error.
@@ -50497,9 +53410,10 @@ function SelectScrollDownButton({ className, ...props }) {
 * - Micro-label style: uppercase, letterspaced, semibold (premium form look).
 */
 function FormField({ label, required = false, htmlFor, name, error, hint, children, className }) {
+	const { toastOnly } = (0, import_react.useContext)(FormFeedbackContext);
 	const showRequired = Boolean(required);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: cn("flex flex-col gap-1.5", className),
+		className: cn("flex flex-col gap-1", toastOnly && error && "[&_[data-slot=input]]:border-destructive [&_[data-slot=select-trigger]]:border-destructive [&_[data-slot=textarea]]:border-destructive", className),
 		"data-field": name,
 		"aria-invalid": error ? true : void 0,
 		children: [
@@ -50638,6 +53552,10 @@ function listFilterHandlers(setFilters, resetPage) {
 	};
 }
 //#endregion
+//#region src/components/List/floatingActions.js
+var ListFloatingActionsContext = (0, import_react.createContext)(null);
+var useListFloatingActions = () => (0, import_react.useContext)(ListFloatingActionsContext);
+//#endregion
 //#region src/components/ActionBar/index.jsx
 function ActionIcon({ icon }) {
 	if (!icon) return null;
@@ -50645,14 +53563,16 @@ function ActionIcon({ icon }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(icon, { className: "size-4" });
 }
 /** Page actions from setHeader (New / Refresh / …) as labeled buttons. */
-function HeaderActions({ actions }) {
+function HeaderActions({ actions, hideRefreshOnDesktop = false, refreshLabel }) {
+	const { t } = useTranslation();
 	if (!actions?.length) return null;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: actions.map((action, i) => {
+	const secondaryActions = actions.filter((action) => action.label !== refreshLabel);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [(secondaryActions.length > 1 ? actions.filter((action) => action.label === refreshLabel) : actions).map((action, i) => {
 		const map = mapVariant(action.variant);
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
 			size: "sm",
 			variant: map.variant,
-			className: map.className,
+			className: cn(map.className, "max-sm:size-9 max-sm:p-0 max-sm:[&>span]:sr-only", hideRefreshOnDesktop && action.label === refreshLabel && "xl:hidden"),
 			onClick: action.onClick,
 			disabled: action.disabled,
 			title: action.label,
@@ -50661,7 +53581,22 @@ function HeaderActions({ actions }) {
 				children: action.label
 			})]
 		}, `${action.label ?? i}-${i}`);
-	}) });
+	}), secondaryActions.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DropdownMenu, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DropdownMenuTrigger, {
+		asChild: true,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+			type: "button",
+			variant: "outline",
+			size: "sm",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ellipsis, {}), t("common.moreActions")]
+		})
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DropdownMenuContent, {
+		align: "end",
+		children: secondaryActions.map((action, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DropdownMenuItem, {
+			disabled: action.disabled,
+			onSelect: action.onClick,
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionIcon, { icon: action.icon }), action.label]
+		}, `${action.label ?? i}-${i}`))
+	})] })] });
 }
 /**
 * Shared list toolbar: search, applied-filter chips, filter surface, print, export.
@@ -50680,9 +53615,12 @@ function HeaderActions({ actions }) {
 *
 * Legacy: pass `onFilter` only to open an external surface.
 */
-function ActionBar({ onSearch, onFilter, onPrint, onExport, extra = null, value, defaultValue = "", debounce = 400, filterCount = 0, showFilterCount = true, filterConfig = null, selectedFilters = null, onApplyFilters, onRemoveFilter, onClearFilters, resultCount = null, inlineFilters = false }) {
+function ActionBar({ onSearch, onFilter, onPrint, onExport, extra = null, filterRowAction = null, filterRowContent = null, hiddenChipFields = [], leading = null, compact = false, searchClassName, resultCountClassName, headerActionsClassName, topBarSearch = true, value, defaultValue = "", debounce = 400, filterCount = 0, showFilterCount = true, filterConfig = null, selectedFilters = null, onApplyFilters, onRemoveFilter, onClearFilters, resultCount = null, inlineFilters = false }) {
 	const { t } = useTranslation();
-	const { header, shellMode } = useHeader();
+	const { header, shellMode, listToolbarOwner, registerListToolbar } = useHeader();
+	const toolbarId = (0, import_react.useId)();
+	const floatingTarget = useListFloatingActions();
+	const [headerTarget, setHeaderTarget] = (0, import_react.useState)(null);
 	const isMobile = useIsMobile();
 	const isControlled = value !== void 0;
 	const [inner, setInner] = (0, import_react.useState)(defaultValue);
@@ -50690,7 +53628,25 @@ function ActionBar({ onSearch, onFilter, onPrint, onExport, extra = null, value,
 	const onSearchRef = (0, import_react.useRef)(onSearch);
 	const [filterOpen, setFilterOpen] = (0, import_react.useState)(false);
 	const [draftFilters, setDraftFilters] = (0, import_react.useState)({});
-	const headerActions = shellMode === "list" ? header?.actions || [] : [];
+	const actions = shellMode === "list" ? header?.actions || [] : [];
+	const primaryActions = actions.filter((action) => action?.variant === "btn-primary");
+	const headerActions = primaryActions.length === 1 ? actions.filter((action) => action !== primaryActions[0]) : actions;
+	const isHeaderOwner = topBarSearch && shellMode === "list" && listToolbarOwner === toolbarId && !!headerTarget;
+	const refreshAction = headerActions.find((action) => action.label === t("common.refresh"));
+	(0, import_react.useEffect)(() => {
+		if (!topBarSearch || shellMode !== "list" || !registerListToolbar) return void 0;
+		return registerListToolbar(toolbarId);
+	}, [
+		topBarSearch,
+		shellMode,
+		registerListToolbar,
+		toolbarId
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!topBarSearch || shellMode !== "list") return void 0;
+		const frame = requestAnimationFrame(() => setHeaderTarget(document.getElementById("list-header-search")));
+		return () => cancelAnimationFrame(frame);
+	}, [topBarSearch, shellMode]);
 	(0, import_react.useEffect)(() => {
 		onSearchRef.current = onSearch;
 	}, [onSearch]);
@@ -50727,12 +53683,12 @@ function ActionBar({ onSearch, onFilter, onPrint, onExport, extra = null, value,
 	const [rowRef, rowWidth] = useElementWidth();
 	const filterFieldCount = (filterConfig?.filters || []).length;
 	const inlineNeeds = 316 + filterFieldCount * 168 + 140;
-	const showInline = inlineFilters && ownsFilter && filterFieldCount > 0 && !isMobile && rowWidth >= inlineNeeds;
+	const showInline = !floatingTarget && inlineFilters && ownsFilter && filterFieldCount > 0 && !isMobile && rowWidth >= inlineNeeds;
 	const chips = ownsFilter ? buildFilterChips({
 		selectedFilters: filters,
 		filterConfig,
 		onRemoveFilter
-	}) : [];
+	}).filter((chip) => !hiddenChipFields.includes(chip.id)) : [];
 	const filterLabel = count > 0 ? `${t("common.filters")} · ${count}` : t("common.filters");
 	const openFilter = () => {
 		if (ownsFilter) {
@@ -50759,21 +53715,140 @@ function ActionBar({ onSearch, onFilter, onPrint, onExport, extra = null, value,
 		onClick: applyFilters,
 		children: t("common.apply")
 	})] });
+	const filterControl = showFilterButton && ownsFilter && !showInline ? isMobile ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+		variant: "outline",
+		size: "sm",
+		className: cn("relative gap-1.5", floatingTarget && "size-9 bg-card p-0"),
+		"aria-label": filterLabel,
+		title: filterLabel,
+		"aria-expanded": filterOpen,
+		onClick: openFilter,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Funnel, {}), count > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: cn("flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground", floatingTarget && "absolute -end-1 -top-1"),
+			children: count
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "sr-only",
+			children: t("common.filters")
+		})]
+	}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Popover, {
+		open: filterOpen,
+		onOpenChange: (open) => {
+			if (open) setDraftFilters({ ...filters });
+			setFilterOpen(open);
+		},
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopoverTrigger, {
+			asChild: true,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+				variant: "outline",
+				size: "sm",
+				className: cn("relative gap-1.5", floatingTarget && "size-9 bg-card p-0"),
+				"aria-label": filterLabel,
+				title: filterLabel,
+				"aria-expanded": filterOpen,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Funnel, {}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: cn("hidden sm:inline", floatingTarget && "sm:sr-only"),
+						children: filterLabel
+					}),
+					floatingTarget && count > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground",
+						children: count
+					})
+				]
+			})
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(PopoverContent, {
+			align: "end",
+			side: floatingTarget ? "top" : "bottom",
+			sideOffset: 6,
+			className: "w-80 rounded-none bg-card p-0",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "border-b border-border/60 px-3 py-2 text-sm font-medium",
+					children: t("common.filters")
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "max-h-[min(60vh,420px)] overflow-y-auto p-3",
+					children: panelBody
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex justify-end gap-2 border-t border-border/60 p-2",
+					children: panelFooter
+				})
+			]
+		})]
+	}) : showFilterButton ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+		variant: "outline",
+		size: "icon-sm",
+		className: cn("relative", floatingTarget && "size-9 bg-card"),
+		onClick: openFilter,
+		"aria-label": filterLabel,
+		title: filterLabel,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Funnel, {}), showFilterCount && count > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground",
+			children: count
+		})]
+	}) : null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "rounded-none bg-transparent",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				ref: rowRef,
-				className: "flex flex-wrap items-center gap-2 p-2 sm:p-3",
+			isHeaderOwner && (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-center gap-2",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: cn("relative min-w-40", showInline ? "w-56 shrink-0" : "w-full sm:w-1/2 sm:flex-none"),
+						className: "relative w-40 2xl:w-60",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
+							"aria-hidden": "true",
+							className: "pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+							type: "search",
+							className: "h-8 ps-8",
+							"aria-label": t("common.search"),
+							placeholder: t("common.searchPlaceholder"),
+							value: searchValue,
+							onChange: (event) => emit(event.target.value)
+						})]
+					}),
+					resultCount != null && resultCount !== "" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "shrink-0 text-xs font-medium tabular-nums text-muted-foreground",
+						children: t("common.resultCount", { count: resultCount })
+					}),
+					refreshAction && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+						type: "button",
+						variant: "outline",
+						size: "icon-sm",
+						disabled: refreshAction.disabled,
+						onClick: refreshAction.onClick,
+						"aria-label": refreshAction.label,
+						title: refreshAction.label,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionIcon, { icon: refreshAction.icon || RefreshCcw })
+					})
+				]
+			}), headerTarget),
+			floatingTarget && (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [onPrint && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+				type: "button",
+				variant: "outline",
+				size: "icon-sm",
+				className: "size-9 bg-card",
+				onClick: onPrint,
+				"aria-label": t("common.print"),
+				title: t("common.print"),
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Printer, {})
+			}), filterControl] }), floatingTarget),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				ref: rowRef,
+				"data-slot": "list-action-row",
+				className: cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 p-2 sm:flex sm:flex-wrap sm:gap-2 sm:p-3", compact && "sm:gap-3 sm:px-3 sm:py-1"),
+				children: [
+					leading,
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: cn("relative col-span-1 min-w-0 w-full sm:col-span-1 sm:min-w-40", showInline ? "sm:w-56 sm:shrink-0" : compact ? "sm:w-56 sm:flex-none" : "sm:w-1/2 sm:flex-none", searchClassName, isHeaderOwner && "xl:hidden"),
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
 								type: "text",
 								inputMode: "search",
-								className: "ps-8 pe-8 focus-visible:shadow-[var(--shadow-soft)]",
+								className: "ps-8 pe-8 focus-visible:shadow-soft",
 								placeholder: t("common.searchPlaceholder"),
 								value: searchValue,
 								onChange: (e) => emit(e.target.value),
@@ -50788,108 +53863,67 @@ function ActionBar({ onSearch, onFilter, onPrint, onExport, extra = null, value,
 							}) : null
 						]
 					}),
-					resultCount != null && resultCount !== "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "inline-flex h-7 shrink-0 items-center rounded-full border border-border/70 bg-muted/50 px-2.5 text-xs font-medium tabular-nums text-muted-foreground",
-						children: t("common.resultCount", { count: resultCount })
-					}) : null,
-					showInline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "flex min-w-0 flex-1 flex-wrap items-start gap-2",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilterFields, {
-							config: filterConfig,
-							values: selectedFilters || {},
-							onValuesChange: (next) => onApplyFilters?.(next),
-							inline: true
-						})
-					}) : null,
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: cn("flex shrink-0 flex-wrap items-center justify-end gap-1.5", showInline ? "ml-auto" : "flex-1"),
+						className: "col-start-2 row-start-1 flex min-w-0 items-center justify-end gap-2 sm:contents",
 						children: [
-							extra,
-							onPrint && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-								variant: "outline",
-								size: "icon-sm",
-								onClick: onPrint,
-								"aria-label": t("common.print"),
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Printer, {})
-							}),
-							onExport && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-								variant: "outline",
-								size: "icon-sm",
-								onClick: onExport,
-								"aria-label": t("common.export"),
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {})
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HeaderActions, { actions: headerActions }),
-							showFilterButton && ownsFilter && !showInline ? isMobile ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-								variant: "outline",
-								size: "sm",
-								className: "gap-1.5",
-								"aria-label": filterLabel,
-								"aria-expanded": filterOpen,
-								onClick: openFilter,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Funnel, {}), count > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground",
-									children: count
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "sr-only",
-									children: t("common.filters")
-								})]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Popover, {
-								open: filterOpen,
-								onOpenChange: setFilterOpen,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopoverTrigger, {
-									asChild: true,
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+							resultCount != null && resultCount !== "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: cn("inline-flex h-7 shrink-0 items-center rounded-full border border-border/70 bg-muted/50 px-2.5 text-xs font-medium tabular-nums text-muted-foreground", resultCountClassName, isHeaderOwner && "xl:hidden"),
+								children: t("common.resultCount", { count: resultCount })
+							}) : null,
+							showInline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex min-w-0 flex-1 flex-wrap items-start gap-2",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilterFields, {
+									config: filterConfig,
+									values: selectedFilters || {},
+									onValuesChange: (next) => onApplyFilters?.(next),
+									inline: true
+								})
+							}) : null,
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: cn("flex shrink-0 flex-nowrap items-center justify-end gap-1.5 sm:flex-wrap", showInline ? "sm:ml-auto" : "sm:flex-1"),
+								children: [
+									extra,
+									onPrint && !floatingTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 										variant: "outline",
-										size: "sm",
-										className: "gap-1.5",
-										"aria-label": filterLabel,
-										"aria-expanded": filterOpen,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Funnel, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "hidden sm:inline",
-											children: filterLabel
-										})]
-									})
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(PopoverContent, {
-									align: "end",
-									sideOffset: 6,
-									className: "w-80 rounded-none bg-card p-0",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "border-b border-border/60 px-3 py-2 text-sm font-medium",
-											children: t("common.filters")
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "max-h-[min(60vh,420px)] overflow-y-auto p-3",
-											children: panelBody
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "flex justify-end gap-2 border-t border-border/60 p-2",
-											children: panelFooter
+										size: "icon-sm",
+										onClick: onPrint,
+										"aria-label": t("common.print"),
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Printer, {})
+									}),
+									onExport && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+										variant: "outline",
+										size: "icon-sm",
+										onClick: onExport,
+										"aria-label": t("common.export"),
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: cn("contents", headerActionsClassName),
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HeaderActions, {
+											actions: headerActions,
+											hideRefreshOnDesktop: isHeaderOwner,
+											refreshLabel: t("common.refresh")
 										})
-									]
-								})]
-							}) : showFilterButton ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-								variant: "outline",
-								size: "icon-sm",
-								className: "relative",
-								onClick: openFilter,
-								"aria-label": filterLabel,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Funnel, {}), showFilterCount && count > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground",
-									children: count
-								}) : null]
-							}) : null
+									}),
+									!floatingTarget && filterControl
+								]
+							})
 						]
 					})
 				]
 			}),
-			chips.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "px-2 pb-2 sm:px-3",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActiveFilterChips, {
-					chips,
-					onClearAll: onClearFilters
-				})
+			chips.length > 0 || filterRowContent || filterRowAction ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-center gap-2 px-2 pb-2 sm:px-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex min-w-0 flex-1 flex-wrap items-center gap-2",
+					children: [filterRowContent, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActiveFilterChips, {
+						chips,
+						onClearAll: onClearFilters
+					})]
+				}), filterRowAction && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "ms-auto flex shrink-0 items-center",
+					children: filterRowAction
+				})]
 			}) : null,
 			ownsFilter && isMobile ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sheet, {
 				open: filterOpen,
@@ -50921,138 +53955,116 @@ function ActionBar({ onSearch, onFilter, onPrint, onExport, extra = null, value,
 }
 //#endregion
 //#region src/components/Pagination/index.jsx
-/** Windowed page numbers: 1 … 4 5 6 … 13 (max ~7 numbers). Always objects. */
-function getPageItems(currentPage, totalPages) {
-	if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => ({
-		type: "page",
-		page: i + 1,
-		key: i + 1
-	}));
-	const pages = new Set([1, totalPages]);
-	const start = Math.max(2, currentPage - 1);
-	const end = Math.min(totalPages - 1, currentPage + 1);
-	for (let p = start; p <= end; p += 1) pages.add(p);
-	if (currentPage <= 3) {
-		pages.add(2);
-		pages.add(3);
-		pages.add(4);
-	}
-	if (currentPage >= totalPages - 2) {
-		pages.add(totalPages - 1);
-		pages.add(totalPages - 2);
-		pages.add(totalPages - 3);
-	}
-	const sorted = [...pages].filter((p) => p >= 1 && p <= totalPages).sort((a, b) => a - b);
-	const items = [];
-	let prev = 0;
-	for (const p of sorted) {
-		if (prev && p - prev > 1) items.push({
-			type: "gap",
-			key: `gap-${prev}`
-		});
-		items.push({
-			type: "page",
-			page: p,
-			key: p
-		});
-		prev = p;
-	}
-	return items;
-}
-function navBtnClass(disabled) {
-	return cn("flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-40", disabled && "pointer-events-none opacity-40");
-}
-function pageBtnClass(active) {
-	return cn("h-7 min-w-7 cursor-pointer rounded-lg px-2 text-xs font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50", active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground");
-}
-function Pagination({ currentPage = 1, totalPages = 1, onPageChange, totalItems, pageSize, pageSizeOptions = [
-	10,
-	20,
-	50
-], onPageSizeChange, disabled = false, className }) {
+function PageNumber({ currentPage, totalPages, onPageChange, disabled }) {
 	const { t } = useTranslation();
-	if (!totalPages || totalPages <= 1) {
-		if (!(totalPages === 1 && (totalItems != null || onPageSizeChange))) return null;
-	}
-	const items = getPageItems(currentPage, totalPages);
-	const canPrev = currentPage > 1 && !disabled;
-	const canNext = currentPage < totalPages && !disabled;
-	const range = totalItems != null && totalItems !== "" && pageSize ? t("common.showingRange", {
-		from: (currentPage - 1) * pageSize + 1,
-		to: Math.min(currentPage * pageSize, totalItems),
-		total: totalItems
-	}) : null;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
-		role: "navigation",
-		"aria-label": t("common.pagination"),
-		className: cn("flex w-full flex-wrap items-center justify-between gap-2", className),
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "order-2 w-full text-center text-xs text-muted-foreground tabular-nums sm:order-1 sm:w-auto sm:text-start",
-			children: range || t("common.pageOf", {
+	const [value, setValue] = (0, import_react.useState)(String(currentPage));
+	const commit = () => {
+		const page = Number(value);
+		if (Number.isInteger(page) && page >= 1 && page <= totalPages) {
+			if (page !== currentPage) onPageChange(page);
+			setValue(String(page));
+		} else setValue(String(currentPage));
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: "inline-flex items-center gap-1 text-xs tabular-nums text-muted-foreground",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+			type: "number",
+			min: "1",
+			max: totalPages,
+			step: "1",
+			inputMode: "numeric",
+			value,
+			disabled,
+			"aria-label": t("common.pageOf", {
 				page: currentPage,
 				total: totalPages
-			})
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "order-1 flex w-full flex-wrap items-center justify-center gap-2 sm:order-2 sm:w-auto sm:justify-end",
-			children: [onPageSizeChange && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-				className: "flex items-center gap-1.5 text-xs text-muted-foreground",
+			}),
+			onChange: (event) => setValue(event.target.value),
+			onBlur: commit,
+			onKeyDown: (event) => {
+				if (event.key === "Enter") {
+					event.preventDefault();
+					event.currentTarget.blur();
+				}
+				if (event.key === "Escape") setValue(String(currentPage));
+			},
+			className: "h-7 w-12 rounded border border-border bg-background px-1 text-center text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			"aria-hidden": "true",
+			children: ["/ ", totalPages]
+		})]
+	});
+}
+function Pagination({ currentPage = 1, totalPages = 1, onPageChange, totalItems, pageSize, pageSizeOptions = [
+	"20",
+	"100",
+	"500",
+	"all"
+], pageSizeValue, onPageSizeChange, disabled = false, className, showRange = false }) {
+	const { t } = useTranslation();
+	if ((!totalPages || totalPages <= 1) && !onPageSizeChange && !showRange) return null;
+	const range = totalItems != null && totalItems !== "" && pageSize ? t("common.showingRange", {
+		from: totalItems ? (currentPage - 1) * pageSize + 1 : 0,
+		to: Math.min(currentPage * pageSize, totalItems),
+		total: totalItems
+	}) : t("common.pageOf", {
+		page: currentPage,
+		total: totalPages
+	});
+	const buttonClass = "flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+		"aria-label": t("common.pagination"),
+		className: cn("flex flex-wrap items-center gap-2", className),
+		children: [
+			showRange && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "text-xs tabular-nums text-muted-foreground",
+				children: range
+			}),
+			onPageSizeChange && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+				className: "flex items-center gap-1 text-xs text-muted-foreground",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					className: "sr-only sm:not-sr-only",
 					children: t("common.rowsPerPage")
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-					className: "h-7 rounded-lg border border-input bg-background px-1.5 text-xs text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
-					value: pageSize ?? pageSizeOptions[0],
-					onChange: (e) => onPageSizeChange(Number(e.target.value)),
+					"aria-label": t("common.rowsPerPage"),
+					className: "h-7 rounded border border-input bg-background px-1 text-xs text-foreground",
+					value: pageSizeValue ?? pageSize ?? pageSizeOptions[0],
+					onChange: (event) => onPageSizeChange(event.target.value),
 					disabled,
-					children: pageSizeOptions.map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-						value: n,
-						children: n
-					}, n))
+					children: pageSizeOptions.map((option) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: option,
+						children: option === "all" ? t("common.all") : option
+					}, option))
 				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			}),
+			totalPages > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex items-center gap-1",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
-						className: navBtnClass(!canPrev),
-						disabled: !canPrev,
+						className: buttonClass,
+						disabled: disabled || currentPage <= 1,
 						onClick: () => onPageChange(currentPage - 1),
 						"aria-label": t("common.previous"),
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "size-4 rtl:rotate-180" })
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "flex items-center gap-1",
-						children: items.map((item) => item.type === "gap" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "flex size-7 items-center justify-center text-muted-foreground",
-							"aria-hidden": true,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ellipsis, { className: "size-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "sr-only",
-								children: t("common.morePages")
-							})]
-						}, item.key) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							className: pageBtnClass(item.page === currentPage),
-							"aria-current": item.page === currentPage ? "page" : void 0,
-							"aria-label": t("common.pageOf", {
-								page: item.page,
-								total: totalPages
-							}),
-							disabled,
-							onClick: () => onPageChange(item.page),
-							children: item.page
-						}, item.key))
-					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageNumber, {
+						currentPage,
+						totalPages,
+						onPageChange,
+						disabled
+					}, `${currentPage}-${totalPages}`),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
-						className: navBtnClass(!canNext),
-						disabled: !canNext,
+						className: buttonClass,
+						disabled: disabled || currentPage >= totalPages,
 						onClick: () => onPageChange(currentPage + 1),
 						"aria-label": t("common.next"),
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "size-4 rtl:rotate-180" })
 					})
 				]
-			})]
-		})]
+			})
+		]
 	});
 }
 //#endregion
@@ -51060,7 +54072,7 @@ function Pagination({ currentPage = 1, totalPages = 1, onPageChange, totalItems,
 function Empty({ className, ...props }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		"data-slot": "empty",
-		className: cn("flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-6 text-center text-balance", className),
+		className: cn("flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-none border-dashed p-6 text-center text-balance", className),
 		...props
 	});
 }
@@ -51121,6 +54133,7 @@ function Skeleton({ className, ...props }) {
 *  - "cards" → vertical list (mobile)
 *  - "table" → desktop table children
 *  - "auto"  → both trees with responsive visibility (pass cards + table)
+*  - "kanban" → card board at every width (pass board as cards)
 *
 * children: any React node (legacy) OR
 * { cards: node, table: node } when mode supports dual render.
@@ -51128,104 +54141,142 @@ function Skeleton({ className, ...props }) {
 * tabs: optional node rendered as a top strip inside the card (status segments).
 * footer: optional node under content (pagination); defaults to `pagination`.
 */
-function ListLayout({ actionBar, children, cards, table, contentMode = "children", pagination, footer, tabs, emptyState, emptyTitle, emptyDescription, emptyAction, isEmpty, loading = false, error, onRetry, className }) {
+function ListLayout({ actionBar, topActions, children, cards, table, contentMode = "children", pagination, footer, footerAlways = false, floatingAction, tabs, tabsActions, emptyState, emptyTitle, emptyDescription, emptyAction, isEmpty, loading = false, error, onRetry, className }) {
 	const { t } = useTranslation();
-	const { setShellMode } = useHeader();
+	const { setShellMode, header } = useHeader();
+	const [floatingTarget, setFloatingTarget] = (0, import_react.useState)(null);
+	const primaryActions = (header?.actions || []).filter((action) => action?.variant === "btn-primary");
+	const primaryAction = primaryActions.length === 1 ? primaryActions[0] : null;
+	const ActionIcon = primaryAction?.icon && typeof primaryAction.icon !== "string" ? primaryAction.icon : Plus;
+	const effectiveFloatingAction = floatingAction || primaryAction && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+		type: "button",
+		size: "icon-sm",
+		className: "size-9",
+		disabled: primaryAction.disabled,
+		onClick: primaryAction.onClick,
+		"aria-label": primaryAction.label,
+		title: primaryAction.label,
+		children: typeof primaryAction.icon === "string" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: primaryAction.icon }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionIcon, {})
+	});
 	(0, import_react.useEffect)(() => {
 		setShellMode?.("list");
 		return () => setShellMode?.("default");
 	}, [setShellMode]);
 	const showEmpty = !loading && !error && (isEmpty || isEmpty === void 0 && contentMode === "children" && (children == null || Array.isArray(children) && children.length === 0));
-	const showFooter = (footer || pagination) && !loading && !error && !showEmpty;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: cn("mx-auto flex h-full w-full max-w-[1600px] flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200", className),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex min-h-0 flex-1 flex-col overflow-hidden rounded-none border border-border/70 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]",
-			children: [
-				tabs ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "shrink-0 border-b border-border/60 px-3 pt-2 sm:px-4",
-					children: tabs
-				}) : null,
-				actionBar ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	const showFooter = (footer || pagination) && (footerAlways || !loading && !error && !showEmpty);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ListFloatingActionsContext.Provider, {
+		value: floatingTarget,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: cn(`mx-auto flex h-full w-full flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200 ${CONTAINER_TIER.list}`, className),
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex min-h-0 flex-1 flex-col overflow-hidden rounded-none bg-card",
+				children: [(tabs || tabsActions || topActions) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "shrink-0 border-b border-border/60",
-					children: actionBar
-				}) : null,
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "min-h-0 flex-1 overflow-auto overscroll-contain",
-					children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "flex flex-col",
-						children: [
-							["w-1/3", "w-1/4"],
-							["w-1/2", "w-1/3"],
-							["w-2/5", "w-1/5"],
-							["w-1/4", "w-2/5"],
-							["w-3/5", "w-1/3"]
-						].map(([titleW, subW], i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-3 border-b border-border/50 px-4 py-3.5",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-8 shrink-0 rounded-none" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex min-w-0 flex-1 flex-col gap-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: cn("h-3.5", titleW) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: cn("h-3", subW) })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "hidden h-5 w-16 rounded-full sm:block" })
-							]
-						}, i))
-					}) : error ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mx-auto mt-8 flex max-w-md flex-col items-center gap-3 p-6 text-center",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-sm font-medium text-destructive",
-							children: error?.message || t("common.error")
-						}), onRetry ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-							variant: "outline",
-							size: "sm",
-							onClick: onRetry,
-							children: t("common.retry")
-						}) : null]
-					}) : showEmpty ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Empty, {
-						className: "mx-auto my-6 w-full max-w-md rounded-none border border-dashed border-border bg-transparent p-8",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(EmptyHeader, { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EmptyMedia, {
-									variant: "icon",
-									className: "size-12 rounded-none border border-primary/25 bg-primary/10 text-primary",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ListPlus, { className: "size-5" })
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EmptyTitle, { children: emptyTitle || t("common.noData") }),
-								emptyDescription ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EmptyDescription, { children: emptyDescription }) : null
-							] }),
-							emptyAction ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: emptyAction }) : null,
-							!emptyAction && typeof emptyState === "string" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs text-muted-foreground",
-								children: emptyState
-							}) : null,
-							!emptyAction && emptyState && typeof emptyState !== "string" ? emptyState : null
-						]
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-						contentMode === "cards" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex flex-col md:hidden",
-							children: cards
-						}) : null,
-						contentMode === "cards" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "hidden flex-col md:flex",
-							children: table
-						}) : null,
-						contentMode === "table" ? table : null,
-						contentMode === "children" ? children : null,
-						contentMode === "auto" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex flex-col md:hidden",
-							children: cards
+					children: [(tabs || tabsActions) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+						className: "flex min-h-10 flex-nowrap items-center justify-between gap-2 px-3",
+						children: [tabs && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "min-w-0 flex-1 overflow-x-auto [&>div]:!flex-nowrap [&>div]:!gap-0 [&>div]:!pb-0 [&_button]:!min-h-9 [&_button]:!shrink-0 [&_button]:!rounded-none [&_button]:!border-b-2 [&_button]:!border-transparent [&_button]:!bg-transparent [&_button]:!px-3 [&_button]:!py-0 [&_button]:!text-xs [&_button]:!shadow-none [&_button]:!ring-0 [&_button:focus-visible]:!ring-2 [&_button:focus-visible]:!ring-ring [&_button[aria-pressed=true]]:!border-primary [&_button[aria-pressed=true]]:!bg-primary/10 [&_button[aria-pressed=true]]:!text-primary [&_button[aria-current=page]]:!border-primary [&_button[aria-current=page]]:!bg-primary/10 [&_button[aria-current=page]]:!text-primary",
+							children: tabs
+						}), tabsActions && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "ms-auto flex shrink-0 items-center gap-1.5 py-1",
+							children: tabsActions
+						})]
+					}), topActions && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex shrink-0 flex-wrap items-center justify-end",
+						children: topActions
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex min-h-0 flex-1 flex-col",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "list-body relative flex min-h-0 flex-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "list-scroll min-w-0 flex-1 overflow-auto overscroll-contain [&_table_th]:h-8 [&_table_th]:px-2.5 [&_table_td]:px-2.5 [&_table_td]:py-1",
+							children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex flex-col",
+								children: [
+									["w-1/3", "w-1/4"],
+									["w-1/2", "w-1/3"],
+									["w-2/5", "w-1/5"],
+									["w-1/4", "w-2/5"],
+									["w-3/5", "w-1/3"]
+								].map(([titleW, subW], i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-3 border-b border-border/50 px-4 py-3.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-8 shrink-0 rounded-none" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex min-w-0 flex-1 flex-col gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: cn("h-3.5", titleW) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: cn("h-3", subW) })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "hidden h-5 w-16 rounded-full sm:block" })
+									]
+								}, i))
+							}) : error ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mx-auto mt-8 flex max-w-md flex-col items-center gap-3 p-6 text-center",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-sm font-medium text-destructive",
+									children: error?.message || t("common.error")
+								}), onRetry ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+									variant: "outline",
+									size: "sm",
+									onClick: onRetry,
+									children: t("common.retry")
+								}) : null]
+							}) : showEmpty ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Empty, {
+								className: "mx-auto my-6 w-full max-w-md rounded-none border border-dashed border-border bg-transparent p-8",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(EmptyHeader, { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EmptyMedia, {
+											variant: "icon",
+											className: "size-12 rounded-none border border-primary/25 bg-primary/10 text-primary",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ListPlus, { className: "size-5" })
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EmptyTitle, { children: emptyTitle || t("common.noData") }),
+										emptyDescription ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EmptyDescription, { children: emptyDescription }) : null
+									] }),
+									emptyAction ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: emptyAction }) : null,
+									!emptyAction && typeof emptyState === "string" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs text-muted-foreground",
+										children: emptyState
+									}) : null,
+									!emptyAction && emptyState && typeof emptyState !== "string" ? emptyState : null
+								]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+								contentMode === "cards" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex flex-col md:hidden",
+									children: cards
+								}) : null,
+								contentMode === "cards" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "hidden flex-col md:flex",
+									children: table
+								}) : null,
+								contentMode === "table" ? table : null,
+								contentMode === "kanban" ? cards : null,
+								contentMode === "children" ? children : null,
+								contentMode === "auto" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex flex-col md:hidden",
+									children: cards
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "hidden md:flex md:flex-col",
+									children: table
+								})] }) : null
+							] })
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "hidden md:flex md:flex-col",
-							children: table
-						})] }) : null
-					] })
-				}),
-				showFooter ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "shrink-0 border-t border-border/60 bg-card/80 px-3 py-2 sm:px-4",
-					children: footer || pagination
-				}) : null
-			]
+							ref: setFloatingTarget,
+							className: "list-action-rail absolute bottom-3 end-3 z-20 flex flex-col items-center gap-2 empty:hidden print:hidden [&>button]:shadow-md",
+							children: effectiveFloatingAction
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "hidden min-h-9 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border/60 bg-card px-2 py-0.5 has-[>div:not(:empty)]:flex",
+						children: [showFooter && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "min-w-0",
+							children: footer || pagination
+						}), actionBar && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "min-w-0 flex-1 basis-full sm:basis-auto [&_[data-slot=list-action-row]]:!p-0",
+							children: actionBar
+						})]
+					})]
+				})]
+			})
 		})
 	});
 }
@@ -51234,14 +54285,43 @@ function ListLayout({ actionBar, children, cards, table, contentMode = "children
 /** Shared status → tone classes for list/detail badges. */
 var STATUS_BADGE = {
 	open: "bg-muted text-muted-foreground ring-border",
-	pending: "bg-amber-500/15 text-amber-600 ring-amber-500/30 dark:text-amber-400",
-	complete: "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30 dark:text-emerald-400",
+	pending: "bg-warning/15 text-warning ring-warning/30",
+	complete: "bg-success/15 text-success ring-success/30",
 	danger: "bg-destructive/15 text-destructive ring-destructive/30",
-	info: "bg-sky-500/15 text-sky-600 ring-sky-500/30 dark:text-sky-400",
-	warning: "bg-orange-500/15 text-orange-600 ring-orange-500/30 dark:text-orange-400"
+	info: "bg-info/15 text-info ring-info/30",
+	warning: "bg-warning/15 text-warning ring-warning/30"
 };
 function statusBadgeClass(tone = "open") {
 	return STATUS_BADGE[tone] || STATUS_BADGE.open;
+}
+/**
+* Generic status text -> tone.
+*
+* Why keywords instead of a table per doctype: a Workflow's states are admin
+* authored data that the frontend cannot enumerate. `workflow_state` is a Link
+* to the Workflow State doctype, so its values do not appear in the DocType
+* meta (see approvalMeta.getApprovalStates), and the Workflow doctype itself is
+* System Manager readable only. Matching the words an admin is likely to have
+* used gives every doctype a sensible colour without hard-coding a single one.
+*
+* Ordered most specific first, so "Pending Approval" is amber rather than being
+* swallowed by a broader rule further down.
+*/
+var STATUS_TONE_RULES = [
+	[/reject/, "danger"],
+	[/fail|invalid|declin/, "danger"],
+	[/cancel/, "open"],
+	[/pending|await|waiting|in progress|processing|under review|in review/, "pending"],
+	[/approv|accept/, "complete"],
+	[/complet|clos|paid|settl|resolv|fulfil|deliver/, "complete"],
+	[/draft|open|new|to do/, "open"],
+	[/submit/, "info"]
+];
+/** Tone for a free-text status, defaulting to the neutral `open` tone. */
+function statusTone(value) {
+	const text = String(value ?? "").trim().toLowerCase();
+	if (!text) return "open";
+	return STATUS_TONE_RULES.find(([re]) => re.test(text))?.[1] || "open";
 }
 //#endregion
 //#region src/components/List/StatusBadge.jsx
@@ -51290,6 +54370,7 @@ function ListRow({ item, onClick, index, actions, className = "" }) {
 					children: item.title
 				}), item.subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "truncate text-xs text-muted-foreground",
+					title: typeof item.subtitle === "string" ? item.subtitle : void 0,
 					children: item.subtitle
 				})]
 			}),
@@ -51324,6 +54405,7 @@ function ListRow({ item, onClick, index, actions, className = "" }) {
 * Sticky header sticks within the ListLayout body scroller.
 */
 function DataTable({ columns = [], data = [], rowKey = (row, i) => row?.name ?? i, onRowClick, loading = false, className, rowClassName, rowOffset = 0, showIndex = true }) {
+	const firstDataColumn = columns.findIndex((column) => !["select", "selection"].includes(column.id));
 	if (loading) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: cn("relative w-full bg-transparent", className),
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -51350,16 +54432,16 @@ function DataTable({ columns = [], data = [], rowKey = (row, i) => row?.name ?? 
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: cn("relative w-full bg-transparent", className),
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-			className: "w-full caption-bottom text-sm",
+			className: "w-full caption-bottom text-xs",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-				className: "sticky top-0 z-10 bg-table-header shadow-[0_1px_0_rgba(15,23,42,0.06)] [&_tr]:border-b [&_tr]:border-border/70",
+				className: "sticky top-0 z-10 bg-table-header shadow-hairline [&_tr]:border-b [&_tr]:border-border/70",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [showIndex && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 					scope: "col",
-					className: "h-10 w-10 px-3 text-start align-middle text-[11px] font-semibold tracking-wider whitespace-nowrap uppercase text-muted-foreground",
+					className: "h-10 w-10 px-3 text-start align-middle text-xs font-semibold tracking-wider whitespace-nowrap uppercase text-muted-foreground",
 					children: "#"
 				}), columns.map((col) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 					scope: "col",
-					className: cn("h-10 px-3 text-start align-middle text-[11px] font-semibold tracking-wider whitespace-nowrap uppercase text-muted-foreground", col.hideBelow === "md" && "hidden md:table-cell", col.hideBelow === "lg" && "hidden lg:table-cell", col.className),
+					className: cn("h-10 px-3 text-start align-middle text-xs font-semibold tracking-wider whitespace-nowrap uppercase text-muted-foreground", col.hideBelow === "md" && "hidden md:table-cell", col.hideBelow === "lg" && "hidden lg:table-cell", col.className),
 					children: col.header
 				}, col.id))] })
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
@@ -51378,10 +54460,10 @@ function DataTable({ columns = [], data = [], rowKey = (row, i) => row?.name ?? 
 							}
 						} : void 0,
 						children: [showIndex && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-							className: "px-3 py-2.5 align-middle text-sm tabular-nums text-muted-foreground",
+							className: "px-3 py-2.5 align-middle text-xs tabular-nums text-muted-foreground",
 							children: rowOffset + index + 1
-						}), columns.map((col) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-							className: cn("px-3 py-2.5 align-middle text-sm", col.cellClassName, col.hideBelow === "md" && "hidden md:table-cell", col.hideBelow === "lg" && "hidden lg:table-cell", col.className),
+						}), columns.map((col, columnIndex) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+							className: cn("px-3 py-2.5 align-middle text-xs", columnIndex === firstDataColumn ? "font-medium text-[var(--text-secondary)]" : "text-muted-foreground", col.cellClassName, col.hideBelow === "md" && "hidden md:table-cell", col.hideBelow === "lg" && "hidden lg:table-cell", col.className),
 							children: col.cell ? col.cell(row, index) : row?.[col.id]
 						}, col.id))]
 					}, rowKey(row, index));
@@ -51604,6 +54686,7 @@ function MaterialRequestList() {
 					}
 				].map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
+					"aria-pressed": scope === s.id,
 					onClick: () => setScope(s.id),
 					className: `rounded-full px-3 py-1 text-xs font-medium transition-colors ${scope === s.id ? "bg-primary/15 text-primary ring-1 ring-primary/40" : "text-chrome-muted hover:bg-muted hover:text-chrome-foreground"}`,
 					children: [s.label, s.count != null ? ` (${s.count})` : ""]
@@ -51648,6 +54731,669 @@ function MaterialRequestList() {
 	});
 }
 //#endregion
+//#region .smoke-tmp/AppModalStub.jsx
+/**
+* SSR stand-in for AppModal.
+*
+* Radix's Dialog renders through a Portal, so under renderToString AppModal
+* produces an empty string -- every assertion about dialog CONTENT is
+* impossible in this harness, not because the component is broken. This stub
+* renders title/children/footer inline so a suite can assert on what a dialog
+* actually shows. Enabled only with SSR_MODAL_STUB=1.
+*/
+function AppModalStub({ show, title, children, footer }) {
+	if (!show) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-modal": "stub",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: title }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"data-modal-footer": "true",
+				children: footer
+			})
+		]
+	});
+}
+//#endregion
+//#region src/pages/Store/indents/index.jsx
+/**
+* The store keeper's side of an indent: everything raised by others that is
+* still owed material.
+*
+* Outstanding quantity is `stock_qty - ordered_qty` per item, computed
+* server-side by `erpnext_ui.api.get_indent_queue`. This page deliberately does
+* **not** re-derive it — see MEMORY.md §3.7 for why `received_qty` is the wrong
+* field here.
+*
+* Handing material over goes through ERPNext's own
+* `material_request.make_stock_entry`, which maps purpose, warehouses and the
+* material_request / material_request_item linkage, and pre-fills each line with
+* the outstanding quantity. We let the store keeper lower a quantity for a
+* partial issue and then review the draft Stock Entry, rather than assembling a Stock Entry by
+* hand — the `Stock Entry` `on_submit` hook is what keeps the indent's
+* progress honest.
+*/
+function statusOf(request) {
+	if (request.status === "Stopped") return {
+		label: "Stopped",
+		tone: "danger"
+	};
+	if (request.per_ordered >= 100) return {
+		label: "Complete",
+		tone: "complete"
+	};
+	return {
+		label: request.status || "Submitted",
+		tone: "pending"
+	};
+}
+function IndentQueue() {
+	const navigate = (0, import_dist.useNavigate)();
+	const { setHeader } = useHeader();
+	const { t } = useTranslation();
+	const [data, setData] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [error, setError] = (0, import_react.useState)(null);
+	const [notice, setNotice] = (0, import_react.useState)("");
+	const [selectedRequest, setSelectedRequest] = (0, import_react.useState)(null);
+	const [itemSearch, setItemSearch] = (0, import_react.useState)("");
+	const [itemPage, setItemPage] = (0, import_react.useState)(1);
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [search, setSearch] = (0, import_react.useState)("");
+	const [filters, setFilters] = (0, import_react.useState)({});
+	const type = filters.type || "all";
+	const scope = filters.scope || "all";
+	/** request name -> { item_row_name: qty to hand over now } */
+	const [giveQty, setGiveQty] = (0, import_react.useState)({});
+	const load = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		setError(null);
+		try {
+			setData((await getMethod("method/erpnext_ui.api.get_indent_queue")).requests || []);
+		} catch (e) {
+			setError(e);
+			setData([]);
+		} finally {
+			setLoading(false);
+		}
+	}, []);
+	(0, import_react.useEffect)(() => {
+		setHeader({
+			actions: [{
+				label: t("store.mr.allTitle"),
+				variant: "btn-outline-primary",
+				onClick: () => navigate("/store/material-request")
+			}, {
+				label: t("store.directIssue.title"),
+				variant: "btn-primary",
+				onClick: () => navigate("/store/direct-issue")
+			}],
+			title: t("store.giveItems.pendingTitle"),
+			subtitle: t("store.giveItems.queueHelp"),
+			breadcrumbs: [
+				{
+					label: t("common.home"),
+					path: "/"
+				},
+				{
+					label: t("nav.store"),
+					path: "/store"
+				},
+				{ label: t("store.giveItems.pendingTitle") }
+			]
+		});
+		return () => setHeader({});
+	}, []);
+	(0, import_react.useEffect)(() => {
+		load();
+	}, [load]);
+	const setQty = (requestName, itemName, value) => setGiveQty((p) => ({
+		...p,
+		[requestName]: {
+			...p[requestName] || {},
+			[itemName]: value
+		}
+	}));
+	/** Quantity for a row: what the user typed, else the full outstanding qty. */
+	const qtyFor = (request, item) => {
+		const typed = giveQty[request.name]?.[item.name];
+		return typed === void 0 ? item.outstanding_qty : typed;
+	};
+	/**
+	* Prepare a draft Stock Entry against one request for Store to review.
+	*
+	* `make_stock_entry` is the whitelisted ERPNext mapper. It returns the mapped
+	* (still unsaved) Stock Entry with purpose, warehouses, linkage fields and
+	* per-line outstanding quantities already filled in, so the only thing this
+	* page changes is the quantity the store keeper actually hands over now.
+	*/
+	const give = async (request) => {
+		setBusy(true);
+		setError(null);
+		setNotice("");
+		try {
+			const mapped = await post("method/erpnext.stock.doctype.material_request.material_request.make_stock_entry", { source_name: request.name });
+			const doclist = Array.isArray(mapped?.message) ? mapped.message : null;
+			const draft = doclist ? doclist[0] : mapped?.message;
+			if (!draft) throw new Error(t("common.failedToLoad"));
+			const wanted = giveQty[request.name] || {};
+			const keepable = (draft.items || []).map((row) => {
+				const requestItem = request.items.find((item) => item.name === row.material_request_item);
+				const tracking = requestItem?.qc_serial || requestItem?.qc_batch ? {
+					use_serial_batch_fields: 1,
+					serial_no: requestItem.qc_serial || "",
+					batch_no: requestItem.qc_batch || ""
+				} : {};
+				const wantedQty = wanted[row.material_request_item];
+				if (wantedQty === void 0) return {
+					...row,
+					...tracking
+				};
+				const converted = Number(wantedQty) / (Number(row.conversion_factor) || 1);
+				const row2 = { ...row };
+				delete row2.transfer_qty;
+				return {
+					...row2,
+					...tracking,
+					qty: Math.min(Math.max(converted, 0), Number(row.qty) || 0)
+				};
+			}).filter((row) => Number(row.qty) > 0);
+			if (!keepable.length) {
+				setNotice(t("store.giveItems.nothingToGive"));
+				return;
+			}
+			const entryName = (await post("resource/Stock Entry", {
+				...draft,
+				items: keepable
+			}))?.data?.name;
+			if (!entryName) throw new Error(t("common.failedToLoad"));
+			navigate(`/store/${encodeURIComponent("Stock Entry")}/${encodeURIComponent(entryName)}`);
+		} catch (e) {
+			setError(e);
+		} finally {
+			setBusy(false);
+		}
+	};
+	const rows = (0, import_react.useMemo)(() => data.filter((request) => {
+		if (type !== "all" && request.material_request_type !== type) return false;
+		if (scope === "project" && !request.projects?.length) return false;
+		if (scope === "general" && request.projects?.length) return false;
+		return [
+			request.name,
+			request.company,
+			request.owner,
+			request.job_card,
+			request.custom_store_job_card,
+			request.work_order,
+			request.custom_store_work_order,
+			request.custom_cutting_plan,
+			...request.projects || [],
+			...request.items.flatMap((item) => [
+				item.item_code,
+				item.item_name,
+				item.warehouse,
+				item.target_warehouse
+			])
+		].filter(Boolean).join(" ").toLowerCase().includes(search.trim().toLowerCase());
+	}).map((request) => {
+		const status = statusOf(request);
+		return {
+			...request,
+			statusLabel: status.label,
+			statusTone: status.tone
+		};
+	}), [
+		data,
+		search,
+		type,
+		scope
+	]);
+	const matchingItems = (selectedRequest?.items || []).filter((item) => [
+		item.item_code,
+		item.item_name,
+		item.warehouse,
+		item.target_warehouse,
+		item.qc_serial,
+		item.qc_batch
+	].filter(Boolean).join(" ").toLowerCase().includes(itemSearch.trim().toLowerCase()));
+	const itemPageSize = 8;
+	const shownItems = matchingItems.slice((itemPage - 1) * itemPageSize, itemPage * itemPageSize);
+	const invalidQuantity = (selectedRequest?.items || []).some((item) => {
+		const value = qtyFor(selectedRequest, item);
+		return value === "" || !Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > Number(item.outstanding_qty);
+	});
+	const missingWarehouse = (selectedRequest?.items || []).some((item) => Number(qtyFor(selectedRequest, item)) > 0 && !item.warehouse);
+	const anyQuantity = (selectedRequest?.items || []).some((item) => Number(qtyFor(selectedRequest, item)) > 0);
+	const filterConfig = { filters: [{
+		field: "type",
+		label: t("store.giveItems.requestType"),
+		type: "select",
+		options: [
+			{
+				value: "Material Issue",
+				label: t("store.entryTypes.materialIssue")
+			},
+			{
+				value: "Material Transfer",
+				label: t("store.entryTypes.materialTransfer")
+			},
+			{
+				value: "Customer Provided",
+				label: t("store.giveItems.customerProvided")
+			}
+		]
+	}, {
+		field: "scope",
+		label: t("store.labels.project"),
+		type: "select",
+		options: [{
+			value: "project",
+			label: t("store.scopes.project")
+		}, {
+			value: "general",
+			label: t("store.scopes.general")
+		}]
+	}] };
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ListLayout, {
+		loading,
+		error: selectedRequest ? null : error,
+		onRetry: load,
+		isEmpty: rows.length === 0,
+		emptyTitle: search || type !== "all" || scope !== "all" ? t("store.giveItems.noMatches") : t("store.giveItems.empty"),
+		actionBar: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionBar, {
+			onSearch: setSearch,
+			resultCount: rows.length,
+			filterConfig,
+			selectedFilters: filters,
+			onApplyFilters: setFilters,
+			onClearFilters: () => setFilters({}),
+			onRemoveFilter: (field) => setFilters((previous) => {
+				const next = { ...previous };
+				delete next[field];
+				return next;
+			})
+		}),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "divide-y divide-border/60",
+			children: rows.map((request) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-center gap-3 px-4 py-3",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						className: "min-w-0 flex-1 text-start",
+						onClick: () => {
+							setSelectedRequest(request);
+							setItemSearch("");
+							setItemPage(1);
+						},
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "block text-sm font-medium text-primary",
+							children: request.name
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "block text-xs text-muted-foreground",
+							children: [
+								request.company,
+								request.schedule_date,
+								request.material_request_type,
+								request.job_card || request.custom_store_job_card,
+								request.work_order || request.custom_store_work_order,
+								request.custom_cutting_plan,
+								request.projects?.join(", ") || t("store.scopes.general")
+							].filter(Boolean).join(" • ")
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "text-xs text-muted-foreground",
+						children: t("store.giveItems.itemCount", { count: request.items.length })
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusBadge, {
+						tone: request.statusTone,
+						children: request.statusLabel
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+						type: "button",
+						size: "sm",
+						variant: "outline",
+						onClick: () => {
+							setSelectedRequest(request);
+							setItemSearch("");
+							setItemPage(1);
+						},
+						children: t("store.giveItems.selectItems")
+					})
+				]
+			}, request.name))
+		})
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppModalStub, {
+		show: !!selectedRequest,
+		onClose: () => {
+			if (!busy) setSelectedRequest(null);
+		},
+		width: "xl",
+		title: t("store.giveItems.reviewRequest", { name: selectedRequest?.name || "" }),
+		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+			type: "button",
+			variant: "outline",
+			disabled: busy,
+			onClick: () => setSelectedRequest(null),
+			children: t("common.cancel")
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+			type: "button",
+			disabled: busy || invalidQuantity || missingWarehouse || !anyQuantity,
+			onClick: () => give(selectedRequest),
+			children: t("store.giveItems.reviewEntry")
+		})] }),
+		children: selectedRequest && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "space-y-3",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs text-muted-foreground",
+					children: t("store.giveItems.defaultQuantities")
+				}),
+				error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					role: "alert",
+					className: "text-sm text-destructive",
+					children: error.message || String(error)
+				}),
+				notice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					role: "status",
+					className: "text-sm text-muted-foreground",
+					children: notice
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+					value: itemSearch,
+					onChange: (event) => {
+						setItemSearch(event.target.value);
+						setItemPage(1);
+					},
+					placeholder: t("store.giveItems.filterItems"),
+					"aria-label": t("store.giveItems.filterItems")
+				}),
+				invalidQuantity && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					role: "alert",
+					className: "text-sm text-destructive",
+					children: t("store.giveItems.invalidQuantity")
+				}),
+				missingWarehouse && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					role: "alert",
+					className: "text-sm text-destructive",
+					children: t("store.giveItems.noWarehouse")
+				}),
+				!matchingItems.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "py-4 text-sm text-muted-foreground",
+					children: t("store.giveItems.noMatchingItems")
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "overflow-x-auto",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+						className: "w-full text-start text-sm",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: "border-b border-border/60 text-xs text-muted-foreground",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "p-2 text-start",
+									children: t("store.giveItems.itemLabel")
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "p-2 text-start",
+									children: t("store.giveItems.warehouseLabel")
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "p-2 text-end",
+									children: t("store.giveItems.outstanding")
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "p-2 text-start",
+									children: t("store.giveItems.giveNow")
+								})
+							]
+						}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: shownItems.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: "border-b border-border/40",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "p-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-medium",
+										children: item.item_name
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "block text-xs text-muted-foreground",
+										children: [item.item_code, item.qc_serial || item.qc_batch].filter(Boolean).join(" • ")
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "p-2 text-xs",
+									children: [item.warehouse || t("store.giveItems.noWarehouse"), item.target_warehouse && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [" → ", item.target_warehouse] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "p-2 text-end whitespace-nowrap",
+									children: [
+										item.outstanding_qty,
+										" ",
+										item.stock_uom
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "w-36 p-2",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+										type: "number",
+										min: "0",
+										max: item.outstanding_qty,
+										step: "any",
+										"aria-label": `${t("store.giveItems.giveNow")} ${item.item_code}`,
+										value: qtyFor(selectedRequest, item),
+										onChange: (event) => setQty(selectedRequest.name, item.name, event.target.value)
+									})
+								})
+							]
+						}, item.name)) })]
+					})
+				}),
+				matchingItems.length > itemPageSize && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pagination, {
+					currentPage: itemPage,
+					totalPages: Math.ceil(matchingItems.length / itemPageSize),
+					onPageChange: setItemPage,
+					totalItems: matchingItems.length,
+					pageSize: itemPageSize
+				})
+			]
+		})
+	})] });
+}
+//#endregion
+//#region src/components/ui/dialog.jsx
+function Dialog({ ...props }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog$1, {
+		"data-slot": "dialog",
+		...props
+	});
+}
+function DialogPortal({ ...props }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogPortal$1, {
+		"data-slot": "dialog-portal",
+		...props
+	});
+}
+function DialogOverlay({ className, ...props }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogOverlay$1, {
+		"data-slot": "dialog-overlay",
+		className: cn("fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0", className),
+		...props
+	});
+}
+function DialogContent({ className, children, showCloseButton = true, ...props }) {
+	const { t } = useTranslation();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogPortal, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogOverlay, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent$1, {
+		"data-slot": "dialog-content",
+		className: cn("fixed top-1/2 start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className),
+		...props,
+		children: [children, showCloseButton && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogClose, {
+			"data-slot": "dialog-close",
+			asChild: true,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+				variant: "ghost",
+				className: "absolute top-2 end-2",
+				size: "icon-sm",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "sr-only",
+					children: t("common.close")
+				})]
+			})
+		})]
+	})] });
+}
+function DialogHeader({ className, ...props }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		"data-slot": "dialog-header",
+		className: cn("flex flex-col gap-2", className),
+		...props
+	});
+}
+function DialogFooter({ className, showCloseButton = false, children, ...props }) {
+	const { t } = useTranslation();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-slot": "dialog-footer",
+		className: cn("-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end", className),
+		...props,
+		children: [children, showCloseButton && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogClose, {
+			asChild: true,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+				variant: "outline",
+				children: t("common.close")
+			})
+		})]
+	});
+}
+function DialogTitle({ className, ...props }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle$1, {
+		"data-slot": "dialog-title",
+		className: cn("font-heading text-base leading-none font-medium", className),
+		...props
+	});
+}
+//#endregion
+//#region src/components/modalOutsideInteraction.js
+function shouldPreventModalOutsideClose(event, preventOutsideClose) {
+	return Boolean(preventOutsideClose || event.target?.closest?.("[data-linkfield-popup]"));
+}
+//#endregion
+//#region src/components/AppModal.jsx
+/**
+* Width presets.
+*
+* Every entry is written as a full literal class string on purpose: Tailwind
+* scans source text statically, so a preset assembled at runtime (e.g.
+* `` `sm:${u}` ``) never makes it into the generated stylesheet.
+*
+* Each preset keeps the `calc(100%-2rem)` gutter below 640px and only applies
+* the real width from the `sm:` breakpoint up. `DialogContent`'s own default
+* is unprefixed, so there is no competing `sm:max-w-*` rule to out-order —
+* the width applied here is deterministic.
+*/
+var widthMap = {
+	sm: "max-w-[calc(100%-2rem)] sm:max-w-sm",
+	md: "max-w-[calc(100%-2rem)] sm:max-w-xl",
+	lg: "max-w-[calc(100%-2rem)] sm:max-w-3xl",
+	xl: "max-w-[calc(100%-2rem)] sm:max-w-[80rem]",
+	full: "max-w-[calc(100%-2rem)] sm:max-w-[95vw]",
+	fullscreen: "max-w-none sm:max-w-none w-[100vw] h-[100vh] rounded-none"
+};
+/**
+* App-level modal built on shadcn Dialog.
+* API unchanged: { show, onClose, title, children, footer, width }
+*
+* `width` presets: sm | md | lg | xl | full | fullscreen
+*/
+function AppModal({ show, onClose, title, headerLeading, children, footer, width = "md", contentClassName, bodyClassName, preventOutsideClose = false }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
+		open: show,
+		onOpenChange: (open) => !open && onClose?.(),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
+			showCloseButton: false,
+			onInteractOutside: (event) => {
+				if (shouldPreventModalOutsideClose(event, preventOutsideClose)) event.preventDefault();
+			},
+			className: cn("flex max-h-[95vh] flex-col gap-0 overflow-hidden p-0", widthMap[width] || widthMap.md, contentClassName),
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
+					className: "border-b border-border px-5 py-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex min-w-0 items-center gap-2 pe-8",
+						children: [headerLeading, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
+							className: "min-w-0 text-base font-semibold",
+							children: title
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+						variant: "ghost",
+						size: "icon-sm",
+						className: "absolute end-3 top-3.5",
+						onClick: onClose,
+						"aria-label": "Close",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {})
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-5 py-4", bodyClassName),
+					children
+				}),
+				footer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogFooter, {
+					className: "sticky bottom-0 border-t border-border bg-card px-5 py-3",
+					children: footer
+				})
+			]
+		})
+	});
+}
+//#endregion
+//#region src/components/ConfirmDialog.jsx
+/**
+* Confirmation dialog built on the app's own AppModal (shadcn Dialog).
+*
+* Replaces `window.confirm`, which renders a browser-native alert that ignores
+* the app's theme, language and RTL direction, and cannot be styled or given a
+* busy state.
+*
+* API:
+*   open            show/hide
+*   onCancel        dismissed (close button, Escape, overlay, Cancel button)
+*   onConfirm       confirmed
+*   title           heading
+*   message         body text
+*   confirmLabel    override the default "Delete"
+*   variant         "destructive" (default) | "default"
+*   loading         disables both buttons and shows a busy confirm label
+*/
+function ConfirmDialog({ open = false, onCancel, onConfirm, title, message, confirmLabel, confirmLoadingLabel, cancelLabel, variant = "destructive", loading = false, icon = true }) {
+	const { t } = useTranslation();
+	const confirmText = loading ? confirmLoadingLabel ?? t("common.deleting") : confirmLabel ?? t("common.delete");
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppModal, {
+		show: open,
+		onClose: loading ? void 0 : onCancel,
+		title: title ?? t("common.deleteConfirmTitle"),
+		width: "sm",
+		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+			variant: "outline",
+			onClick: onCancel,
+			disabled: loading,
+			children: cancelLabel ?? t("common.cancel")
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+			variant: variant === "destructive" ? "destructive" : "default",
+			onClick: onConfirm,
+			disabled: loading,
+			children: confirmText
+		})] }),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex gap-3",
+			children: [icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "flex size-9 shrink-0 items-center justify-center rounded-full " + (variant === "destructive" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"),
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "size-5" })
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "text-sm leading-relaxed text-muted-foreground",
+				children: message
+			})]
+		})
+	});
+}
+//#endregion
 //#region src/lib/attachments.js
 /**
 * The one attachment API, shared by every surface that can attach to a
@@ -51687,11 +55433,12 @@ async function validateRequiredAttachments({ doctype, docname, event }) {
 *
 * @returns {Promise<Array<object>>}
 */
-async function fetchAttachments(doctype, docname) {
+async function fetchAttachments(doctype, docname, bomItem) {
 	if (!docname) return [];
 	return (await get(`method/${NS}.list_document_attachments`, {
 		doctype,
-		docname
+		docname,
+		...bomItem ? { bom_item: bomItem } : {}
 	}))?.message?.files || [];
 }
 /**
@@ -51709,7 +55456,7 @@ async function fetchAttachments(doctype, docname) {
 *
 * @returns {Promise<object>} the created File descriptor
 */
-function uploadAttachment({ doctype, docname, typeKey, file, fileName, remark }) {
+function uploadAttachment({ doctype, docname, typeKey, file, fileName, remark, bomItem }) {
 	const formData = new FormData();
 	formData.append("doctype", doctype);
 	formData.append("docname", docname);
@@ -51717,11 +55464,23 @@ function uploadAttachment({ doctype, docname, typeKey, file, fileName, remark })
 	formData.append("file", file);
 	if (fileName) formData.append("file_name", fileName);
 	if (remark) formData.append("remark", remark);
+	if (bomItem) formData.append("bom_item", bomItem);
 	return uploadFile(`method/${NS}.upload_document`, formData);
 }
 /** Remove one attachment. Requires write on the PARENT document, not just the file. */
 function deleteAttachment(fileName) {
 	return post(`method/${NS}.delete_document_attachment`, { file_name: fileName });
+}
+function attachDocumentLink({ doctype, docname, typeKey, url, fileName, remark, bomItem }) {
+	return post(`method/${NS}.attach_document_link`, {
+		doctype,
+		docname,
+		type_key: typeKey,
+		url,
+		file_name: fileName,
+		remark,
+		bom_item: bomItem
+	});
 }
 /** The `accept` attribute for one type, e.g. ".pdf,.jpg,.jpeg,.png". */
 function acceptFor(type) {
@@ -51874,471 +55633,6 @@ async function deleteDocument({ doctype, name }) {
 	});
 }
 //#endregion
-//#region src/pages/Store/indents/index.jsx
-function statusOf(request) {
-	if (request.status === "Stopped") return {
-		label: "Stopped",
-		tone: "danger"
-	};
-	if (request.per_ordered >= 100) return {
-		label: "Complete",
-		tone: "complete"
-	};
-	return {
-		label: request.status || "Submitted",
-		tone: "pending"
-	};
-}
-function IndentQueue() {
-	const navigate = (0, import_dist.useNavigate)();
-	const { setHeader } = useHeader();
-	const { t } = useTranslation();
-	const [data, setData] = (0, import_react.useState)([]);
-	const [loading, setLoading] = (0, import_react.useState)(true);
-	const [error, setError] = (0, import_react.useState)(null);
-	const [notice, setNotice] = (0, import_react.useState)("");
-	const [expanded, setExpanded] = (0, import_react.useState)({});
-	const [busy, setBusy] = (0, import_react.useState)(false);
-	/** request name -> { item_row_name: qty to hand over now } */
-	const [giveQty, setGiveQty] = (0, import_react.useState)({});
-	const load = (0, import_react.useCallback)(async () => {
-		setLoading(true);
-		setError(null);
-		try {
-			setData((await getMethod("method/erpnext_ui.api.get_indent_queue")).requests || []);
-		} catch (e) {
-			setError(e);
-			setData([]);
-		} finally {
-			setLoading(false);
-		}
-	}, []);
-	(0, import_react.useEffect)(() => {
-		setHeader({
-			actions: [{
-				label: t("store.directIssue.title"),
-				variant: "btn-primary",
-				onClick: () => navigate("/store/direct-issue")
-			}],
-			title: t("store.giveItems.title"),
-			subtitle: t("store.giveItems.description"),
-			breadcrumbs: [
-				{
-					label: t("common.home"),
-					path: "/"
-				},
-				{
-					label: t("nav.store"),
-					path: "/store"
-				},
-				{ label: t("store.giveItems.title") }
-			]
-		});
-		return () => setHeader({});
-	}, []);
-	(0, import_react.useEffect)(() => {
-		load();
-	}, [load]);
-	const toggle = (name) => setExpanded((p) => ({
-		...p,
-		[name]: !p[name]
-	}));
-	const setQty = (requestName, itemName, value) => setGiveQty((p) => ({
-		...p,
-		[requestName]: {
-			...p[requestName] || {},
-			[itemName]: value
-		}
-	}));
-	/** Quantity for a row: what the user typed, else the full outstanding qty. */
-	const qtyFor = (request, item) => {
-		const typed = giveQty[request.name]?.[item.name];
-		return typed === void 0 || typed === "" ? item.outstanding_qty : typed;
-	};
-	/**
-	* Hand material over against one indent.
-	*
-	* `make_stock_entry` is the whitelisted ERPNext mapper. It returns the mapped
-	* (still unsaved) Stock Entry with purpose, warehouses, linkage fields and
-	* per-line outstanding quantities already filled in, so the only thing this
-	* page changes is the quantity the store keeper actually hands over now.
-	*/
-	const give = async (request) => {
-		setBusy(true);
-		setError(null);
-		setNotice("");
-		try {
-			const mapped = await post("method/erpnext.stock.doctype.material_request.material_request.make_stock_entry", { source_name: request.name });
-			const doclist = Array.isArray(mapped?.message) ? mapped.message : null;
-			const draft = doclist ? doclist[0] : mapped?.message;
-			if (!draft) throw new Error(t("common.failedToLoad"));
-			const wanted = giveQty[request.name] || {};
-			const keepable = (draft.items || []).map((row) => {
-				const wantedQty = wanted[row.material_request_item];
-				if (wantedQty === void 0 || wantedQty === "") return row;
-				const converted = Number(wantedQty) / (Number(row.conversion_factor) || 1);
-				const row2 = { ...row };
-				delete row2.transfer_qty;
-				return {
-					...row2,
-					qty: Math.min(Math.max(converted, 0), Number(row.qty) || 0)
-				};
-			}).filter((row) => Number(row.qty) > 0);
-			if (!keepable.length) {
-				setNotice(t("store.giveItems.nothingToGive"));
-				return;
-			}
-			const entryName = (await post("resource/Stock Entry", {
-				...draft,
-				items: keepable
-			}))?.data?.name;
-			if (entryName) await submitDocument({
-				doctype: "Stock Entry",
-				name: entryName
-			});
-			setGiveQty((p) => ({
-				...p,
-				[request.name]: {}
-			}));
-			setNotice(t("store.giveItems.given", { name: entryName }));
-			await load();
-		} catch (e) {
-			setError(e);
-		} finally {
-			setBusy(false);
-		}
-	};
-	const rows = (0, import_react.useMemo)(() => data.map((request) => {
-		const status = statusOf(request);
-		return {
-			...request,
-			statusLabel: status.label,
-			statusTone: status.tone
-		};
-	}), [data]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "mx-auto flex w-full max-w-[1200px] flex-col gap-3 pt-4",
-		children: [
-			notice ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-400",
-				children: notice
-			}) : null,
-			error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "rounded border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive",
-				children: error.message || String(error)
-			}) : null,
-			loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "text-sm text-muted-foreground",
-				children: t("common.loading")
-			}) : rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col items-center gap-2 border border-border/70 bg-card px-4 py-10 text-center",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HandHelping, { className: "size-6 text-muted-foreground" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-sm text-muted-foreground",
-					children: t("store.giveItems.empty")
-				})]
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "flex flex-col gap-2",
-				children: rows.map((request) => {
-					const isOpen = !!expanded[request.name];
-					const noWarehouse = request.items.some((i) => !i.warehouse);
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "border border-border/70 bg-card",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => toggle(request.name),
-							className: "flex w-full items-center gap-3 px-3 py-2 text-left",
-							children: [
-								isOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "size-4 shrink-0 text-muted-foreground" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "size-4 shrink-0 text-muted-foreground" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "min-w-0 flex-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "truncate text-sm font-medium",
-										children: request.name
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "truncate text-xs text-muted-foreground",
-										children: [
-											request.company,
-											request.material_request_type,
-											request.projects?.length ? request.projects.join(", ") : t("store.scopes.general")
-										].filter(Boolean).join(" • ")
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusBadge, {
-									tone: request.statusTone,
-									children: request.statusLabel
-								})
-							]
-						}), isOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "border-t border-border/60 px-3 py-2",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mb-2 text-xs text-muted-foreground",
-									children: t("store.giveItems.partialHint")
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex flex-col gap-2",
-									children: request.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "sm:col-span-5 min-w-0",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "truncate text-sm",
-													children: item.item_name
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "truncate text-xs text-muted-foreground",
-													children: [
-														item.item_code,
-														item.project || t("store.scopes.general"),
-														t("store.giveItems.outstanding") + `: ${item.outstanding_qty} ${item.stock_uom || ""}`
-													].filter(Boolean).join(" • ")
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "sm:col-span-3",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-													type: "number",
-													"aria-label": t("store.giveItems.giveNow"),
-													value: qtyFor(request, item),
-													onChange: (e) => setQty(request.name, item.name, e.target.value)
-												})
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "sm:col-span-4",
-												children: !item.warehouse ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs text-amber-600",
-													children: t("store.giveItems.noWarehouse")
-												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "truncate text-xs text-muted-foreground",
-													children: item.warehouse
-												})
-											})
-										]
-									}, item.name))
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "mt-3 flex justify-end",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-										onClick: () => give(request),
-										disabled: busy || noWarehouse,
-										children: t("store.giveItems.title")
-									})
-								})
-							]
-						}) : null]
-					}, request.name);
-				})
-			})
-		]
-	});
-}
-//#endregion
-//#region src/components/ui/dialog.jsx
-function Dialog({ ...props }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog$1, {
-		"data-slot": "dialog",
-		...props
-	});
-}
-function DialogPortal({ ...props }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogPortal$1, {
-		"data-slot": "dialog-portal",
-		...props
-	});
-}
-function DialogOverlay({ className, ...props }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogOverlay$1, {
-		"data-slot": "dialog-overlay",
-		className: cn("fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0", className),
-		...props
-	});
-}
-function DialogContent({ className, children, showCloseButton = true, ...props }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogPortal, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogOverlay, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent$1, {
-		"data-slot": "dialog-content",
-		className: cn("fixed top-1/2 start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className),
-		...props,
-		children: [children, showCloseButton && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogClose, {
-			"data-slot": "dialog-close",
-			asChild: true,
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-				variant: "ghost",
-				className: "absolute top-2 end-2",
-				size: "icon-sm",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "sr-only",
-					children: "Close"
-				})]
-			})
-		})]
-	})] });
-}
-function DialogHeader({ className, ...props }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-slot": "dialog-header",
-		className: cn("flex flex-col gap-2", className),
-		...props
-	});
-}
-function DialogFooter({ className, showCloseButton = false, children, ...props }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-slot": "dialog-footer",
-		className: cn("-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end", className),
-		...props,
-		children: [children, showCloseButton && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogClose, {
-			asChild: true,
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-				variant: "outline",
-				children: "Close"
-			})
-		})]
-	});
-}
-function DialogTitle({ className, ...props }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle$1, {
-		"data-slot": "dialog-title",
-		className: cn("font-heading text-base leading-none font-medium", className),
-		...props
-	});
-}
-//#endregion
-//#region src/components/AppModal.jsx
-/**
-* Width presets.
-*
-* Every entry is written as a full literal class string on purpose: Tailwind
-* scans source text statically, so a preset assembled at runtime (e.g.
-* `` `sm:${u}` ``) never makes it into the generated stylesheet.
-*
-* Each preset keeps the `calc(100%-2rem)` gutter below 640px and only applies
-* the real width from the `sm:` breakpoint up. `DialogContent`'s own default
-* is unprefixed, so there is no competing `sm:max-w-*` rule to out-order —
-* the width applied here is deterministic.
-*/
-var widthMap = {
-	sm: "max-w-[calc(100%-2rem)] sm:max-w-sm",
-	md: "max-w-[calc(100%-2rem)] sm:max-w-xl",
-	lg: "max-w-[calc(100%-2rem)] sm:max-w-3xl",
-	xl: "max-w-[calc(100%-2rem)] sm:max-w-[80rem]",
-	full: "max-w-[calc(100%-2rem)] sm:max-w-[95vw]",
-	fullscreen: "max-w-none sm:max-w-none w-[100vw] h-[100vh] rounded-none"
-};
-/**
-* App-level modal built on shadcn Dialog.
-* API unchanged: { show, onClose, title, children, footer, width }
-*
-* `width` presets: sm | md | lg | xl | full | fullscreen
-*/
-function AppModal({ show, onClose, title, children, footer, width = "md", contentClassName, bodyClassName }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		open: show,
-		onOpenChange: (open) => !open && onClose?.(),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			showCloseButton: false,
-			className: cn("flex max-h-[95vh] flex-col gap-0 overflow-hidden p-0", widthMap[width] || widthMap.md, contentClassName),
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
-					className: "border-b border-border px-5 py-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-						className: "text-base font-semibold",
-						children: title
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						variant: "ghost",
-						size: "icon-sm",
-						className: "absolute end-3 top-3.5",
-						onClick: onClose,
-						"aria-label": "Close",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {})
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-5 py-4", bodyClassName),
-					children
-				}),
-				footer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogFooter, {
-					className: "sticky bottom-0 border-t border-border bg-card px-5 py-3",
-					children: footer
-				})
-			]
-		})
-	});
-}
-//#endregion
-//#region src/components/ConfirmDialog.jsx
-/**
-* Confirmation dialog built on the app's own AppModal (shadcn Dialog).
-*
-* Replaces `window.confirm`, which renders a browser-native alert that ignores
-* the app's theme, language and RTL direction, and cannot be styled or given a
-* busy state.
-*
-* API:
-*   open            show/hide
-*   onCancel        dismissed (close button, Escape, overlay, Cancel button)
-*   onConfirm       confirmed
-*   title           heading
-*   message         body text
-*   confirmLabel    override the default "Delete"
-*   variant         "destructive" (default) | "default"
-*   loading         disables both buttons and shows a busy confirm label
-*/
-function ConfirmDialog({ open = false, onCancel, onConfirm, title, message, confirmLabel, confirmLoadingLabel, cancelLabel, variant = "destructive", loading = false, icon = true }) {
-	const { t } = useTranslation();
-	const confirmText = loading ? confirmLoadingLabel ?? t("common.deleting") : confirmLabel ?? t("common.delete");
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppModal, {
-		show: open,
-		onClose: loading ? void 0 : onCancel,
-		title: title ?? t("common.deleteConfirmTitle"),
-		width: "sm",
-		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-			variant: "outline",
-			onClick: onCancel,
-			disabled: loading,
-			children: cancelLabel ?? t("common.cancel")
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-			variant: variant === "destructive" ? "destructive" : "default",
-			onClick: onConfirm,
-			disabled: loading,
-			children: confirmText
-		})] }),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex gap-3",
-			children: [icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "flex size-9 shrink-0 items-center justify-center rounded-full " + (variant === "destructive" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"),
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "size-5" })
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "text-sm leading-relaxed text-muted-foreground",
-				children: message
-			})]
-		})
-	});
-}
-//#endregion
-//#region .smoke-tmp/AppModalStub.jsx
-/**
-* SSR stand-in for AppModal.
-*
-* Radix's Dialog renders through a Portal, so under renderToString AppModal
-* produces an empty string -- every assertion about dialog CONTENT is
-* impossible in this harness, not because the component is broken. This stub
-* renders title/children/footer inline so a suite can assert on what a dialog
-* actually shows. Enabled only with SSR_MODAL_STUB=1.
-*/
-function AppModalStub({ show, title, children, footer }) {
-	if (!show) return null;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-modal": "stub",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: title }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-modal-footer": "true",
-				children: footer
-			})
-		]
-	});
-}
-//#endregion
 //#region src/pages/Store/purchase-receipt/index.jsx
 /**
 * Pick a supplier, then a Purchase Order to receive against.
@@ -52363,6 +55657,7 @@ var STATUS_TONE = {
 };
 function PurchaseReceiptPicker() {
 	const navigate = (0, import_dist.useNavigate)();
+	const location = (0, import_dist.useLocation)();
 	const { setHeader } = useHeader();
 	const { t } = useTranslation();
 	const [rows, setRows] = (0, import_react.useState)([]);
@@ -52589,7 +55884,7 @@ function PurchaseReceiptPicker() {
 			setDeleting(false);
 		}
 	};
-	const openForm = (0, import_react.useCallback)((po) => navigate(`/store/purchase-receipt/new?po=${encodeURIComponent(po.name)}`), [navigate]);
+	const openForm = (0, import_react.useCallback)((po) => navigate(`/store/purchase-receipt/new?po=${encodeURIComponent(po.name)}`, { state: location.state }), [navigate, location.state]);
 	const openSupplierPicker = () => {
 		setSupplierCandidate(supplier);
 		setSupplierPickerOpen(true);
@@ -52655,7 +55950,7 @@ function PurchaseReceiptPicker() {
 			id: "supplier",
 			header: t("store.receipt.supplier"),
 			cell: (row) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "truncate text-sm",
+				className: "truncate text-xs",
 				children: row.supplier_name || row.supplier
 			})
 		},
@@ -52696,36 +55991,24 @@ function PurchaseReceiptPicker() {
 				onRetry: loadData,
 				tabs: receiptTabs,
 				actionBar: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-col gap-3",
+					className: "flex flex-wrap items-center gap-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mx-3 my-3 flex flex-col gap-3 rounded-lg border border-primary/20 bg-primary/[0.04] p-3 sm:mx-4 sm:my-4 sm:flex-row sm:items-center sm:justify-between sm:px-4",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex min-w-0 items-start gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: `flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${supplier ? "bg-emerald-500/10 text-emerald-700" : "bg-primary/10 text-primary"}`,
-								children: supplier ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "size-4" }) : "1"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-sm font-semibold",
-									children: supplier ? t("store.receipt.supplierSelected") : t("store.receipt.supplierStepTitle")
-								}), supplier ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "truncate text-base font-medium",
-									children: supplier
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-muted-foreground",
-									children: t("store.receipt.supplierSelectedHint")
-								})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-muted-foreground",
-									children: t("store.receipt.supplierStepHint")
-								})]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-							type: "button",
-							onClick: openSupplierPicker,
-							className: "w-full shrink-0 sm:w-auto",
-							children: [supplier ? t("store.receipt.changeSupplier") : t("store.receipt.chooseSupplier"), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "size-4" })]
-						})]
+						className: "flex min-w-0 flex-wrap items-center gap-2",
+						children: [
+							supplier && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "size-4 shrink-0 text-success" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "max-w-48 truncate text-sm font-medium",
+								title: supplier || t("store.receipt.supplierStepTitle"),
+								children: supplier || t("store.receipt.supplierStepTitle")
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+								type: "button",
+								size: "sm",
+								variant: "outline",
+								onClick: openSupplierPicker,
+								children: [supplier ? t("store.receipt.changeSupplier") : t("store.receipt.chooseSupplier"), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "size-4" })]
+							})
+						]
 					}), supplier ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionBar, {
 						onSearch: (value) => {
 							setDebouncedSearch(value);
@@ -52757,7 +56040,7 @@ function PurchaseReceiptPicker() {
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PackagePlus, { className: "size-6 text-muted-foreground" }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-							onClick: () => navigate("/store/purchase-receipt/new"),
+							onClick: () => navigate("/store/purchase-receipt/new", { state: location.state }),
 							children: t("store.receipt.withoutOrder")
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -52769,7 +56052,7 @@ function PurchaseReceiptPicker() {
 					className: "flex justify-center px-4 py-4",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 						variant: "outline",
-						onClick: () => navigate("/store/purchase-receipt/new"),
+						onClick: () => navigate("/store/purchase-receipt/new", { state: location.state }),
 						children: t("store.receipt.withoutOrder")
 					})
 				}) : null]
@@ -52961,101 +56244,530 @@ function PurchaseReceiptPicker() {
 	});
 }
 //#endregion
-//#region src/components/UomPricingEstimate.jsx
-function UomPricingEstimate({ row, side = "buying", readOnly = false }) {
-	const { t } = useTranslation();
-	const [result, setResult] = (0, import_react.useState)(null);
-	const item = row?.item_code;
-	const qty = row?.qty;
-	(0, import_react.useEffect)(() => {
-		if (readOnly || !item || !(Number(qty) > 0)) return;
-		let cancelled = false;
-		const timer = setTimeout(async () => {
-			try {
-				const response = await get("method/erpnext_ui.api.get_uom_pricing_estimate", {
-					item_code: item,
-					doc_qty: qty,
-					side
-				});
-				if (!cancelled) setResult({
-					item,
-					qty,
-					side,
-					value: response.message
-				});
-			} catch {
-				if (!cancelled) setResult({
-					item,
-					qty,
-					side,
-					error: true
-				});
-			}
-		}, 250);
-		return () => {
-			cancelled = true;
-			clearTimeout(timer);
-		};
-	}, [
-		readOnly,
-		item,
-		qty,
-		side
-	]);
-	let estimate;
-	if (readOnly) {
-		if (!row?.custom_pricing_uom) return null;
-		let snapshot;
-		try {
-			snapshot = JSON.parse(row.custom_pricing_snapshot || "null");
-		} catch {}
-		estimate = {
-			enabled: true,
-			pricing_uom: row.custom_pricing_uom,
-			calculated_chargeable_qty: snapshot?.rule?.formula_mode === "Direct Entry" ? null : snapshot?.calculated_chargeable_qty ?? (Number(row.custom_estimated_chargeable_qty) > 0 ? Number(row.custom_estimated_chargeable_qty) : null)
-		};
-	} else {
-		if (!item || !(Number(qty) > 0)) return null;
-		if (result?.item !== item || result?.qty !== qty || result?.side !== side) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-			className: "text-xs text-muted-foreground",
-			children: t("store.form.estimateLoading")
+//#region src/lib/receiptTaxRows.js
+var referencesPreviousRow = (row) => row.charge_type === "On Previous Row Amount" || row.charge_type === "On Previous Row Total";
+/** Reorder/delete while keeping each dependent row attached to the same source. */
+function remapRows(rows, order) {
+	const newIndex = new Map(order.map((oldIndex, index) => [oldIndex, index]));
+	const result = [];
+	for (const oldIndex of order) {
+		const row = rows[oldIndex];
+		if (!referencesPreviousRow(row) || row.row_id == null || row.row_id === "") {
+			result.push(row);
+			continue;
+		}
+		const reference = Number(row.row_id);
+		if (!Number.isInteger(reference) || reference < 1 || reference > oldIndex) return null;
+		const target = newIndex.get(reference - 1);
+		if (target == null || target >= newIndex.get(oldIndex)) return null;
+		result.push({
+			...row,
+			row_id: String(target + 1)
 		});
-		if (result.error) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-			className: "text-xs text-destructive",
-			children: t("store.form.estimateFailed")
-		});
-		estimate = result.value;
-		if (!estimate?.enabled) return null;
 	}
-	const baseline = estimate.calculated_chargeable_qty;
-	const rate = row?.custom_rate_per_pricing_uom;
-	const amount = baseline != null && rate !== "" && rate != null && Number.isFinite(Number(rate)) ? baseline * Number(rate) : null;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-1 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs",
-		"aria-live": "polite",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-				t("store.form.estimatedChargeableQty", { uom: estimate.pricing_uom }),
-				": ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-					className: "tabular-nums",
-					children: baseline ?? t("store.form.noFormulaEstimate")
-				})
-			] }),
-			amount != null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-				t("store.form.estimatedPricingAmount"),
-				": ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-					className: "tabular-nums",
-					children: Number(amount).toLocaleString(void 0, { maximumFractionDigits: 2 })
-				})
-			] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "text-muted-foreground",
-				children: t("store.form.estimateFromItem")
-			})
-		]
+	return result;
+}
+function moveReceiptTax(rows, from, to) {
+	if (from < 0 || to < 0 || from >= rows.length || to >= rows.length) return null;
+	const order = rows.map((_, index) => index);
+	order.splice(to, 0, order.splice(from, 1)[0]);
+	return remapRows(rows, order);
+}
+function removeReceiptTax(rows, index) {
+	if (index < 0 || index >= rows.length) return null;
+	return remapRows(rows, rows.map((_, i) => i).filter((i) => i !== index));
+}
+function hasInvalidReceiptTaxReference(rows) {
+	return rows.some((row, index) => {
+		if (!referencesPreviousRow(row)) return false;
+		const reference = Number(row.row_id);
+		return row.row_id == null || row.row_id === "" || !Number.isInteger(reference) || reference < 1 || reference > index;
 	});
+}
+//#endregion
+//#region src/pages/Store/purchase-receipt/components/ReceiptTaxes.jsx
+var chargeTypes = [
+	"Actual",
+	"On Net Total",
+	"On Previous Row Amount",
+	"On Previous Row Total",
+	"On Item Quantity"
+];
+function ReceiptTaxes({ doc, error, automaticTaxRows, onChange, onDiscountChange }) {
+	const { t } = useTranslation();
+	const [draft, setDraft] = (0, import_react.useState)(null);
+	const [rowError, setRowError] = (0, import_react.useState)("");
+	const rows = draft?.taxes || [];
+	const readOnly = Boolean(doc.docstatus);
+	const working = draft || doc;
+	const updateTaxes = (taxes) => setDraft((previous) => ({
+		...previous,
+		taxes
+	}));
+	const updateDiscount = (patch) => setDraft((previous) => ({
+		...previous,
+		...patch
+	}));
+	const change = (index, patch) => updateTaxes(rows.map((row, i) => i === index ? {
+		...row,
+		...patch
+	} : row));
+	const open = () => {
+		setRowError("");
+		setDraft({
+			taxes: (doc.taxes || []).map((row) => ({ ...row })),
+			apply_discount_on: doc.apply_discount_on,
+			additional_discount_percentage: doc.additional_discount_percentage,
+			discount_amount: doc.discount_amount
+		});
+	};
+	const apply = () => {
+		if (hasInvalidReceiptTaxReference(rows)) {
+			setRowError(t("store.receipt.taxes.invalidReference"));
+			return;
+		}
+		if (JSON.stringify(rows) !== JSON.stringify(doc.taxes || [])) onChange(rows);
+		onDiscountChange({
+			apply_discount_on: working.apply_discount_on,
+			additional_discount_percentage: working.additional_discount_percentage,
+			discount_amount: working.discount_amount
+		});
+		setDraft(null);
+	};
+	const updateOrder = (next) => {
+		if (!next) {
+			setRowError(t("store.receipt.taxes.dependencyError"));
+			return;
+		}
+		setRowError("");
+		updateTaxes(next);
+	};
+	const options = (values, prefix) => values.map((value) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+		value,
+		children: t(`store.receipt.taxes.${prefix}.${value}`)
+	}, value));
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [!readOnly ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+		type: "button",
+		size: "sm",
+		variant: "outline",
+		onClick: open,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {}), t("store.receipt.taxes.editCharges")]
+	}) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AppModalStub, {
+		show: Boolean(draft),
+		onClose: () => setDraft(null),
+		title: t("store.receipt.taxes.title"),
+		width: "xl",
+		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+			type: "button",
+			variant: "outline",
+			onClick: () => setDraft(null),
+			children: t("common.cancel")
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+			type: "button",
+			onClick: apply,
+			children: t("store.receipt.taxes.apply")
+		})] }),
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "text-sm text-muted-foreground",
+				children: t("store.receipt.taxes.hint")
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-1 text-xs text-muted-foreground",
+				children: t("store.receipt.taxes.orderHint")
+			}),
+			rowError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				role: "alert",
+				className: "mt-2 text-sm text-destructive",
+				children: rowError
+			}) : null,
+			automaticTaxRows ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-2 text-xs text-muted-foreground",
+				children: t("store.receipt.taxes.automaticRows")
+			}) : null,
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "mt-2 divide-y divide-border/60",
+				children: rows.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid gap-x-3 gap-y-2 py-3 sm:grid-cols-2 lg:grid-cols-6 [&_[data-slot=input]]:h-8",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between sm:col-span-2 lg:col-span-6",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-xs font-semibold text-muted-foreground",
+								children: t("store.receipt.taxes.rowNumber", { number: index + 1 })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-1",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+										type: "button",
+										variant: "ghost",
+										size: "sm",
+										disabled: index === 0,
+										"aria-label": t("store.receipt.taxes.moveUp"),
+										onClick: () => updateOrder(moveReceiptTax(rows, index, index - 1)),
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUp, { className: "size-4" })
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+										type: "button",
+										variant: "ghost",
+										size: "sm",
+										disabled: index === rows.length - 1,
+										"aria-label": t("store.receipt.taxes.moveDown"),
+										onClick: () => updateOrder(moveReceiptTax(rows, index, index + 1)),
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowDown, { className: "size-4" })
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+										type: "button",
+										variant: "ghost",
+										size: "sm",
+										"aria-label": t("store.receipt.taxes.remove"),
+										onClick: () => updateOrder(removeReceiptTax(rows, index)),
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash, { className: "size-4" })
+									})
+								]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t("store.receipt.taxes.account"),
+							required: true,
+							className: "lg:col-span-2",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LinkField, {
+								doctype: "Account",
+								value: row.account_head || "",
+								disabled: readOnly,
+								filters: {
+									company: doc.company,
+									is_group: 0
+								},
+								onChange: (value) => change(index, {
+									account_head: value || "",
+									description: row.description || value || ""
+								})
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t("store.receipt.taxes.costCenter"),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LinkField, {
+								doctype: "Cost Center",
+								value: row.cost_center || "",
+								disabled: readOnly,
+								filters: {
+									company: doc.company,
+									is_group: 0
+								},
+								onChange: (value) => change(index, { cost_center: value || "" })
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t("store.receipt.taxes.description"),
+							required: true,
+							className: "lg:col-span-2",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+								value: row.description || "",
+								disabled: readOnly,
+								onChange: (e) => change(index, { description: e.target.value })
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t("store.receipt.taxes.type"),
+							required: true,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+								className: "h-8 w-full rounded-md border bg-background px-2 text-sm",
+								value: row.charge_type || "On Net Total",
+								disabled: readOnly,
+								onChange: (e) => change(index, {
+									charge_type: e.target.value,
+									row_id: "",
+									tax_amount: 0,
+									rate: 0
+								}),
+								children: options(chargeTypes, "types")
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t(row.charge_type === "Actual" ? "store.receipt.taxes.amount" : "store.receipt.taxes.rate"),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+								type: "number",
+								min: "0",
+								step: "any",
+								disabled: readOnly,
+								value: (row.charge_type === "Actual" ? row.tax_amount : row.rate) ?? "",
+								onChange: (e) => change(index, { [row.charge_type === "Actual" ? "tax_amount" : "rate"]: e.target.value })
+							})
+						}),
+						row.charge_type?.startsWith("On Previous Row") ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t("store.receipt.taxes.referenceRow"),
+							required: true,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								className: "h-8 w-full rounded-md border bg-background px-2 text-sm",
+								value: row.row_id || "",
+								disabled: readOnly,
+								onChange: (e) => {
+									setRowError("");
+									change(index, { row_id: e.target.value });
+								},
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "",
+									children: t("store.receipt.taxes.selectPreviousRow")
+								}), rows.slice(0, index).map((source, sourceIndex) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+									value: String(sourceIndex + 1),
+									children: [
+										sourceIndex + 1,
+										". ",
+										source.description || source.account_head || t("store.receipt.taxes.rowNumber", { number: sourceIndex + 1 })
+									]
+								}, source.name || sourceIndex))]
+							})
+						}) : null,
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t("store.receipt.taxes.appliesTo"),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+								className: "h-8 w-full rounded-md border bg-background px-2 text-sm",
+								value: row.category || "Total",
+								disabled: readOnly,
+								onChange: (e) => change(index, { category: e.target.value }),
+								children: options([
+									"Total",
+									"Valuation",
+									"Valuation and Total"
+								], "categories")
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t("store.receipt.taxes.direction"),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+								className: "h-8 w-full rounded-md border bg-background px-2 text-sm",
+								value: row.add_deduct_tax || "Add",
+								disabled: readOnly,
+								onChange: (e) => change(index, { add_deduct_tax: e.target.value }),
+								children: options(["Add", "Deduct"], "directions")
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex flex-wrap items-end justify-between gap-2",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "flex items-center gap-2 text-sm",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "checkbox",
+									checked: Boolean(Number(row.included_in_print_rate)),
+									disabled: readOnly,
+									onChange: (e) => change(index, { included_in_print_rate: e.target.checked ? 1 : 0 })
+								}), t("store.receipt.taxes.included")]
+							})
+						})
+					]
+				}, row.name || index))
+			}),
+			!readOnly ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+				className: "mt-2",
+				type: "button",
+				variant: "outline",
+				size: "sm",
+				onClick: () => updateTaxes([...rows, {
+					charge_type: "Actual",
+					category: "Total",
+					add_deduct_tax: "Add",
+					account_head: "",
+					description: "",
+					tax_amount: 0,
+					rate: 0
+				}]),
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {}), t("store.receipt.taxes.add")]
+			}) : null,
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "mt-3 grid gap-3 border-t border-border/60 pt-3 sm:grid-cols-3 [&_[data-slot=input]]:h-8",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+						label: t("store.receipt.taxes.discountBasis"),
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							className: "h-8 w-full rounded-md border bg-background px-2 text-sm",
+							value: working.apply_discount_on || "Net Total",
+							disabled: readOnly,
+							onChange: (e) => updateDiscount({ apply_discount_on: e.target.value }),
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "Net Total",
+								children: t("store.receipt.taxes.netTotal")
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "Grand Total",
+								children: t("store.receipt.taxes.grandTotal")
+							})]
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+						label: t("store.receipt.taxes.discountPercentage"),
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+							type: "number",
+							min: "0",
+							max: "100",
+							step: "any",
+							value: working.additional_discount_percentage || "",
+							disabled: readOnly,
+							onChange: (e) => updateDiscount({
+								apply_discount_on: working.apply_discount_on || "Net Total",
+								additional_discount_percentage: e.target.value,
+								discount_amount: 0
+							})
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+						label: t("store.receipt.taxes.discountAmount"),
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+							type: "number",
+							min: "0",
+							step: "any",
+							value: Number(working.additional_discount_percentage) ? "" : working.discount_amount || "",
+							disabled: readOnly || Boolean(Number(working.additional_discount_percentage)),
+							onChange: (e) => updateDiscount({
+								apply_discount_on: working.apply_discount_on || "Net Total",
+								additional_discount_percentage: 0,
+								discount_amount: e.target.value
+							})
+						})
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-1 text-xs text-muted-foreground",
+				children: t("store.receipt.taxes.discountHint")
+			}),
+			error ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				role: "alert",
+				className: "mt-3 text-sm text-destructive",
+				children: [
+					t("store.receipt.taxes.unavailable"),
+					": ",
+					error
+				]
+			}) : null
+		]
+	})] });
+}
+//#endregion
+//#region src/lib/receiptOrders.js
+/** A receipt has one supplier, company and accounting currency. */
+function receiptOrderCompatible(receipt, order) {
+	if ([
+		"supplier",
+		"company",
+		"currency"
+	].some((field) => receipt[field] && order[field] !== receipt[field])) return false;
+	if (Number(receipt.is_subcontracted || 0) !== Number(order.is_subcontracted || 0)) return false;
+	if ((receipt.supplier_warehouse || "") !== (order.supplier_warehouse || "")) return false;
+	return true;
+}
+//#endregion
+//#region src/lib/receiptInspection.js
+/** Do not offer a purchase inspection without a matching Item setting. */
+function requiresPurchaseInspection(itemInfo, itemCode) {
+	return Boolean(itemCode) && itemInfo?.item_code === itemCode && Number(itemInfo.inspection_required_before_purchase) === 1;
+}
+//#endregion
+//#region src/lib/inspectionTracking.js
+/** Tracking identity is evaluated from most specific (serial) to item only. */
+function splitSerialNumbers(value) {
+	if (Array.isArray(value)) return value.flatMap(splitSerialNumbers);
+	return String(value || "").split(/[\n,]/).map((part) => part.trim()).filter(Boolean);
+}
+function pendingReferenceRows(rows, inspections) {
+	const serials = /* @__PURE__ */ new Set();
+	const batches = /* @__PURE__ */ new Set();
+	const items = /* @__PURE__ */ new Set();
+	for (const inspection of inspections || []) {
+		const code = inspection.item_code;
+		if (inspection.item_serial_no) serials.add(`${code}\0${inspection.item_serial_no}`);
+		else if (inspection.batch_no) batches.add(`${code}\0${inspection.batch_no}`);
+		else if (code) items.add(code);
+	}
+	return (rows || []).flatMap((row) => {
+		const trackedSerials = [...new Set(splitSerialNumbers(row.serial_no))];
+		if (trackedSerials.length) {
+			const pending = trackedSerials.filter((serial) => !serials.has(`${row.item_code}\0${serial}`));
+			return pending.length ? [{
+				...row,
+				serial_no: pending
+			}] : [];
+		}
+		if (row.batch_no && batches.has(`${row.item_code}\0${row.batch_no}`)) return [];
+		if (!row.batch_no && items.has(row.item_code)) return [];
+		return [row];
+	});
+}
+function isReceiptRowInspected(row, inspections) {
+	const serials = row.tracking_serials?.length ? row.tracking_serials : splitSerialNumbers(row.serial_no);
+	if (serials.length) return serials.every((serial) => (inspections || []).some((inspection) => inspection.item_code === row.item_code && inspection.item_serial_no === serial));
+	const batches = row.tracking_batches?.length ? row.tracking_batches : row.batch_no ? [row.batch_no] : [];
+	if (batches.length) return batches.every((batch) => (inspections || []).some((inspection) => inspection.item_code === row.item_code && !inspection.item_serial_no && inspection.batch_no === batch));
+	return (inspections || []).some((inspection) => inspection.item_code === row.item_code && !inspection.item_serial_no && !inspection.batch_no);
+}
+/** Preserve serial-to-batch relationships when one reference row has a bundle. */
+function expandReferenceTrackingRows(row, entries = []) {
+	const relevant = entries.filter((entry) => !entry.item_code || entry.item_code === row.item_code);
+	const groups = /* @__PURE__ */ new Map();
+	const assigned = /* @__PURE__ */ new Set();
+	for (const entry of relevant) {
+		if (!entry.serial_no && !entry.batch_no) continue;
+		const batch = entry.batch_no || row.batch_no || "";
+		if (!groups.has(batch)) groups.set(batch, /* @__PURE__ */ new Set());
+		if (entry.serial_no) {
+			groups.get(batch).add(entry.serial_no);
+			assigned.add(entry.serial_no);
+		}
+	}
+	for (const serial of splitSerialNumbers(row.serial_no)) {
+		if (assigned.has(serial)) continue;
+		const batch = row.batch_no || "";
+		if (!groups.has(batch)) groups.set(batch, /* @__PURE__ */ new Set());
+		groups.get(batch).add(serial);
+	}
+	if (!groups.size) return [row];
+	return [...groups].map(([batch_no, serials]) => ({
+		...row,
+		batch_no,
+		serial_no: [...serials]
+	}));
+}
+/** Preserve the current value only for read-only or non-incoming inspections. */
+function availableTrackingOptions(rows, { batch = "", serial = "", preserveCurrent = false } = {}) {
+	return {
+		batches: [...new Set([...(rows || []).map((row) => row.batch_no), ...preserveCurrent ? [batch] : []].filter(Boolean))],
+		serials: [...new Set([...(rows || []).filter((row) => !batch || !row.batch_no || row.batch_no === batch).flatMap((row) => splitSerialNumbers(row.serial_no)), ...preserveCurrent ? [serial] : []].filter(Boolean))]
+	};
+}
+//#endregion
+//#region src/lib/receiptChargeable.js
+/** The pricing snapshot records the quantity ERPNext actually used. */
+function receiptChargeable(row, calculated) {
+	const source = calculated || row || {};
+	let snapshot = null;
+	try {
+		snapshot = JSON.parse(source.custom_pricing_snapshot || "null");
+	} catch {}
+	const unit = source.custom_pricing_uom || snapshot?.pricing_uom;
+	const quantity = snapshot?.chargeable_qty ?? source.custom_chargeable_qty;
+	if (!unit || quantity == null || quantity === "" || !Number.isFinite(Number(quantity))) return null;
+	return {
+		quantity,
+		unit
+	};
+}
+/** Difference from the formula estimate, only when a comparable estimate exists. */
+function receiptChargeableVariance(row, calculated) {
+	const source = calculated || row || {};
+	let snapshot;
+	try {
+		snapshot = JSON.parse(source.custom_pricing_snapshot || "null");
+	} catch {
+		return null;
+	}
+	const actual = snapshot?.chargeable_qty;
+	const estimate = snapshot?.calculated_chargeable_qty;
+	if (actual == null || actual === "" || estimate == null || estimate === "" || !Number.isFinite(Number(actual)) || !Number.isFinite(Number(estimate))) return null;
+	const difference = Number((Number(actual) - Number(estimate)).toFixed(6));
+	if (!difference) return null;
+	return {
+		difference,
+		percent: Number(estimate) > 0 ? difference / Number(estimate) * 100 : null
+	};
 }
 //#endregion
 //#region src/lib/childRows.js
@@ -53162,11 +56874,10 @@ var nextRid = () => `r${++ridSeq}`;
 * Sharp base (rounded-none) — outer corners applied by page/stack rules.
 *
 * - `icon`: leading icon for the header (defaults to a neutral list icon)
-* - accent rail on the start side when open / errored
 * - collapsible: title becomes a toggle; errorCount > 0 force-opens and
 *   shows a destructive count badge on the header.
 */
-function FormSection({ title, description, action, icon: Icon, children, className, contentClassName, collapsible = false, defaultOpen = true, errorCount = 0, open: controlledOpen, onOpenChange }) {
+function FormSection({ title, description, action, icon: Icon, children, className, headerClassName, actionClassName, contentClassName, collapsible = false, defaultOpen = true, errorCount = 0, open: controlledOpen, onOpenChange }) {
 	const hasErrors = Number(errorCount) > 0;
 	const [internalOpen, setInternalOpen] = (0, import_react.useState)(defaultOpen || hasErrors);
 	const isControlled = controlledOpen !== void 0;
@@ -53180,58 +56891,51 @@ function FormSection({ title, description, action, icon: Icon, children, classNa
 	const showHeader = Boolean(title || action || collapsible);
 	const SectionIcon = Icon || LayoutList;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: cn("group/section relative overflow-hidden rounded-none bg-card ring-1 ring-foreground/10", "transition-shadow duration-200 hover:shadow-[var(--shadow-soft)]", !collapsible && "p-4", className),
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				"aria-hidden": true,
-				className: cn("absolute inset-y-0 start-0 w-[3px] transition-colors", hasErrors ? "bg-destructive" : isOpen ? "bg-primary/60" : "bg-transparent group-hover/section:bg-primary/25")
-			}),
-			showHeader && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: cn("flex flex-wrap items-center justify-between gap-2", collapsible ? cn("px-4 py-3", isOpen && "border-b border-border/60 bg-muted/40") : "mb-3"),
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: cn("min-w-0", collapsible && "flex cursor-pointer items-start gap-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"),
-					onClick: collapsible ? toggle : void 0,
-					onKeyDown: collapsible ? (e) => {
-						if (e.key === "Enter" || e.key === " ") {
-							e.preventDefault();
-							toggle();
-						}
-					} : void 0,
-					role: collapsible ? "button" : void 0,
-					tabIndex: collapsible ? 0 : void 0,
-					"aria-expanded": collapsible ? isOpen : void 0,
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"aria-hidden": true,
-							className: cn("mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md transition-colors", hasErrors ? "bg-destructive/15 text-destructive" : "bg-[var(--icon-box-bg)] text-primary"),
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SectionIcon, { className: "size-4" })
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "min-w-0",
-							children: [title && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								className: "text-sm font-semibold text-foreground",
-								children: title
-							}), description && (!collapsible || isOpen) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-0.5 text-xs text-muted-foreground",
-								children: description
-							})]
-						}),
-						hasErrors && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "ms-1 inline-flex h-5 shrink-0 items-center rounded-full bg-destructive/15 px-2 text-[11px] font-semibold text-destructive ring-1 ring-destructive/30",
-							children: errorCount
-						}),
-						collapsible && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: cn("ms-1 mt-1 size-4 shrink-0 text-muted-foreground transition-transform", !isOpen && "-rotate-90") })
-					]
-				}), action && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "flex shrink-0 items-center gap-2",
-					children: action
-				})]
-			}),
-			(!collapsible || isOpen) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: cn(collapsible && "px-4 pt-3 pb-4", contentClassName),
-				children
-			})
-		]
+		className: cn("group/section relative overflow-hidden rounded-none bg-card ring-1 ring-foreground/10", "transition-shadow duration-200 hover:shadow-soft", !collapsible && "p-3", className),
+		children: [showHeader && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: cn("flex flex-wrap items-center justify-between gap-2", collapsible ? cn("min-h-9 px-3", isOpen && "border-b border-border/60 bg-muted/40") : "mb-2", headerClassName),
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: cn("flex min-w-0 items-center gap-2", collapsible && "min-h-9 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"),
+				onClick: collapsible ? toggle : void 0,
+				onKeyDown: collapsible ? (e) => {
+					if (e.key === "Enter" || e.key === " ") {
+						e.preventDefault();
+						toggle();
+					}
+				} : void 0,
+				role: collapsible ? "button" : void 0,
+				tabIndex: collapsible ? 0 : void 0,
+				"aria-expanded": collapsible ? isOpen : void 0,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						"aria-hidden": true,
+						className: cn("flex size-6 shrink-0 items-center justify-center rounded-md transition-colors", hasErrors ? "bg-destructive/15 text-destructive" : "bg-[var(--icon-box-bg)] text-primary"),
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SectionIcon, { className: "size-4" })
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0",
+						children: [title && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							className: "text-sm font-semibold text-foreground",
+							children: title
+						}), description && (!collapsible || isOpen) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-0.5 text-xs text-muted-foreground",
+							children: description
+						})]
+					}),
+					hasErrors && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "ms-1 inline-flex h-5 shrink-0 items-center rounded-full bg-destructive/15 px-2 text-[11px] font-semibold text-destructive ring-1 ring-destructive/30",
+						children: errorCount
+					}),
+					collapsible && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: cn("ms-1 size-4 shrink-0 text-muted-foreground transition-transform", !isOpen && "-rotate-90") })
+				]
+			}), action && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: cn("flex max-w-full shrink-0 items-center gap-2", actionClassName),
+				children: action
+			})]
+		}), (!collapsible || isOpen) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: cn(collapsible && "px-3 pt-2 pb-3", contentClassName),
+			children
+		})]
 	});
 }
 //#endregion
@@ -53318,9 +57022,18 @@ function focusFirstError(fieldErrors) {
 * Top-of-form error summary — destructive tint + icon (premium look).
 * Renders every message in fieldErrors (or a single summary string).
 */
-function FormErrorSummary({ summary, fieldErrors, title, className }) {
+function FormErrorSummary({ summary, fieldErrors, title, className, toastOnly = false }) {
 	const list = errorList(fieldErrors);
 	const message = summary || list[0];
+	const toastMessage = list.length > 1 ? [summary, ...list].filter(Boolean).join(" · ") : message;
+	(0, import_react.useEffect)(() => {
+		if (toastOnly && toastMessage) toast.error(toastMessage, { id: "ess-form-error" });
+	}, [
+		toastOnly,
+		toastMessage,
+		fieldErrors
+	]);
+	if (toastOnly) return null;
 	if (!message && list.length === 0) return null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Alert, {
 		variant: "destructive",
@@ -53337,6 +57050,33 @@ function FormErrorSummary({ summary, fieldErrors, title, className }) {
 			})
 		]
 	});
+}
+//#endregion
+//#region src/components/Attachments/FilePicker.jsx
+function FilePicker({ label, onSelect, disabled, multiple, accept, capture, camera = false }) {
+	const input = (0, import_react.useRef)(null);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+		ref: input,
+		type: "file",
+		className: "hidden",
+		"aria-label": label,
+		disabled,
+		multiple,
+		accept,
+		capture,
+		onChange: (event) => {
+			const files = Array.from(event.target.files || []);
+			event.target.value = "";
+			if (files.length) onSelect(files);
+		}
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+		type: "button",
+		size: "sm",
+		variant: "outline",
+		disabled,
+		onClick: () => input.current?.click(),
+		children: [camera && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "size-3.5" }), label]
+	})] });
 }
 //#endregion
 //#region src/components/Attachments/index.jsx
@@ -53401,26 +57141,28 @@ function displayName(storedName) {
 function stemOf(file) {
 	return (file?.name || "").replace(/\.[^.]+$/, "");
 }
-function AttachmentsPanel({ doctype, docname, readOnly = false, onChange }) {
+function AttachmentsPanel({ bomItem, doctype, docname, readOnly = false, onChange }) {
 	const { t } = useTranslation();
 	const [config, setConfig] = (0, import_react.useState)([]);
 	const [files, setFiles] = (0, import_react.useState)([]);
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [pendingDelete, setPendingDelete] = (0, import_react.useState)(null);
 	const [error, setError] = (0, import_react.useState)("");
-	const inputs = (0, import_react.useRef)({});
 	const [staged, setStaged] = (0, import_react.useState)([]);
 	const [stagedIndex, setStagedIndex] = (0, import_react.useState)(0);
 	const [nameDraft, setNameDraft] = (0, import_react.useState)("");
 	const [remarkDraft, setRemarkDraft] = (0, import_react.useState)("");
 	const [uploading, setUploading] = (0, import_react.useState)(false);
+	const [linkType, setLinkType] = (0, import_react.useState)(null);
+	const [linkUrl, setLinkUrl] = (0, import_react.useState)("");
+	const [linkName, setLinkName] = (0, import_react.useState)("");
 	const canAttach = Boolean(docname) && !readOnly;
 	const current = staged[stagedIndex] || null;
 	const load = (0, import_react.useCallback)(async () => {
 		setLoading(true);
 		setError("");
 		try {
-			const [cfg, list] = await Promise.all([fetchAttachmentConfig(doctype), fetchAttachments(doctype, docname)]);
+			const [cfg, list] = await Promise.all([fetchAttachmentConfig(doctype), fetchAttachments(doctype, docname, bomItem)]);
 			setConfig(cfg.types || []);
 			setFiles(list);
 		} catch (e) {
@@ -53431,6 +57173,7 @@ function AttachmentsPanel({ doctype, docname, readOnly = false, onChange }) {
 	}, [
 		doctype,
 		docname,
+		bomItem,
 		t
 	]);
 	(0, import_react.useEffect)(() => {
@@ -53458,6 +57201,7 @@ function AttachmentsPanel({ doctype, docname, readOnly = false, onChange }) {
 			await uploadAttachment({
 				doctype,
 				docname,
+				bomItem,
 				typeKey: current.type.type_key,
 				file: current.file,
 				fileName: nameDraft.trim() || void 0,
@@ -53487,6 +57231,32 @@ function AttachmentsPanel({ doctype, docname, readOnly = false, onChange }) {
 		setStagedIndex(rest.length ? nextIndex : 0);
 		if (rest.length) seedDrafts(rest[nextIndex].file);
 	};
+	const confirmLink = async () => {
+		if (!linkType || uploading || !canAttach) return;
+		setUploading(true);
+		setError("");
+		try {
+			const parsed = new URL(linkUrl.trim());
+			if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error(t("attachments.invalidLink"));
+			await attachDocumentLink({
+				doctype,
+				docname,
+				bomItem,
+				typeKey: linkType.type_key,
+				url: parsed.href,
+				fileName: linkName.trim() || void 0
+			});
+			setLinkType(null);
+			setLinkUrl("");
+			setLinkName("");
+			await load();
+			onChange?.();
+		} catch (e) {
+			setError(e instanceof TypeError ? t("attachments.invalidLink") : e?.message || t("attachments.uploadFailed"));
+		} finally {
+			setUploading(false);
+		}
+	};
 	const handleDelete = async () => {
 		if (!pendingDelete || readOnly) return;
 		setError("");
@@ -53499,7 +57269,6 @@ function AttachmentsPanel({ doctype, docname, readOnly = false, onChange }) {
 			setError(e?.message || t("attachments.deleteFailed"));
 		}
 	};
-	const inputKey = (typeKey, kind) => `${kind}:${typeKey}`;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "flex flex-col gap-3 py-3",
 		"data-testid": "attachments-panel",
@@ -53533,7 +57302,7 @@ function AttachmentsPanel({ doctype, docname, readOnly = false, onChange }) {
 							target: "_blank",
 							rel: "noreferrer",
 							className: "flex h-24 w-full flex-col items-center justify-center gap-1 p-2 text-center",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "size-5 text-muted-foreground" })
+							children: file.is_link ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, { className: "size-5 text-muted-foreground" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "size-5 text-muted-foreground" })
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "block px-2 pt-1 text-[10px] uppercase tracking-wide text-muted-foreground",
@@ -53542,7 +57311,7 @@ function AttachmentsPanel({ doctype, docname, readOnly = false, onChange }) {
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "block truncate px-2 text-xs",
 							title: displayName(file.file_name),
-							children: displayName(file.file_name)
+							children: file.is_link ? displayName(file.file_name).replace(/\.url$/i, "") : displayName(file.file_name)
 						}),
 						file.remark ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "block line-clamp-2 px-2 pb-1 text-[11px] text-muted-foreground",
@@ -53561,6 +57330,55 @@ function AttachmentsPanel({ doctype, docname, readOnly = false, onChange }) {
 			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "text-xs text-muted-foreground",
 				children: loading ? t("common.loading") : t("attachments.none")
+			}),
+			linkType && canAttach && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col gap-2 rounded-md border border-primary/40 bg-muted/30 p-3",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "text-sm font-medium",
+						children: [
+							t("attachments.addLink"),
+							" — ",
+							linkType.label
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						className: "flex flex-col gap-1 text-xs text-muted-foreground",
+						children: [t("attachments.linkUrl"), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "url",
+							value: linkUrl,
+							onChange: (e) => setLinkUrl(e.target.value),
+							placeholder: "https://",
+							className: "h-8 rounded-md border border-input bg-background px-2 text-sm text-foreground"
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						className: "flex flex-col gap-1 text-xs text-muted-foreground",
+						children: [t("attachments.linkName"), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							value: linkName,
+							maxLength: 80,
+							onChange: (e) => setLinkName(e.target.value),
+							className: "h-8 rounded-md border border-input bg-background px-2 text-sm text-foreground"
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex justify-end gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+							type: "button",
+							variant: "ghost",
+							size: "sm",
+							disabled: uploading,
+							onClick: () => setLinkType(null),
+							children: t("common.cancel")
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+							type: "button",
+							size: "sm",
+							disabled: uploading || !linkUrl.trim(),
+							onClick: confirmLink,
+							children: t("attachments.addLink")
+						})]
+					})
+				]
 			}),
 			current && !readOnly ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex flex-col gap-2 rounded-md border border-primary/40 bg-muted/30 p-3",
@@ -53643,44 +57461,31 @@ function AttachmentsPanel({ doctype, docname, readOnly = false, onChange }) {
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex shrink-0 gap-2",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							ref: (el) => {
-								inputs.current[inputKey(type.type_key, "files")] = el;
-							},
-							type: "file",
-							multiple: true,
-							className: "hidden",
-							accept: acceptFor(type),
-							onChange: (event) => {
-								stage(type, event.target.files);
-								event.target.value = "";
-							}
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+							type: "button",
 							size: "sm",
 							variant: "outline",
-							onClick: () => inputs.current[inputKey(type.type_key, "files")]?.click(),
-							children: t("attachments.addFiles")
-						}),
-						acceptsPhoto(type) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							ref: (el) => {
-								inputs.current[inputKey(type.type_key, "camera")] = el;
+							onClick: () => {
+								setLinkType(type);
+								setLinkUrl("");
+								setLinkName("");
+								setError("");
 							},
-							type: "file",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, { className: "size-3.5" }), t("attachments.addLink")]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilePicker, {
+							label: t("attachments.addFiles"),
+							multiple: true,
+							accept: acceptFor(type),
+							onSelect: (files) => stage(type, files)
+						}),
+						acceptsPhoto(type) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilePicker, {
+							camera: true,
+							label: t("attachments.camera"),
 							accept: acceptFor(type),
 							capture: "environment",
-							className: "hidden",
-							onChange: (event) => {
-								stage(type, event.target.files);
-								event.target.value = "";
-							}
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-							size: "sm",
-							variant: "outline",
-							"aria-label": t("attachments.camera"),
-							onClick: () => inputs.current[inputKey(type.type_key, "camera")]?.click(),
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "size-3.5" }), t("attachments.camera")]
-						})] }) : null
+							onSelect: (files) => stage(type, files)
+						}) : null
 					]
 				})]
 			}, type.type_key)) : null,
@@ -53715,7 +57520,7 @@ function AttachmentsPanel({ doctype, docname, readOnly = false, onChange }) {
 *     closes. Nothing here may submit from a dialog the user opened just to
 *     look at the files.
 */
-function AttachDialog({ show, onClose, doctype, docname, onSubmit, readOnly = false }) {
+function AttachDialog({ show, onClose, doctype, docname, onSubmit, confirmLabel, readOnly = false }) {
 	const { t } = useTranslation();
 	const submitAction = !readOnly && onSubmit;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppModalStub, {
@@ -53729,7 +57534,7 @@ function AttachDialog({ show, onClose, doctype, docname, onSubmit, readOnly = fa
 			children: t("common.cancel")
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 			onClick: onSubmit,
-			children: t("common.submit")
+			children: confirmLabel || t("common.submit")
 		})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 			onClick: onClose,
 			children: t("common.done")
@@ -53883,7 +57688,7 @@ function RequiredAttachmentDialog({ show, onClose, doctype, value, onChange, dis
 function Textarea({ className, ...props }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
 		"data-slot": "textarea",
-		className: cn("flex field-sizing-content min-h-16 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40", className),
+		className: cn("flex field-sizing-content min-h-16 w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-base shadow-xs transition-[border-color,box-shadow] outline-none hover:border-foreground/30 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40", className),
 		...props
 	});
 }
@@ -54296,6 +58101,119 @@ function conversionDriftSuspicious(row, threshold = 2) {
 	return ratio >= threshold || ratio <= 1 / threshold;
 }
 //#endregion
+//#region src/components/UomPricingEstimate.jsx
+function UomPricingEstimate({ row, side = "buying", readOnly = false, fixedMoneyDecimals = false }) {
+	const { t } = useTranslation();
+	const [result, setResult] = (0, import_react.useState)(null);
+	const item = row?.item_code;
+	const qty = row?.qty;
+	(0, import_react.useEffect)(() => {
+		if (readOnly || !item || !(Number(qty) > 0)) return;
+		let cancelled = false;
+		const timer = setTimeout(async () => {
+			try {
+				const response = await get("method/erpnext_ui.api.get_uom_pricing_estimate", {
+					item_code: item,
+					doc_qty: qty,
+					side
+				});
+				if (!cancelled) setResult({
+					item,
+					qty,
+					side,
+					value: response.message
+				});
+			} catch {
+				if (!cancelled) setResult({
+					item,
+					qty,
+					side,
+					error: true
+				});
+			}
+		}, 250);
+		return () => {
+			cancelled = true;
+			clearTimeout(timer);
+		};
+	}, [
+		readOnly,
+		item,
+		qty,
+		side
+	]);
+	let estimate;
+	if (readOnly) {
+		if (!row?.custom_pricing_uom) return null;
+		let snapshot;
+		try {
+			snapshot = JSON.parse(row.custom_pricing_snapshot || "null");
+		} catch {}
+		estimate = {
+			enabled: true,
+			pricing_uom: row.custom_pricing_uom,
+			calculated_chargeable_qty: snapshot?.rule?.formula_mode === "Direct Entry" ? null : snapshot?.calculated_chargeable_qty ?? (Number(row.custom_estimated_chargeable_qty) > 0 ? Number(row.custom_estimated_chargeable_qty) : null)
+		};
+	} else {
+		if (!item || !(Number(qty) > 0)) return null;
+		if (result?.item !== item || result?.qty !== qty || result?.side !== side) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "text-xs text-muted-foreground",
+			children: t("store.form.estimateLoading")
+		});
+		if (result.error) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "text-xs text-destructive",
+			children: t("store.form.estimateFailed")
+		});
+		estimate = result.value;
+		if (!estimate?.enabled) return null;
+	}
+	const baseline = estimate.calculated_chargeable_qty;
+	const rate = row?.custom_rate_per_pricing_uom;
+	const amount = baseline != null && rate !== "" && rate != null && Number.isFinite(Number(rate)) ? baseline * Number(rate) : null;
+	const enteredQty = Number(row?.custom_chargeable_qty);
+	const actualAmount = enteredQty > 0 && rate !== "" && rate != null && Number.isFinite(Number(rate)) ? enteredQty * Number(rate) : null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-1 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs",
+		"aria-live": "polite",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				t("store.form.estimatedChargeableQty", { uom: estimate.pricing_uom }),
+				": ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+					className: "tabular-nums",
+					children: baseline ?? t("store.form.noFormulaEstimate")
+				})
+			] }),
+			amount != null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				t("store.form.estimatedPricingAmount"),
+				": ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+					className: "tabular-nums",
+					children: Number(amount).toLocaleString(void 0, {
+						minimumFractionDigits: fixedMoneyDecimals ? 2 : 0,
+						maximumFractionDigits: 2
+					})
+				})
+			] }),
+			actualAmount != null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				t("store.form.chargeablePricingAmount"),
+				": ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+					className: "tabular-nums",
+					children: actualAmount.toLocaleString(void 0, {
+						minimumFractionDigits: fixedMoneyDecimals ? 2 : 0,
+						maximumFractionDigits: 2
+					})
+				})
+			] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "text-muted-foreground",
+				children: t("store.form.estimateFromItem")
+			})
+		]
+	});
+}
+//#endregion
 //#region src/lib/selectItems.js
 /**
 * Option normalisation for FormSelect.
@@ -54459,8 +58377,18 @@ function formatRupees(value) {
 *   (stock_controller.py:110-116). Required, not optional: a missing total
 *   defaulting to factor 1 would book the piece count as stock.
 */
-function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = false, plateRow = false, plateConfig = {}, company, pricingUom = "", onItemChange, onSave }) {
+function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = false, plateRow = false, plateConfig = {}, company, pricingUom: configuredPricingUom = "", onItemChange, onSave }) {
 	const { t } = useTranslation();
+	const savedSnapshot = row?.custom_pricing_snapshot;
+	const contract = (0, import_react.useMemo)(() => {
+		try {
+			const saved = typeof savedSnapshot === "string" ? JSON.parse(savedSnapshot) : savedSnapshot;
+			return saved?.preserve_contract ? saved : null;
+		} catch {
+			return null;
+		}
+	}, [savedSnapshot]);
+	const pricingUom = contract?.pricing_uom || configuredPricingUom;
 	const rateLabel = ratePerUomLabel(pricingUom, t);
 	const rowRef = (0, import_react.useRef)(row);
 	const onSaveRef = (0, import_react.useRef)(onSave);
@@ -54488,11 +58416,19 @@ function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = fal
 		let cancelled = false;
 		const handle = setTimeout(async () => {
 			try {
-				const res = await get("method/erpnext_ui.api.calculate_uom_pricing_line", {
+				const frozenMeasure = Number(rowRef.current?.custom_chargeable_qty) || Number(contract?.actual_per_unit) * Number(qty);
+				const res = contract ? { message: {
+					pricing_uom: contract.pricing_uom,
+					chargeable_qty: frozenMeasure,
+					calculated_chargeable_qty: contract.baseline_per_unit == null ? null : contract.baseline_per_unit * Number(qty),
+					amount: frozenMeasure * Number(rate),
+					standard_rate: frozenMeasure * Number(rate) / Number(qty)
+				} } : await get("method/erpnext_ui.api.calculate_uom_pricing_line", {
 					item_code: itemCode,
 					rate_per_uom: rate,
 					doc_qty: qty,
-					side: "buying"
+					side: "buying",
+					chargeable_qty: Number(rowRef.current?.custom_chargeable_qty) !== 0 ? rowRef.current?.custom_chargeable_qty : void 0
 				});
 				if (cancelled) return;
 				const message = res?.message ?? res ?? {};
@@ -54517,7 +58453,9 @@ function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = fal
 		pricingUom,
 		itemCode,
 		ratePerUom,
-		docQty
+		docQty,
+		contract,
+		row?.custom_chargeable_qty
 	]);
 	const [chargeableOverride, setChargeableOverride] = (0, import_react.useState)(null);
 	const [tolerancePlus, setTolerancePlus] = (0, import_react.useState)(0);
@@ -54555,7 +58493,7 @@ function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = fal
 		t
 	]);
 	(0, import_react.useEffect)(() => {
-		if (!pricingUom || !itemCode) return;
+		if (!pricingUom || !itemCode || contract) return;
 		const timeout = setTimeout(async () => {
 			try {
 				const res = await get("method/erpnext_ui.api.get_item_pricing", {
@@ -54571,7 +58509,11 @@ function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = fal
 			}
 		}, 300);
 		return () => clearTimeout(timeout);
-	}, [pricingUom, itemCode]);
+	}, [
+		pricingUom,
+		itemCode,
+		contract
+	]);
 	const isPoRow = !!(row && row.purchase_order_item);
 	const receivedUom = row?.uom || info?.stock_uom || "";
 	const wantsTotal = needsMeasuredTotal(info, receivedUom);
@@ -54687,7 +58629,7 @@ function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = fal
 								to: conversion.to
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: basis === "unresolved" ? "font-medium text-amber-600" : "text-muted-foreground",
+							className: basis === "unresolved" ? "font-medium text-warning" : "text-muted-foreground",
 							children: basis === "measured" ? t("store.receipt.basisMeasured") : basis === "purchase_order" ? t("store.receipt.basisPo") : t("store.receipt.basisUnresolved")
 						})]
 					}),
@@ -54718,7 +58660,7 @@ function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = fal
 						})]
 					}) : null,
 					conversionDriftSuspicious(row) && drift !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "mt-1 text-[11px] font-medium text-amber-600",
+						className: "mt-1 text-[11px] font-medium text-warning",
 						children: t("store.receipt.driftWarning", { factor: Number(drift.toFixed(2)) })
 					}) : null,
 					conversion.thisQty !== null && conversion.thisTotal !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -54890,7 +58832,7 @@ function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = fal
 							})
 						})
 					}) }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-700",
+						className: "rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-warning",
 						children: t("store.receipt.weightApprovalRequired")
 					}) }) : null,
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
@@ -54967,7 +58909,7 @@ function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = fal
 			pricingUom && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UomPricingEstimate, {
 				row,
 				side: "buying",
-				readOnly: !!row?.docstatus
+				readOnly: !!row?.docstatus || !!contract
 			}),
 			pricingUom ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormField, {
 				label: t("store.form.actualChargeableQty", { uom: pricingUom }),
@@ -55075,7 +59017,7 @@ function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = fal
 				error: validateSerials(row, info),
 				children: [autoSerials ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BadgeCheck, { className: "size-4 shrink-0 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BadgeCheck, { className: "size-4 shrink-0 text-success" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "text-sm text-muted-foreground",
 						children: t("store.receipt.serialWillGenerate", { series: info.serial_no_series })
 					})]
@@ -55120,7 +59062,7 @@ function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = fal
 							})]
 						}),
 						!autoSerials && parseSerials(row.serial_no).length !== serials ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-1 text-[11px] text-amber-600",
+							className: "mt-1 text-[11px] text-warning",
 							children: t("store.receipt.serialProgress", {
 								entered: parseSerials(row.serial_no).length,
 								expected: serials
@@ -55149,7 +59091,7 @@ function ReceiptLineForm({ row, info, uomError, rateEditable, plateEnabled = fal
 				hint: t("store.receipt.batchAuto", { series: info.batch_number_series }),
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BadgeCheck, { className: "size-4 shrink-0 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BadgeCheck, { className: "size-4 shrink-0 text-success" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "text-sm text-muted-foreground",
 						children: t("store.receipt.batchWillGenerate")
 					})]
@@ -55467,6 +59409,38 @@ function ReceiptLineDialog({ show, onClose, onSave, row, info, uomError, rateEdi
 *    rows. It is read at runtime rather than hardcoded so an admin changing
 *    the setting needs no code change.
 */
+/**
+* Below `lg` the items table stops being a table and becomes a stack of
+* labelled rows.
+*
+* Its intrinsic width is 640px -- `min-w-[640px]` is not decoration, it is
+* what keeps six columns from collapsing -- while the content area is the
+* viewport minus 281px of shell chrome, so it only fits from ~921px up. Below
+* that a phone user would have to swipe sideways to reach Rate, Amount and the
+* edit/delete buttons, which AGENTS.md forbids for an ordinary table.
+*
+* This re-flows ONE DOM rather than rendering a second, hand-written card
+* layout beside the table: this table also carries the tax rows and a
+* `colSpan` totals footer, and a duplicate of those would be a second copy of
+* the receipt's arithmetic to keep in sync forever. Only `display` changes --
+* every cell keeps its value and its actions, and `data-label` supplies the
+* column header a phone can no longer see.
+*
+* `content: attr(data-label)` on a cell with no `data-label` is invalid at
+* computed-value time and resolves to `none`, so the item cell (its own
+* heading) and the empty spacer cells emit nothing.
+*/
+var RECEIPT_TABLE_REFLOW = [
+	"max-lg:min-w-0 lg:min-w-[640px]",
+	"max-lg:[&_thead]:hidden",
+	"max-lg:[&_tbody]:divide-y-0",
+	"max-lg:[&_tbody>tr]:my-2 max-lg:[&_tbody>tr]:block max-lg:[&_tbody>tr]:bg-card max-lg:[&_tbody>tr]:px-3 max-lg:[&_tbody>tr]:py-1.5 max-lg:[&_tbody>tr]:ring-1 max-lg:[&_tbody>tr]:ring-foreground/10",
+	"max-lg:[&_tbody_td]:block max-lg:[&_tbody_td]:px-0 max-lg:[&_tbody_td]:py-1 max-lg:[&_tbody_td]:text-start",
+	"max-lg:[&_tbody_td:empty]:hidden",
+	"max-lg:[&_tbody_td]:before:content-[attr(data-label)] max-lg:[&_tbody_td]:before:block max-lg:[&_tbody_td]:before:text-[11px] max-lg:[&_tbody_td]:before:font-medium max-lg:[&_tbody_td]:before:tracking-wide max-lg:[&_tbody_td]:before:text-muted-foreground",
+	"max-lg:[&_tfoot_tr]:flex max-lg:[&_tfoot_tr]:items-baseline max-lg:[&_tfoot_tr]:justify-between max-lg:[&_tfoot_tr]:gap-3 max-lg:[&_tfoot_tr]:py-1",
+	"max-lg:[&_tfoot_th]:px-0 max-lg:[&_tfoot_th]:text-start max-lg:[&_tfoot_td]:px-0 max-lg:[&_tfoot_td:empty]:hidden"
+].join(" ");
 var todayISO = localDateISO;
 /**
 * Client-only and server-derived keys on a Purchase Receipt Item.
@@ -55490,11 +59464,13 @@ var RECEIPT_ITEM_CLIENT_FIELDS = [
 	"received_stock_qty",
 	"tracking_serials",
 	"tracking_batches",
+	"tracking_load_error",
 	"supplier_weight_defaulted"
 ];
 /** Strip everything that must not leave the browser. */
 function toSavePayload(doc) {
 	const payload = withCleanChildRows(doc, { extra: RECEIPT_ITEM_CLIENT_FIELDS });
+	payload.taxes = (payload.taxes || []).map((tax) => stripChildRow(tax));
 	payload.items = payload.items.map((row) => ({
 		...row,
 		rejected_qty: 0,
@@ -55515,6 +59491,7 @@ function PurchaseReceiptForm() {
 	const { name } = (0, import_dist.useParams)();
 	const [searchParams] = (0, import_dist.useSearchParams)();
 	const navigate = (0, import_dist.useNavigate)();
+	const location = (0, import_dist.useLocation)();
 	const { setHeader } = useHeader();
 	const { t } = useTranslation();
 	const isEdit = !!name;
@@ -55525,7 +59502,8 @@ function PurchaseReceiptForm() {
 	const [fieldErrors, setFieldErrors] = (0, import_react.useState)({});
 	const [doc, setDoc] = (0, import_react.useState)({
 		supplier: "",
-		company: "",
+		company: !isEdit ? location.state?.projectContext?.company || "" : "",
+		project: !isEdit ? location.state?.projectContext?.project || "" : "",
 		posting_date: todayISO(),
 		set_warehouse: "",
 		currency: "",
@@ -55535,6 +59513,7 @@ function PurchaseReceiptForm() {
 	});
 	const [submittedInspections, setSubmittedInspections] = (0, import_react.useState)([]);
 	const [inspectionsLoading, setInspectionsLoading] = (0, import_react.useState)(true);
+	const [inspectionLoadError, setInspectionLoadError] = (0, import_react.useState)(false);
 	/**
 	* Outstanding PO lines not yet added to this receipt. Display-only: it never
 	* reaches the saved payload.
@@ -55546,6 +59525,20 @@ function PurchaseReceiptForm() {
 	const [purchaseOrderDrafts, setPurchaseOrderDrafts] = (0, import_react.useState)({});
 	const [purchaseOrderSourceValues, setPurchaseOrderSourceValues] = (0, import_react.useState)({});
 	const [createdReceipts, setCreatedReceipts] = (0, import_react.useState)([]);
+	const [taxesTouched, setTaxesTouched] = (0, import_react.useState)(false);
+	const [taxDefaultsError, setTaxDefaultsError] = (0, import_react.useState)("");
+	const [taxDefaultsLoading, setTaxDefaultsLoading] = (0, import_react.useState)(false);
+	const [taxPreview, setTaxPreview] = (0, import_react.useState)(null);
+	const [taxPreviewError, setTaxPreviewError] = (0, import_react.useState)("");
+	const [automaticTaxRows, setAutomaticTaxRows] = (0, import_react.useState)(false);
+	const [taxPreviewLoading, setTaxPreviewLoading] = (0, import_react.useState)(false);
+	const [companyCurrencyResult, setCompanyCurrencyResult] = (0, import_react.useState)({
+		company: "",
+		value: "",
+		error: false
+	});
+	const companyCurrency = companyCurrencyResult.company === doc.company ? companyCurrencyResult.value : "";
+	const companyCurrencyError = companyCurrencyResult.company === doc.company && companyCurrencyResult.error;
 	const [purchaseOrderPickerOpen, setPurchaseOrderPickerOpen] = (0, import_react.useState)(false);
 	const [purchaseOrderCandidate, setPurchaseOrderCandidate] = (0, import_react.useState)("");
 	const [purchaseOrderPickerError, setPurchaseOrderPickerError] = (0, import_react.useState)("");
@@ -55566,6 +59559,7 @@ function PurchaseReceiptForm() {
 	const [uomErrors, setUomErrors] = (0, import_react.useState)({});
 	const [pickerOpen, setPickerOpen] = (0, import_react.useState)(false);
 	const [editing, setEditing] = (0, import_react.useState)(null);
+	const [serialDetails, setSerialDetails] = (0, import_react.useState)(null);
 	/**
 	* Rate edit policy, read from Buying Settings at runtime.
 	* null until loaded, and `false` on any failure: an editable rate that the
@@ -55599,6 +59593,130 @@ function PurchaseReceiptForm() {
 		trackingItemRow,
 		loading,
 		rows.length
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!doc.company) return;
+		let cancelled = false;
+		get("method/frappe.client.get_value", {
+			doctype: "Company",
+			filters: JSON.stringify({ name: doc.company }),
+			fieldname: "default_currency"
+		}).then((result) => {
+			if (!cancelled) setCompanyCurrencyResult({
+				company: doc.company,
+				value: result.message?.default_currency || "",
+				error: !result.message?.default_currency
+			});
+		}).catch(() => {
+			if (!cancelled) setCompanyCurrencyResult({
+				company: doc.company,
+				value: "",
+				error: true
+			});
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [doc.company]);
+	(0, import_react.useEffect)(() => {
+		if (isEdit || taxesTouched || !doc.supplier || !doc.company) return;
+		let cancelled = false;
+		(async () => {
+			setTaxDefaultsLoading(true);
+			try {
+				let template = (await get("method/erpnext.accounts.party.get_party_details", {
+					party: doc.supplier,
+					party_type: "Supplier",
+					company: doc.company,
+					posting_date: doc.posting_date,
+					party_address: doc.supplier_address,
+					shipping_address: doc.shipping_address,
+					doctype: "Purchase Receipt",
+					fetch_payment_terms_template: false
+				})).message?.taxes_and_charges;
+				let taxes;
+				if (template) taxes = (await get("method/erpnext.controllers.accounts_controller.get_taxes_and_charges", {
+					master_doctype: "Purchase Taxes and Charges Template",
+					master_name: template
+				})).message || [];
+				else {
+					const result = await get("method/erpnext.controllers.accounts_controller.get_default_taxes_and_charges", {
+						master_doctype: "Purchase Taxes and Charges Template",
+						company: doc.company
+					});
+					template = result.message?.taxes_and_charges || "";
+					taxes = result.message?.taxes || [];
+				}
+				if (!cancelled) {
+					setTaxDefaultsError("");
+					setDoc((previous) => ({
+						...previous,
+						taxes_and_charges: template || "",
+						taxes
+					}));
+				}
+			} catch (e) {
+				if (!cancelled) setTaxDefaultsError(e.message || t("store.receipt.taxes.defaultError"));
+			} finally {
+				if (!cancelled) setTaxDefaultsLoading(false);
+			}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, [
+		isEdit,
+		taxesTouched,
+		doc.supplier,
+		doc.company,
+		doc.posting_date,
+		doc.supplier_address,
+		doc.shipping_address,
+		doc.tax_category,
+		t
+	]);
+	(0, import_react.useEffect)(() => {
+		if (doc.docstatus || !doc.items.length || !doc.supplier || !doc.company) return;
+		let cancelled = false;
+		const payload = toSavePayload(doc);
+		const payloadKey = JSON.stringify(payload);
+		const timer = setTimeout(async () => {
+			setTaxPreviewLoading(true);
+			setTaxPreview(null);
+			setTaxPreviewError("");
+			try {
+				const result = await post("method/erpnext_ui.purchase_receipt_totals.preview", {
+					doc: payload,
+					name: isEdit ? name : void 0
+				});
+				if (!cancelled) {
+					const calculatedTaxes = result.message?.taxes || [];
+					if (!payload.taxes.length && calculatedTaxes.length && JSON.stringify(toSavePayload(docRef.current)) === payloadKey) {
+						setAutomaticTaxRows(true);
+						setDoc((previous) => ({
+							...previous,
+							taxes: calculatedTaxes.map((row) => stripChildRow(row))
+						}));
+					} else setTaxPreview({
+						payloadKey,
+						result: result.message
+					});
+				}
+			} catch (e) {
+				if (!cancelled) setTaxPreviewError(e.message || t("store.receipt.taxes.previewError"));
+			} finally {
+				if (!cancelled) setTaxPreviewLoading(false);
+			}
+		}, 600);
+		return () => {
+			cancelled = true;
+			clearTimeout(timer);
+		};
+	}, [
+		doc,
+		isEdit,
+		name,
+		t
 	]);
 	const autoCompany = (0, import_react.useCallback)(async () => {
 		try {
@@ -55671,7 +59789,8 @@ function PurchaseReceiptForm() {
 	const loadUomInfo = (0, import_react.useCallback)(async (rid, itemCode) => {
 		if (!itemCode) return;
 		try {
-			const message = await get("method/erpnext_ui.api.get_item_uom_options", { item_code: itemCode });
+			const response = await get("method/erpnext_ui.api.get_item_uom_options", { item_code: itemCode });
+			const message = response?.message ?? response;
 			setUomInfo((p) => ({
 				...p,
 				[rid]: message
@@ -55749,39 +59868,16 @@ function PurchaseReceiptForm() {
 				rate_from_po: r.rate ?? ""
 			}));
 			const bundleNames = [...new Set(items.map((row) => row.serial_and_batch_bundle).filter(Boolean))];
-			const inspectionsPromise = get("resource/Quality Inspection", {
-				fields: JSON.stringify([
-					"name",
-					"item_code",
-					"item_serial_no",
-					"batch_no",
-					"docstatus"
-				]),
-				filters: JSON.stringify([
-					[
-						"reference_type",
-						"=",
-						"Purchase Receipt"
-					],
-					[
-						"reference_name",
-						"=",
-						name
-					],
-					[
-						"docstatus",
-						"=",
-						1
-					]
-				]),
-				limit_start: 0,
-				limit_page_length: 500
-			}).catch(() => ({ data: [] }));
+			const inspectionsPromise = getMethod("method/erpnext_ui.quality_inspection.get_completed_incoming_inspections", {
+				reference_type: "Purchase Receipt",
+				reference_name: name
+			}).catch(() => null);
 			const [bundleResults, inspectionResult] = await Promise.all([Promise.all(bundleNames.map(async (bundleName) => {
 				try {
-					return [bundleName, (await get(`resource/${encodeURIComponent("Serial and Batch Bundle")}/${encodeURIComponent(bundleName)}`))?.data?.entries || []];
+					const entries = (await get(`resource/${encodeURIComponent("Serial and Batch Bundle")}/${encodeURIComponent(bundleName)}`))?.data?.entries;
+					return [bundleName, Array.isArray(entries) && entries.length ? entries : null];
 				} catch {
-					return [bundleName, []];
+					return [bundleName, null];
 				}
 			})), inspectionsPromise]);
 			const bundleEntries = Object.fromEntries(bundleResults);
@@ -55792,7 +59888,8 @@ function PurchaseReceiptForm() {
 				return {
 					...row,
 					tracking_serials: trackingSerials,
-					tracking_batches: trackingBatches
+					tracking_batches: trackingBatches,
+					tracking_load_error: !!row.serial_and_batch_bundle && (bundleEntries[row.serial_and_batch_bundle] === null || !entries.length)
 				};
 			});
 			setDoc({
@@ -55801,7 +59898,8 @@ function PurchaseReceiptForm() {
 				items: itemsWithTracking,
 				docstatus: d.docstatus
 			});
-			setSubmittedInspections(inspectionResult?.data || []);
+			setSubmittedInspections(inspectionResult?.rows || []);
+			setInspectionLoadError(!inspectionResult);
 			setInspectionsLoading(false);
 			setSelectedPurchaseOrders([...new Set(itemsWithTracking.map((row) => row.purchase_order).filter(Boolean))]);
 			await Promise.all(itemsWithTracking.map(async (r) => {
@@ -55814,6 +59912,7 @@ function PurchaseReceiptForm() {
 		} catch {
 			setError(t("common.failedToLoad", { name: t("store.receipt.title") }));
 			setSubmittedInspections([]);
+			setInspectionLoadError(true);
 			setInspectionsLoading(false);
 		} finally {
 			setLoading(false);
@@ -55842,7 +59941,7 @@ function PurchaseReceiptForm() {
 				_rid: rid,
 				item_code: "",
 				item_name: "",
-				project: "",
+				project: p.project || "",
 				qty: 1,
 				rejected_qty: "",
 				uom: "",
@@ -55896,6 +59995,8 @@ function PurchaseReceiptForm() {
 			const res = await get("method/erpnext.buying.doctype.purchase_order.purchase_order.make_purchase_receipt", { source_name: sourceName });
 			const draft = Array.isArray(res.message) ? res.message[0] : res.message;
 			if (!draft) throw new Error(t("store.receipt.purchaseOrderHasNoOutstandingItems", { po: sourceName }));
+			const current = docRef.current;
+			if (!receiptOrderCompatible(current, draft)) throw new Error(t("store.receipt.taxes.incompatibleOrder"));
 			const catalogue = (draft.items || []).map((row) => ({
 				...row,
 				item_code: row.item_code,
@@ -56011,6 +60112,22 @@ function PurchaseReceiptForm() {
 			factor_source_po: hasPoFactor ? "purchase_order" : null,
 			pending_qty: line.pending_qty
 		};
+		try {
+			const raw = sourceOrderItem?.custom_pricing_snapshot || line.custom_pricing_snapshot;
+			const saved = typeof raw === "string" ? JSON.parse(raw) : raw;
+			if (saved?.preserve_contract) {
+				const units = Number(row.qty);
+				const measure = Number(saved.actual_per_unit) * units;
+				row.custom_pricing_uom = saved.pricing_uom;
+				row.custom_rate_per_pricing_uom = sourceOrderItem?.custom_rate_per_pricing_uom ?? line.custom_rate_per_pricing_uom;
+				row.custom_chargeable_qty = measure;
+				row.custom_pricing_snapshot = JSON.stringify({
+					...saved,
+					chargeable_qty: measure,
+					calculated_chargeable_qty: saved.baseline_per_unit == null ? null : saved.baseline_per_unit * units
+				});
+			}
+		} catch {}
 		setAvailable((p) => p.filter((l) => (l.purchase_order_item || l.item_code) !== (line.purchase_order_item || line.item_code)));
 		setDoc((p) => ({
 			...p,
@@ -56215,6 +60332,14 @@ function PurchaseReceiptForm() {
 	};
 	const handleSave = async () => {
 		const current = docRef.current;
+		if (taxDefaultsLoading && !taxesTouched) {
+			setError(t("store.receipt.taxes.defaultsLoading"));
+			return;
+		}
+		if (current.currency && (!Number.isFinite(Number(current.conversion_rate)) || !(Number(current.conversion_rate) > 0))) {
+			setError(t("store.receipt.taxes.exchangeRateRequired"));
+			return;
+		}
 		const creatingFromPurchaseOrders = !isEdit && hasPurchaseOrders;
 		if (creatingFromPurchaseOrders) {
 			const selectionErrors = {};
@@ -56259,69 +60384,6 @@ function PurchaseReceiptForm() {
 		try {
 			setLoading(true);
 			setError("");
-			if (creatingFromPurchaseOrders) {
-				const groupedItems = current.items.reduce((groups, row) => {
-					if (!row.purchase_order) return groups;
-					(groups[row.purchase_order] ||= []).push(row);
-					return groups;
-				}, {});
-				const created = [];
-				const failures = [];
-				for (const [purchaseOrder, items] of Object.entries(groupedItems)) try {
-					const source = purchaseOrderDrafts[purchaseOrder];
-					if (!source) throw new Error(t("store.receipt.purchaseOrderDataMissing", { po: purchaseOrder }));
-					const receipt = {
-						...source,
-						supplier_delivery_note: current.supplier_delivery_note || source.supplier_delivery_note || "",
-						transporter_name: current.transporter_name || source.transporter_name || "",
-						lr_no: current.lr_no || source.lr_no || "",
-						remarks: current.remarks || source.remarks || "",
-						items: items.map((row) => ({ ...row })),
-						docstatus: 0
-					};
-					const sourceOrder = purchaseOrderSourceValues[purchaseOrder];
-					const fullOrderNet = Number(sourceOrder?.net_total) || (sourceOrder?.items || []).reduce((sum, row) => sum + (Number(row.net_amount) || Number(row.qty) * Number(row.net_rate || row.rate || 0)), 0);
-					const selectedNet = items.reduce((sum, row) => {
-						const mapped = source.items.find((sourceRow) => sourceRow.purchase_order_item === row.purchase_order_item);
-						const netRate = Number(mapped?.net_rate ?? mapped?.rate ?? row.rate) || 0;
-						return sum + Number(row.qty) * netRate;
-					}, 0);
-					if (fullOrderNet > 0 && selectedNet >= 0) {
-						const share = selectedNet / fullOrderNet;
-						receipt.taxes = (receipt.taxes || []).map((tax) => {
-							if (tax.charge_type !== "Actual") return tax;
-							const sourceTax = (sourceOrder?.taxes || []).find((row) => row.idx === tax.idx && row.account_head === tax.account_head);
-							const fullTaxAmount = Number(sourceTax?.tax_amount ?? tax.tax_amount);
-							return Number.isFinite(fullTaxAmount) ? {
-								...tax,
-								tax_amount: fullTaxAmount * share
-							} : tax;
-						});
-					}
-					const receiptName = (await saveDocument({
-						doctype: "Purchase Receipt",
-						doc: toSavePayload(receipt),
-						initialAttachment
-					}))?.data?.name;
-					if (!receiptName) throw new Error(t("store.receipt.purchaseReceiptCreateFailed", { po: purchaseOrder }));
-					created.push({
-						name: receiptName,
-						purchaseOrder
-					});
-				} catch (createError) {
-					if (createError?.savedDocName) created.push({
-						name: createError.savedDocName,
-						purchaseOrder
-					});
-					failures.push(`${purchaseOrder}: ${createError.message || t("common.saveFailed")}`);
-				}
-				if (created.length) {
-					setCreatedReceipts(created);
-					if (failures.length) setError(failures.join("\n"));
-					return;
-				}
-				if (failures.length) throw new Error(failures.join("\n"));
-			}
 			navigate(`/store/purchase-receipt/${(await saveDocument({
 				doctype: "Purchase Receipt",
 				name: isEdit ? name : void 0,
@@ -56366,21 +60428,12 @@ function PurchaseReceiptForm() {
 		}
 		submitNow();
 	};
-	const hasCompletedInspection = (row) => {
-		const inspections = submittedInspections.filter((inspection) => inspection.item_code === row.item_code);
-		const serials = row.tracking_serials?.length ? row.tracking_serials : [...new Set(String(row.serial_no || "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean))];
-		if (serials.length) return serials.every((serial) => inspections.some((inspection) => inspection.item_serial_no === serial));
-		const batches = row.tracking_batches?.length ? row.tracking_batches : row.batch_no ? [row.batch_no] : [];
-		if (batches.length) return batches.every((batch) => inspections.some((inspection) => inspection.batch_no === batch));
-		return inspections.length > 0;
-	};
 	const startQualityInspection = (row) => {
 		const params = new URLSearchParams({
 			item_code: row.item_code,
 			inspection_type: "Incoming",
 			reference_type: "Purchase Receipt",
-			reference_name: name,
-			return_to: `/store/purchase-receipt/${encodeURIComponent(name)}`
+			reference_name: name
 		});
 		const serials = row.tracking_serials?.length ? row.tracking_serials : [...new Set(String(row.serial_no || "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean))];
 		const batches = row.tracking_batches?.length ? row.tracking_batches : row.batch_no ? [row.batch_no] : [];
@@ -56475,7 +60528,7 @@ function PurchaseReceiptForm() {
 	(0, import_react.useEffect)(() => {
 		setHeader({
 			title: isEdit ? name : t("store.receipt.newTitle"),
-			subtitle: t("store.receipt.subtitle"),
+			subtitle: isEdit && !loading ? `${t("common.status")}: ${doc.status || t(doc.docstatus === 2 ? "common.cancelled" : doc.docstatus === 1 ? "common.submitted" : "common.draft")}` : t("store.receipt.subtitle"),
 			breadcrumbs: [
 				{
 					label: t("common.home"),
@@ -56514,6 +60567,12 @@ function PurchaseReceiptForm() {
 						setShowAttach(true);
 					}
 				},
+				isEdit && {
+					label: t("common.print"),
+					variant: "btn-outline-primary",
+					icon: Printer,
+					onClick: () => navigate(`/store/print/${encodeURIComponent("Purchase Receipt")}/${encodeURIComponent(name)}`)
+				},
 				isEdit && doc.items?.length > 0 && {
 					label: printingLabels ? t("store.receipt.preparingLabels") : t("store.receipt.printItemLabels"),
 					variant: "btn-outline-primary",
@@ -56537,11 +60596,14 @@ function PurchaseReceiptForm() {
 		isEdit,
 		name,
 		doc.docstatus,
+		doc.status,
 		doc.items?.length,
 		loading,
 		initialAttachment,
 		printingLabels,
-		createdReceipts.length
+		createdReceipts.length,
+		taxDefaultsLoading,
+		taxesTouched
 	]);
 	(0, import_react.useEffect)(() => {
 		let cancelled = false;
@@ -56583,6 +60645,8 @@ function PurchaseReceiptForm() {
 					setPurchaseOrderSourceValues({ [poName]: orderResult.data });
 					setDoc({
 						...draft,
+						taxes: [],
+						taxes_and_charges: "",
 						posting_date: draft.posting_date || todayISO(),
 						items: [],
 						docstatus: 0
@@ -56603,12 +60667,26 @@ function PurchaseReceiptForm() {
 	const editingRow = editing ? rows.find((r) => r._rid === editing) || null : null;
 	const pickedKeys = rows.map((r) => r.purchase_order_item || r.item_code);
 	const outstanding = hasPurchaseOrders ? available.length : null;
+	const financialPreview = doc.docstatus ? doc : taxPreview?.payloadKey === JSON.stringify(toSavePayload(doc)) ? taxPreview.result : null;
+	const totalsPending = rows.length > 0 && (taxPreviewLoading || taxDefaultsLoading && !taxesTouched);
+	const formatMoney = (value, currency = doc.currency) => {
+		if (value == null || !Number.isFinite(Number(value))) return "—";
+		try {
+			return new Intl.NumberFormat(void 0, {
+				style: "currency",
+				currency
+			}).format(Number(value));
+		} catch {
+			return `${currency || ""} ${Number(value).toLocaleString()}`;
+		}
+	};
+	const foreignCurrency = Boolean(doc.currency && companyCurrency && doc.currency !== companyCurrency);
 	const openCreatedReceipt = (receiptName) => {
 		setCreatedReceipts([]);
 		navigate(`/store/purchase-receipt/${encodeURIComponent(receiptName)}`);
 	};
 	if (createdReceipts.length) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 sm:px-6",
+		className: `mx-auto flex w-full flex-col gap-4 px-4 pb-6 sm:px-6 ${CONTAINER_TIER.read}`,
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
@@ -56649,7 +60727,7 @@ function PurchaseReceiptForm() {
 		]
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "mx-auto flex w-full max-w-[1400px] flex-col gap-3 pt-4",
+		className: "flex w-full flex-col gap-3",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequiredAttachmentDialog, {
 				show: !isEdit && showAttach,
@@ -56680,6 +60758,26 @@ function PurchaseReceiptForm() {
 					if (!deleting) setConfirmDelete(false);
 				},
 				onConfirm: handleDelete
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppModalStub, {
+				show: Boolean(serialDetails),
+				onClose: () => setSerialDetails(null),
+				title: `${t("store.receipt.serialNumberLabel")} · ${serialDetails?.itemCode || ""}`,
+				width: "md",
+				footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+					type: "button",
+					variant: "outline",
+					onClick: () => setSerialDetails(null),
+					children: t("common.close")
+				}),
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+					className: "divide-y divide-border",
+					"aria-label": t("store.receipt.serialNumberLabel"),
+					children: (serialDetails?.serials || []).map((serial, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+						className: "break-all px-1 py-2 text-sm",
+						children: serial
+					}, `${index}-${serial}`))
+				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppModalStub, {
 				show: purchaseOrderPickerOpen,
@@ -56745,52 +60843,25 @@ function PurchaseReceiptForm() {
 				summary: error,
 				fieldErrors
 			}),
-			doc.docstatus === 1 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "rounded border border-green-600/30 bg-green-600/10 px-3 py-2 text-sm",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					role: "status",
-					children: t("store.receipt.submittedReceiptReadOnly", { name })
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-						t("store.receipt.totalEstimatedWeight"),
-						": ",
-						doc.custom_total_est_weight_kg || 0,
-						" Kg"
-					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-						t("store.receipt.totalAcceptedWeight"),
-						": ",
-						doc.custom_total_billable_weight_kg || 0,
-						" Kg"
-					] })]
-				})]
-			}) : null,
 			hasPurchaseOrders ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "flex flex-col gap-3 rounded-lg border border-border/70 bg-card px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4",
+				className: "flex flex-wrap items-center gap-x-3 gap-y-2 bg-card px-3 py-2 ring-1 ring-foreground/10",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex min-w-0 items-start gap-2 text-sm",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "mt-0.5 size-4 shrink-0 text-muted-foreground" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "min-w-0",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "font-medium",
-								children: t("store.receipt.purchaseOrdersInReceipt")
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "mt-1 flex flex-wrap gap-1.5",
-								children: selectedPurchaseOrders.map((po) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground",
-									children: po
-								}, po))
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 text-xs text-muted-foreground",
-								children: t("store.receipt.lockedFromPo")
-							})
-						]
-					})]
+					className: "flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm",
+					title: t("store.receipt.lockedFromPo"),
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "size-4 shrink-0 text-muted-foreground" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-medium",
+							children: t("store.receipt.purchaseOrdersInReceipt")
+						}),
+						selectedPurchaseOrders.map((po) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground",
+							children: po
+						}, po))
+					]
 				}), !isEdit && !doc.docstatus ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
 					type: "button",
+					size: "sm",
 					variant: "outline",
 					className: "shrink-0",
 					onClick: () => {
@@ -56961,9 +61032,42 @@ function PurchaseReceiptForm() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormSection, {
 				title: t("store.receipt.addedLines"),
 				icon: ClipboardList,
+				action: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReceiptTaxes, {
+						doc,
+						error: taxPreviewError || taxDefaultsError,
+						automaticTaxRows,
+						onDiscountChange: (patch) => setDoc((previous) => ({
+							...previous,
+							...patch
+						})),
+						onChange: (taxes) => {
+							setTaxesTouched(true);
+							setTaxPreview(null);
+							setDoc((previous) => ({
+								...previous,
+								taxes_and_charges: "",
+								taxes
+							}));
+						}
+					}), !doc.docstatus ? hasPurchaseOrders && !isEdit ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+						type: "button",
+						size: "sm",
+						variant: "outline",
+						onClick: () => setPickerOpen(true),
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {}), t("store.receipt.addFromPo")]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+						type: "button",
+						size: "sm",
+						variant: "outline",
+						onClick: addFreeRow,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {}), t("store.getItems.addItem")]
+					}) : null]
+				}),
 				children: [
 					hasPurchaseOrders && rows.length + (outstanding || 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "mb-1 text-xs text-muted-foreground",
+						className: "mb-2 text-xs text-muted-foreground",
 						children: t("store.receipt.progress", {
 							picked: rows.length,
 							total: rows.length + (outstanding || 0)
@@ -56978,165 +61082,368 @@ function PurchaseReceiptForm() {
 							children: t("store.receipt.items")
 						})
 					}),
-					rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						className: "flex items-center gap-2 px-1 text-sm text-muted-foreground",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "size-3.5" }), t("store.receipt.noLinesYet")]
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-						className: "flex flex-col gap-1",
-						children: rows.map((row) => {
-							const info = uomInfo[row._rid];
-							const looksWeighed = needsMeasuredTotal(info, row.uom);
-							const rowErr = uomErrors[row._rid];
-							const batchNumbers = row.tracking_batches?.length ? row.tracking_batches : row.batch_no ? [row.batch_no] : [];
-							const serialNumbers = row.tracking_serials?.length ? row.tracking_serials : String(row.serial_no || "").split(/[\n,]/).map((serial) => serial.trim()).filter(Boolean);
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-								"data-receipt-item": row.name || void 0,
-								className: `flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2 ${trackingItemRow === row.name ? "border-primary ring-2 ring-primary/30" : "border-border"}`,
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0 flex-1",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "truncate text-sm font-medium",
-												children: [row.item_code || t("store.receipt.validation.pickItem"), row.item_name ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "ml-2 font-normal text-muted-foreground",
-													children: row.item_name
-												}) : null]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted-foreground",
+					companyCurrencyError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						role: "alert",
+						className: "mb-2 text-xs text-destructive",
+						children: t("store.receipt.taxes.companyCurrencyError")
+					}) : null,
+					doc.currency && (foreignCurrency || !companyCurrency) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mb-3 flex flex-wrap items-end gap-3 text-sm",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t("store.receipt.taxes.exchangeRate", {
+								from: doc.currency,
+								to: companyCurrency || "—"
+							}),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+								type: "number",
+								min: "0",
+								step: "any",
+								className: "h-8 w-40",
+								value: doc.conversion_rate ?? "",
+								disabled: !!doc.docstatus,
+								onChange: (e) => setDoc((previous) => ({
+									...previous,
+									conversion_rate: e.target.value
+								}))
+							})
+						})
+					}) : null,
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "overflow-x-auto",
+						tabIndex: 0,
+						role: "region",
+						"aria-label": t("store.receipt.items"),
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+							className: `w-full text-sm ${RECEIPT_TABLE_REFLOW}`,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+									className: "border-b border-border text-xs text-muted-foreground",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											scope: "col",
+											className: "py-2 text-start font-medium",
+											children: t("store.receipt.taxes.itemOrCharge")
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											scope: "col",
+											className: "px-3 py-2 text-end font-medium",
+											children: t("store.receipt.taxes.quantity")
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											scope: "col",
+											className: "px-3 py-2 text-end font-medium",
+											children: t("store.receipt.taxes.chargeableColumn")
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											scope: "col",
+											className: "px-3 py-2 text-end font-medium",
+											children: t("store.receipt.rate")
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											scope: "col",
+											className: "px-3 py-2 text-end font-medium",
+											children: t("store.receipt.taxes.amount")
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											scope: "col",
+											className: "w-24",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "sr-only",
+												children: t("store.receipt.taxes.actions")
+											})
+										})
+									] })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tbody", {
+									className: "divide-y divide-border/60",
+									children: [
+										!rows.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											colSpan: 6,
+											className: "py-3 text-muted-foreground",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "flex items-center gap-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "size-3.5" }), t("store.receipt.noLinesYet")]
+											})
+										}) }) : null,
+										rows.map((row, index) => {
+											const serials = row.tracking_serials?.length ? row.tracking_serials : String(row.serial_no || "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean);
+											const batches = row.tracking_batches?.length ? row.tracking_batches : row.batch_no ? [row.batch_no] : [];
+											const calculated = financialPreview?.items?.[index];
+											const chargeable = financialPreview ? receiptChargeable(row, calculated) : null;
+											const variance = chargeable ? receiptChargeableVariance(row, calculated) : null;
+											const itemError = uomErrors[row._rid];
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+												"data-receipt-item": row.name || void 0,
+												className: trackingItemRow === row.name ? "bg-primary/5" : "",
 												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-														row.qty,
-														" ",
-														row.uom
-													] }),
-													batchNumbers.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-														className: "break-all",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+														className: "py-2 pe-2 align-top",
 														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 																className: "font-medium",
-																children: [t("store.receipt.batchNumberLabel"), ":"]
+																children: [
+																	row.item_code || t("store.receipt.validation.pickItem"),
+																	" ",
+																	row.item_name ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "font-normal text-muted-foreground",
+																		children: row.item_name
+																	}) : null
+																]
 															}),
-															" ",
-															batchNumbers.join(", ")
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "flex flex-wrap gap-x-3 text-xs text-muted-foreground",
+																children: [
+																	row.purchase_order ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: row.purchase_order }) : null,
+																	batches.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+																		t("store.receipt.batchNumberLabel"),
+																		": ",
+																		batches.join(", ")
+																	] }) : null,
+																	serials.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																		type: "button",
+																		className: "text-primary hover:underline",
+																		onClick: () => setSerialDetails({
+																			itemCode: row.item_code,
+																			serials
+																		}),
+																		children: t("store.receipt.viewSerialNumbers", { count: serials.length })
+																	}) : serials.length === 1 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+																		t("store.receipt.serialNumberLabel"),
+																		": ",
+																		serials[0]
+																	] }) : null,
+																	!hasPurchaseOrders && needsMeasuredTotal(uomInfo[row._rid], row.uom) && row.stock_qty != null && row.stock_qty !== "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+																		row.stock_qty,
+																		" ",
+																		row.stock_uom
+																	] }) : null,
+																	!hasPurchaseOrders && row.warehouse ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: row.warehouse }) : null,
+																	!hasPurchaseOrders && row.custom_supplier_weight_kg ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+																		t("store.receipt.supplierWeight"),
+																		": ",
+																		row.custom_supplier_weight_kg,
+																		" Kg"
+																	] }) : null,
+																	!hasPurchaseOrders && row.custom_est_weight_kg ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+																		t("store.receipt.estimatedWeight"),
+																		": ",
+																		row.custom_est_weight_kg,
+																		" Kg"
+																	] }) : null,
+																	!hasPurchaseOrders && row.custom_billable_weight_kg ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+																		t("store.receipt.acceptedWeight"),
+																		": ",
+																		row.custom_billable_weight_kg,
+																		" Kg"
+																	] }) : null,
+																	!hasPurchaseOrders && row.custom_weighbridge_weight_kg ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+																		t("store.receipt.weighbridgeWeight"),
+																		": ",
+																		row.custom_weighbridge_weight_kg,
+																		" Kg"
+																	] }) : null,
+																	!hasPurchaseOrders && row.custom_rate_per_kg ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+																		t("store.receipt.ratePerKg"),
+																		": ",
+																		row.custom_rate_per_kg
+																	] }) : null
+																]
+															}),
+															itemError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+																className: "text-xs text-destructive",
+																children: itemError
+															}) : null
 														]
-													}) : null,
-													serialNumbers.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-														className: "break-all",
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+														"data-label": t("store.receipt.taxes.quantity"),
+														className: "px-3 py-2 text-end align-top whitespace-nowrap",
 														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																className: "font-medium",
-																children: [t("store.receipt.serialNumberLabel"), ":"]
-															}),
+															row.qty,
 															" ",
-															serialNumbers.join(", ")
+															row.uom
 														]
-													}) : null,
-													!hasPurchaseOrders && looksWeighed ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-														className: "flex items-center gap-1",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scale, { className: "size-3" }), row.stock_qty === "" || row.stock_qty === void 0 ? "—" : `${row.stock_qty} ${row.stock_uom}`]
-													}) : null,
-													!hasPurchaseOrders && row.warehouse ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: row.warehouse }) : null,
-													!hasPurchaseOrders && row.rate !== "" && row.rate !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-														t("store.receipt.rate"),
-														": ",
-														row.rate
-													] }) : null,
-													!hasPurchaseOrders && (plateItems[row._rid] || row.custom_is_plate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-														row.custom_supplier_weight_kg ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-															t("store.receipt.supplierWeight"),
-															": ",
-															row.custom_supplier_weight_kg,
-															" Kg"
-														] }) : null,
-														row.custom_est_weight_kg !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-															t("store.receipt.estimatedWeight"),
-															": ",
-															row.custom_est_weight_kg,
-															" Kg"
-														] }) : null,
-														row.custom_billable_weight_kg !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-															t("store.receipt.acceptedWeight"),
-															": ",
-															row.custom_billable_weight_kg,
-															" Kg"
-														] }) : null,
-														row.custom_weighbridge_weight_kg ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-															t("store.receipt.weighbridgeWeight"),
-															": ",
-															row.custom_weighbridge_weight_kg,
-															" Kg"
-														] }) : null,
-														row.custom_rate_per_kg ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-															t("store.receipt.ratePerKg"),
-															": ",
-															row.custom_rate_per_kg
-														] }) : null
-													] }) : null
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+														"data-label": t("store.receipt.taxes.chargeableColumn"),
+														className: "px-3 py-2 text-end align-top tabular-nums whitespace-nowrap",
+														children: [chargeable ? `${chargeable.quantity} ${chargeable.unit}` : "—", variance ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "text-xs font-normal text-muted-foreground",
+															children: [
+																t("store.receipt.taxes.chargeableVariance"),
+																": ",
+																variance.difference > 0 ? "+" : "",
+																variance.difference.toLocaleString(void 0, { maximumFractionDigits: 6 }),
+																" ",
+																chargeable.unit,
+																variance.percent != null ? ` (${variance.percent > 0 ? "+" : ""}${variance.percent.toFixed(2)}%)` : ""
+															]
+														}) : null]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+														"data-label": t("store.receipt.rate"),
+														className: "px-3 py-2 text-end align-top tabular-nums whitespace-nowrap",
+														children: formatMoney(calculated?.rate)
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+														"data-label": t("store.receipt.taxes.amount"),
+														className: "px-3 py-2 text-end align-top tabular-nums whitespace-nowrap",
+														children: formatMoney(calculated?.amount)
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+														className: "py-1 text-end align-top",
+														children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "flex justify-end",
+															children: [!doc.docstatus ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+																type: "button",
+																variant: "ghost",
+																size: "sm",
+																"aria-label": t("store.receipt.editLine"),
+																onClick: () => {
+																	setEditing(row._rid);
+																	if (hasPurchaseOrders && !isEdit) {
+																		setActivePurchaseOrder(row.purchase_order || activePurchaseOrder);
+																		setPickerOpen(true);
+																	}
+																},
+																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pencil, { className: "size-3.5" })
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+																type: "button",
+																variant: "ghost",
+																size: "sm",
+																"aria-label": t("common.delete"),
+																onClick: () => removeRow(row._rid),
+																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash, { className: "size-3.5 text-destructive" })
+															})] }) : null, isEdit && !inspectionsLoading && requiresPurchaseInspection(uomInfo[row._rid], row.item_code) ? inspectionLoadError || row.tracking_load_error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																role: "alert",
+																className: "text-xs text-destructive",
+																children: t("store.receipt.inspectionStatusUnavailable")
+															}) : isReceiptRowInspected(row, submittedInspections) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "text-xs text-success",
+																children: t("store.receipt.qualityInspectionComplete")
+															}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+																type: "button",
+																variant: "outline",
+																size: "sm",
+																onClick: () => startQualityInspection(row),
+																"aria-label": t("store.receipt.attemptQualityInspection", { item: row.item_code }),
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardCheck, { className: "size-3.5" }), t("store.receipt.attemptQualityInspection")]
+															}) : null]
+														})
+													})
 												]
+											}, row._rid);
+										}),
+										(doc.taxes || []).map((tax, index) => {
+											const calculated = financialPreview?.taxes?.[index];
+											const rate = tax.charge_type === "Actual" ? "—" : tax.charge_type === "On Item Quantity" ? String(tax.rate ?? "—") : `${tax.rate ?? 0}%`;
+											const amount = calculated?.tax_amount_after_discount_amount ?? calculated?.tax_amount;
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+													className: "py-2 pe-2",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tax.description || tax.account_head || t("store.receipt.taxes.title") }),
+														tax.category === "Valuation" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "ms-2 text-xs text-muted-foreground",
+															children: t("store.receipt.taxes.categories.Valuation")
+														}) : null,
+														Number(tax.included_in_print_rate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "ms-2 text-xs text-muted-foreground",
+															children: t("store.receipt.taxes.included")
+														}) : null
+													]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+													"data-label": t("store.receipt.rate"),
+													className: "px-3 py-2 text-end tabular-nums",
+													children: rate
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+													"data-label": t("store.receipt.taxes.amount"),
+													className: "px-3 py-2 text-end tabular-nums whitespace-nowrap",
+													children: formatMoney(tax.add_deduct_tax === "Deduct" && amount != null ? -Math.abs(Number(amount)) : amount)
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {})
+											] }, tax.name || index);
+										}),
+										Number(financialPreview?.discount_amount) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-2",
+												children: t("store.receipt.taxes.discountAmount")
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UomPricingEstimate, {
-												row,
-												side: "buying",
-												readOnly: !!doc.docstatus
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+												className: "px-3 py-2 text-end tabular-nums",
+												children: ["−", formatMoney(financialPreview.discount_amount)]
 											}),
-											rowErr ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "mt-1 text-xs text-destructive",
-												children: rowErr
-											}) : null
-										]
-									}),
-									!doc.docstatus ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex shrink-0 items-center gap-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-											variant: "ghost",
-											size: "sm",
-											onClick: () => {
-												setEditing(row._rid);
-												if (hasPurchaseOrders && !isEdit) {
-													setActivePurchaseOrder(row.purchase_order || activePurchaseOrder);
-													setPickerOpen(true);
-												}
-											},
-											"aria-label": t("store.receipt.editLine"),
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pencil, { className: "size-3.5" })
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-											variant: "ghost",
-											size: "sm",
-											onClick: () => removeRow(row._rid),
-											"aria-label": t("common.delete"),
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash, { className: "size-3.5 text-destructive" })
-										})]
-									}) : null,
-									isEdit && !inspectionsLoading ? hasCompletedInspection(row) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
-										children: t("store.receipt.qualityInspectionComplete")
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-										type: "button",
-										variant: "outline",
-										size: "sm",
-										onClick: () => startQualityInspection(row),
-										"aria-label": t("store.receipt.attemptQualityInspection", { item: row.item_code }),
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardCheck, { className: "size-3.5" }), t("store.receipt.attemptQualityInspection")]
-									}) : null
-								]
-							}, row._rid);
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {})
+										] }) : null
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tfoot", {
+									className: "border-t border-border font-semibold",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												scope: "row",
+												colSpan: 4,
+												className: "py-3 text-end",
+												children: t("store.receipt.taxes.grandTotal")
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-3 py-3 text-end tabular-nums whitespace-nowrap",
+												"aria-live": "polite",
+												children: totalsPending ? "…" : formatMoney(financialPreview?.grand_total)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {})
+										] }),
+										!Number(doc.disable_rounded_total) && financialPreview?.rounded_total != null && Number(financialPreview.rounded_total) !== Number(financialPreview.grand_total) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												scope: "row",
+												colSpan: 4,
+												className: "pb-2 text-end",
+												children: t("store.receipt.taxes.roundedTotal")
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-3 pb-2 text-end tabular-nums",
+												children: formatMoney(financialPreview.rounded_total)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {})
+										] }) : null,
+										foreignCurrency ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												scope: "row",
+												colSpan: 4,
+												className: "pb-2 text-end text-xs text-muted-foreground",
+												children: t("store.receipt.taxes.companyTotal", { currency: companyCurrency })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-3 pb-2 text-end tabular-nums",
+												children: formatMoney(financialPreview?.base_grand_total, companyCurrency)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {})
+										] }) : null
+									]
+								})
+							]
 						})
 					}),
-					!doc.docstatus ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "sticky bottom-0 z-10 -mx-2 flex justify-end bg-background/95 px-2 py-2 backdrop-blur",
-						children: hasPurchaseOrders && !isEdit ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-							size: "sm",
-							variant: "outline",
-							onClick: () => setPickerOpen(true),
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {}), t("store.receipt.addFromPo")]
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-							size: "sm",
-							variant: "outline",
-							onClick: addFreeRow,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {}), t("store.getItems.addItem")]
-						})
+					taxPreviewError || taxDefaultsError ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						role: "alert",
+						className: "mt-2 text-xs text-destructive",
+						children: [
+							t("store.receipt.taxes.unavailable"),
+							": ",
+							taxPreviewError || taxDefaultsError
+						]
+					}) : null,
+					!doc.docstatus ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-2 text-xs text-muted-foreground",
+						children: t("store.receipt.taxes.previewHint")
 					}) : null
 				]
 			}),
@@ -57789,7 +62096,7 @@ function QuestionRail({ parameters = [], states = [], current = 0, onSelect, rai
 	const { t } = useTranslation();
 	const total = parameters.length;
 	const onReview = current >= total;
-	const chipClass = (state) => cn("flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums transition-colors", state === "accepted" && "bg-emerald-500/15 text-emerald-600 ring-1 ring-emerald-500/30", state === "rejected" && "bg-destructive/15 text-destructive ring-1 ring-destructive/30", state === "answered" && "bg-muted text-muted-foreground ring-1 ring-border", state === "todo" && "border border-border bg-card text-muted-foreground/60");
+	const chipClass = (state) => cn("flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums transition-colors", state === "accepted" && "bg-success/15 text-success ring-1 ring-success/30", state === "rejected" && "bg-destructive/15 text-destructive ring-1 ring-destructive/30", state === "answered" && "bg-muted text-muted-foreground ring-1 ring-border", state === "todo" && "border border-border bg-card text-muted-foreground/60");
 	const stateLabel = (state) => state === "accepted" ? t("quality.statusAccepted") : state === "rejected" ? t("quality.statusRejected") : state === "answered" ? t("quality.answered") : t("quality.notAnswered");
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		ref: railRef,
@@ -57855,7 +62162,7 @@ function QuestionRail({ parameters = [], states = [], current = 0, onSelect, rai
 * for a DOCUMENT badge and wrong for a reading.
 */
 function statusChipClass(status) {
-	if (status === "Accepted") return "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30";
+	if (status === "Accepted") return "bg-success/15 text-success ring-success/30";
 	if (status === "Rejected") return "bg-destructive/15 text-destructive ring-destructive/30";
 	return "bg-muted text-muted-foreground ring-border";
 }
@@ -58081,7 +62388,8 @@ var DEFAULT_COLOR = "var(--brand-primary)";
 /**
 * Premium KPI card used on dashboards and reports.
 * API: { value, label, icon, color?, hint?, loading?, className? }
-* `icon` accepts a lucide component or a bootstrap-icon class string.
+* `icon` accepts a lucide-react component (the bootstrap-icon class-string
+* option was removed with the bootstrap-icons dependency).
 * Sharp base — corners injected by parent via gridCorners / card-stack.
 */
 function StatCard({ value, label, icon, color, hint, loading, className = "" }) {
@@ -58089,9 +62397,9 @@ function StatCard({ value, label, icon, color, hint, loading, className = "" }) 
 	const Icon = icon;
 	const isStringIcon = typeof Icon === "string";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: `group flex items-center gap-3 bg-card p-4 ring-1 ring-foreground/10 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 hover:ring-primary/40 ${className}`,
+		className: `group flex items-center gap-2.5 bg-card p-3 ring-1 ring-foreground/10 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 hover:ring-primary/40 ${className}`,
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "flex size-11 shrink-0 items-center justify-center rounded-xl",
+			className: "flex size-9 shrink-0 items-center justify-center rounded-lg",
 			style: { background: `color-mix(in srgb, ${resolved} 12%, transparent)` },
 			children: isStringIcon ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
 				className: Icon,
@@ -58137,7 +62445,7 @@ function StatRow({ children }) {
 	const items = import_react.Children.toArray(children).filter(Boolean);
 	const count = items.length;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "grid grid-cols-2 gap-3 md:grid-cols-4",
+		className: "grid grid-cols-2 gap-2 md:grid-cols-4",
 		children: items.map((child, i) => {
 			if (!(0, import_react.isValidElement)(child)) return child;
 			const corners = gridCorners({
@@ -58215,7 +62523,7 @@ function InspectionReview({ parameters = [], states = [], progress, overallStatu
 					const answered = state !== "todo";
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ListRow, {
 						index: index + 1,
-						className: cn("cursor-pointer", !answered && "ring-2 ring-inset ring-amber-500/40"),
+						className: cn("cursor-pointer", !answered && "ring-2 ring-inset ring-warning/40"),
 						item: {
 							title: parameter.parameter,
 							subtitle: answer || t("quality.notAnswered"),
@@ -58260,14 +62568,163 @@ function InspectionReview({ parameters = [], states = [], progress, overallStatu
 	});
 }
 //#endregion
+//#region src/pages/Quality/entry/InspectionForm/QcTransferDialog.jsx
+function QcTransferDialog({ show, inspection, onClose, onCreated }) {
+	const { t } = useTranslation();
+	const [source, setSource] = (0, import_react.useState)("");
+	const [acceptedWarehouse, setAcceptedWarehouse] = (0, import_react.useState)("");
+	const [rejectedWarehouse, setRejectedWarehouse] = (0, import_react.useState)("");
+	const [acceptedQty, setAcceptedQty] = (0, import_react.useState)("");
+	const [rejectedQty, setRejectedQty] = (0, import_react.useState)("");
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [error, setError] = (0, import_react.useState)("");
+	(0, import_react.useEffect)(() => {
+		if (!show) return;
+		let cancelled = false;
+		get("method/erpnext_ui.quality_inspection.get_quality_inspection_field_config").then((result) => {
+			if (!cancelled && result.message?.pending_inspection_warehouse) setSource((value) => value || result.message.pending_inspection_warehouse);
+		}).catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+	}, [show]);
+	const create = async () => {
+		setBusy(true);
+		setError("");
+		try {
+			const result = await post("method/erpnext_ui.qc_transfer.create_transfer_request", {
+				inspection: inspection.name,
+				source_warehouse: source,
+				accepted_warehouse: acceptedWarehouse,
+				rejected_warehouse: rejectedWarehouse,
+				accepted_qty: acceptedQty,
+				rejected_qty: rejectedQty
+			});
+			if (!result.message?.name) throw new Error(t("quality.qcTransfer.failed"));
+			onCreated(result.message.name);
+		} catch (e) {
+			setError(e.message || t("quality.qcTransfer.failed"));
+		} finally {
+			setBusy(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppModalStub, {
+		show,
+		onClose: () => {
+			if (!busy) onClose();
+		},
+		title: t("quality.qcTransfer.title"),
+		width: "lg",
+		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+			type: "button",
+			variant: "outline",
+			disabled: busy,
+			onClick: onClose,
+			children: t("common.cancel")
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+			type: "button",
+			disabled: busy,
+			onClick: create,
+			children: t("quality.qcTransfer.create")
+		})] }),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "space-y-4",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-sm text-muted-foreground",
+					children: t("quality.qcTransfer.hint")
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					className: "text-sm font-medium",
+					children: [
+						inspection.item_code,
+						inspection.item_serial_no ? ` · ${inspection.item_serial_no}` : "",
+						inspection.batch_no ? ` · ${inspection.batch_no}` : ""
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+					label: t("quality.qcTransfer.source"),
+					required: true,
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LinkField, {
+						doctype: "Warehouse",
+						value: source,
+						disabled: busy,
+						filters: {
+							is_group: 0,
+							disabled: 0
+						},
+						onChange: (value) => setSource(value || "")
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid gap-3 sm:grid-cols-2",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t("quality.qcTransfer.acceptedQty"),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+								type: "number",
+								min: "0",
+								step: "any",
+								value: acceptedQty,
+								disabled: busy,
+								onChange: (e) => setAcceptedQty(e.target.value)
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t("quality.qcTransfer.acceptedWarehouse"),
+							required: Number(acceptedQty) > 0,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LinkField, {
+								doctype: "Warehouse",
+								value: acceptedWarehouse,
+								disabled: busy,
+								filters: {
+									is_group: 0,
+									disabled: 0
+								},
+								onChange: (value) => setAcceptedWarehouse(value || "")
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t("quality.qcTransfer.rejectedQty"),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+								type: "number",
+								min: "0",
+								step: "any",
+								value: rejectedQty,
+								disabled: busy,
+								onChange: (e) => setRejectedQty(e.target.value)
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+							label: t("quality.qcTransfer.rejectedWarehouse"),
+							required: Number(rejectedQty) > 0,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LinkField, {
+								doctype: "Warehouse",
+								value: rejectedWarehouse,
+								disabled: busy,
+								filters: {
+									is_group: 0,
+									disabled: 0
+								},
+								onChange: (value) => setRejectedWarehouse(value || "")
+							})
+						})
+					]
+				}),
+				error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					role: "alert",
+					className: "text-sm text-destructive",
+					children: error
+				}) : null
+			]
+		})
+	});
+}
+//#endregion
 //#region src/pages/Quality/entry/InspectionForm/index.jsx
 var DEFAULT_SAMPLE_SIZE = 1;
 var EMPTY_REFERENCE_ITEMS = [];
 var ADDITIONAL_FIELDS_METHOD = "method/erpnext_ui.quality_inspection.get_quality_inspection_field_config";
-function getInternalReturnTo(params) {
-	const value = params.get("return_to") || "";
-	return /^\/store\/purchase-receipt\/[^/?#]+$/.test(value) ? value : "";
-}
 function configuredFieldDefault(field) {
 	return field.fieldtype === "Check" ? 0 : "";
 }
@@ -58290,41 +62747,11 @@ function getConfiguredFieldErrors(doc, fields, t) {
 	});
 	return errors;
 }
-function splitSerialNumbers(value) {
-	if (Array.isArray(value)) return value.map((serial) => String(serial).trim()).filter(Boolean);
-	if (!value) return [];
-	return String(value).split(/[\n,]/).map((serial) => serial.trim()).filter(Boolean);
-}
 function getReferenceItemRows(reference) {
 	if (!reference || typeof reference !== "object") return [];
 	const rows = Object.values(reference).filter(Array.isArray).flat().filter((row) => row && typeof row === "object" && row.item_code);
 	if (reference.item_code && !rows.some((row) => row.item_code === reference.item_code)) rows.unshift(reference);
 	return rows;
-}
-function filterCompletedReferenceRows(rows, completedRows) {
-	if (!completedRows?.length) return rows;
-	const completedBatches = /* @__PURE__ */ new Set();
-	const completedSerials = /* @__PURE__ */ new Set();
-	const completedItemOnly = /* @__PURE__ */ new Set();
-	completedRows.forEach((row) => {
-		if (row.item_serial_no) completedSerials.add(`${row.item_code}\u0000${row.item_serial_no}`);
-		else if (row.batch_no) completedBatches.add(`${row.item_code}\u0000${row.batch_no}`);
-		else if (row.item_code) completedItemOnly.add(row.item_code);
-	});
-	return rows.flatMap((row) => {
-		const batchKey = row.batch_no ? `${row.item_code}\u0000${row.batch_no}` : "";
-		if (batchKey && completedBatches.has(batchKey)) return [];
-		const serials = splitSerialNumbers(row.serial_no);
-		if (serials.length) {
-			const pendingSerials = serials.filter((serial) => !completedSerials.has(`${row.item_code}\u0000${serial}`));
-			return pendingSerials.length ? [{
-				...row,
-				serial_no: pendingSerials
-			}] : [];
-		}
-		if (!row.batch_no && completedItemOnly.has(row.item_code)) return [];
-		return [row];
-	});
 }
 function InspectionForm() {
 	const { name } = (0, import_dist.useParams)();
@@ -58333,7 +62760,6 @@ function InspectionForm() {
 	const { setHeader } = useHeader();
 	const { t } = useTranslation();
 	const isEdit = !!name;
-	const returnTo = getInternalReturnTo(searchParams);
 	const prefill = (0, import_react.useMemo)(() => parseInspectionPrefill(searchParams), [searchParams]);
 	const hasPrefill = Object.keys(prefill).length > 0;
 	const [doc, setDoc] = (0, import_react.useState)(() => ({
@@ -58359,6 +62785,7 @@ function InspectionForm() {
 	};
 	const [saving, setSaving] = (0, import_react.useState)(false);
 	const [showAttach, setShowAttach] = (0, import_react.useState)(false);
+	const [showQcTransfer, setShowQcTransfer] = (0, import_react.useState)(false);
 	const [initialAttachment, setInitialAttachment] = (0, import_react.useState)(null);
 	const [fieldErrors, setFieldErrors] = (0, import_react.useState)({});
 	const [additionalFields, setAdditionalFields] = (0, import_react.useState)([]);
@@ -58374,24 +62801,20 @@ function InspectionForm() {
 		const requestId = ++referenceRequestId.current;
 		if (!doc.reference_type || !doc.reference_name) return;
 		get(`resource/${encodeURIComponent(doc.reference_type)}/${encodeURIComponent(doc.reference_name)}`).then(async (response) => {
-			const rows = getReferenceItemRows(response?.data || {});
+			let rows = getReferenceItemRows(response?.data || {});
 			const bundles = [...new Set(rows.map((row) => row.serial_and_batch_bundle).filter(Boolean))];
 			if (bundles.length) {
 				const bundleDocs = await Promise.all(bundles.map(async (bundle) => {
-					try {
-						return [bundle, (await get(`resource/${encodeURIComponent("Serial and Batch Bundle")}/${encodeURIComponent(bundle)}`))?.data || {}];
-					} catch {
-						return [bundle, {}];
-					}
+					const result = await get(`resource/${encodeURIComponent("Serial and Batch Bundle")}/${encodeURIComponent(bundle)}`);
+					if (!Array.isArray(result?.data?.entries) || !result.data.entries.length) throw new Error("Tracking data unavailable");
+					return [bundle, result.data];
 				}));
 				const bundleMap = Object.fromEntries(bundleDocs);
-				for (const row of rows) {
+				rows = rows.flatMap((row) => {
 					const bundle = bundleMap[row.serial_and_batch_bundle];
-					if (!bundle) continue;
-					const matchingEntries = (bundle.entries || bundle.voucher_detail_no || []).filter((entry) => !entry.item_code || entry.item_code === row.item_code);
-					row.batch_no = row.batch_no || matchingEntries.find((entry) => entry.batch_no)?.batch_no || "";
-					row.serial_no = row.serial_no || matchingEntries.map((entry) => entry.serial_no).filter(Boolean);
-				}
+					if (bundle && !bundle.entries.some((entry) => !entry.item_code || entry.item_code === row.item_code)) throw new Error("Tracking data does not match the item");
+					return bundle ? expandReferenceTrackingRows(row, bundle.entries) : [row];
+				});
 			}
 			const completedPayload = await getMethod("method/erpnext_ui.quality_inspection.get_completed_incoming_inspections", {
 				reference_type: doc.reference_type,
@@ -58415,8 +62838,9 @@ function InspectionForm() {
 			referenceRequestId.current += 1;
 		};
 	}, [doc.reference_type, doc.reference_name]);
-	const referenceItemRows = (0, import_react.useMemo)(() => referenceItemsState.key === referenceKey ? isEdit ? referenceItemsState.rows : filterCompletedReferenceRows(referenceItemsState.rows, referenceItemsState.completedRows) : EMPTY_REFERENCE_ITEMS, [
-		isEdit,
+	const referenceItemRows = (0, import_react.useMemo)(() => referenceItemsState.key === referenceKey ? Number(doc.docstatus) !== 0 || doc.inspection_type !== "Incoming" ? referenceItemsState.rows : pendingReferenceRows(referenceItemsState.rows, referenceItemsState.completedRows) : EMPTY_REFERENCE_ITEMS, [
+		doc.docstatus,
+		doc.inspection_type,
 		referenceItemsState,
 		referenceKey
 	]);
@@ -58425,8 +62849,17 @@ function InspectionForm() {
 	const allReferenceItemsInspected = !isEdit && referenceItemsState.key === referenceKey && referenceItemsState.rows.length > 0 && referenceItemRows.length === 0;
 	const referenceItemCodes = (0, import_react.useMemo)(() => [...new Set(referenceItemRows.map((row) => row.item_code).filter(Boolean))], [referenceItemRows]);
 	const selectedReferenceItemRows = (0, import_react.useMemo)(() => referenceItemRows.filter((row) => row.item_code === doc.item_code), [referenceItemRows, doc.item_code]);
-	const availableBatches = (0, import_react.useMemo)(() => [...new Set([...selectedReferenceItemRows.map((row) => row.batch_no).filter(Boolean), doc.batch_no])].filter(Boolean), [selectedReferenceItemRows, doc.batch_no]);
-	const availableSerials = (0, import_react.useMemo)(() => [...new Set([...selectedReferenceItemRows.flatMap((row) => splitSerialNumbers(row.serial_no)), doc.item_serial_no])].filter(Boolean), [selectedReferenceItemRows, doc.item_serial_no]);
+	const { batches: availableBatches, serials: availableSerials } = (0, import_react.useMemo)(() => availableTrackingOptions(selectedReferenceItemRows, {
+		batch: doc.batch_no,
+		serial: doc.item_serial_no,
+		preserveCurrent: Number(doc.docstatus) !== 0 || doc.inspection_type !== "Incoming"
+	}), [
+		selectedReferenceItemRows,
+		doc.batch_no,
+		doc.item_serial_no,
+		doc.docstatus,
+		doc.inspection_type
+	]);
 	const toast = useToast();
 	const docRef = (0, import_react.useRef)(doc);
 	(0, import_react.useEffect)(() => {
@@ -58823,6 +63256,7 @@ function InspectionForm() {
 			sample_size: t("quality.sampleSize")
 		}, t);
 		Object.assign(errs, getConfiguredFieldErrors(current, additionalFields, t));
+		if (current.inspection_type === "Incoming" && current.item_serial_no && !referenceItemsLoading && !referenceItemsError && !availableSerials.includes(current.item_serial_no)) errs.item_serial_no = t("quality.serialNoLongerPending");
 		setFieldErrors(errs);
 		if (Object.keys(errs).length) {
 			requestAnimationFrame(() => focusFirstError(errs));
@@ -58830,15 +63264,17 @@ function InspectionForm() {
 		}
 		setSaving(true);
 		try {
-			await saveDocument({
+			const saved = await saveDocument({
 				doctype: "Quality Inspection",
 				name: isEdit ? name : void 0,
 				doc: payload,
 				initialAttachment: isEdit ? void 0 : initialAttachment
 			});
 			toast.success(isEdit ? t("common.updatedSuccess", { name: "Quality Inspection" }) : t("common.createdSuccess", { name: "Quality Inspection" }));
+			setDoc(saved.data || current);
+			setDirty(false);
 			clearInspectionDraft();
-			navigate(returnTo || "/quality/inspection");
+			if (!isEdit && saved?.data?.name) navigate(`/quality/inspection/${encodeURIComponent(saved.data.name)}`, { replace: true });
 		} catch (e) {
 			toast.error(e.message || t("common.saveFailed"));
 			if (e?.savedDocName) navigate(`/quality/inspection/${encodeURIComponent(e.savedDocName)}`);
@@ -58874,6 +63310,7 @@ function InspectionForm() {
 			sample_size: t("quality.sampleSize")
 		}, t);
 		Object.assign(errs, getConfiguredFieldErrors(current, additionalFields, t));
+		if (current.inspection_type === "Incoming" && current.item_serial_no && !referenceItemsLoading && !referenceItemsError && !availableSerials.includes(current.item_serial_no)) errs.item_serial_no = t("quality.serialNoLongerPending");
 		setFieldErrors(errs);
 		if (Object.keys(errs).length) {
 			requestAnimationFrame(() => focusFirstError(errs));
@@ -58900,7 +63337,7 @@ function InspectionForm() {
 			setDirty(false);
 			toast.success(t("common.submittedSuccess", { name: "Quality Inspection" }));
 			clearInspectionDraft();
-			navigate("/quality/inspection");
+			navigate(current.inspection_type === "Incoming" ? `/quality/inspection/${encodeURIComponent(savedName)}` : "/quality/inspection");
 		} catch (e) {
 			toast.error(e.message || t("common.submitFailed"));
 			if (e?.savedDocName) navigate(`/quality/inspection/${encodeURIComponent(e.savedDocName)}`);
@@ -58933,6 +63370,17 @@ function InspectionForm() {
 			],
 			status,
 			actions: [
+				isEdit && Number(doc.docstatus) === 1 && doc.inspection_type === "Incoming" && {
+					label: t("quality.qcTransfer.title"),
+					variant: "btn-outline-primary",
+					onClick: () => setShowQcTransfer(true)
+				},
+				isEdit && {
+					label: t("common.print"),
+					variant: "btn-outline-primary",
+					onClick: () => navigate(`/quality/print/Quality%20Inspection/${encodeURIComponent(name)}`),
+					disabled: dirty || saving
+				},
 				canSave && {
 					label: t("common.save"),
 					variant: "btn-success",
@@ -58960,10 +63408,17 @@ function InspectionForm() {
 		return () => setHeader({});
 	}, [
 		isEdit,
+		name,
 		doc,
+		dirty,
+		saving,
 		initialAttachment,
 		overallStatus$1,
-		parameters.length
+		parameters.length,
+		availableSerials,
+		referenceItemsLoading,
+		referenceItemsError,
+		additionalFields
 	]);
 	(0, import_react.useEffect)(() => {
 		if (isEdit) loadDoc();
@@ -59004,7 +63459,7 @@ function InspectionForm() {
 		setDirty(true);
 	}, [hasPrefill, isEdit]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "mx-auto w-full max-w-[1100px]",
+		className: `mx-auto w-full ${CONTAINER_TIER.form}`,
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "mb-3",
@@ -59118,17 +63573,27 @@ function InspectionForm() {
 						label: t("quality.batchNo"),
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormSelect, {
 							value: doc.batch_no,
-							onChange: (batch_no) => updateDoc({ batch_no }),
+							onChange: (batch_no) => updateDoc({
+								batch_no,
+								item_serial_no: ""
+							}),
 							disabled: Boolean(doc.docstatus),
 							placeholder: t("quality.selectBatch"),
 							options: availableBatches.map((batch) => [batch, batch])
 						})
 					}) : null,
-					availableSerials.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
+					availableSerials.length || doc.item_serial_no ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
 						label: t("quality.serialNo"),
+						error: fieldErrors.item_serial_no,
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormSelect, {
 							value: doc.item_serial_no,
-							onChange: (item_serial_no) => updateDoc({ item_serial_no }),
+							onChange: (item_serial_no) => {
+								updateDoc({ item_serial_no });
+								setFieldErrors((errors) => ({
+									...errors,
+									item_serial_no: ""
+								}));
+							},
 							disabled: Boolean(doc.docstatus),
 							placeholder: t("quality.selectSerial"),
 							options: availableSerials.map((serial) => [serial, serial])
@@ -59272,6 +63737,15 @@ function InspectionForm() {
 				onChange: setInitialAttachment,
 				disabled: saving,
 				events: ["save", "submit"]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QcTransferDialog, {
+				show: showQcTransfer,
+				inspection: doc,
+				onClose: () => setShowQcTransfer(false),
+				onCreated: (requestName) => {
+					setShowQcTransfer(false);
+					navigate(`/store/material-request/${encodeURIComponent(requestName)}`);
+				}
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttachDialog, {
 				show: isEdit && showAttach,
@@ -59430,8 +63904,8 @@ function ItemRow({ item, updateQty, removeItem, updateUOM }) {
 	const getStockClass = () => {
 		if (available <= 0) return "text-destructive";
 		if (isOver) return "text-destructive";
-		if (isLow) return "text-amber-600 dark:text-amber-400";
-		return "text-emerald-600 dark:text-emerald-400";
+		if (isLow) return "text-warning";
+		return "text-success";
 	};
 	const getStatusText = () => {
 		if (available <= 0) return t("store.item.outOfStock");
@@ -59482,7 +63956,7 @@ function ItemRow({ item, updateQty, removeItem, updateUOM }) {
 						className: "text-destructive",
 						children: t("store.item.willBeRemoved")
 					}), available > 0 && isOver && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "text-amber-600 dark:text-amber-400",
+						className: "text-warning",
 						children: t("store.item.willAdjust", { qty: available })
 					})] })
 				]
@@ -59637,7 +64111,7 @@ async function loadEntryTypesAPI() {
 }
 //#endregion
 //#region src/components/StockEntry/hooks/useStockEntry.js
-function useStockEntry({ directIssue = false } = {}) {
+function useStockEntry({ directIssue = false, initialProject = "" } = {}) {
 	const toast = useToast();
 	const { t } = useTranslation();
 	const [items, setItems] = (0, import_react.useState)([]);
@@ -59649,7 +64123,7 @@ function useStockEntry({ directIssue = false } = {}) {
 	const [postingDate, setPostingDate] = (0, import_react.useState)(() => localDateISO());
 	const [postingTime, setPostingTime] = (0, import_react.useState)(() => localTimeHHMM());
 	const [showSubmit, setShowSubmit] = (0, import_react.useState)(false);
-	const [project, setProject] = (0, import_react.useState)(null);
+	const [project, setProject] = (0, import_react.useState)(initialProject || null);
 	const [workOrder, setWorkOrder] = (0, import_react.useState)(null);
 	const [requestedUser, setRequestedUser] = (0, import_react.useState)("");
 	const [invalidItems, setInvalidItems] = (0, import_react.useState)([]);
@@ -60625,7 +65099,7 @@ function StockFixModal({ show, onClose, invalidItems, onRemove, onAdjust }) {
 					onClick: onRemove,
 					children: t("store.fix.removeItems")
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-					className: "w-full bg-amber-600 text-white hover:bg-amber-600/85",
+					className: "w-full bg-warning text-white hover:bg-warning/85",
 					disabled: invalidItems.some((item) => item.qr_labels?.length),
 					onClick: onAdjust,
 					children: t("store.fix.adjustQty")
@@ -60648,7 +65122,10 @@ var ENTRY_TYPE_LABEL_KEYS = {
 	"Material Consumption for Manufacture": "store.entryTypes.materialConsumptionForMfg"
 };
 function StockEntryPage({ directIssue = false }) {
-	const stock = useStockEntry({ directIssue });
+	const stock = useStockEntry({
+		directIssue,
+		initialProject: (0, import_dist.useLocation)().state?.projectContext?.project
+	});
 	const [initialAttachment, setInitialAttachment] = (0, import_react.useState)(null);
 	const [showInitialAttachment, setShowInitialAttachment] = (0, import_react.useState)(false);
 	const { setHeader } = useHeader();
@@ -60730,7 +65207,7 @@ function StockEntryPage({ directIssue = false }) {
 	]);
 	const selectedTypeLabel = stock.selectedType ? t(ENTRY_TYPE_LABEL_KEYS[stock.selectedType] || "store.entry.selectEntryType") : "";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "mx-auto w-full max-w-[1600px] pt-4",
+		className: cn("mx-auto w-full", CONTAINER_TIER.list),
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StockFixModal, {
 				show: stock.showFixModal,
@@ -61142,7 +65619,7 @@ function BundleChips({ bundle, traces, permissionRequired }) {
 	const { t } = useTranslation();
 	if (!bundle) return null;
 	if (permissionRequired) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: "inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-[11px] text-orange-600 ring-1 ring-inset ring-orange-500/30 dark:text-orange-400",
+		className: "inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-warning ring-1 ring-inset ring-warning/30",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "size-3" }), t("store.balance.batchPermission")]
 	});
 	const trace = traces?.[bundle];
@@ -61153,14 +65630,14 @@ function BundleChips({ bundle, traces, permissionRequired }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 		className: "inline-flex flex-wrap gap-1",
 		children: [trace.batches.map((b) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-			className: "rounded-full bg-indigo-500/15 px-2 py-0.5 text-[11px] text-indigo-600 ring-1 ring-inset ring-indigo-500/30 dark:text-indigo-400",
+			className: "rounded-full bg-cat-batch/15 px-2 py-0.5 text-[11px] text-cat-batch ring-1 ring-inset ring-cat-batch/30",
 			children: [
 				t("store.balance.batch"),
 				": ",
 				b.batch_no
 			]
 		}, b.batch_no)), trace.serials.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-			className: "rounded-full bg-violet-500/15 px-2 py-0.5 text-[11px] text-violet-600 ring-1 ring-inset ring-violet-500/30 dark:text-violet-400",
+			className: "rounded-full bg-cat-serial/15 px-2 py-0.5 text-[11px] text-cat-serial ring-1 ring-inset ring-cat-serial/30",
 			children: [
 				t("store.balance.serial"),
 				": ",
@@ -61250,7 +65727,7 @@ function TrailTable({ itemCode = "", warehouse = "", rows = [], traces, permissi
 								className: "py-1.5 pr-3",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 									className: "inline-flex items-center gap-1",
-									children: [inbound ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowDownLeft, { className: "size-3 text-emerald-600 dark:text-emerald-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { className: "size-3 text-orange-600 dark:text-orange-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									children: [inbound ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowDownLeft, { className: "size-3 text-success" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { className: "size-3 text-warning" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "tabular-nums",
 										children: num(Math.abs(r.actual_qty))
 									})]
@@ -61758,17 +66235,42 @@ var fmt = (v, digits = 2) => v === null || v === void 0 || v === "" ? "—" : Nu
 * failure for a purely cosmetic mistake, so the count lives in one place and
 * storecheck compares it against the rendered header.
 */
-var COLUMN_COUNT = 11;
-function BalanceTable({ rows = [], expanded, onToggle, onReturn, navigate }) {
+var COLUMN_COUNT = 12;
+/**
+* One labelled figure in the narrow layout.
+*
+* The number is never shown without the field it belongs to: on a phone there
+* is no column header to read it against, and a bare "1,200" next to a bare
+* "−40" is indistinguishable from two unrelated quantities.
+*/
+function BalanceCardField({ label, value, tone = "" }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "min-w-0",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "truncate text-[11px] font-medium tracking-wide text-muted-foreground",
+			children: label
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: `truncate text-sm tabular-nums ${tone}`,
+			children: value
+		})]
+	});
+}
+function BalanceTable({ rows = [], expanded, onToggle, onReturn, navigate, rowOffset = 0 }) {
 	const { t } = useTranslation();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "overflow-x-auto",
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "hidden overflow-x-auto xl:block",
+		tabIndex: 0,
+		role: "region",
+		"aria-label": t("store.balance.title"),
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
 			className: "w-full text-sm",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
 				className: "border-b border-border text-left text-[11px] uppercase tracking-wide text-muted-foreground",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { className: "w-8 py-2 pr-1" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+						className: "w-8 py-2 pr-1",
+						children: "#"
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { className: "w-10 py-2" }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 						className: "py-2 pr-3 font-medium",
@@ -61805,9 +66307,16 @@ function BalanceTable({ rows = [], expanded, onToggle, onReturn, navigate }) {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 						className: "py-2 text-end font-medium",
 						children: t("store.balance.rate")
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+						className: "w-10 py-2",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "sr-only",
+							children: t("common.actions")
+						})
 					})
 				]
-			}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: rows.map((row) => {
+			}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: rows.map((row, index) => {
 				const key = `${row.item_code}|${row.warehouse}`;
 				const open = expanded === key;
 				const closed = (row.closing_qty || 0) <= 0;
@@ -61815,6 +66324,10 @@ function BalanceTable({ rows = [], expanded, onToggle, onReturn, navigate }) {
 					className: "cursor-pointer border-b border-border/40 hover:bg-accent/40",
 					onClick: () => onToggle(row),
 					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+							className: "py-2 pr-1 tabular-nums text-muted-foreground",
+							children: rowOffset + index + 1
+						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 							className: "py-2 pr-1",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: `size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}` })
@@ -61837,11 +66350,11 @@ function BalanceTable({ rows = [], expanded, onToggle, onReturn, navigate }) {
 							children: fmt(row.opening_qty)
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-							className: "py-2 pr-3 text-end tabular-nums text-emerald-600 dark:text-emerald-400",
+							className: "py-2 pr-3 text-end tabular-nums text-success",
 							children: row.in_qty ? fmt(row.in_qty) : "—"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-							className: "py-2 pr-3 text-end tabular-nums text-orange-600 dark:text-orange-400",
+							className: "py-2 pr-3 text-end tabular-nums text-warning",
 							children: row.out_qty ? fmt(row.out_qty) : "—"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
@@ -61881,7 +66394,7 @@ function BalanceTable({ rows = [], expanded, onToggle, onReturn, navigate }) {
 									e.stopPropagation();
 									onReturn?.(row);
 								},
-								className: "rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary",
+								className: "rounded-md p-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Undo2, { className: "size-4" })
 							})
 						})
@@ -61896,7 +66409,99 @@ function BalanceTable({ rows = [], expanded, onToggle, onReturn, navigate }) {
 				}) }) : null] }, key);
 			}) })]
 		})
-	});
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "flex flex-col gap-2 xl:hidden",
+		children: rows.map((row) => {
+			const key = `${row.item_code}|${row.warehouse}`;
+			const open = expanded === key;
+			const closed = (row.closing_qty || 0) <= 0;
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-none bg-card ring-1 ring-foreground/10",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start gap-1 px-2 pt-2 pb-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onToggle(row),
+							"aria-expanded": open,
+							className: "flex min-w-0 flex-1 items-start gap-1.5 rounded-lg px-1 py-1 text-start hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: `mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "min-w-0 flex-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "block truncate font-medium",
+									children: row.item_code
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "block truncate text-xs text-muted-foreground",
+									children: row.warehouse
+								})]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							title: t("store.returnStock.action"),
+							"aria-label": t("store.returnStock.action"),
+							onClick: () => onReturn?.(row),
+							className: "mt-1 rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Undo2, { className: "size-4" })
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-2 gap-x-3 gap-y-2 border-t border-border/40 px-3 py-2.5 sm:grid-cols-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BalanceCardField, {
+								label: t("store.balance.opening"),
+								value: fmt(row.opening_qty)
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BalanceCardField, {
+								label: t("store.balance.inQty"),
+								value: row.in_qty ? fmt(row.in_qty) : "—",
+								tone: "text-success"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BalanceCardField, {
+								label: t("store.balance.outQty"),
+								value: row.out_qty ? fmt(row.out_qty) : "—",
+								tone: "text-warning"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BalanceCardField, {
+								label: t("store.balance.closing"),
+								tone: closed ? "font-semibold text-destructive" : "font-semibold",
+								value: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+									fmt(row.closing_qty),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-normal text-muted-foreground",
+										children: row.stock_uom
+									})
+								] })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BalanceCardField, {
+								label: t("store.balance.free"),
+								value: fmt(row.free_qty)
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BalanceCardField, {
+								label: t("store.balance.reserved"),
+								value: row.reserved_qty ? fmt(row.reserved_qty) : "—"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BalanceCardField, {
+								label: t("store.balance.value"),
+								value: row.stock_value === null || row.stock_value === void 0 ? "—" : `\u20b9 ${fmt(row.stock_value)}`
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BalanceCardField, {
+								label: t("store.balance.rate"),
+								value: fmt(row.valuation_rate, 2)
+							})
+						]
+					}),
+					open ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "border-t border-border/40",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BalanceTrail, {
+							row,
+							onNavigate: navigate
+						})
+					}) : null
+				]
+			}, key);
+		})
+	})] });
 }
 function StockBalance() {
 	const navigate = (0, import_dist.useNavigate)();
@@ -62010,6 +66615,7 @@ function StockBalance() {
 		onRetry: loadData,
 		actionBar: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionBar, {
 			onSearch: handleSearch,
+			resultCount: totalItems,
 			filterConfig,
 			selectedFilters: filters,
 			inlineFilters: true,
@@ -62029,7 +66635,7 @@ function StockBalance() {
 			className: "flex flex-col gap-3 px-3 py-3",
 			children: [
 				lastReturn ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "flex flex-wrap items-center gap-2 rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-400",
+					className: "flex flex-wrap items-center gap-2 rounded border border-success/30 bg-success/10 px-3 py-2 text-xs text-success",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "size-3.5 shrink-0" }),
 						t("store.returnStock.done", {
@@ -62051,7 +66657,7 @@ function StockBalance() {
 					]
 				}) : null,
 				meta.performance_warning ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "flex items-center gap-2 rounded border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-xs text-orange-700 dark:text-orange-400",
+					className: "flex items-center gap-2 rounded border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "size-3.5 shrink-0" }), t("store.balance.performanceWarning")]
 				}) : null,
 				!valuationAccurate && rows.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
@@ -62060,6 +66666,7 @@ function StockBalance() {
 				}) : null,
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BalanceTable, {
 					rows,
+					rowOffset: limit_start,
 					expanded,
 					onToggle: toggle,
 					navigate,
@@ -62084,6 +66691,912 @@ function StockBalance() {
 				})
 			]
 		})
+	});
+}
+//#endregion
+//#region src/lib/money.js
+/**
+* Currency display for document surfaces.
+*
+* WHY THIS EXISTS
+* ---------------
+* ERPNext stores amounts as raw floats (`12345.6`, `0`, `null`). Rendering them
+* straight into an approval screen produced `₹12345.6` next to `₹0` and `₹null`
+* -- three different shapes for one document, and no thousands separators, so a
+* six-figure quotation could not be read at a glance.
+*
+* The currency code is the ONLY thing the document carries: number format and
+* precision live in System Settings / the Currency doctype, which the approval
+* preview does not request. Two decimals with Latin-digit grouping is therefore
+* a deliberate fixed choice -- it is what a printed quotation shows, and it
+* keeps the figure identical in every UI language (an Arabic locale would
+* otherwise switch to Arabic-Indic digits mid-table).
+*/
+/** Currency code -> symbol. Anything not listed falls back to the code itself. */
+var CURRENCY_SYMBOLS = {
+	INR: "₹",
+	USD: "$",
+	EUR: "€",
+	GBP: "£",
+	AED: "د.إ",
+	SAR: "﷼",
+	QAR: "ر.ق",
+	OMR: "ر.ع.",
+	KWD: "د.ك",
+	BHD: "د.ب",
+	JOD: "د.أ",
+	EGP: "E£",
+	PKR: "₨",
+	BDT: "৳",
+	LKR: "Rs",
+	NPR: "Rs",
+	JPY: "¥",
+	CNY: "¥",
+	AUD: "A$",
+	CAD: "C$",
+	SGD: "S$"
+};
+function currencySymbol(currency) {
+	if (!currency) return "";
+	return CURRENCY_SYMBOLS[String(currency).toUpperCase()] || String(currency);
+}
+var NUMBER = new Intl.NumberFormat("en-US", {
+	minimumFractionDigits: 2,
+	maximumFractionDigits: 2
+});
+/** Missing amounts read as a dash, never as `0.00`. */
+function formatMoney(value, currency) {
+	if (value === null || value === void 0 || value === "") return "—";
+	const amount = Number(value);
+	if (!Number.isFinite(amount)) return "—";
+	const symbol = currencySymbol(currency);
+	return amount < 0 ? `-${symbol}${NUMBER.format(Math.abs(amount))}` : `${symbol}${NUMBER.format(amount)}`;
+}
+/** Quantities: up to three decimals, no forced trailing zeros. */
+function formatQty(value) {
+	if (value === null || value === void 0 || value === "") return "—";
+	const qty = Number(value);
+	if (!Number.isFinite(qty)) return "—";
+	return qty.toLocaleString("en-US", { maximumFractionDigits: 3 });
+}
+//#endregion
+//#region src/components/Approval/ApprovalPreview/PreviewRenderer/types/shared/SummaryBand.jsx
+/**
+* The document's identity strip: who it is for, when it was raised, how much it
+* is worth, and where it stands.
+*
+* Shared by the Quotation and Purchase Order previews so the two approval
+* screens read the same. On the document side the figure an approver looks for
+* first is the payable total, so it is set large and right-aligned at the
+* desktop breakpoint instead of being buried in the totals list below.
+*
+* `facts` arrive already filtered: an entry with no value must not render,
+* because a grid of "—" reads as a broken document rather than as a document
+* with optional fields left blank.
+*/
+function SummaryBand({ name, heading, subheading, contacts = [], facts = [], badges = [], total, currency, inWords }) {
+	const contactLine = contacts.filter(Boolean).join(" · ");
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "rounded-none border border-border bg-muted/40 p-4",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex flex-col gap-4 md:flex-row md:items-start md:justify-between",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "min-w-0 space-y-0.5",
+				children: [
+					name && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "text-xs font-medium text-muted-foreground",
+						children: name
+					}),
+					heading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "truncate text-lg font-semibold leading-tight",
+						children: heading
+					}),
+					subheading && subheading !== heading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "truncate text-sm text-muted-foreground",
+						children: subheading
+					}),
+					contactLine && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "truncate text-xs text-muted-foreground",
+						children: contactLine
+					})
+				]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex shrink-0 flex-col items-start gap-1 md:items-end",
+				children: [
+					badges.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex flex-wrap items-center gap-1.5 md:justify-end",
+						children: badges.map((badge) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusBadge, {
+							tone: badge.tone,
+							children: badge.label
+						}, badge.label))
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "text-2xl font-bold leading-tight tabular-nums",
+						children: formatMoney(total, currency)
+					}),
+					inWords && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "max-w-xs text-xs italic text-muted-foreground md:text-end",
+						children: inWords
+					})
+				]
+			})]
+		}), facts.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", {
+			className: "mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border/70 pt-3 sm:grid-cols-3 lg:grid-cols-4",
+			children: facts.map((fact) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "min-w-0",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", {
+					className: "text-[11px] font-medium uppercase tracking-wide text-muted-foreground",
+					children: fact.label
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", {
+					className: cn("truncate text-sm font-medium", fact.muted && "text-muted-foreground"),
+					title: String(fact.value),
+					children: fact.value
+				})]
+			}, fact.label))
+		})]
+	});
+}
+//#endregion
+//#region src/components/Approval/ApprovalPreview/PreviewRenderer/types/shared/FinancialSummary.jsx
+function Row({ label, value, currency, strong, muted, hint }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: cn("flex items-baseline justify-between gap-3 py-1", strong && "border-t border-border pt-2 text-base font-bold"),
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			className: cn("min-w-0", muted && "text-muted-foreground"),
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: cn("break-words", !strong && "text-sm"),
+				children: label
+			}), hint && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "ms-1 text-[11px] text-muted-foreground",
+				children: hint
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: cn("shrink-0 whitespace-nowrap tabular-nums", muted && "text-muted-foreground", !strong && "text-sm"),
+			children: formatMoney(value, currency)
+		})]
+	});
+}
+/**
+* The money story of the document, in ERPNext's own order:
+* net total -> additional discount -> each tax row -> rounding -> total.
+*
+* This is what a quotation is actually approved on, so it is its own card
+* rather than a footnote under the addresses. Every figure comes from a column
+* ERPNext already calculated -- nothing is re-derived here, because a screen
+* that recomputes totals eventually disagrees with the document it is showing.
+*
+* The final row prefers `rounded_total` when ERPNext rounded the payable
+* amount, and keeps the unrounded `grand_total` visible above it so the
+* difference is explainable rather than a missing rupee.
+*/
+function FinancialSummary({ doc, currency }) {
+	const { t } = useTranslation();
+	const taxes = Array.isArray(doc.taxes) ? doc.taxes : [];
+	const discount = Number(doc.discount_amount) || 0;
+	const discountPercent = Number(doc.additional_discount_percentage) || 0;
+	const rounding = Number(doc.rounding_adjustment) || 0;
+	const grandTotal = Number(doc.grand_total) || 0;
+	const roundedTotal = Number(doc.rounded_total) || 0;
+	const hasRoundedTotal = !doc.disable_rounded_total && roundedTotal > 0 && Math.abs(roundedTotal - grandTotal) >= .005;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "flex h-full flex-col rounded-none border border-border p-3",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+			className: "mb-2 text-sm font-semibold",
+			children: t("approvals.preview.financialSummary")
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex flex-1 flex-col",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Row, {
+					label: t("approvals.preview.netTotal"),
+					value: doc.net_total,
+					currency
+				}),
+				discount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Row, {
+					label: t("approvals.preview.additionalDiscount"),
+					hint: discountPercent > 0 ? `(${discountPercent}%)` : null,
+					value: -discount,
+					currency
+				}),
+				taxes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "mt-1 border-t border-border/70 pt-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "text-[11px] font-medium uppercase tracking-wide text-muted-foreground",
+						children: t("approvals.preview.taxesAndCharges")
+					}), taxes.map((tax, index) => {
+						const rate = Number(tax.rate) || 0;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Row, {
+							label: tax.description || t("approvals.preview.taxesAndCharges"),
+							hint: rate ? `(${rate}%)` : null,
+							value: tax.tax_amount,
+							currency,
+							muted: true
+						}, tax.name || index);
+					})]
+				}),
+				rounding !== 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Row, {
+					label: t("approvals.preview.roundingAdjustment"),
+					value: rounding,
+					currency,
+					muted: true
+				}),
+				hasRoundedTotal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Row, {
+					label: t("approvals.preview.grandTotal"),
+					value: grandTotal,
+					currency,
+					muted: true
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "mt-auto",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Row, {
+						label: hasRoundedTotal ? t("approvals.preview.roundedTotal") : t("approvals.preview.grandTotal"),
+						value: hasRoundedTotal ? roundedTotal : grandTotal,
+						currency,
+						strong: true
+					})
+				})
+			]
+		})]
+	});
+}
+//#endregion
+//#region src/components/Approval/ApprovalPreview/PreviewRenderer/types/shared/PaymentTerms.jsx
+/**
+* Payment schedule as a table: term, due date, portion and amount, with a
+* footer totalling the schedule.
+*
+* The previous version printed a bare due date and amount, which hid the
+* structure of the deal (30% advance / 70% on delivery) that an approver is
+* being asked to accept. `invoice_portion` and `payment_term` are both on the
+* Payment Schedule row, so nothing here is derived.
+*
+* When the document has no schedule the card still renders, with an explicit
+* sentence. Hiding the section made "no payment terms agreed" indistinguishable
+* from "terms exist but this screen forgot to show them".
+*/
+function PaymentTerms({ schedule = [], template, currency }) {
+	const { t } = useTranslation();
+	const rows = Array.isArray(schedule) ? schedule : [];
+	const totals = rows.reduce((acc, row) => ({
+		portion: acc.portion + (Number(row.invoice_portion) || 0),
+		amount: acc.amount + (Number(row.payment_amount) || 0)
+	}), {
+		portion: 0,
+		amount: 0
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "flex h-full flex-col rounded-none border border-border p-3",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "mb-2 flex flex-wrap items-center justify-between gap-2",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+				className: "text-sm font-semibold",
+				children: t("approvals.preview.paymentTerms")
+			}), template && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "max-w-full truncate rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground",
+				children: [
+					t("approvals.preview.termsTemplate"),
+					": ",
+					template
+				]
+			})]
+		}), rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "text-sm text-muted-foreground",
+			children: template ? t("approvals.preview.noPaymentSchedule") : t("approvals.preview.noPaymentTerms")
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "overflow-x-auto",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+				className: "w-full text-sm",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+						className: "border-b border-border text-[11px] uppercase tracking-wide text-muted-foreground",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-1 pe-2 text-start font-medium",
+								children: t("approvals.preview.term")
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-1 pe-2 text-start font-medium",
+								children: t("approvals.preview.dueDate")
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-1 pe-2 text-end font-medium",
+								children: t("approvals.preview.portion")
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-1 text-end font-medium",
+								children: t("approvals.preview.amount")
+							})
+						]
+					}) }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: rows.map((row, index) => {
+						const portion = Number(row.invoice_portion) || 0;
+						const discount = Number(row.discount) || 0;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: "border-b border-border/50 last:border-0",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "py-1.5 pe-2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-medium",
+											children: row.payment_term || t("approvals.preview.term")
+										}),
+										row.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "max-w-[16rem] truncate text-xs text-muted-foreground",
+											children: row.description
+										}),
+										discount !== 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[11px] text-muted-foreground",
+											children: [
+												t("approvals.preview.discount"),
+												":",
+												" ",
+												formatMoney(discount, currency)
+											]
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "whitespace-nowrap py-1.5 pe-2",
+									children: row.due_date || "-"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "whitespace-nowrap py-1.5 pe-2 text-end tabular-nums",
+									children: portion ? `${portion}%` : "-"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "whitespace-nowrap py-1.5 text-end tabular-nums",
+									children: formatMoney(row.payment_amount, currency)
+								})
+							]
+						}, row.name || index);
+					}) }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("tfoot", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+						className: "border-t border-border font-semibold",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "py-1.5 pe-2",
+								colSpan: 2,
+								children: t("approvals.preview.total")
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "whitespace-nowrap py-1.5 pe-2 text-end tabular-nums",
+								children: totals.portion ? `${totals.portion}%` : "-"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "whitespace-nowrap py-1.5 text-end tabular-nums",
+								children: formatMoney(totals.amount, currency)
+							})
+						]
+					}) })
+				]
+			})
+		})]
+	});
+}
+//#endregion
+//#region src/components/Approval/ApprovalPreview/PreviewRenderer/types/shared/prose.js
+/**
+* Styling for Text Editor HTML rendered read-only (Terms & Conditions, item
+* descriptions, address blocks).
+*
+* These fields carry whatever the author typed in Frappe's editor -- `<p>`,
+* `<ol>`, `<ul>`, nested `<table>` -- and an unstyled `dangerouslySetInnerHTML`
+* renders them flush against the card edge with no spacing, which on a
+* management-facing quotation looks like pasted text rather than a document.
+*
+* Logical properties (`ps-*` rather than `pl-*`) so the same class is correct in
+* the Arabic/RTL locale. Kept as one exported string so the Terms card and the
+* expanded item description cannot drift apart.
+*/
+var RICH_TEXT_CLASS = "break-words text-sm leading-relaxed text-muted-foreground [&_a]:text-primary [&_a]:underline [&_ol]:mb-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_strong]:text-foreground [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-border [&_th]:px-2 [&_th]:py-1 [&_ul]:mb-1 [&_ul]:list-disc [&_ul]:ps-5";
+//#endregion
+//#region src/components/Approval/ApprovalPreview/PreviewRenderer/types/shared/TermsAndConditions.jsx
+/**
+* Terms & Conditions, given their own full-width card.
+*
+* On a quotation this is the part an approver is legally signing off, so it
+* gets the width and the typography rather than being the last thing in a
+* narrow sidebar capped at 120px. The text stays scrollable inside its own
+* box: terms are long, and letting them push the items and totals off the
+* screen would trade one readability problem for another.
+*
+* `dangerouslySetInnerHTML` matches the rest of the codebase's handling of Text
+* Editor fields (the server has already sanitised on save).
+*/
+function TermsAndConditions({ html, template }) {
+	const { t } = useTranslation();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "rounded-none border border-border p-3",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "mb-2 flex flex-wrap items-center justify-between gap-2",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+				className: "text-sm font-semibold",
+				children: t("approvals.termsAndConditions")
+			}), template && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "max-w-full truncate rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground",
+				children: [
+					t("approvals.preview.termsTemplate"),
+					": ",
+					template
+				]
+			})]
+		}), html ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: cn("max-h-52 overflow-y-auto pe-1", RICH_TEXT_CLASS),
+			dangerouslySetInnerHTML: { __html: html }
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "text-sm text-muted-foreground",
+			children: t("approvals.preview.noTerms")
+		})]
+	});
+}
+//#endregion
+//#region src/components/Approval/ApprovalPreview/PreviewRenderer/types/shared/ItemTable.jsx
+var ENTITIES = {
+	"&amp;": "&",
+	"&lt;": "<",
+	"&gt;": ">",
+	"&quot;": "\"",
+	"&#39;": "'",
+	"&apos;": "'",
+	"&nbsp;": " "
+};
+/**
+* One-line plain-text preview of a Text Editor description.
+*
+* The description cannot be rendered as HTML inside the collapsed row: the
+* editor emits block elements (`<p>`, `<ul>`, `<table>`), and every one of them
+* starts a new line no matter what `line-clamp` says, so the "one line" row
+* grew to the full height of the description -- the exact problem this table
+* exists to fix. Stripping to text gives a predictable single line, and the
+* full HTML is rendered only when the row is expanded.
+*/
+function descriptionText(html) {
+	return String(html || "").replace(/<[^>]*>/g, " ").replace(/&[a-z#0-9]+;/gi, (entity) => ENTITIES[entity.toLowerCase()] ?? " ").replace(/\s+/g, " ").trim();
+}
+function ItemCell({ item }) {
+	const description = descriptionText(item.description);
+	const showDescription = description && description.toLowerCase() !== String(item.item_name || "").toLowerCase();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "min-w-0",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-baseline gap-x-2",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-medium",
+						children: item.item_code || item.item_name
+					}),
+					item.item_name && item.item_name !== item.item_code && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "truncate text-xs text-muted-foreground",
+						children: item.item_name
+					}),
+					item.is_free_item ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "rounded-full bg-success/15 px-1.5 py-0.5 text-[10px] font-medium text-success",
+						children: item.__freeLabel
+					}) : null
+				]
+			}),
+			showDescription && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "truncate text-xs text-muted-foreground",
+				title: description,
+				children: description
+			}),
+			item.project && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "truncate text-[11px] text-muted-foreground",
+				children: [
+					item.__projectLabel,
+					": ",
+					item.project
+				]
+			})
+		]
+	});
+}
+/**
+* Line items as a compact table instead of one card per line.
+*
+* A quotation with six lines used to consume most of two screens: every card
+* carried the code, the full rich-text description, the project and a
+* separate row for qty/rate/amount. Here each line is ~38px, the description
+* is a single line that expands on demand, and the numbers line up in columns
+* so the amounts can be scanned rather than read.
+*
+* Keys are the child row's own `name`, which never changes in this read-only
+* view (see AGENTS.md invariant 22 for why an index-plus-value key is
+* forbidden on editable rows -- there are no inputs here).
+*/
+function ItemTable({ items, currency }) {
+	const { t } = useTranslation();
+	const [expanded, setExpanded] = (0, import_react.useState)({});
+	const rows = Array.isArray(items) ? items : [];
+	const totalQty = rows.reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
+	const toggle = (key) => setExpanded((current) => ({
+		...current,
+		[key]: !current[key]
+	}));
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "rounded-none border border-border p-3",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "mb-2 flex flex-wrap items-baseline justify-between gap-2",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+				className: "text-sm font-semibold",
+				children: t("approvals.preview.itemsCount", { n: rows.length })
+			}), totalQty > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "text-xs text-muted-foreground",
+				children: t("approvals.preview.totalQty", { qty: formatQty(totalQty) })
+			})]
+		}), rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "text-sm text-muted-foreground",
+			children: t("approvals.preview.noItems")
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "overflow-x-auto",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+				className: "w-full text-sm",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+					className: "border-b border-border text-[11px] uppercase tracking-wide text-muted-foreground",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+							className: "w-6 py-1",
+							"aria-hidden": true
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+							className: "hidden w-8 py-1 pe-2 text-start font-medium sm:table-cell",
+							children: "#"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+							className: "py-1 pe-2 text-start font-medium",
+							children: t("approvals.preview.itemColumn")
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+							className: "w-24 py-1 pe-2 text-end font-medium",
+							children: t("approvals.preview.qtyColumn")
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+							className: "hidden w-28 py-1 pe-2 text-end font-medium sm:table-cell",
+							children: t("approvals.preview.rate")
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+							className: "w-28 py-1 text-end font-medium",
+							children: t("approvals.preview.amount")
+						})
+					]
+				}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: rows.map((item, index) => {
+					const key = item.name || index;
+					const description = descriptionText(item.description);
+					const isOpen = Boolean(expanded[key]);
+					const row = {
+						...item,
+						__freeLabel: t("approvals.preview.free"),
+						__projectLabel: t("approvals.preview.projectLabel")
+					};
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+						className: cn("border-b border-border/50 align-top", isOpen ? "border-transparent" : "last:border-0"),
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "py-1.5",
+								children: description ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => toggle(key),
+									"aria-expanded": isOpen,
+									"aria-label": t(isOpen ? "approvals.preview.collapseDescription" : "approvals.preview.expandDescription"),
+									className: "flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground",
+									children: isOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "size-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "size-3.5 rtl:-scale-x-100" })
+								}) : null
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "hidden py-1.5 pe-2 text-xs text-muted-foreground tabular-nums sm:table-cell",
+								children: index + 1
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "min-w-0 py-1.5 pe-2",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ItemCell, { item: row })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+								className: "whitespace-nowrap py-1.5 pe-2 text-end tabular-nums",
+								children: [
+									formatQty(item.qty),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs text-muted-foreground",
+										children: item.uom || item.stock_uom || ""
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+								className: "hidden whitespace-nowrap py-1.5 pe-2 text-end tabular-nums text-muted-foreground sm:table-cell",
+								children: [formatMoney(item.rate, currency), Number(item.discount_percentage) > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "text-[11px]",
+									children: [
+										"-",
+										item.discount_percentage,
+										"%"
+									]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "whitespace-nowrap py-1.5 text-end font-medium tabular-nums",
+								children: formatMoney(item.amount, currency)
+							})
+						]
+					}), isOpen && description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", {
+						className: "border-b border-border/50 last:border-0",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+							colSpan: 6,
+							className: "pb-2 pe-2 ps-8",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "break-words text-sm leading-relaxed text-muted-foreground [&_a]:text-primary [&_a]:underline [&_ol]:mb-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_strong]:text-foreground [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-border [&_th]:px-2 [&_th]:py-1 [&_ul]:mb-1 [&_ul]:list-disc [&_ul]:ps-5",
+								dangerouslySetInnerHTML: { __html: item.description }
+							})
+						})
+					})] }, key);
+				}) })]
+			})
+		})]
+	});
+}
+//#endregion
+//#region src/components/Approval/ApprovalPreview/PreviewRenderer/types/shared/Addresses.jsx
+/**
+* Billing / shipping address blocks, side by side and at the bottom of the
+* preview.
+*
+* They used to sit above the totals in the right-hand column, which pushed the
+* money off the first screen. Addresses still matter for the document, just
+* after the commercial terms, and rendering the block as text (not a list of
+* "not set" rows) keeps it to a few lines.
+*/
+function Addresses({ blocks = [] }) {
+	const visible = blocks.filter((block) => Boolean(block.html));
+	if (visible.length === 0) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+		className: "rounded-none border border-border p-3",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+			children: visible.map((block) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "min-w-0",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "mb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground",
+					children: block.title
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: cn(RICH_TEXT_CLASS, "text-xs"),
+					dangerouslySetInnerHTML: { __html: block.html }
+				})]
+			}, block.title))
+		})
+	});
+}
+//#endregion
+//#region src/components/Approval/ApprovalPreview/PreviewRenderer/types/QuotationPreview/index.jsx
+/** Local ISO date (not UTC) so "expired" flips at the user's midnight. */
+function todayIso() {
+	const now = /* @__PURE__ */ new Date();
+	const month = String(now.getMonth() + 1).padStart(2, "0");
+	const day = String(now.getDate()).padStart(2, "0");
+	return `${now.getFullYear()}-${month}-${day}`;
+}
+/**
+* Quotation approval preview.
+*
+* ORDER IS THE POINT. A senior approver reads: who/what/how much (summary
+* band), how they get paid and the money breakdown, the terms they are signing,
+* then the items. Items are last on purpose -- they are the supporting detail,
+* and the compact table means they are still only a short scroll away. The old
+* layout put the items first as cards, so a six-line quotation pushed the
+* payment terms and the terms & conditions below two screens of item text.
+*
+* ONE SCROLL CONTAINER. `AppModal` already caps its body at 95vh and scrolls it.
+* `BasePreview` added a second scroll frame inside that, and this preview then
+* added two more (`max-h-[60vh]` items, `max-h-[120px]` terms). Nested
+* scrollbars are unusable on a phone and can trap the wheel on desktop, so this
+* view renders sections directly into the modal body; only long legal terms
+* keep a bounded inner scroll.
+*/
+function QuotationPreview({ doc }) {
+	const { t } = useTranslation();
+	const currency = doc.currency;
+	const customer = doc.customer_name || doc.party_name || doc.title;
+	const state = doc.workflow_state || doc.status || "";
+	const isExpired = Boolean(doc.valid_till && String(doc.valid_till).slice(0, 10) < todayIso());
+	const contacts = [
+		doc.contact_display,
+		doc.contact_mobile,
+		doc.contact_email
+	];
+	const facts = [
+		{
+			label: t("approvals.preview.quotationTo"),
+			value: doc.quotation_to
+		},
+		{
+			label: t("approvals.preview.quotationDate"),
+			value: doc.transaction_date
+		},
+		{
+			label: t("approvals.preview.validTill"),
+			value: doc.valid_till
+		},
+		{
+			label: t("approvals.preview.opportunity"),
+			value: doc.opportunity
+		},
+		{
+			label: t("approvals.preview.orderType"),
+			value: doc.order_type
+		},
+		{
+			label: t("approvals.preview.incoterm"),
+			value: doc.incoterm
+		}
+	].filter((fact) => fact.value);
+	const badges = [...state ? [{
+		label: state,
+		tone: statusTone(state)
+	}] : [], ...isExpired ? [{
+		label: t("approvals.preview.expired"),
+		tone: "danger"
+	}] : []];
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "flex flex-col gap-3",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SummaryBand, {
+				name: doc.name,
+				heading: customer,
+				subheading: doc.title,
+				contacts,
+				facts,
+				badges,
+				total: doc.rounded_total || doc.grand_total,
+				currency,
+				inWords: doc.in_words
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-1 gap-3 lg:grid-cols-12",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "lg:col-span-5",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FinancialSummary, {
+						doc,
+						currency
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "lg:col-span-7",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PaymentTerms, {
+						schedule: doc.payment_schedule,
+						template: doc.payment_terms_template,
+						currency
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TermsAndConditions, {
+				html: doc.terms,
+				template: doc.tc_name
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ItemTable, {
+				items: doc.items,
+				currency
+			}, doc.name),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Addresses, { blocks: [{
+				title: t("approvals.preview.customer"),
+				html: doc.address_display
+			}, {
+				title: t("approvals.preview.shipping"),
+				html: doc.shipping_address_display
+			}] })
+		]
+	});
+}
+//#endregion
+//#region src/components/Approval/ApprovalPreview/PreviewRenderer/types/PurchaseOrderPreview/index.jsx
+/**
+* Purchase Order approval preview.
+*
+* Deliberately the same composition as `QuotationPreview`: same summary band,
+* same commercial cards above the items, same compact line table. An approver
+* who works both queues should not have to relearn the screen per doctype, and
+* keeping the two as separate files is what lets their facts rows differ
+* (supplier / Required By vs customer / Valid Till) without branching.
+*
+* Commercial terms stay above the items -- the original PO layout made that
+* choice explicitly, and it is right for the same reason a quote is approved on
+* its payment schedule rather than on its item list.
+*/
+function PurchaseOrderPreview({ doc }) {
+	const { t } = useTranslation();
+	const currency = doc.currency;
+	const supplier = doc.supplier_name || doc.supplier || doc.title;
+	const state = doc.workflow_state || doc.status || "";
+	const contacts = [
+		doc.contact_display,
+		doc.contact_mobile,
+		doc.contact_email
+	];
+	const percent = (value) => {
+		const amount = Number(value) || 0;
+		return amount > 0 ? `${amount}%` : null;
+	};
+	const facts = [
+		{
+			label: t("approvals.preview.transactionDate"),
+			value: doc.transaction_date
+		},
+		{
+			label: t("approvals.preview.requiredBy"),
+			value: doc.schedule_date
+		},
+		{
+			label: t("approvals.preview.company"),
+			value: doc.company
+		},
+		{
+			label: t("approvals.preview.projectHeader"),
+			value: doc.project
+		},
+		{
+			label: t("approvals.preview.orderConfirmation"),
+			value: doc.order_confirmation_no
+		},
+		{
+			label: t("approvals.preview.incoterm"),
+			value: doc.incoterm
+		},
+		{
+			label: t("approvals.preview.received"),
+			value: percent(doc.per_received)
+		},
+		{
+			label: t("approvals.preview.billed"),
+			value: percent(doc.per_billed)
+		}
+	].filter((fact) => fact.value);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "flex flex-col gap-3",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SummaryBand, {
+				name: doc.name,
+				heading: supplier,
+				subheading: doc.title,
+				contacts,
+				facts,
+				badges: state ? [{
+					label: state,
+					tone: statusTone(state)
+				}] : [],
+				total: doc.rounded_total || doc.grand_total,
+				currency,
+				inWords: doc.in_words
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-1 gap-3 lg:grid-cols-12",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "lg:col-span-5",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FinancialSummary, {
+						doc,
+						currency
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "lg:col-span-7",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PaymentTerms, {
+						schedule: doc.payment_schedule,
+						template: doc.payment_terms_template,
+						currency
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TermsAndConditions, {
+				html: doc.terms,
+				template: doc.tc_name
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ItemTable, {
+				items: doc.items,
+				currency
+			}, doc.name),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Addresses, { blocks: [{
+				title: t("approvals.preview.supplier"),
+				html: doc.address_display
+			}, {
+				title: t("approvals.preview.shipping"),
+				html: doc.shipping_address_display
+			}] })
+		]
 	});
 }
 //#endregion
@@ -62140,7 +67653,7 @@ var PAGES = [
 ];
 var pass = 0;
 var fail = 0;
-var LEAK = /\b(?:store|ess|requests|nav|common|theme|language|footer|modules|dashboard|userMenu)\.[A-Za-z0-9_.]+|returned an object instead of string/;
+var LEAK = /\b(?:store|ess|requests|nav|common|theme|language|footer|modules|dashboard|userMenu|approvals)\.[A-Za-z0-9_.]+|returned an object instead of string/;
 function ok(name, cond, detail) {
 	if (cond) pass++;
 	else {
@@ -62176,8 +67689,26 @@ for (const page of PAGES) {
 			ok(`${page.label}: no conversion-factor input anywhere`, !/factor/i.test(text), "a factor field must never be offered -- it is derived from the measured total");
 			ok(`${page.label}: empty state tells the user what to do`, text.includes("Pick the items you are receiving"));
 			ok(`${page.label}: no untranslated key leaked`, !text.includes("store.receipt"));
+			const reflowTableAt = html.search(/<table[^>]*max-lg:min-w-0/);
+			const tableTags = [...html.matchAll(/<table[^>]*>/g)].map((m) => m[0]);
+			const reflowTag = reflowTableAt < 0 ? "" : html.slice(reflowTableAt, html.indexOf("</table>", reflowTableAt));
+			const reflowOk = reflowTableAt >= 0 && /max-lg:min-w-0/.test(reflowTag) && /max-lg:\[&amp;?_thead\]:hidden/.test(reflowTag);
+			ok(`${page.label}: items table reflows below lg`, reflowOk, reflowOk ? "" : `tables present: ${JSON.stringify(tableTags.map((t) => t.slice(0, 200)))}`);
+			const reflowWrapper = reflowTableAt < 0 ? "" : html.slice(html.lastIndexOf("<div", reflowTableAt), reflowTableAt);
+			ok(`${page.label}: the items table stays keyboard-scrollable at lg+`, /tabindex="0"/.test(reflowWrapper) && /role="region"/.test(reflowWrapper), reflowWrapper || "items table wrapper not found");
+			if (page.label === "Receipt form (no PO)") {
+				const receiptFormSrc = readFileSync(new URL("../../src/pages/Store/purchase-receipt/form/index.jsx", import.meta.url), "utf8");
+				const dataLabels = (receiptFormSrc.match(/data-label=\{t\(/g) || []).length;
+				ok("receipt: every value cell declares the header the stacked layout prints", dataLabels >= 6, `found ${dataLabels} data-label attributes, expected at least 6 (4 item + 2 tax)`);
+				ok("receipt: empty spacer cells collapse in the stacked layout", /tbody_td:empty\]:hidden/.test(receiptFormSrc));
+			}
 			if (isPo) {
-				ok("PO receipt: banner does not claim rate is locked", !/rate/i.test(text.split("Basic Information")[0] || ""));
+				const bannerTitle = i18n_default.t("store.receipt.lockedFromPo");
+				const titleIdx = html.indexOf(`title="${bannerTitle}"`);
+				const bannerStart = titleIdx < 0 ? -1 : html.lastIndexOf("<div", titleIdx);
+				const bannerEnd = titleIdx < 0 ? -1 : html.indexOf("</div>", titleIdx);
+				const banner = bannerStart < 0 ? "" : html.slice(bannerStart, bannerEnd);
+				ok("PO receipt: banner does not claim rate is locked", titleIdx >= 0 && banner !== "" && !/rate/i.test(banner), titleIdx < 0 ? "banner title missing" : banner.slice(0, 200));
 				ok("PO receipt: offers a way to add items", text.includes("Add items"));
 			}
 		}
@@ -62333,7 +67864,12 @@ var plainDialog = plainText(renderNode(/* @__PURE__ */ (0, import_jsx_runtime.js
 })));
 ok("dialog: matching UOMs offer no measured total", !plainDialog.includes("Total received"));
 ok("dialog: received unit is fixed on a PO row", plainDialog.includes("Fixed by the purchase order"));
-ok("dialog: whole-number note sits on the quantity field", plainDialog.indexOf("cannot have a fractional") < plainDialog.indexOf("Rejected"));
+{
+	const noteAt = plainDialog.indexOf(i18n_default.t("store.receipt.wholeNumberNote", { uom: "Nos" }));
+	const qtyAt = plainDialog.indexOf(i18n_default.t("store.receipt.qtyIn", { uom: "Nos" }));
+	const nextAt = plainDialog.indexOf(i18n_default.t("store.receipt.stockQtyIn", { uom: "Nos" }));
+	ok("dialog: whole-number note sits on the quantity field", qtyAt >= 0 && noteAt > qtyAt && nextAt > noteAt, `qty=${qtyAt} note=${noteAt} next=${nextAt}`);
+}
 ok("dialog: no conversion-factor input", !/conversion factor/i.test(plainDialog));
 var weighedDialog = plainText(renderNode(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReceiptLineDialog, {
 	show: true,
@@ -62578,8 +68114,19 @@ ok("balance: an expanded row renders its trail", balanceHtmlExpanded.includes("L
 var trailAt = balanceHtmlExpanded.indexOf("Loading");
 var secondRowAt = balanceHtmlExpanded.indexOf("SECOND-ROW-ITEM");
 ok("balance: the trail renders BEFORE the next row, not below the table", trailAt > 0 && secondRowAt > 0 && trailAt < secondRowAt, `trail@${trailAt} secondRow@${secondRowAt}`);
-ok("balance: the trail spans every column", /<td col[Ss]pan="11"/.test(balanceHtmlExpanded), "expected a full-width cell; a mismatched colspan squeezes the trail into column 1");
+ok("balance: the trail spans every column", /<td col[Ss]pan="12"/.test(balanceHtmlExpanded), "expected a full-width cell; a mismatched colspan squeezes the trail into column 1");
 ok("balance: the trail closes inside the table, not after it", balanceHtmlExpanded.indexOf("Loading") < balanceHtmlExpanded.indexOf("</table>"));
+var cardAt = summaryHtml.indexOf("class=\"flex flex-col gap-2 xl:hidden\"");
+var narrowHtml = cardAt > 0 ? summaryHtml.slice(cardAt) : "";
+var wideHtml = cardAt > 0 ? summaryHtml.slice(0, cardAt) : summaryHtml;
+ok("balance: renders a card layout for viewports below xl", cardAt > 0, cardAt > 0 ? "" : "no element with class 'flex flex-col gap-2 xl:hidden'");
+ok("balance: the 12-column table is gated to xl and above", /class="hidden overflow-x-auto xl:block"/.test(wideHtml), "without the gate the wide table stays on screen and scrolls sideways");
+ok("balance: the table wrapper is keyboard-scrollable", /tabindex="0"[^>]*role="region"[^>]*aria-label=/.test(wideHtml), "an overflow region without tabindex/role cannot be scrolled without a mouse");
+var wideHeaders = [...wideHtml.matchAll(/<th[^>]*>(.*?)<\/th>/gs)].map((m) => plainText(m[1])).filter((label) => label && label !== "#" && label !== "Actions");
+var cardFields = [...narrowHtml.matchAll(/text-\[11px\][^>]*>([^<]+)</g)].map((m) => m[1].trim()).filter(Boolean);
+ok("balance: the card carries one labelled field per value column", JSON.stringify(cardFields) === JSON.stringify(wideHeaders.slice(1)), `card=[${cardFields.join(", ")}] table=[${wideHeaders.join(", ")}]`);
+var trailLoads = (balanceHtmlExpanded.match(/Loading/g) || []).length;
+ok("balance: the expanded trail renders in both layouts", trailLoads >= 2, `found ${trailLoads} loading markers`);
 var toolbarHtml = renderWithFetch({}, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionBar, {
 	onSearch: () => {},
 	resultCount: 7,
@@ -62610,10 +68157,10 @@ var pagSinglePage = renderWithFetch({}, /* @__PURE__ */ (0, import_jsx_runtime.j
 	pageSize: 20,
 	onPageChange: () => {}
 })).html;
-ok("balance: the footer still states the total when there is only one page", /Showing/.test(pagSinglePage) && /2/.test(pagSinglePage), pagSinglePage.replace(/<[^>]+>/g, " ").slice(0, 120));
+ok("balance: pagination does not repeat the result range", !/Showing/.test(pagSinglePage), pagSinglePage.replace(/<[^>]+>/g, " ").slice(0, 120));
 var balancePageSrc = readFileSync(new URL("../../src/pages/Store/stock-balance/index.jsx", import.meta.url), "utf8");
 var balanceToolbar = balancePageSrc.slice(balancePageSrc.indexOf("<ActionBar"), balancePageSrc.indexOf("/>", balancePageSrc.indexOf("<ActionBar")));
-ok("balance: the toolbar does not repeat the result count", !/resultCount=\{/.test(balanceToolbar), balanceToolbar.replace(/\s+/g, " ").slice(0, 140));
+ok("balance: the toolbar shows the result count", /resultCount=\{totalItems\}/.test(balanceToolbar), balanceToolbar.replace(/\s+/g, " ").slice(0, 140));
 ok("balance: the footer still receives totalItems", /totalItems=\{totalItems\}/.test(balancePageSrc));
 var attendanceSrc = readFileSync(new URL("../../src/pages/ESS/Attendance.jsx", import.meta.url), "utf8");
 var detailModal = attendanceSrc.slice(attendanceSrc.indexOf("show={!!activeDay}"), attendanceSrc.indexOf("show={!!checkinDate}"));
@@ -62694,7 +68241,11 @@ ok("quality: the inspection form offers Attach on a saved document", /AttachDial
 ok("quality: the report page no longer hosts the attach dialog", !/AttachDialog/.test(qiReportSrc) && !/setAttachTo/.test(qiReportSrc) && /navigate\(`\/quality\/inspection\/\$\{r\.name\}`\)/.test(qiReportSrc));
 var leaveFormSrc = readFileSync(new URL("../../src/pages/ESS/requests/leave/LeaveApplicationForm.jsx", import.meta.url), "utf8");
 var expenseFormSrc = readFileSync(new URL("../../src/pages/ESS/requests/expense/ExpenseClaimForm.jsx", import.meta.url), "utf8");
-ok("ess: leave and expense attach actions are draft-only", /isEdit &&\s*!isSubmitted &&\s*\{\s*label: t\("attachments\.open"\)/.test(leaveFormSrc) && /isEdit &&\s*!isSubmitted &&\s*\{\s*label: t\("attachments\.open"\)/.test(expenseFormSrc) && /doctype="Leave Application"/.test(leaveFormSrc) && /doctype="Expense Claim"/.test(expenseFormSrc));
+var essAttachGate = (src, doctype) => {
+	const editDialog = (src.match(/<AttachDialog[\s\S]{0,400}?\/>/g) || []).find((d) => d.includes("show={isEdit && showAttach}")) || "";
+	return /(?<!!)isEdit &&\s*\{\s*label: t\("attachments\.open"\)/.test(src) && editDialog !== "" && editDialog.includes(`doctype="${doctype}"`) && editDialog.includes("readOnly={isSubmitted}");
+};
+ok("ess: leave and expense attach actions are read-only once submitted", essAttachGate(leaveFormSrc, "Leave Application") && essAttachGate(expenseFormSrc, "Expense Claim"));
 globalThis.fetch = () => {
 	const body = JSON.stringify({
 		message: {},
@@ -62718,6 +68269,117 @@ var refTriggerAt = qiFormHtml.indexOf("Reference Type");
 var refTrigger = qiFormHtml.slice(refTriggerAt, refTriggerAt + 700);
 ok("QI form: the reference type trigger is present and closed, with no value chosen", /role="combobox"/.test(refTrigger) && /aria-expanded="false"/.test(refTrigger) && !/Purchase Receipt|Purchase Invoice|Delivery Note/.test(refTrigger), "a select that silently defaulted would post a reference the user never chose");
 ok("QI form: sample size defaults to 1", /type="number"[^>]*value="1"/.test(qiFormHtml) || /value="1"[^>]*type="number"/.test(qiFormHtml));
+var quotationFixture = {
+	name: "QTN-2026-00042",
+	title: "Tower A facade package",
+	quotation_to: "Customer",
+	party_name: "CUST-0001",
+	customer_name: "Acme Trading LLC",
+	contact_display: "Ravi Menon",
+	contact_mobile: "+974 5555 1234",
+	contact_email: "ravi@acme.example",
+	transaction_date: "2026-11-01",
+	valid_till: "2026-12-01",
+	order_type: "Sales",
+	incoterm: "FOB",
+	currency: "INR",
+	net_total: 1e5,
+	discount_amount: 5e3,
+	additional_discount_percentage: 5,
+	taxes: [{
+		name: "tax-1",
+		description: "GST 18%",
+		rate: 18,
+		tax_amount: 17100
+	}],
+	rounding_adjustment: .4,
+	grand_total: 112100.4,
+	rounded_total: 112100,
+	in_words: "One lakh twelve thousand one hundred only",
+	status: "Draft",
+	workflow_state: "Waiting For Approval",
+	payment_terms_template: "30-70 Standard",
+	payment_schedule: [{
+		name: "ps-1",
+		payment_term: "Advance",
+		due_date: "2026-11-15",
+		invoice_portion: 30,
+		payment_amount: 33630
+	}],
+	tc_name: "Standard T&C",
+	terms: "<p>Delivery within 30 days.</p><ul><li>Ex-works</li></ul>",
+	address_display: "<p>Acme Trading<br>Doha</p>",
+	shipping_address_display: "",
+	items: [{
+		name: "item-1",
+		item_code: "ALU-2MM",
+		item_name: "Aluminium Sheet 2mm",
+		description: "<p>Mill finish, 1220x2440</p>",
+		qty: 40,
+		uom: "Nos",
+		rate: 2500,
+		amount: 1e5,
+		project: "PROJ-1"
+	}, {
+		name: "item-2",
+		item_code: "ALU-3MM",
+		item_name: "Aluminium Sheet 3mm",
+		qty: 4,
+		uom: "Nos",
+		rate: 3e3,
+		amount: 12e3
+	}]
+};
+var quotationHtml = renderNode(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuotationPreview, { doc: quotationFixture }));
+var quotationText = plainText(quotationHtml);
+ok("Quotation preview: customer and workflow state are shown", quotationText.includes("Acme Trading LLC") && quotationText.includes("Waiting For Approval"), quotationText.slice(0, 200));
+ok("Quotation preview: grand total is a formatted currency amount", quotationText.includes("₹112,100.00") && !/\b112100\.4\b/.test(quotationText), "a raw float in the header is what made the screen look unfinished");
+ok("Quotation preview: commercial data appears before the line items", quotationText.indexOf("Payment Terms") > -1 && quotationText.indexOf("Payment Terms") < quotationText.indexOf("Items (2)") && quotationText.indexOf("Terms & Conditions") < quotationText.indexOf("Items (2)"), "payment terms and T&C must be readable without scrolling past the items");
+ok("Quotation preview: financial breakdown is complete", [
+	"Financial Summary",
+	"Net Total",
+	"Additional Discount",
+	"GST 18%",
+	"Rounded Total"
+].every((label) => quotationText.includes(label)), quotationText.slice(0, 500));
+ok("Quotation preview: payment schedule shows term, portion and amount", quotationText.includes("Advance") && quotationText.includes("30%") && quotationText.includes("₹33,630.00"));
+ok("Quotation preview: item description collapses to one plain-text line", quotationText.includes("Mill finish, 1220x2440") && !/<p>Mill finish/.test(quotationHtml), "rendering the editor's block markup inside the collapsed row defeats the compact table");
+ok("Quotation preview: item amounts are formatted and aligned", quotationText.includes("ALU-2MM") && quotationText.includes("₹100,000.00"));
+ok("Quotation preview: no translation key leaked", !quotationText.match(LEAK), (quotationText.match(LEAK) || [])[0]);
+ok("Quotation preview: a past validity date is flagged as expired", plainText(renderNode(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuotationPreview, { doc: {
+	...quotationFixture,
+	valid_till: "2026-01-01"
+} }))).includes("Expired"), "an approver must see that the offer lapsed before approving it");
+var bareQuotationHtml = plainText(renderNode(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuotationPreview, { doc: {
+	...quotationFixture,
+	payment_schedule: [],
+	payment_terms_template: null,
+	terms: null,
+	tc_name: null,
+	taxes: [],
+	discount_amount: 0,
+	rounded_total: 0
+} })));
+ok("Quotation preview: missing payment terms and T&C are stated, not hidden", bareQuotationHtml.includes("No payment terms specified.") && bareQuotationHtml.includes("No terms and conditions specified."), "silence reads as a screen bug, not as 'not agreed'");
+var poHtml = plainText(renderNode(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PurchaseOrderPreview, { doc: {
+	...quotationFixture,
+	name: "PUR-ORD-2026-00007",
+	quotation_to: null,
+	customer_name: null,
+	party_name: null,
+	supplier: "SUP-0009",
+	supplier_name: "Gulf Aluminium Supply",
+	schedule_date: "2026-11-30",
+	company: "Devoltrans",
+	project: "PROJ-1",
+	per_received: 45,
+	per_billed: 0,
+	workflow_state: "Pending Approval"
+} })));
+ok("Purchase Order preview: supplier, Required By and total are shown", poHtml.includes("Gulf Aluminium Supply") && poHtml.includes("Required By") && poHtml.includes("2026-11-30") && poHtml.includes("₹112,100.00"));
+ok("Purchase Order preview: same commercial-first layout as Quotation", poHtml.indexOf("Payment Terms") < poHtml.indexOf("Items (2)"));
+ok("Purchase Order preview: delivery progress shows only once it has moved", poHtml.includes("Received") && poHtml.includes("45%") && !poHtml.includes("Billed"), "0% cells read as missing data, not as 'nothing billed yet'");
+ok("Purchase Order preview: no translation key leaked", !poHtml.match(LEAK), (poHtml.match(LEAK) || [])[0]);
 console.log(`  ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
 //#endregion

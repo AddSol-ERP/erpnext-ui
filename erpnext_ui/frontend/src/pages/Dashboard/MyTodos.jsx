@@ -186,7 +186,13 @@ export default function MyTodos() {
             <Button
               type="button"
               variant="ghost"
-              size="icon-xs"
+              // `icon-lg` (size-9 -> 32.4px at the 14.4px root font), not the
+              // `icon-xs` this was: `size-6` renders 21.6px square, which is
+              // under the 24px WCAG 2.2 target-size floor, let alone the 32px
+              // the screenshot matrix holds icon-only controls to. It is an
+              // isolated affordance in a card header, so the extra 10px costs
+              // nothing.
+              size="icon-lg"
               className="text-muted-foreground"
               aria-label={t("dashboard.myTodos.helpButton")}
               title={t("dashboard.myTodos.helpButton")}

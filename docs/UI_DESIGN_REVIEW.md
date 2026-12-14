@@ -258,7 +258,95 @@ the banner and dialog, captured from `renderToString` rather than from source
 text).
 
 **Still failing — rules suite — none.** 670 passed / 0 failed, exiting `0`.
-**store suite — none.** 140 passed / 0 failed, exiting `0`.
+**store suite — none.** 151 passed / 0 failed, exiting `0`.
+
+### Added 2026-12-14 — screenshot matrix, 2 findings (P1 table overflow, P2 touch targets)
+
+The two defects below are geometry, not logic, so no existing suite could see
+them — the eleven assertions at the end of this section are the gates that now
+can, and they are new rather than repaired (nothing here was failing on correct
+source). They are recorded in §5 alongside the repaired gates because the
+question this section answers is the same: *which side was wrong, and how do you
+tell a regression from an inherited failure.*
+
+A 72-shot audit (6 routes × 360/768/1440 × light/dark × LTR/RTL) reported two
+defects that no suite could see, because neither is a logic error — both are
+geometry. Verified with a headless-Chromium probe after the fix; the numbers
+below are measured, not asserted.
+
+**P1 — two tables forced horizontal scrolling on ordinary content.** AGENTS.md
+§responsive forbids it for an ordinary table, and the document never overflowed
+(the wrappers were `overflow-x-auto`), so the symptom was *content cut off
+mid-word* rather than a scrollbar on the page: the Stock Balance header clipped
+to `Cha…` and the receipt's empty state to `…you are receivin…`.
+
+| surface | intrinsic (en / ar) | content area = viewport − 281 | needed viewport | switch |
+|---|---|---|---|---|
+| Stock Balance, 12 columns | 797 / 781 px | 768 → 487, 1440 → 1159 | ≥ **1078 px** | `xl` (1280) |
+| Receipt items, 6 columns | 640 / 640 px | 768 → 487, 1440 → 1159 | ≥ **921 px** | `lg` (1024) |
+
+- **Stock Balance renders two layouts and a CSS breakpoint picks one**: the
+  unchanged 12-column table from `xl` up, a labelled card per item+warehouse
+  below it. Measured after the fix — `360/768/1024`: card `display:flex`,
+  wrapper `0/0` (its parent is `display:none`, so it is out of the accessibility
+  tree too and a screen reader hears each balance once); `1280`: card `none`,
+  wrapper `999/999`; `1440`: `1159/1159`. No width scrolls.
+  The table's `COLUMN_COUNT = 12`, its `<th>` set and the trail's
+  `colSpan="12"` are untouched, and the trail renders in **both** layouts so it
+  always sits under its own row.
+- **Receipt items reflow one DOM instead of gaining a second card layout.**
+  `RECEIPT_TABLE_REFLOW` is a list of `max-lg:` variants applied to the single
+  `<table>`: rows become cards, `thead` hides, and each value cell prints its
+  column header from `content: attr(data-label)`. A duplicate layout would be a
+  second copy of the tax rows and the `colSpan` totals footer to keep in sync —
+  the receipt's arithmetic must not exist twice. Measured: `360` `310/310`
+  (was `310/640`), `768` `487/487` (was `487/640`), `1024` `743/743`.
+- Both wrappers now carry `tabIndex={0} role="region" aria-label=…` — they were
+  `tabIndex="-1"` with no role, so a keyboard user who *does* overflow them
+  (large root font) could not scroll at all. `ChildTable/index.jsx:357` sets the
+  same three attributes.
+
+**P2 — touch targets.** The 32px bar is this audit's own; WCAG 2.2 §2.5.8
+(Target Size *Minimum*) is 24×24. Both are reported below so the policy is
+explicit rather than implied by whichever number happens to be quoted.
+
+| surface | under 32px, before | after |
+|---|---|---|
+| `store` @1440 | **33** / 55 | **2** |
+| `store` @360 | **13** / 33 | **2** |
+| `ess` @360 | **7** / 17 | **0** |
+| `stock-balance` @1440 | 17 | **0** |
+| all 72 shots, **under 24px** | — | **0** |
+
+What changed: every top-bar control (sidebar trigger, back, home, language,
+text size, appearance, user menu) `icon-sm`/`sm` → `icon-lg`/`h-9`; sidebar
+menu buttons and sub-items `h-8`/`h-7` → `h-9`, collapsed-mode `size-8` →
+`size-9`; the dashboard "Create" circle moved from a hand-rolled `<button>`
+to `ui/button` at `icon-lg` (it had no focus ring at all) and its hardcoded
+English `aria-label="Create"` to `t("common.new")`; the Stock Balance row
+action `p-1.5` → `p-2.5`; the My To-Dos help icon `icon-xs` (21.6px — a WCAG
+failure) → `icon-lg`; the `FormSection` collapsible header given `min-h-9` on
+its own toggle with the redundant `py-1.5` dropped, so the header stays 32px
+instead of growing to 43.
+
+**The 6 remaining sub-32px controls are `size="sm"` text buttons** (47–176px
+wide, 25px tall: `Add Item`, `Save`, `Attachments`, `Add / Edit Charges`,
+`View all`, and two Store-hub links). They clear 24×24 comfortably and are
+**not** being raised: `sm` is the compact rung of the ladder, so forcing it to
+32px collapses it onto `default` (28.8px) and leaves no compact size at all.
+The rule this audit now applies is **≥32px for icon-only controls and
+navigation** — where the box *is* the target — and **≥24px for text buttons**,
+whose width already exceeds their height.
+
+**11 new store-suite assertions** cover both layouts (store 140 → 151), and
+all eleven were mutation-tested: each fails on its targeted edit (card layout
+removed, table gate dropped, `tabIndex` removed, one field deleted or
+duplicated, the card's trail removed, `RECEIPT_TABLE_REFLOW` unapplied, receipt
+`tabIndex` removed, three `data-label`s removed, the `:empty` collapse rule
+removed) and passes on the real source. The `data-label` count is source-level
+because a fresh receipt has no rows — a render-based count could only ever
+assert zero.
+
 
 **lint — 19** (18 errors, 1 warning), all pre-existing and stable across
 phases: **16 of the 19 are in `.smoke-tmp/`** — the harness deliberately

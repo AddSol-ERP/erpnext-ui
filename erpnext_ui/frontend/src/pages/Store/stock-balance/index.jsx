@@ -64,10 +64,49 @@ const fmt = (v, digits = 2) =>
  */
 const COLUMN_COUNT = 12;
 
+/**
+ * One labelled figure in the narrow layout.
+ *
+ * The number is never shown without the field it belongs to: on a phone there
+ * is no column header to read it against, and a bare "1,200" next to a bare
+ * "−40" is indistinguishable from two unrelated quantities.
+ */
+function BalanceCardField({ label, value, tone = "" }) {
+  return (
+    <div className="min-w-0">
+      <div className="truncate text-[11px] font-medium tracking-wide text-muted-foreground">
+        {label}
+      </div>
+      <div className={`truncate text-sm tabular-nums ${tone}`}>{value}</div>
+    </div>
+  );
+}
+
 export function BalanceTable({ rows = [], expanded, onToggle, onReturn, navigate, rowOffset = 0 }) {
   const { t } = useTranslation();
   return (
-    <div className="overflow-x-auto">
+    <>
+      {/*
+        The 12-column table, from `xl` up.
+
+        Its intrinsic width is 797px (en) / 781px (ar) and the content area is
+        the viewport minus 281px of shell chrome, so it only fits from ~1078px
+        -- `lg` (1024) is 54px short and would scroll sideways. AGENTS.md
+        forbids horizontal scrolling for an ordinary table, so below `xl` the
+        card layout underneath carries the same rows instead of pushing nine of
+        twelve columns off-screen.
+
+        The wrapper stays keyboard-scrollable regardless: a user who raises the
+        root font size can push the intrinsic width past the container even at
+        `xl`, and `tabIndex`/`role` are what make that reachable without a
+        mouse. `ChildTable/index.jsx:357` sets the same three attributes.
+      */}
+      <div
+        className="hidden overflow-x-auto xl:block"
+        tabIndex={0}
+        role="region"
+        aria-label={t("store.balance.title")}
+      >
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border text-left text-[11px] uppercase tracking-wide text-muted-foreground">
@@ -149,7 +188,7 @@ export function BalanceTable({ rows = [], expanded, onToggle, onReturn, navigate
                       e.stopPropagation();
                       onReturn?.(row);
                     }}
-                    className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
+                    className="rounded-md p-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
                   >
                     <Undo2 className="size-4" />
                   </button>
@@ -172,7 +211,114 @@ export function BalanceTable({ rows = [], expanded, onToggle, onReturn, navigate
           })}
         </tbody>
       </table>
-    </div>
+      </div>
+
+      {/*
+        Narrow layout: one card per item+warehouse, every field labelled.
+
+        Deliberately a separate rendering rather than CSS that re-flows the
+        table's cells: the table's `<td>`s are ordered for scanning across a
+        row, and the trail row carries a `colSpan` that only means anything
+        inside a table. Both layouts render and the breakpoint picks one --
+        `display:none` keeps the other out of the accessibility tree, so a
+        screen reader never hears the same balance twice.
+
+        The expanded trail is rendered in BOTH, because it has to sit under its
+        own row in whichever layout is showing. That costs one extra ledger
+        request when a row is opened; it is the price of not needing a JS media
+        query, which could disagree with the stylesheet after a resize.
+      */}
+      <div className="flex flex-col gap-2 xl:hidden">
+        {rows.map((row) => {
+          const key = `${row.item_code}|${row.warehouse}`;
+          const open = expanded === key;
+          const closed = (row.closing_qty || 0) <= 0;
+          return (
+            <div key={key} className="rounded-none bg-card ring-1 ring-foreground/10">
+              <div className="flex items-start gap-1 px-2 pt-2 pb-1">
+                <button
+                  type="button"
+                  onClick={() => onToggle(row)}
+                  aria-expanded={open}
+                  className="flex min-w-0 flex-1 items-start gap-1.5 rounded-lg px-1 py-1 text-start hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <ChevronRight
+                    className={`mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{row.item_code}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {row.warehouse}
+                    </span>
+                  </span>
+                </button>
+                {/* Return-to-stock sits on the card for the same reason it sits
+                    on the table row: the item, warehouse and quantity it needs
+                    are already in view. */}
+                <button
+                  type="button"
+                  title={t("store.returnStock.action")}
+                  aria-label={t("store.returnStock.action")}
+                  onClick={() => onReturn?.(row)}
+                  className="mt-1 rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <Undo2 className="size-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-border/40 px-3 py-2.5 sm:grid-cols-4">
+                <BalanceCardField label={t("store.balance.opening")} value={fmt(row.opening_qty)} />
+                <BalanceCardField
+                  label={t("store.balance.inQty")}
+                  value={row.in_qty ? fmt(row.in_qty) : "\u2014"}
+                  tone="text-success"
+                />
+                <BalanceCardField
+                  label={t("store.balance.outQty")}
+                  value={row.out_qty ? fmt(row.out_qty) : "\u2014"}
+                  tone="text-warning"
+                />
+                <BalanceCardField
+                  label={t("store.balance.closing")}
+                  tone={closed ? "font-semibold text-destructive" : "font-semibold"}
+                  value={
+                    <>
+                      {fmt(row.closing_qty)}{" "}
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {row.stock_uom}
+                      </span>
+                    </>
+                  }
+                />
+                <BalanceCardField label={t("store.balance.free")} value={fmt(row.free_qty)} />
+                <BalanceCardField
+                  label={t("store.balance.reserved")}
+                  value={row.reserved_qty ? fmt(row.reserved_qty) : "\u2014"}
+                />
+                <BalanceCardField
+                  label={t("store.balance.value")}
+                  value={
+                    row.stock_value === null || row.stock_value === undefined
+                      ? "\u2014"
+                      : `\u20b9 ${fmt(row.stock_value)}`
+                  }
+                />
+                <BalanceCardField
+                  label={t("store.balance.rate")}
+                  value={fmt(row.valuation_rate, 2)}
+                />
+              </div>
+
+              {open ? (
+                <div className="border-t border-border/40">
+                  <BalanceTrail row={row} onNavigate={navigate} />
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 }
 

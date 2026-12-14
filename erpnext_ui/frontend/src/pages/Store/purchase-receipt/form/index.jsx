@@ -103,6 +103,39 @@ import { deleteDocument } from "../../../../lib/docTransition";
  */
 
 
+/**
+ * Below `lg` the items table stops being a table and becomes a stack of
+ * labelled rows.
+ *
+ * Its intrinsic width is 640px -- `min-w-[640px]` is not decoration, it is
+ * what keeps six columns from collapsing -- while the content area is the
+ * viewport minus 281px of shell chrome, so it only fits from ~921px up. Below
+ * that a phone user would have to swipe sideways to reach Rate, Amount and the
+ * edit/delete buttons, which AGENTS.md forbids for an ordinary table.
+ *
+ * This re-flows ONE DOM rather than rendering a second, hand-written card
+ * layout beside the table: this table also carries the tax rows and a
+ * `colSpan` totals footer, and a duplicate of those would be a second copy of
+ * the receipt's arithmetic to keep in sync forever. Only `display` changes --
+ * every cell keeps its value and its actions, and `data-label` supplies the
+ * column header a phone can no longer see.
+ *
+ * `content: attr(data-label)` on a cell with no `data-label` is invalid at
+ * computed-value time and resolves to `none`, so the item cell (its own
+ * heading) and the empty spacer cells emit nothing.
+ */
+const RECEIPT_TABLE_REFLOW = [
+  "max-lg:min-w-0 lg:min-w-[640px]",
+  "max-lg:[&_thead]:hidden",
+  "max-lg:[&_tbody]:divide-y-0",
+  "max-lg:[&_tbody>tr]:my-2 max-lg:[&_tbody>tr]:block max-lg:[&_tbody>tr]:bg-card max-lg:[&_tbody>tr]:px-3 max-lg:[&_tbody>tr]:py-1.5 max-lg:[&_tbody>tr]:ring-1 max-lg:[&_tbody>tr]:ring-foreground/10",
+  "max-lg:[&_tbody_td]:block max-lg:[&_tbody_td]:px-0 max-lg:[&_tbody_td]:py-1 max-lg:[&_tbody_td]:text-start",
+  "max-lg:[&_tbody_td:empty]:hidden",
+  "max-lg:[&_tbody_td]:before:content-[attr(data-label)] max-lg:[&_tbody_td]:before:block max-lg:[&_tbody_td]:before:text-[11px] max-lg:[&_tbody_td]:before:font-medium max-lg:[&_tbody_td]:before:tracking-wide max-lg:[&_tbody_td]:before:text-muted-foreground",
+  "max-lg:[&_tfoot_tr]:flex max-lg:[&_tfoot_tr]:items-baseline max-lg:[&_tfoot_tr]:justify-between max-lg:[&_tfoot_tr]:gap-3 max-lg:[&_tfoot_tr]:py-1",
+  "max-lg:[&_tfoot_th]:px-0 max-lg:[&_tfoot_th]:text-start max-lg:[&_tfoot_td]:px-0 max-lg:[&_tfoot_td:empty]:hidden",
+].join(" ");
+
 const todayISO = localDateISO;
 
 /**
@@ -1869,8 +1902,11 @@ export default function PurchaseReceiptForm() {
             </FormField>
           </div>
         ) : null}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+        {/* Keyboard-scrollable at `lg`+ as belt and braces: a user on a large
+            font can still push the intrinsic width past the container, and
+            `ChildTable/index.jsx:357` sets the same three attributes. */}
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("store.receipt.items")}>
+          <table className={`w-full text-sm ${RECEIPT_TABLE_REFLOW}`}>
             <thead className="border-b border-border text-xs text-muted-foreground">
               <tr><th scope="col" className="py-2 text-start font-medium">{t("store.receipt.taxes.itemOrCharge")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.taxes.quantity")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.taxes.chargeableColumn")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.rate")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.taxes.amount")}</th><th scope="col" className="w-24"><span className="sr-only">{t("store.receipt.taxes.actions")}</span></th></tr>
             </thead>
@@ -1901,13 +1937,15 @@ export default function PurchaseReceiptForm() {
                       </div>
                       {itemError ? <p className="text-xs text-destructive">{itemError}</p> : null}
                     </td>
-                    <td className="px-3 py-2 text-end align-top whitespace-nowrap">{row.qty} {row.uom}</td>
-                    <td className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">
+                    {/* data-label is what the stacked layout below `lg`
+                        prints in place of the hidden column header. */}
+                    <td data-label={t("store.receipt.taxes.quantity")} className="px-3 py-2 text-end align-top whitespace-nowrap">{row.qty} {row.uom}</td>
+                    <td data-label={t("store.receipt.taxes.chargeableColumn")} className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">
                       {chargeable ? `${chargeable.quantity} ${chargeable.unit}` : "—"}
                       {variance ? <div className="text-xs font-normal text-muted-foreground">{t("store.receipt.taxes.chargeableVariance")}: {variance.difference > 0 ? "+" : ""}{variance.difference.toLocaleString(undefined, { maximumFractionDigits: 6 })} {chargeable.unit}{variance.percent != null ? ` (${variance.percent > 0 ? "+" : ""}${variance.percent.toFixed(2)}%)` : ""}</div> : null}
                     </td>
-                    <td className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">{formatMoney(calculated?.rate)}</td>
-                    <td className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">{formatMoney(calculated?.amount)}</td>
+                    <td data-label={t("store.receipt.rate")} className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">{formatMoney(calculated?.rate)}</td>
+                    <td data-label={t("store.receipt.taxes.amount")} className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">{formatMoney(calculated?.amount)}</td>
                     <td className="py-1 text-end align-top"><div className="flex justify-end">
                       {!doc.docstatus ? <><Button type="button" variant="ghost" size="sm" aria-label={t("store.receipt.editLine")} onClick={() => { setEditing(row._rid); if (hasPurchaseOrders && !isEdit) { setActivePurchaseOrder(row.purchase_order || activePurchaseOrder); setPickerOpen(true); } }}><Pencil className="size-3.5" /></Button><Button type="button" variant="ghost" size="sm" aria-label={t("common.delete")} onClick={() => removeRow(row._rid)}><Trash2 className="size-3.5 text-destructive" /></Button></> : null}
                       {isEdit && !inspectionsLoading && requiresPurchaseInspection(uomInfo[row._rid], row.item_code) ? inspectionLoadError || row.tracking_load_error ? <span role="alert" className="text-xs text-destructive">{t("store.receipt.inspectionStatusUnavailable")}</span> : isReceiptRowInspected(row, submittedInspections) ? <span className="text-xs text-success">{t("store.receipt.qualityInspectionComplete")}</span> : <Button type="button" variant="outline" size="sm" onClick={() => startQualityInspection(row)} aria-label={t("store.receipt.attemptQualityInspection", { item: row.item_code })}><ClipboardCheck className="size-3.5" />{t("store.receipt.attemptQualityInspection")}</Button> : null}
@@ -1921,7 +1959,7 @@ export default function PurchaseReceiptForm() {
                 const amount = calculated?.tax_amount_after_discount_amount ?? calculated?.tax_amount;
                 return <tr key={tax.name || index}>
                   <td className="py-2 pe-2"><span>{tax.description || tax.account_head || t("store.receipt.taxes.title")}</span>{tax.category === "Valuation" ? <span className="ms-2 text-xs text-muted-foreground">{t("store.receipt.taxes.categories.Valuation")}</span> : null}{Number(tax.included_in_print_rate) ? <span className="ms-2 text-xs text-muted-foreground">{t("store.receipt.taxes.included")}</span> : null}</td>
-                  <td /><td /><td className="px-3 py-2 text-end tabular-nums">{rate}</td><td className="px-3 py-2 text-end tabular-nums whitespace-nowrap">{formatMoney(tax.add_deduct_tax === "Deduct" && amount != null ? -Math.abs(Number(amount)) : amount)}</td><td />
+                  <td /><td /><td data-label={t("store.receipt.rate")} className="px-3 py-2 text-end tabular-nums">{rate}</td><td data-label={t("store.receipt.taxes.amount")} className="px-3 py-2 text-end tabular-nums whitespace-nowrap">{formatMoney(tax.add_deduct_tax === "Deduct" && amount != null ? -Math.abs(Number(amount)) : amount)}</td><td />
                 </tr>;
               })}
               {Number(financialPreview?.discount_amount) > 0 ? <tr><td className="py-2">{t("store.receipt.taxes.discountAmount")}</td><td /><td /><td /><td className="px-3 py-2 text-end tabular-nums">−{formatMoney(financialPreview.discount_amount)}</td><td /></tr> : null}

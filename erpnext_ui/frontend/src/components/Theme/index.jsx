@@ -85,7 +85,7 @@ export default function ThemePanel({ applyTheme }) {
 			<PopoverTrigger asChild>
 				<Button
 					variant="ghost"
-					size="icon-sm"
+					size="icon-lg"
 					title={t("theme.appearance")}
 					aria-label={t("theme.appearance")}
 				>

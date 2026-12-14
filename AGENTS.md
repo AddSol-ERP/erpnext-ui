@@ -98,17 +98,22 @@ node .smoke-tmp/out/entry.mjs              # -> "all forms render"
 # title/children/footer inline. Without it this suite fails 9 assertions.
 SSR_MODAL_STUB=1 SSR_ENTRY=.smoke-tmp/storecheck.jsx SSR_OUT=.smoke-tmp/out-store \
   npx vite build --config .smoke-tmp/vite.config.mjs
-node .smoke-tmp/out-store/entry.mjs        # -> "140 passed, 0 failed"
+node .smoke-tmp/out-store/entry.mjs        # -> "151 passed, 0 failed"
 ```
 
 All three are green. Current: **rules 670 passed / 0 failed**, **forms "all
-forms render"**, **store 140 passed / 0 failed** — each exits `0`. Before
+forms render"**, **store 151 passed / 0 failed** — each exits `0`. Before
 2026-12-12 the store suite's three failures and the rules suite's thirty-two
 were pre-existing and gated on *"no new failures against a measured baseline"*;
 both sets are now closed and catalogued in `docs/UI_DESIGN_REVIEW.md` §5. Any
 new failure is therefore a regression, not an inherited one. Always rebuild a
 suite before running it — the committed `out-rules/entry.mjs` lags `rules.jsx`,
 so running it cold executes a month-old test set.
+
+> The "restore by name" rule below covers *churn* — rebuilding an unchanged
+> suite. When you have edited `storecheck.jsx` (or `rules.jsx`) the rebuilt
+> `out-store/` **is** the artifact: commit it, don't restore it, or the
+> committed bundle stops matching the source that produced it.
 
 > ⚠️ **Running these dirties tracked files.** `out-rules/`, `out-store/` and six
 > other `out-*/` directories are **committed to git** (≈3 MB). `out/` is the
