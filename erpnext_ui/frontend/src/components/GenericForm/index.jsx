@@ -116,8 +116,12 @@ export default function GenericFormPage({ embedded }) {
   const hub = useHub();
   const routeLocation = useLocation();
   const location = embedded ? { ...routeLocation, state: embedded.initialState } : routeLocation;
+  const sourceJobCard = new URLSearchParams(routeLocation.search).get("job_card") || "";
   const projectContext = new URLSearchParams(routeLocation.search).get("project") || "";
-  const projectContextQuery = projectContext ? `?project=${encodeURIComponent(projectContext)}` : "";
+  const contextParams = new URLSearchParams();
+  if (projectContext) contextParams.set("project", projectContext);
+  if (doctype === "Cutting Plan" && sourceJobCard) contextParams.set("job_card", sourceJobCard);
+  const projectContextQuery = contextParams.size ? `?${contextParams}` : "";
   const navigate = useNavigate();
   const { setHeader, setShellMode } = useHeader();
   const toast = useToast();
@@ -706,7 +710,7 @@ export default function GenericFormPage({ embedded }) {
     if (embedded) {
       embedded.onClose?.();
     } else {
-      navigate(`/${hub}/${encodeURIComponent(decodedDoctype)}${projectContextQuery}`);
+      navigate(decodedDoctype === "Cutting Plan" && sourceJobCard ? `/production/job-cards/${encodeURIComponent(sourceJobCard)}` : `/${hub}/${encodeURIComponent(decodedDoctype)}${projectContextQuery}`);
     }
   };
 
@@ -967,9 +971,11 @@ export default function GenericFormPage({ embedded }) {
             if (location.state.manufacturingTransfer[key] !== undefined) initialDoc[key] = location.state.manufacturingTransfer[key];
           });
         }
-        if (isNew && decodedDoctype === "Cutting Plan" && location.state?.cuttingJobCard) {
-          initialDoc.company = location.state.cuttingCompany || null;
-          initialDoc.job_cards = [{ job_card: location.state.cuttingJobCard, work_order: location.state.cuttingWorkOrder || "", project: location.state.cuttingProject || "" }];
+        if (isNew && decodedDoctype === "Cutting Plan" && sourceJobCard) {
+          let source = location.state?.cuttingJobCard === sourceJobCard ? { company: location.state.cuttingCompany, work_order: location.state.cuttingWorkOrder, project: location.state.cuttingProject } : null;
+          if (!source) source = (await get(`resource/Job Card/${encodeURIComponent(sourceJobCard)}`)).data;
+          initialDoc.company = source.company || null;
+          initialDoc.job_cards = [{ job_card: sourceJobCard, work_order: source.work_order || "", project: source.project || "" }];
         }
         if (isNew && decodedDoctype === "Cutting Plan" && !initialDoc.company) {
           try {
@@ -1066,7 +1072,7 @@ export default function GenericFormPage({ embedded }) {
     const actions = [];
 
     actions.push({
-      label: t(embedded?.keepDraftOnClose ? "common.done" : "common.close"),
+      label: t(decodedDoctype === "Cutting Plan" && sourceJobCard ? "production.backToJobCard" : embedded?.keepDraftOnClose ? "common.done" : "common.close"),
       variant: "btn-outline-primary",
       disabled: saving || loading,
       onClick: () => (hasUnsavedChanges ? setConfirmClose(true) : closeForm()),

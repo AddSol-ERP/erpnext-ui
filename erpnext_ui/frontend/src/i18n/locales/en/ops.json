@@ -1,5 +1,18 @@
 {
  "production": {
+  "currentSession": "Current session",
+  "switchJobCard": "Switch job card",
+  "searchJobCards": "Search job cards",
+  "noJobCardsToSwitch": "No job cards available.",
+  "backToJobCard": "Back to job card",
+  "activities": "Activities",
+  "logActivity": "Log activity",
+  "activityDescription": "What work did you do?",
+  "activityHistory": "Activity history",
+  "noActivities": "No activities logged yet.",
+  "moreActivities": "Load more",
+  "activityRetry": "The activity was saved, but some attachments still need to be uploaded. Retry to finish.",
+  "activitySaveFailed": "Could not save the activity.",
   "relatedTransferUnavailable": "Job Card transfers are unavailable or you do not have access.",
   "jobCardTransfer": "Job Card request",
   "manufactureTransfer": "Manufacture transfer",

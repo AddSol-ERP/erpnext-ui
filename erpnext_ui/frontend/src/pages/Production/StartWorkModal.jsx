@@ -27,6 +27,7 @@ import {
   reopenWorkOrder,
   resumeJobCard,
   startJobCard,
+  startNextJobCard,
 } from "./jobActions";
 
 /** How much of each list the dialog shows; the dashboard's Browse all links
@@ -139,7 +140,6 @@ export default function StartWorkModal({
     };
 
     // load only setStates after awaited API responses.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
     return () => {
       cancelled = true;
@@ -179,7 +179,21 @@ export default function StartWorkModal({
 
   const runWorkOrderAction = (row, key) => {
     if (key === "startNext") {
-      onReviewWorkOrder({ ...row, project });
+      (async () => {
+        setBusy(`wo:${row.name}:${key}`);
+        try {
+          const result = await get("method/erpnext_ui.api.get_work_order_transfer_requirement", { work_order: row.name });
+          if (result.message.required) {
+            onReviewWorkOrder({ ...row, project });
+          } else {
+            const started = await startNextJobCard(row.name);
+            if (!started) throw new Error(t("production.nothingToStart"));
+            toast.success(t("production.jobStartedToast"));
+            onStarted?.();
+          }
+        } catch (error) { toast.error(error.message || t("production.actionFailed")); }
+        finally { setBusy(null); }
+      })();
       return;
     }
 

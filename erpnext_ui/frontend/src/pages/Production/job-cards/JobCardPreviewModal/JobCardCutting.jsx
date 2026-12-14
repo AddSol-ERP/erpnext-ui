@@ -19,8 +19,8 @@ export default function JobCardCutting({ jobCard }) {
   return <section className="space-y-3">
     <p className="text-sm text-muted-foreground">{t("production.cuttingPiecesHelp")}</p>
     {!result.pieces.length ? <p className="text-sm text-muted-foreground">{t("production.noCuttingPieces")}</p> : result.pieces.map((piece) => <article key={piece.name} className="space-y-2 border-b border-border/50 py-3 text-sm">
-      <div className="flex flex-wrap justify-between gap-2"><span className="font-semibold">{piece.plan.name}</span><span className="text-muted-foreground">{t("production.cuttingPlanned")}</span></div>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="flex flex-wrap justify-between gap-2"><span className="min-w-0 break-words [overflow-wrap:anywhere] font-semibold">{piece.plan.name}</span><span className="text-muted-foreground">{t("production.cuttingPlanned")}</span></div>
+      <div className="grid min-w-0 gap-2 break-words [overflow-wrap:anywhere] sm:grid-cols-2">
         <div>{t("production.cuttingSourceSerial")}: {piece.plan.source_serial_no || "—"}</div>
         <div>{t("production.cuttingWarehouse")}: {piece.plan.cutting_warehouse || "—"}</div>
         <div>{t("production.cuttingShape")}: {piece.shape || "—"}</div>

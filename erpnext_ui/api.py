@@ -4587,6 +4587,13 @@ def create_project_work_orders(plan, source_warehouse, wip_warehouse, fg_warehou
 
 
 @frappe.whitelist(allow_guest=False)
+def get_work_order_transfer_requirement(work_order):
+    from erpnext_ui.manufacturing import transfer_requirement
+
+    return transfer_requirement(work_order)
+
+
+@frappe.whitelist(allow_guest=False)
 def get_project_material_transfer(work_order, qty=None):
     """Require Work Order read and Stock Entry create before invoking the stock mapper."""
     from erpnext_ui.manufacturing import prepare_transfer

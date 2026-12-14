@@ -1,5 +1,18 @@
 {
  "production": {
+  "currentSession": "الجلسة الحالية",
+  "switchJobCard": "تبديل بطاقة العمل",
+  "searchJobCards": "بحث عن بطاقات العمل",
+  "noJobCardsToSwitch": "لا توجد بطاقات عمل متاحة.",
+  "backToJobCard": "العودة إلى بطاقة العمل",
+  "activities": "الأنشطة",
+  "logActivity": "تسجيل نشاط",
+  "activityDescription": "ما العمل الذي قمت به؟",
+  "activityHistory": "سجل الأنشطة",
+  "noActivities": "لا توجد أنشطة مسجلة بعد.",
+  "moreActivities": "عرض المزيد",
+  "activityRetry": "تم حفظ النشاط، لكن بعض المرفقات لم تُرفع بعد. أعد المحاولة للإكمال.",
+  "activitySaveFailed": "تعذر حفظ النشاط.",
   "relatedTransferUnavailable": "تحويلات بطاقة العمل غير متاحة أو ليس لديك صلاحية الوصول.",
   "jobCardTransfer": "طلب بطاقة العمل",
   "manufactureTransfer": "تحويل التصنيع",

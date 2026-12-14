@@ -12,6 +12,7 @@ frappe.throw = Mock(side_effect=lambda message: (_ for _ in ()).throw(ValueError
 frappe.has_permission = Mock(return_value=True)
 frappe.get_doc = Mock()
 frappe.get_list = Mock(return_value=[])
+frappe.get_all = Mock(return_value=[])
 frappe.new_doc = Mock()
 frappe.db = Mock()
 utils = types.ModuleType("frappe.utils")
@@ -339,6 +340,8 @@ class ProjectJobStartTests(unittest.TestCase):
 			else {"Job Card": self.card, "Work Order": self.wo, "Project": Doc(), "Item": self.item}[dt]
 		)
 		frappe.db.exists.return_value = False
+		frappe.get_all.reset_mock(return_value=True, side_effect=True)
+		frappe.get_all.return_value = []
 		frappe.has_permission.side_effect = None
 		self.context = patch.dict(
 			sys.modules,
@@ -356,6 +359,55 @@ class ProjectJobStartTests(unittest.TestCase):
 		self.stock.insert.assert_not_called()
 		self.stock.submit.assert_not_called()
 		self.job_module.make_time_log.assert_not_called()
+
+	def test_direct_placeholder_only_can_start_without_transfer(self):
+		self.wo.bom_no = "DIRECT-BOM"
+		self.wo.required_items = [Doc(item_code="SERVICE")]
+		frappe.db.exists.return_value = True
+		frappe.get_all.return_value = [Doc(item_code="SERVICE", include_item_in_manufacturing=0)]
+		frappe.db.get_value.side_effect = lambda doctype, *args, **kwargs: 0 if doctype == "Item" else None
+		self.addCleanup(lambda: setattr(frappe.db.get_value, "side_effect", None))
+		self.start()
+		self.job_module.make_time_log.assert_called_once()
+		self.stock.insert.assert_not_called()
+
+	def test_unmarked_non_stock_item_is_not_exempt(self):
+		self.wo.bom_no = "MANUAL-BOM"
+		self.wo.required_items = [Doc(item_code="SERVICE")]
+		frappe.db.exists.return_value = False
+		with self.assertRaisesRegex(ValueError, "Review and submit"):
+			self.start()
+		frappe.get_all.assert_not_called()
+
+	def test_unknown_placeholder_stock_status_fails_closed(self):
+		self.wo.bom_no = "DIRECT-BOM"
+		self.wo.required_items = [Doc(item_code="SERVICE")]
+		frappe.db.exists.return_value = True
+		frappe.get_all.return_value = [Doc(item_code="SERVICE", include_item_in_manufacturing=0)]
+		frappe.db.get_value.return_value = None
+		with self.assertRaisesRegex(ValueError, "Review and submit"):
+			self.start()
+
+	def test_direct_order_with_real_material_still_requires_transfer(self):
+		self.wo.bom_no = "DIRECT-BOM"
+		self.wo.required_items = [Doc(item_code="SERVICE"), Doc(item_code="RAW")]
+		frappe.db.exists.return_value = True
+		frappe.get_all.return_value = [Doc(item_code="SERVICE", include_item_in_manufacturing=0)]
+		frappe.db.get_value.side_effect = lambda doctype, *args, **kwargs: 0 if doctype == "Item" else None
+		self.addCleanup(lambda: setattr(frappe.db.get_value, "side_effect", None))
+		with self.assertRaisesRegex(ValueError, "Review and submit"):
+			self.start()
+		self.job_module.make_time_log.assert_not_called()
+
+	def test_unverified_or_stock_placeholder_still_requires_transfer(self):
+		self.wo.bom_no = "DIRECT-BOM"
+		self.wo.required_items = [Doc(item_code="SERVICE")]
+		frappe.db.exists.return_value = True
+		frappe.get_all.return_value = [Doc(item_code="SERVICE", include_item_in_manufacturing=0)]
+		frappe.db.get_value.side_effect = lambda doctype, *args, **kwargs: 1 if doctype == "Item" else None
+		self.addCleanup(lambda: setattr(frappe.db.get_value, "side_effect", None))
+		with self.assertRaisesRegex(ValueError, "Review and submit"):
+			self.start()
 
 	def test_partial_transfer_can_start_without_automatic_transfer(self):
 		self.wo.material_transferred_for_manufacturing = 2

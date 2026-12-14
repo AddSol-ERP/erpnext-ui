@@ -6,6 +6,7 @@ import { fetchMonthlyAttendance } from "../../../utils/monthlyAttendance";
 import AttendanceCalendar from "./AttendanceCalendar";
 import AttendanceGrid from "./AttendanceGrid";
 import AttendanceLegend from "./AttendanceLegend";
+import { attendanceCounts, normalizeStatus } from "./attendanceReportUtils";
 
 import FilterModal from "../../../components/FilterModal";
 import AppModal from "../../../components/AppModal";
@@ -59,10 +60,6 @@ const PIE_COLORS = [
   "var(--chart-5)",
 ];
 
-function normalizeStatus(code) {
-  if (code === "HD/A" || code === "HD/P") return "HD";
-  return code || "";
-}
 
 export default function AttendancePage() {
   const { setHeader } = useHeader();
@@ -151,22 +148,7 @@ export default function AttendancePage() {
     return t("reports.noData");
   };
 
-  const kpis = useMemo(() => {
-    const counts = { P: 0, A: 0, HD: 0, L: 0, WFH: 0, "": 0 };
-    matrix.rows.forEach((row) => {
-      Object.values(row.statuses || {}).forEach((raw) => {
-        const code = normalizeStatus(raw);
-        // Treat WFH as present for KPI present count + keep separate
-        if (code === "WFH") {
-          counts.WFH += 1;
-          counts.P += 1;
-        } else if (code in counts) {
-          counts[code] += 1;
-        }
-      });
-    });
-    return counts;
-  }, [matrix.rows]);
+  const kpis = useMemo(() => attendanceCounts(matrix.rows), [matrix.rows]);
 
   const statusSeries = useMemo(() => {
     const counts = { P: 0, A: 0, HD: 0, L: 0, WFH: 0, "": 0 };
@@ -178,7 +160,7 @@ export default function AttendancePage() {
     });
     // Prefer distinct slices: Present (P only), Absent, Half Day, On Leave, WFH, No Data
     const series = [
-      { key: "P", name: statusLabel("P"), value: counts.P - counts.WFH },
+      { key: "P", name: statusLabel("P"), value: counts.P },
       { key: "A", name: statusLabel("A"), value: counts.A },
       { key: "HD", name: statusLabel("HD"), value: counts.HD },
       { key: "L", name: statusLabel("L"), value: counts.L },
@@ -293,7 +275,7 @@ export default function AttendancePage() {
       />
 
       {/* KPIs */}
-      <StatRow>
+      <StatRow compact>
         <StatCard
           value={loadingMatrix ? "—" : kpis.P}
           label={t("reports.present")}
@@ -320,6 +302,20 @@ export default function AttendancePage() {
           label={t("reports.onLeave")}
           icon={CalendarX}
           color="var(--chart-1)"
+          loading={loadingMatrix}
+        />
+        <StatCard
+          value={loadingMatrix ? "—" : kpis.WO}
+          label={t("reports.weeklyOff")}
+          icon={CalendarDays}
+          color="var(--chart-4)"
+          loading={loadingMatrix}
+        />
+        <StatCard
+          value={loadingMatrix ? "—" : kpis.H}
+          label={t("reports.holiday")}
+          icon={CalendarDays}
+          color="var(--chart-5)"
           loading={loadingMatrix}
         />
       </StatRow>

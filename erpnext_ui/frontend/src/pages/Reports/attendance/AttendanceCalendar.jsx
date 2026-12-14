@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { get } from "../../../services/api";
 import { Spinner } from "@/components/ui/spinner";
+import { fetchAttendanceRows, monthDateRange } from "./attendanceReportUtils";
 import {
   fetchMonthlyAttendance,
   daySetForRow,
@@ -34,11 +35,11 @@ export default function AttendanceCalendar({
   const start = new Date(month.getFullYear(), month.getMonth(), 1);
   const end = new Date(month.getFullYear(), month.getMonth() + 1, 0);
 
-  const load = async () => {
+  const load = async (isActive) => {
     setLoading(true);
     setError("");
     try {
-      const filters = [["attendance_date", "between", [start, end]]];
+      const filters = [["attendance_date", "between", monthDateRange(month)]];
 
       if (employee) {
         filters.push(["employee", "=", employee]);
@@ -48,13 +49,8 @@ export default function AttendanceCalendar({
         filters.push(["department", "=", department]);
       }
 
-      const res = await get("resource/Attendance", {
-        fields: JSON.stringify(["attendance_date", "status", "employee"]),
-        filters: JSON.stringify(filters),
-        limit_page_length: 2000,
-      });
-
-      const list = res.data || [];
+      const list = await fetchAttendanceRows(get, filters);
+      if (!isActive()) return;
 
       // SINGLE EMPLOYEE MODE
       const map = {};
@@ -94,10 +90,12 @@ export default function AttendanceCalendar({
             month: month.getMonth() + 1,
             employee,
           });
-          const myRow = (res.rows || [])[0];
+          if (!isActive()) return;
+          const myRow = (res.rows || []).find((row) => row.employee === employee);
           setWeeklyOff(daySetForRow(myRow, "WO"));
           setHolidays(daySetForRow(myRow, "H"));
         } catch (e) {
+          if (!isActive()) return;
           console.error("Failed to load weekly off / holidays:", e);
           setWeeklyOff(new Set());
           setHolidays(new Set());
@@ -107,18 +105,21 @@ export default function AttendanceCalendar({
         setHolidays(new Set());
       }
     } catch (e) {
+      if (!isActive()) return;
       console.error("Failed to load attendance:", e);
       setError(t("common.error"));
     } finally {
-      setLoading(false);
+      if (isActive()) setLoading(false);
     }
   };
 
   useEffect(() => {
     // load only setStates after awaited API responses; the compiler rule
     // conservatively flags any setState-reaching call from an effect.
+    let active = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    load();
+    load(() => active);
+    return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [month, employee, department]);
 
@@ -150,6 +151,8 @@ export default function AttendanceCalendar({
     if (status === "Present") return t("reports.present");
     if (status === "Absent") return t("reports.absent");
     if (status === "Half Day") return t("reports.halfDay");
+    if (status === "On Leave") return t("reports.onLeave");
+    if (status === "Work From Home") return t("reports.wfh");
     return status;
   };
 
@@ -180,17 +183,23 @@ export default function AttendanceCalendar({
     const isWeeklyOff = weeklyOff.has(date);
     const isHoliday = holidays.has(date);
     const isDayOff = isWeeklyOff || isHoliday;
+    const shortStatus = { Present: "P", Absent: "A", "Half Day": "HD", "On Leave": "L", "Work From Home": "WFH" }[status] || (status ? "•" : isWeeklyOff ? "WO" : isHoliday ? "H" : "—");
+    const fullStatus = status ? statusLabel(status) : isWeeklyOff ? t("reports.weeklyOff") : isHoliday ? t("reports.holiday") : t("reports.noData");
+    const Cell = employee ? "button" : "div";
 
     cells.push(
-      <div
+      <Cell
         key={i}
-        className={`flex min-h-[90px] flex-col justify-between rounded-lg border border-border p-2 ${
+        type={employee ? "button" : undefined}
+        aria-label={employee ? `${date}: ${fullStatus}` : undefined}
+        title={employee ? fullStatus : undefined}
+        className={`flex min-h-[72px] min-w-0 flex-col justify-between rounded-md border border-border p-1 text-start sm:min-h-[90px] sm:rounded-lg sm:p-2 ${
           isWeeklyOff
             ? "bg-slate-500/10"
             : isHoliday
               ? "bg-teal-500/10"
               : "bg-card"
-        } ${employee ? "cursor-pointer opacity-100" : "cursor-default opacity-70"}`}
+        } ${employee ? "cursor-pointer opacity-100 focus-visible:outline-2 focus-visible:outline-primary" : "cursor-default opacity-70"}`}
         onClick={() =>
           employee &&
           onDateClick &&
@@ -206,24 +215,24 @@ export default function AttendanceCalendar({
         {employee ? (
           status ? (
             <div
-              className={`inline-flex w-fit items-center justify-center rounded-4xl px-2 py-0.5 text-[11px] font-medium ${statusClass(status)}`}
+              className={`inline-flex max-w-full items-center justify-center rounded-full px-1 py-0.5 text-[10px] font-medium sm:w-fit sm:px-2 sm:text-[11px] ${statusClass(status)}`}
             >
-              {statusLabel(status)}
+              <span className="sm:hidden" aria-hidden="true">{shortStatus}</span><span className="hidden sm:inline">{statusLabel(status)}</span>
             </div>
           ) : isWeeklyOff ? (
-            <div className="inline-flex w-fit items-center justify-center rounded-4xl bg-slate-500 px-2 py-0.5 text-[11px] font-medium text-white">
-              {t("reports.weeklyOff")}
+            <div className="inline-flex max-w-full items-center justify-center rounded-full bg-slate-500 px-1 py-0.5 text-[10px] font-medium text-white sm:w-fit sm:px-2 sm:text-[11px]">
+              <span className="sm:hidden" aria-hidden="true">{shortStatus}</span><span className="hidden sm:inline">{t("reports.weeklyOff")}</span>
             </div>
           ) : isHoliday ? (
-            <div className="inline-flex w-fit items-center justify-center rounded-4xl bg-teal-500 px-2 py-0.5 text-[11px] font-medium text-white">
-              {t("reports.holiday")}
+            <div className="inline-flex max-w-full items-center justify-center rounded-full bg-teal-500 px-1 py-0.5 text-[10px] font-medium text-white sm:w-fit sm:px-2 sm:text-[11px]">
+              <span className="sm:hidden" aria-hidden="true">{shortStatus}</span><span className="hidden sm:inline">{t("reports.holiday")}</span>
             </div>
           ) : (
             <div className="text-xs text-muted-foreground">-</div>
           )
         ) : (
           /* TEAM MODE */
-          <div className="text-[10px]">
+          <div className="min-w-0 text-[9px] leading-tight [overflow-wrap:anywhere] sm:text-[10px]">
             <div className="text-emerald-600">P: {team?.Present || 0}</div>
             <div className="text-destructive">A: {team?.Absent || 0}</div>
             <div className="text-amber-600">
@@ -232,21 +241,21 @@ export default function AttendanceCalendar({
             <div className="text-primary">L: {team?.["On Leave"] || 0}</div>
           </div>
         )}
-      </div>,
+      </Cell>,
     );
   }
 
   return (
-    <div className="rounded-none bg-card p-2 ring-1 ring-foreground/10">
+    <div className="min-w-0 rounded-none bg-card p-1 ring-1 ring-foreground/10 sm:p-2">
       {/* WEEK HEADER */}
-      <div className="mb-2 grid grid-cols-7 text-center text-xs text-muted-foreground">
+      <div className="mb-2 grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1 text-center text-[10px] text-muted-foreground sm:gap-1.5 sm:text-xs">
         {DAY_KEYS.map((key) => (
-          <div key={key}>{t(key)}</div>
+          <div key={key} className="min-w-0 truncate" title={t(key)}>{t(key)}</div>
         ))}
       </div>
 
       {/* GRID */}
-      <div className="grid grid-cols-7 gap-1.5">{cells}</div>
+      <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1 sm:gap-1.5">{cells}</div>
     </div>
   );
 }

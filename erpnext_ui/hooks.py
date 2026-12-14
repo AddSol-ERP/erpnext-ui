@@ -153,6 +153,7 @@ after_install = "erpnext_ui.planning_setup.setup_after_install"
 # Override standard doctype classes
 
 # override_doctype_class = {
+	"Activity Log": "erpnext_ui.job_card_activity.RetainedActivityLog",
 # 	"ToDo": "custom_app.overrides.CustomToDo"
 # }
 
