@@ -1,3 +1,4 @@
+import { optionalSectionStatus } from "../optionalSectionStatus";
 import { useState } from "react";
 import AppModal from "../../../components/AppModal";
 import { Button } from "../../../components/ui/button";
@@ -28,7 +29,7 @@ export default function BomForm({ tabs, renderSection, actions = [], embedded = 
     if (entry.names.some((name) => errors[name])) return { text: t("bomReview.needsAttention"), className: "text-destructive" };
     if (entry.id === "exploded") return { text: t(explodedAdded ? "bomReview.lastSaved" : doc.name ? "bomReview.noSavedItems" : "bomReview.generatedAfterSave"), className: "text-muted-foreground" };
     const added = entry.id === "operations" ? operationsAdded : entry.id === "vendors" ? vendorsAdded : scrapAdded;
-    return { text: t(added ? "bomReview.added" : "bomReview.checkIfNeeded"), className: added ? "text-green-700 dark:text-green-400" : "text-amber-700 dark:text-amber-400" };
+    return optionalSectionStatus(added, t);
   };
   // Site-specific mandatory fields can still be corrected if validation needs
   // them, without exposing unrelated settings on every BOM.

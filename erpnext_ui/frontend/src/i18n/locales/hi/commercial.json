@@ -1,5 +1,6 @@
 {
 	"operationPlanning": {
+		"removeAssignmentsFirst": "इस ऑपरेशन को हटाने या बदलने से पहले {operation} के संसाधन असाइनमेंट हटाएँ।",
 		"newSchedule": "नई संचालन अनुसूची योजना",
 		"detailedReport": "विस्तृत रिपोर्ट",
 		"projectSummary": "परियोजना सारांश",
@@ -13,6 +14,12 @@
 		"details": "{name} का विवरण",
 		"context": "योजना का संदर्भ",
 		"schedule": "संचालन अनुसूची",
+		"verifyResources": "संसाधन आवंटन जाँचें",
+		"assignmentCount": "आवंटन: {count}",
+		"missingDates": "शेड्यूल की पंक्ति {row} में आरंभ और समाप्ति तिथि दर्ज करें।",
+		"missingHeads": "{names} के लिए ऑपरेशन हेड उपलब्ध नहीं है। ये ऑपरेशन छोड़ दिए गए हैं।",
+		"noOperations": "इस रूटिंग में कोई ऑपरेशन नहीं है।",
+		"replaceSchedule": "शेड्यूल बदलें? समान हेड की तारीखें, CHP और संसाधन बने रहेंगे। बाकी पंक्तियाँ और {count} संसाधन आवंटन हटा दिए जाएँगे।",
 		"planResources": "योजना-स्तरीय संसाधन आवंटन",
 		"operationResources": "संचालन-स्तरीय संसाधन आवंटन",
 		"review": "समीक्षा",
@@ -73,7 +80,7 @@
 			"title": "लागत और समय-सारणी", "documents": "अनुमान और योजनाएँ", "masters": "मास्टर", "reports": "रिपोर्ट", "help": "उपकरण और सहायता",
 			"totalCost": "कुल लागत",
 			"ratingDescription": "रेटिंग विवरण",
-			"formTabs": { "header": "शीर्षलेख", "details": "विवरण" },
+			"formTabs": { "header": "शीर्षलेख", "details": "विवरण", "total": "कुल", "costHeadList": "लागत मदों की सूची" },
 			"validation": { "endBeforeStart": "पंक्ति {row} में समाप्ति तिथि, प्रारंभ तिथि से पहले नहीं हो सकती।" },
 			"tiles": {
 				"predesignCost": { "title": "प्रारंभिक लागत", "description": "सामग्री, सेवाओं और ओवरहेड के अनुमान बनाएँ और प्रबंधित करें" },

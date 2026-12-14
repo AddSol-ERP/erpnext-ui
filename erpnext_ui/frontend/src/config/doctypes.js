@@ -266,14 +266,6 @@ export const DOCTYPE_CONFIG = {
       statusField: "status",
     },
     searchFields: ["name", "customer", "project", "sales_order"],
-    form: {
-      layout: "tabs",
-      tabLabelKeys: [
-        "sales.costAndSchedule.formTabs.header",
-        "sales.costAndSchedule.formTabs.details",
-      ],
-      mergeSectionFieldnamesIntoFirstTab: ["section_totals"],
-    },
   },
   "Operation Schedule Plan": {
     list: {

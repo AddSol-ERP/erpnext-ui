@@ -21,6 +21,7 @@ import TrackingPicker from "./TrackingPicker";
 import TransferHistory from "./TransferHistory";
 import {
   reopenWorkOrder,
+  startNextJobCard,
   stopWorkOrder,
 } from "../../jobActions";
 
@@ -88,6 +89,7 @@ export default function WorkOrderPreviewModal({
   const [showJobProgress, setShowJobProgress] = useState(false);
   const [showFinishedGoods, setShowFinishedGoods] = useState(false);
   const [transferRevision, setTransferRevision] = useState(0);
+  const [transferRequirement, setTransferRequirement] = useState({ order: "", required: null, error: "" });
 
   const loadDoc = async () => {
     const res = await get(`resource/Work Order/${encodeURIComponent(doc.name)}`);
@@ -134,7 +136,14 @@ export default function WorkOrderPreviewModal({
       setBundleEntries({});
       setBundleErrors([]);
       loadDoc().then(async (order) => {
-        if (!startInTransfer) return;
+        try {
+          const response = await get("method/erpnext_ui.api.get_work_order_transfer_requirement", { work_order: order.name });
+          setTransferRequirement({ order: order.name, required: response.message.required, error: "" });
+          if (!startInTransfer || !response.message.required) return;
+        } catch (error) {
+          setTransferRequirement({ order: order.name, required: null, error: error.message || t("production.actionFailed") });
+          return;
+        }
         const qty = String(Math.max(0, Number(order.qty || 0) - Number(order.material_transferred_for_manufacturing || 0)));
         setTransferQty(qty);
         setBusy("startNext");
@@ -152,6 +161,15 @@ export default function WorkOrderPreviewModal({
     setBusy(key);
     try {
       if (key === "startNext") {
+        if (transferRequirement.order !== doc.name || transferRequirement.required == null) throw new Error(transferRequirement.error || t("production.loadFailed"));
+        if (!transferRequirement.required) {
+          const started = await startNextJobCard(doc.name);
+          if (!started) throw new Error(t("production.nothingToStart"));
+          toast.success(t("production.jobStartedToast"));
+          await loadDoc();
+          onSuccess?.();
+          return;
+        }
         const qty = String(Math.max(0, Number(fullDoc.qty || 0) - Number(fullDoc.material_transferred_for_manufacturing || 0)));
         setTransferQty(qty);
         const result = await get("method/erpnext_ui.api.get_project_material_transfer_shortages", { work_order: doc.name, qty });
@@ -205,7 +223,7 @@ export default function WorkOrderPreviewModal({
     tone: "open",
   };
 
-  const actions = workOrderActionsFor(fullDoc.status).filter((key) => key !== "startNext" || (Number(fullDoc.docstatus) === 1 && !Number(fullDoc.skip_transfer) && fullDoc.transfer_material_against !== "Job Card" && (fullDoc.required_items || []).some((row) => Number(row.transferred_qty || 0) < Number(row.required_qty || 0))));
+  const actions = workOrderActionsFor(fullDoc.status).filter((key) => key !== "startNext" || (Number(fullDoc.docstatus) === 1 && transferRequirement.order === fullDoc.name && transferRequirement.required != null && (transferRequirement.required ? (!Number(fullDoc.skip_transfer) && fullDoc.transfer_material_against !== "Job Card" && (fullDoc.required_items || []).some((row) => Number(row.transferred_qty || 0) < Number(row.required_qty || 0))) : true)));
   const materials = stockCheck?.qty === transferQty ? stockCheck.materials || [] : [];
   const availableMaterials = materials.filter((row) => Number(row.available) > 0);
   const unavailableMaterials = materials.filter((row) => (stockCheck.shortages || []).some((shortage) => shortage.item === row.item && shortage.warehouse === row.warehouse && shortage.uom === row.uom));
@@ -338,7 +356,9 @@ export default function WorkOrderPreviewModal({
             <span><span className="text-muted-foreground">{t("production.sourceWarehouse")}:</span> {fullDoc.source_warehouse || "—"}</span>
             <span><span className="text-muted-foreground">{t("production.wipWarehouse")}:</span> {fullDoc.wip_warehouse || "—"}</span>
           </div>
-          {transferQty === null && <TransferHistory key={doc.name} workOrder={doc.name} revision={transferRevision} canTransfer={actions.includes("startNext")} transferBusy={busy !== null} onStartTransfer={() => runAction("startNext")} />}
+          {transferRequirement.order === doc.name && transferRequirement.error && <p role="alert" className="text-sm text-destructive">{transferRequirement.error}</p>}
+          {transferQty === null && transferRequirement.order === doc.name && transferRequirement.required === false && actions.includes("startNext") && <Button type="button" size="sm" disabled={busy !== null} onClick={() => runAction("startNext")}>{t("production.startWorkOrder")}</Button>}
+          {transferQty === null && <TransferHistory key={doc.name} workOrder={doc.name} revision={transferRevision} canTransfer={transferRequirement.required === true && actions.includes("startNext")} transferBusy={busy !== null} onStartTransfer={() => runAction("startNext")} />}
       {transferQty !== null && <label className="flex max-w-sm items-center gap-3 text-sm font-medium">{t("production.transferQuantity")}<Input className="h-8 w-28" type="number" min="0" step="any" disabled={!!transferDoc} value={transferQty} onChange={(event) => setTransferQty(event.target.value)} /></label>}
       {transferError && <p role="alert" className="rounded-none border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{transferError}</p>}
       {transferDoc && Number(transferDoc.docstatus) === 1 && <section className="space-y-2 rounded-none border border-border p-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-semibold">{t("production.transferResult")}</h3><p className="text-xs text-muted-foreground">{transferDoc.name}</p></div><Button type="button" variant="outline" size="sm" onClick={() => navigate(`/projects/print/Stock%20Entry/${encodeURIComponent(transferDoc.name)}`)}>{t("production.printTransfer")}</Button></div>{bundleErrors.length > 0 && <p role="alert" className="text-xs text-destructive">{t("production.trackingDetailsUnavailable")}: {bundleErrors.join(", ")}</p>}<div className="max-h-80 overflow-auto"><table className="w-full min-w-[400px] text-xs"><thead className="sticky top-0 bg-muted text-muted-foreground"><tr><th className="p-2 text-start">{t("production.item")}</th><th className="p-2 text-end">{t("production.transferQuantity")}</th><th className="p-2 text-start">{t("production.assignedTracking")}</th></tr></thead><tbody>{(transferDoc.items || []).map((row, index) => {

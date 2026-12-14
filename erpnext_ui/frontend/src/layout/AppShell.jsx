@@ -1,3 +1,4 @@
+import { sidebarPath } from "../pages/Projects/operationPlanningContext";
 import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -489,7 +490,7 @@ function AppSidebar() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   {visible.map((item) => (
-                    <NavItem key={item.key} item={item} pathname={location.pathname} />
+                    <NavItem key={item.key} item={item} pathname={sidebarPath(location)} />
                   ))}
                 </SidebarMenu>
               </SidebarGroupContent>

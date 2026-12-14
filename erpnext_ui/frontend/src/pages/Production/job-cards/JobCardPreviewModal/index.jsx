@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatProject, useProjectNames } from "../../useProjectNames";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Timer } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { get, post, uploadFile } from "../../../../services/api";
 import { getWorkflowActions, hasConfiguredWorkflow, submitDocument } from "../../../../lib/docTransition";
 import { useToast } from "../../../../context/ToastContext";
@@ -19,6 +19,9 @@ import JobCardMaterials from "./JobCardMaterials";
 import JobMaterialRequests from "./JobMaterialRequests";
 import { useJobMaterialRequests } from "./useJobMaterialRequests";
 import JobCardCutting from "./JobCardCutting";
+import JobCardActivities from "./JobCardActivities";
+import JobCardTimer from "../JobCardTimer.jsx";
+import { cuttingPlanPath, jobCardPath } from "../jobCardRoutes";
 import {
   completeJobCard,
   pauseJobCard,
@@ -30,7 +33,7 @@ import {
  * Chrome per action; the label comes from i18n at render time so an
  * admin-authored translation cannot drift from the button that fires it.
  */
-const JOB_TAB_CLASS = "min-h-9 flex-none gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 py-1 text-xs font-medium text-muted-foreground shadow-none after:hidden hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none";
+const JOB_TAB_CLASS = "h-auto min-h-11 min-w-0 flex-1 gap-1 whitespace-normal break-words rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 py-1 text-center text-[10px] font-medium sm:px-3 sm:text-xs text-muted-foreground shadow-none after:hidden hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none";
 
 const ACTION_STYLE = {
   start: "",
@@ -53,7 +56,26 @@ const DONE_TOAST_KEY = {
   resume: "production.jobResumedToast",
 };
 
-export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, focusRule, onBack }) {
+export default function JobCardPreviewModal({ show, doc, focusRule }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  useEffect(() => {
+    if (!show || !doc?.name) return;
+    const params = new URLSearchParams();
+    if (focusRule) params.set("rule", focusRule);
+    navigate(`${jobCardPath(doc.name)}${params.size ? `?${params}` : ""}`, {
+      state: { returnTo: location.pathname + location.search },
+    });
+  }, [show, doc?.name, focusRule, navigate, location.pathname, location.search]);
+  return null;
+}
+
+function JobCardShell({ page, footer, children, ...props }) {
+  if (!page) return <AppModal {...props} footer={footer}>{children}</AppModal>;
+  return <div>{children}</div>;
+}
+
+export function JobCardDetails({ show, onClose, doc, onSuccess, focusRule, onBack, page = false, beforeNavigate, onDiscard, onPageActionsChange }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();
@@ -197,6 +219,10 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
    * to too -- so "Complete" is one click for a full lot, and an override is
    * still one edit away. */
   const beginComplete = () => {
+    if (activeTab !== "work") {
+      if (beforeNavigate && !beforeNavigate()) return;
+      onDiscard?.();
+    }
     setActiveTab("work");
     setQty(String(outstanding));
     setCompleting(true);
@@ -277,16 +303,6 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
     } catch (e) { toast.error(e?.message || t("production.actionFailed")); }
     finally { setLoading(false); }
   };
-  const setCutting = async () => {
-    try {
-      setLoading(true);
-      await post("method/erpnext_ui.api.set_job_card_cutting_eligibility", { name: fullDoc.name, enabled: Number(!Number(fullDoc.custom_cutting_required)) });
-      await loadDoc();
-      onSuccess?.();
-    } catch (error) { toast.error(error.message || t("production.actionFailed")); }
-    finally { setLoading(false); }
-  };
-
   /* ===============================
      STATUS BADGE
   ============================== */
@@ -348,8 +364,32 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
     </div>
   );
 
+  const actionHandlers = useRef({});
+  useEffect(() => {
+    actionHandlers.current = { handleAction, beginComplete, handleComplete, release, cancelComplete: () => setCompleting(false) };
+  });
+  const pageActions = completing ? [
+    { id: "cancelComplete", label: t("common.cancel"), variant: "btn-outline-secondary", disabled: loading },
+    { id: "handleComplete", label: loading ? t("production.processing") : t("production.completeConfirm"), variant: "btn-primary", disabled: loading || !qtyValid },
+  ] : [
+    ...(!readyToSubmit ? actions.map(key => ({ id: "job", key, label: loading ? t("production.processing") : t(ACTION_LABEL_KEY[key]), variant: key === "start" || key === "resume" ? "btn-primary" : "btn-outline-primary", disabled: loading || blocked(key) })) : []),
+    ...(readyToSubmit && Number(fullDoc?.docstatus) === 0 && jobWorkflow.name === fullDoc.name && jobWorkflow.configured === false ? [{ id: "release", label: t("common.submit"), variant: "btn-primary", disabled: loading || pending.length > 0 || approvalPending }] : []),
+    ...(readyToSubmit && Number(fullDoc?.docstatus) === 0 && jobWorkflow.name === fullDoc.name && jobWorkflow.configured === true ? jobWorkflow.actions.map(transition => ({ id: "release", key: transition.action, label: transition.action, variant: "btn-primary", disabled: loading || pending.length > 0 || approvalPending })) : []),
+  ];
+  const actionsKey = JSON.stringify(pageActions);
+  useEffect(() => {
+    if (!page || !onPageActionsChange) return;
+    onPageActionsChange(JSON.parse(actionsKey).map(action => ({ ...action, onClick: () => {
+      if (action.id === "job") action.key === "complete" ? actionHandlers.current.beginComplete() : actionHandlers.current.handleAction(action.key);
+      else if (action.id === "release") actionHandlers.current.release(action.key);
+      else actionHandlers.current[action.id]();
+    } })));
+    return () => onPageActionsChange([]);
+  }, [page, onPageActionsChange, actionsKey]);
+
   return (
-    <AppModal
+    <JobCardShell
+      page={page}
       show={show}
       onClose={close}
       contentClassName="h-[min(85vh,48rem)]"
@@ -364,15 +404,18 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
           {t("common.loading")}
         </div>
       ) : (
-        <Tabs value={activeTab} onValueChange={(tab) => { setRequestItemFilter(""); setActiveTab(tab); }} className="w-full gap-0">
-          <TabsList className="h-auto w-full shrink-0 justify-start gap-0 overflow-x-auto rounded-none border-b border-border/60 bg-card p-0">
+        <>
+        <JobCardTimer logs={fullDoc.time_logs} />
+        <Tabs value={activeTab} onValueChange={(tab) => { if (tab !== activeTab && beforeNavigate && !beforeNavigate()) return; onDiscard?.(); setRequestItemFilter(""); setActiveTab(tab); }} className="w-full gap-0">
+          <TabsList className="flex h-auto w-full min-w-0 shrink-0 items-stretch justify-start gap-0 rounded-none border-b border-border/60 bg-card p-0 group-data-horizontal/tabs:h-auto">
             <TabsTrigger className={JOB_TAB_CLASS} value="work">{t("production.workTab")} {pending.length + (approvalPending ? 1 : 0) > 0 && `(${pending.length + (approvalPending ? 1 : 0)})`}</TabsTrigger>
             <TabsTrigger className={JOB_TAB_CLASS} value="materials">{t("production.materialsTab")}</TabsTrigger>
             <TabsTrigger className={JOB_TAB_CLASS} value="material-requests">{t("production.materialRequestsTab")}</TabsTrigger>
             {Number(fullDoc.custom_cutting_required) === 1 && <TabsTrigger className={JOB_TAB_CLASS} value="cutting">{t("production.cuttingPiecesTab")}</TabsTrigger>}
+            <TabsTrigger className={JOB_TAB_CLASS} value="activities">{t("production.activities")}</TabsTrigger>
             <TabsTrigger className={JOB_TAB_CLASS} value="history">{t("production.approvalHistory")} ({history.length})</TabsTrigger>
           </TabsList>
-          <TabsContent value="work" className="m-0 flex flex-col gap-4 py-4">
+          <TabsContent value="work" className="m-0 flex flex-col gap-4 px-4 py-4">
           {!!afterWorkRules.length && workRecorded && newRules.some((rule) => !rule.approved_by) && <p role="status" className="text-sm font-semibold text-amber-700">{t("production.awaitingOperationApproval")}</p>}
           {(pending.length > 0 || approvalPending) && <h3 className="text-sm font-semibold">{t("production.operationApprovals")}</h3>}
           {pending.map((rule) => <div id={`approval-rule-${rule.name}`} key={rule.name} className="space-y-1 border-s-2 border-amber-500/70 bg-amber-500/5 px-3 py-2 text-sm">
@@ -395,8 +438,8 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
             {fullDoc.custom_approval_by ? <p>{t("production.approvedBy")}: {fullDoc.custom_approval_by} · {fullDoc.custom_approval_at}</p> :
               canApprove(fullDoc.custom_approval_role) && <Button type="button" size="sm" disabled={loading} onClick={approve}>{t("production.approveOperation")}</Button>}
           </div>}
-          {/* STATUS HEADER */}
-          <div className="flex items-center justify-between gap-2">
+          {/* The page already displays the job summary above the tabs. */}
+          {!page && <><div className="flex items-center justify-between gap-2">
             <div className="text-lg font-semibold">{fullDoc.operation}</div>
             {statusUi && (
               <StatusBadge tone={statusUi.tone}>
@@ -410,15 +453,14 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
             {t("production.workOrder")}: {fullDoc.work_order}
           </div>
           {fullDoc.production_item && <div className="text-sm"><span className="text-muted-foreground">{t("manufacturing.productionItem")}: </span><span className="font-medium">{fullDoc.production_item}</span>{fullDoc.item_name && fullDoc.item_name !== fullDoc.production_item && <span className="text-muted-foreground"> · {fullDoc.item_name}</span>}</div>}
-          {fullDoc.project && <div className="break-words text-sm"><span className="text-muted-foreground">{t("production.projectFilter")}: </span>{formatProject(fullDoc.project, projectNames[fullDoc.project])}</div>}
+          {fullDoc.project && <div className="break-words text-sm"><span className="text-muted-foreground">{t("production.projectFilter")}: </span>{formatProject(fullDoc.project, projectNames[fullDoc.project])}</div>}</>}
           {fullDoc.custom_cutting_required != null && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3 text-sm">
             <span>{t("production.cuttingRequired")}: {t(Number(fullDoc.custom_cutting_required) ? "common.yes" : "common.no")}</span>
-            {(currentUser === "Administrator" || userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role))) && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <Button type="button" size="sm" variant="outline" disabled={loading} onClick={setCutting}>{t(Number(fullDoc.custom_cutting_required) ? "production.removeCutting" : "production.markCutting")}</Button>}
           </div>}
           {Number(fullDoc.custom_cutting_required) === 1 && canReadReport("manufacturing") && Number(fullDoc.docstatus) !== 2 && !["Completed", "Cancelled"].includes(fullDoc.status) && <div className="text-sm">
             <p className="mb-2 text-xs text-muted-foreground">{t("production.cuttingPlanHelp")}</p>
             {cuttingReady === false && <p role="status" className="mb-2 text-xs text-destructive">{t("production.cuttingPlanUnavailable")}</p>}
-            <Button type="button" size="sm" variant="outline" disabled={loading || cuttingReady !== true} onClick={() => { const state = { cuttingJobCard: fullDoc.name, cuttingCompany: fullDoc.company, cuttingWorkOrder: fullDoc.work_order, cuttingProject: fullDoc.project }; close(); navigate("/production/Cutting%20Plan/new", { state }); }}>{t("production.planCutting")}</Button>
+            <Button type="button" size="sm" variant="outline" disabled={loading || cuttingReady !== true} onClick={() => { if (beforeNavigate && !beforeNavigate()) return; const state = { cuttingJobCard: fullDoc.name, cuttingCompany: fullDoc.company, cuttingWorkOrder: fullDoc.work_order, cuttingProject: fullDoc.project }; close(); navigate(cuttingPlanPath(fullDoc.name), { state }); }}>{t("production.planCutting")}</Button>
           </div>}
 
           {/* COMPLETE — the quantity question, in place of the summary's
@@ -455,8 +497,8 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
             </div>
           )}
 
-          {/* PROGRESS BAR */}
-          <div>
+          {/* The page displays progress in its summary. */}
+          {!page && <div>
             <div className="mb-1 flex justify-between text-xs">
               <span>{t("production.progress")}</span>
               <span>
@@ -466,20 +508,14 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
             </div>
 
             <Progress value={progress} className="h-2" />
-          </div>
+          </div>}
 
-          {/* TIMER PLACEHOLDER */}
-          {fullDoc.status === "Work In Progress" && (
-            <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Timer className="size-3.5" />
-              {t("production.jobInProgress")}
-            </div>
-          )}
           </TabsContent>
-          <TabsContent value="materials" className="m-0 py-4"><JobCardMaterials workOrder={fullDoc.work_order} jobCard={fullDoc.name} requests={materialRequests} onRequestsChanged={refreshMaterialRequests} onViewRequests={(item) => { setRequestItemFilter(item); setActiveTab("material-requests"); }} /></TabsContent>
-          <TabsContent value="material-requests" className="m-0 py-4"><JobMaterialRequests requests={materialRequests} jobCard={fullDoc.name} itemFilter={requestItemFilter} onClearFilter={() => setRequestItemFilter("")} /></TabsContent>
-          {Number(fullDoc.custom_cutting_required) === 1 && <TabsContent value="cutting" className="m-0 py-4"><JobCardCutting jobCard={fullDoc.name} /></TabsContent>}
-          <TabsContent value="history" className="m-0 py-4">
+          <TabsContent value="materials" className="m-0 px-4 py-4"><JobCardMaterials workOrder={fullDoc.work_order} jobCard={fullDoc.name} requests={materialRequests} onRequestsChanged={refreshMaterialRequests} onViewRequests={(item) => { setRequestItemFilter(item); setActiveTab("material-requests"); }} /></TabsContent>
+          <TabsContent value="material-requests" className="m-0 px-4 py-4"><JobMaterialRequests requests={materialRequests} jobCard={fullDoc.name} itemFilter={requestItemFilter} onClearFilter={() => setRequestItemFilter("")} /></TabsContent>
+          {Number(fullDoc.custom_cutting_required) === 1 && <TabsContent value="cutting" className="m-0 px-4 py-4"><JobCardCutting jobCard={fullDoc.name} /></TabsContent>}
+          <TabsContent value="activities" className="m-0 px-4 py-4"><JobCardActivities jobCard={fullDoc.name} onSaved={onDiscard} /></TabsContent>
+          <TabsContent value="history" className="m-0 px-4 py-4">
           <section className="space-y-3" aria-label={t("production.approvalHistory")}>
             <h3 className="text-sm font-semibold">{t("production.approvalHistory")}</h3>
             {historyError && <p role="alert" className="text-xs text-destructive">{t("production.approvalHistoryError")}: {historyError}</p>}
@@ -492,7 +528,8 @@ export default function JobCardPreviewModal({ show, onClose, doc, onSuccess, foc
           </section>
           </TabsContent>
         </Tabs>
+        </>
       )}
-    </AppModal>
+    </JobCardShell>
   );
 }

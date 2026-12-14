@@ -52,7 +52,7 @@ const formatDayMonth = (value, locale) =>
 
 const ATTENDANCE_FIELD_TABS = { employee: 0, company: 0, from_date: 0, to_date: 0, half_day: 1, half_day_date: 1, include_holidays: 1, shift: 1, reason: 2, explanation: 2 };
 
-export default function AttendanceRequestForm() {
+export default function AttendanceRequestForm({ headerBreadcrumbs }) {
   const { name } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -517,7 +517,7 @@ export default function AttendanceRequestForm() {
         ? t("requests.header.attendanceEditSubtitle")
         : t("requests.header.attendanceNewSubtitle"),
 
-      breadcrumbs: [
+      breadcrumbs: headerBreadcrumbs || [
         { label: t("common.home"), path: "/" },
         { label: t("nav.ess"), path: "/ess" },
         {
@@ -595,6 +595,7 @@ export default function AttendanceRequestForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     t,
+    headerBreadcrumbs,
     name,
     isEdit,
     setHeader,

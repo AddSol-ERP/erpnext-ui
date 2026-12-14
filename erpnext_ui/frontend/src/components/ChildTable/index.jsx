@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { AttachmentsPanel } from "../Attachments";
 import AppModal from "../AppModal";
 import { FormField } from "../FormField";
@@ -33,9 +34,11 @@ function BomMoneyInput({ value, onChange, ...props }) {
 
 export default function ChildTable({
   title = "Items",
+  headerTarget,
   columns = [],
   value = [],
   onChange,
+  validateChange,
   disabled = false,
   pricingSide,
   compactFields,
@@ -125,6 +128,7 @@ export default function ChildTable({
   }, [value]);
 
   const update = (newData) => {
+    if (validateChange && !validateChange(newData)) return;
     dataRef.current = newData;
     setData(newData);
     onChange && onChange(newData);
@@ -376,19 +380,22 @@ export default function ChildTable({
 
   if (inlineVendorFiles) return <InlineVendorFiles title={title} value={data} onChange={update} disabled={disabled} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} />;
 
+  // Keep row creation and editor state here even when the section owns the heading.
+  const addButton = !disabled && (
+    <Button type="button" size="sm" onClick={addRow}>
+      <Plus />
+      {t("common.addRow")}
+    </Button>
+  );
+
   return (
     <div className={`min-w-0 bg-card ${fillHeight ? "flex min-h-0 flex-1 flex-col overflow-hidden" : ""}`}>
-      {/* HEADER */}
-      <div className={`flex shrink-0 items-center justify-between gap-2 border-b border-border/60 px-3 py-2 ${simplifiedMaterialEditor ? "" : "sm:px-4"}`}>
-        <div className="text-sm font-semibold">{title}</div>
-
-        {!disabled && (
-          <Button type="button" size="sm" onClick={addRow}>
-            <Plus />
-            {t("common.addRow")}
-          </Button>
-        )}
-      </div>
+      {headerTarget === undefined ? (
+        <div className={`flex shrink-0 items-center justify-between gap-2 border-b border-border/60 px-3 py-2 ${simplifiedMaterialEditor ? "" : "sm:px-4"}`}>
+          <div className="text-sm font-semibold">{title}</div>
+          {addButton}
+        </div>
+      ) : headerTarget && createPortal(addButton, headerTarget)}
 
       <div className={`${responsiveCards ? "" : "md:hidden "}${fillHeight ? "min-h-0 flex-1 overflow-y-auto overscroll-contain" : parentScroll || responsiveCards ? "" : "max-h-[min(28rem,55dvh)] overflow-y-auto overscroll-contain"}`} role="region" aria-label={title} tabIndex={0}>
         {data.length === 0 ? emptyMessage : data.map((row, rowIndex) => responsiveCards ? <div key={rowIndex} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/60 px-3 py-2 sm:flex-nowrap">

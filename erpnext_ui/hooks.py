@@ -174,6 +174,7 @@ after_install = "erpnext_ui.planning_setup.setup_after_install"
 # Frappe has matched the configured event and condition, avoiding a second,
 # divergent notification-rule evaluator for task creation.
 override_doctype_class = {
+	"Activity Log": "erpnext_ui.job_card_activity.RetainedActivityLog",
 	"Notification": "erpnext_ui.notification_todos.NotificationWithTodos",
 	"BOM": "erpnext_ui.bom_costing.UomPricingBOM",
 	"Work Order": "erpnext_ui.work_order_scheduling.PreferredScheduleWorkOrder",

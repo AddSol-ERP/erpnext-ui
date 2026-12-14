@@ -301,6 +301,36 @@ def make_orders(plan_name, source_warehouse, wip_warehouse, fg_warehouse):
 	return created
 
 
+def requires_manufacturing_transfer(wo):
+	"""Only exempt the verified generated direct-planning placeholder.
+
+	A company setting is mutable, so it is not proof of an existing order's
+	origin. Match both its plan and BOM to the immutable creation record and
+	fail closed if any required row is a real or unknown item.
+	"""
+	if wo.get("skip_transfer") or not wo.get("required_items"):
+		return False
+	if not wo.get("production_plan") or not wo.get("bom_no"):
+		return True
+	if not frappe.db.exists("UI Direct Planning Request", {"production_plan": wo.production_plan, "bom": wo.bom_no}):
+		return True
+	bom_items = frappe.get_all("BOM Item", filters={"parent": wo.bom_no}, fields=["item_code", "include_item_in_manufacturing"])
+	if len(bom_items) != 1:
+		return True
+	placeholder = bom_items[0].get("item_code")
+	if not placeholder or bom_items[0].get("include_item_in_manufacturing") not in (0, "0", None):
+		return True
+	if frappe.db.get_value("Item", placeholder, "is_stock_item") != 0:
+		return True
+	return any(row.get("item_code") != placeholder for row in wo.get("required_items"))
+
+
+def transfer_requirement(work_order):
+	"""Determine if this readable work order needs manufacturing transfer."""
+	wo = readable("Work Order", work_order)
+	return {"required": requires_manufacturing_transfer(wo)}
+
+
 def prepare_transfer(work_order, qty=None):
 	"""Permission-check the native stock mapper, which does not enforce source read access."""
 	from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry
@@ -408,7 +438,7 @@ def start_job(args):
 			wo.reload()
 			if wo.docstatus != 1 or wo.status in ("Stopped", "Closed", "Completed"):
 				frappe.throw("The work order must be submitted and active before starting a job.")
-			if wo.transfer_material_against == "Work Order" and wo.required_items and flt(wo.material_transferred_for_manufacturing) <= 0:
+			if wo.transfer_material_against == "Work Order" and requires_manufacturing_transfer(wo) and flt(wo.material_transferred_for_manufacturing) <= 0:
 				frappe.throw("Review and submit a Material Transfer for Manufacture before starting the job.")
 	frappe.db.get_value("Job Card", card.name, "name", for_update=True)
 	card.reload()

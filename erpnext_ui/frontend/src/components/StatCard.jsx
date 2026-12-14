@@ -6,21 +6,21 @@ const DEFAULT_COLOR = "var(--brand-primary)";
  * `icon` accepts a lucide component or a bootstrap-icon class string.
  * Sharp base — corners injected by parent via gridCorners / card-stack.
  */
-export default function StatCard({ value, label, icon, color, hint, loading, className = "" }) {
+export default function StatCard({ value, label, icon, color, hint, loading, className = "", compact = false }) {
   const resolved = color || DEFAULT_COLOR;
   const Icon = icon;
   const isStringIcon = typeof Icon === "string";
 
   return (
-    <div className={`group flex items-center gap-2.5 bg-card p-3 ring-1 ring-foreground/10 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 hover:ring-primary/40 ${className}`}>
+    <div className={`group flex min-w-0 items-center ${compact ? "gap-2 p-2" : "gap-2.5 p-3"} bg-card ring-1 ring-foreground/10 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 hover:ring-primary/40 ${className}`}>
       <div
-        className="flex size-9 shrink-0 items-center justify-center rounded-lg"
+        className={`flex ${compact ? "size-7" : "size-9"} shrink-0 items-center justify-center rounded-lg`}
         style={{ background: `color-mix(in srgb, ${resolved} 12%, transparent)` }}
       >
         {isStringIcon ? (
           <i className={Icon} style={{ color: resolved, fontSize: 18 }} />
         ) : (
-          <Icon className="size-5" style={{ color: resolved }} />
+          <Icon className={compact ? "size-4" : "size-5"} style={{ color: resolved }} />
         )}
       </div>
 
@@ -28,7 +28,7 @@ export default function StatCard({ value, label, icon, color, hint, loading, cla
         <div className="truncate text-xl font-bold tabular-nums leading-tight">
           {loading ? "—" : value}
         </div>
-        <div className="truncate text-xs text-muted-foreground">{label}</div>
+        <div className={compact ? "break-words text-xs leading-tight text-muted-foreground [overflow-wrap:anywhere]" : "truncate text-xs text-muted-foreground"}>{label}</div>
         {hint ? (
           <div className="truncate text-[11px] text-muted-foreground/80">{hint}</div>
         ) : null}

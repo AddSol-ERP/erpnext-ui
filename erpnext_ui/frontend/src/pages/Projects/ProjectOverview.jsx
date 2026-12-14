@@ -60,14 +60,8 @@ function ProjectDashboard({ project }) {
       <div className={TILE_GRID}>
         {tiles.map(([key, stats]) => (
           <ProjectDashboardTile key={key} to={`${root}/documents/${key}`} title={t(projectDocumentKinds[key].label)}
-            icon={ICONS[key]} total={stats.total}>
-            <div className="pointer-events-none relative z-10 flex flex-wrap gap-1">
-              {Object.entries(stats.statuses || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([status, count]) => (
-                <button key={status} type="button" className="pointer-events-auto rounded-full bg-muted px-2 py-1 text-xs hover:bg-primary/10 hover:text-primary"
-                  onClick={() => navigate(`${root}/documents/${key}?status=${encodeURIComponent(status)}`)}>{status} · {count}</button>
-              ))}
-            </div>
-          </ProjectDashboardTile>
+            icon={ICONS[key]} total={stats.total} statuses={stats.statuses}
+            onStatus={(status) => navigate(`${root}/documents/${key}?status=${encodeURIComponent(status)}`)} />
         ))}
         <ProjectOperationApprovalTile project={project} />
       </div>
@@ -76,7 +70,7 @@ function ProjectDashboard({ project }) {
         <div className={`${TILE_GRID} auto-rows-[minmax(6rem,auto)]`}>
           {planningTiles.map(({ key, icon, list }) => (
             <ProjectDashboardTile key={key} to={list} icon={icon}
-              title={t(`sales.costAndSchedule.tiles.${key}.title`)} total={statistics[key].total} />
+              title={t(`sales.costAndSchedule.tiles.${key}.title`)} total={statistics[key].total} statuses={statistics[key].statuses} />
           ))}
         </div>
       </section>}

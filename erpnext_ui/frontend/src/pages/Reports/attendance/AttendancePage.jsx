@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHeader } from "../../../context/HeaderContext";
 import { fetchMonthlyAttendance } from "../../../utils/monthlyAttendance";
@@ -6,6 +6,7 @@ import { fetchMonthlyAttendance } from "../../../utils/monthlyAttendance";
 import AttendanceCalendar from "./AttendanceCalendar";
 import AttendanceGrid from "./AttendanceGrid";
 import AttendanceLegend from "./AttendanceLegend";
+import { attendanceCounts, normalizeStatus } from "./attendanceReportUtils";
 
 import FilterModal from "../../../components/FilterModal";
 import AppModal from "../../../components/AppModal";
@@ -59,10 +60,6 @@ const PIE_COLORS = [
   "var(--chart-5)",
 ];
 
-function normalizeStatus(code) {
-  if (code === "HD/A" || code === "HD/P") return "HD";
-  return code || "";
-}
 
 export default function AttendancePage() {
   const { setHeader } = useHeader();
@@ -90,21 +87,26 @@ export default function AttendancePage() {
   const [requestType, setRequestType] = useState("attendance"); // "attendance" or "leave"
 
   /* ================= HEADER ================= */
+  const reportBreadcrumbs = useMemo(() => [
+    { label: t("common.home"), path: "/" },
+    { label: t("nav.reports"), path: "/reports" },
+    { label: t("reports.attendance") },
+  ], [t]);
+  const reportHeader = useMemo(() => ({
+    title: t("reports.attendance"),
+    subtitle: t("reports.attendanceSubtitle"),
+    breadcrumbs: reportBreadcrumbs,
+    backFallback: "/reports",
+  }), [t, reportBreadcrumbs]);
+  const requestWasOpen = useRef(false);
   useEffect(() => {
-    setHeader({
-      title: t("reports.attendanceTitle"),
-      subtitle: t("reports.attendanceSubtitle"),
-
-      breadcrumbs: [
-        { label: t("common.home"), path: "/" },
-        { label: t("nav.reports"), path: "/reports" },
-        { label: t("reports.attendanceTitle") },
-      ],
-    });
-
+    setHeader(reportHeader);
     return () => setHeader({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [setHeader, reportHeader]);
+  useEffect(() => {
+    if (requestWasOpen.current && !showRequestModal) setHeader(reportHeader);
+    requestWasOpen.current = showRequestModal;
+  }, [showRequestModal, reportHeader, setHeader]);
 
   /* ================= PAGE-LEVEL MATRIX (KPIs + charts) ================= */
   useEffect(() => {
@@ -151,22 +153,7 @@ export default function AttendancePage() {
     return t("reports.noData");
   };
 
-  const kpis = useMemo(() => {
-    const counts = { P: 0, A: 0, HD: 0, L: 0, WFH: 0, "": 0 };
-    matrix.rows.forEach((row) => {
-      Object.values(row.statuses || {}).forEach((raw) => {
-        const code = normalizeStatus(raw);
-        // Treat WFH as present for KPI present count + keep separate
-        if (code === "WFH") {
-          counts.WFH += 1;
-          counts.P += 1;
-        } else if (code in counts) {
-          counts[code] += 1;
-        }
-      });
-    });
-    return counts;
-  }, [matrix.rows]);
+  const kpis = useMemo(() => attendanceCounts(matrix.rows), [matrix.rows]);
 
   const statusSeries = useMemo(() => {
     const counts = { P: 0, A: 0, HD: 0, L: 0, WFH: 0, "": 0 };
@@ -178,7 +165,7 @@ export default function AttendancePage() {
     });
     // Prefer distinct slices: Present (P only), Absent, Half Day, On Leave, WFH, No Data
     const series = [
-      { key: "P", name: statusLabel("P"), value: counts.P - counts.WFH },
+      { key: "P", name: statusLabel("P"), value: counts.P },
       { key: "A", name: statusLabel("A"), value: counts.A },
       { key: "HD", name: statusLabel("HD"), value: counts.HD },
       { key: "L", name: statusLabel("L"), value: counts.L },
@@ -293,7 +280,7 @@ export default function AttendancePage() {
       />
 
       {/* KPIs */}
-      <StatRow>
+      <StatRow compact>
         <StatCard
           value={loadingMatrix ? "—" : kpis.P}
           label={t("reports.present")}
@@ -320,6 +307,20 @@ export default function AttendancePage() {
           label={t("reports.onLeave")}
           icon={CalendarX}
           color="var(--chart-1)"
+          loading={loadingMatrix}
+        />
+        <StatCard
+          value={loadingMatrix ? "—" : kpis.WO}
+          label={t("reports.weeklyOff")}
+          icon={CalendarDays}
+          color="var(--chart-4)"
+          loading={loadingMatrix}
+        />
+        <StatCard
+          value={loadingMatrix ? "—" : kpis.H}
+          label={t("reports.holiday")}
+          icon={CalendarDays}
+          color="var(--chart-5)"
           loading={loadingMatrix}
         />
       </StatRow>
@@ -665,9 +666,9 @@ export default function AttendancePage() {
           </div>
         ) : null}
 
-        {requestType === "leave" && <LeaveApplicationForm />}
+        {requestType === "leave" && <LeaveApplicationForm headerBreadcrumbs={reportBreadcrumbs} />}
 
-        {requestType === "attendance" && <AttendanceRequestForm />}
+        {requestType === "attendance" && <AttendanceRequestForm headerBreadcrumbs={reportBreadcrumbs} />}
       </AppModal>
     </DashboardShell>
   );

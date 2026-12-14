@@ -1,5 +1,6 @@
 {
 	"operationPlanning": {
+		"removeAssignmentsFirst": "Remove resource assignments for {operation} before removing or changing this operation.",
 		"newSchedule": "New Operation Schedule Plan",
 		"detailedReport": "Detailed Report",
 		"projectSummary": "Project Summary",
@@ -13,6 +14,12 @@
 		"details": "{name} Details",
 		"context": "Planning Context",
 		"schedule": "Operation Schedule",
+		"verifyResources": "Verify Resource Assignments",
+		"assignmentCount": "Assignments: {count}",
+		"missingDates": "Enter Start Date and End Date for schedule row {row}.",
+		"missingHeads": "No Operation Head available for {names}. These operations were skipped.",
+		"noOperations": "This Routing has no operations.",
+		"replaceSchedule": "Replace the schedule? Matching heads keep their dates, CHP and resources. Other rows will be removed, including {count} resource assignments.",
 		"planResources": "Plan Resource Assignments",
 		"operationResources": "Operation Level Resource Assignments",
 		"review": "Review",
@@ -73,7 +80,7 @@
 			"title": "Planning", "documents": "Estimates and Plans", "masters": "Masters", "reports": "Reports", "help": "Tools and Help",
 			"totalCost": "Total Cost",
 			"ratingDescription": "Rating Description",
-			"formTabs": { "header": "Header", "details": "Details" },
+			"formTabs": { "header": "Header", "details": "Details", "total": "Total", "costHeadList": "Cost Head List" },
 			"validation": { "endBeforeStart": "End Date in row {row} cannot be earlier than Start Date." },
 			"tiles": {
 				"predesignCost": { "title": "PreDesign Cost", "description": "Create and manage material, service, and overhead estimates" },

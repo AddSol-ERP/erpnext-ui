@@ -1,5 +1,18 @@
 {
  "production": {
+  "currentSession": "वर्तमान सत्र",
+  "switchJobCard": "जॉब कार्ड बदलें",
+  "searchJobCards": "जॉब कार्ड खोजें",
+  "noJobCardsToSwitch": "कोई जॉब कार्ड उपलब्ध नहीं है।",
+  "backToJobCard": "जॉब कार्ड पर वापस जाएँ",
+  "activities": "गतिविधियाँ",
+  "logActivity": "गतिविधि दर्ज करें",
+  "activityDescription": "आपने क्या काम किया?",
+  "activityHistory": "गतिविधि इतिहास",
+  "noActivities": "अभी कोई गतिविधि दर्ज नहीं है।",
+  "moreActivities": "और दिखाएँ",
+  "activityRetry": "गतिविधि सहेज ली गई है, लेकिन कुछ अनुलग्नक अपलोड होने बाकी हैं। पूरा करने के लिए पुनः प्रयास करें।",
+  "activitySaveFailed": "गतिविधि सहेजी नहीं जा सकी।",
   "relatedTransferUnavailable": "जॉब कार्ड स्थानांतरण उपलब्ध नहीं हैं या आपको अनुमति नहीं है।",
   "jobCardTransfer": "जॉब कार्ड अनुरोध",
   "manufactureTransfer": "निर्माण स्थानांतरण",

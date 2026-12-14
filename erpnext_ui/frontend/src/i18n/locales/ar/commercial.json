@@ -1,5 +1,6 @@
 {
 	"operationPlanning": {
+		"removeAssignmentsFirst": "أزل تعيينات الموارد للعملية {operation} قبل حذفها أو تغييرها.",
 		"newSchedule": "خطة جدول عمليات جديدة",
 		"detailedReport": "التقرير التفصيلي",
 		"projectSummary": "ملخص المشروع",
@@ -13,6 +14,12 @@
 		"details": "تفاصيل {name}",
 		"context": "سياق التخطيط",
 		"schedule": "جدول العمليات",
+		"verifyResources": "تحقق من تخصيص الموارد",
+		"assignmentCount": "التخصيصات: {count}",
+		"missingDates": "أدخل تاريخ البدء وتاريخ الانتهاء في صف الجدول {row}.",
+		"missingHeads": "لا يتوفر رأس عملية لـ {names}. تم تخطي هذه العمليات.",
+		"noOperations": "لا توجد عمليات في هذا المسار.",
+		"replaceSchedule": "استبدال الجدول؟ ستبقى التواريخ وCHP والموارد للرؤوس المتطابقة. ستُحذف الصفوف الأخرى مع {count} من تخصيصات الموارد.",
 		"planResources": "تخصيص الموارد على مستوى الخطة",
 		"operationResources": "تخصيص الموارد على مستوى العملية",
 		"review": "مراجعة",
@@ -73,7 +80,7 @@
 			"title": "التكلفة والجدول الزمني", "documents": "التقديرات والخطط", "masters": "البيانات الأساسية", "reports": "التقارير", "help": "الأدوات والمساعدة",
 			"totalCost": "إجمالي التكلفة",
 			"ratingDescription": "وصف التصنيف",
-			"formTabs": { "header": "الرأس", "details": "التفاصيل" },
+			"formTabs": { "header": "الرأس", "details": "التفاصيل", "total": "الإجمالي", "costHeadList": "قائمة بنود التكلفة" },
 			"validation": { "endBeforeStart": "لا يمكن أن يسبق تاريخ الانتهاء تاريخ البدء في الصف {row}." },
 			"tiles": {
 				"predesignCost": { "title": "تكلفة ما قبل التصميم", "description": "إنشاء وإدارة تقديرات المواد والخدمات والتكاليف العامة" },

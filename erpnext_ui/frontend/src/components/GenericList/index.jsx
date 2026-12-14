@@ -133,7 +133,7 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
   const [data, setData] = useState([]);
   const [loadedFieldsByDoctype, setLoadedFieldsByDoctype] = useState({});
   const [search, setSearch] = useState("");
-  const [selectedFilters, setSelectedFilters] = useState(() => !planningAccess && projectContext ? { project: projectContext } : {});
+  const [selectedFilters, setSelectedFilters] = useState({});
   const effectiveSelectedFilters = useMemo(
     () => !planningAccess && projectContext ? { ...selectedFilters, project: projectContext } : selectedFilters,
     [planningAccess, projectContext, selectedFilters],
@@ -524,7 +524,7 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
 
     setHeader({
       title: decodedDoctype,
-      subtitle: planningAccess ? (projectContext || t("operationPlanning.sharedMaster")) : t("common.module", { name: hubName }),
+      subtitle: projectContext || planningAccess ? (projectContext || t("operationPlanning.sharedMaster")) : t("common.module", { name: hubName }),
       breadcrumbs: [
         ...(projectContext ? operationPlanningBreadcrumbs(t, projectContext) : [
           { label: t("common.home"), path: "/" },
