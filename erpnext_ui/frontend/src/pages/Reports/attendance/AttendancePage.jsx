@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHeader } from "../../../context/HeaderContext";
 import { fetchMonthlyAttendance } from "../../../utils/monthlyAttendance";
@@ -87,21 +87,26 @@ export default function AttendancePage() {
   const [requestType, setRequestType] = useState("attendance"); // "attendance" or "leave"
 
   /* ================= HEADER ================= */
+  const reportBreadcrumbs = useMemo(() => [
+    { label: t("common.home"), path: "/" },
+    { label: t("nav.reports"), path: "/reports" },
+    { label: t("reports.attendance") },
+  ], [t]);
+  const reportHeader = useMemo(() => ({
+    title: t("reports.attendance"),
+    subtitle: t("reports.attendanceSubtitle"),
+    breadcrumbs: reportBreadcrumbs,
+    backFallback: "/reports",
+  }), [t, reportBreadcrumbs]);
+  const requestWasOpen = useRef(false);
   useEffect(() => {
-    setHeader({
-      title: t("reports.attendanceTitle"),
-      subtitle: t("reports.attendanceSubtitle"),
-
-      breadcrumbs: [
-        { label: t("common.home"), path: "/" },
-        { label: t("nav.reports"), path: "/reports" },
-        { label: t("reports.attendanceTitle") },
-      ],
-    });
-
+    setHeader(reportHeader);
     return () => setHeader({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [setHeader, reportHeader]);
+  useEffect(() => {
+    if (requestWasOpen.current && !showRequestModal) setHeader(reportHeader);
+    requestWasOpen.current = showRequestModal;
+  }, [showRequestModal, reportHeader, setHeader]);
 
   /* ================= PAGE-LEVEL MATRIX (KPIs + charts) ================= */
   useEffect(() => {
@@ -661,9 +666,9 @@ export default function AttendancePage() {
           </div>
         ) : null}
 
-        {requestType === "leave" && <LeaveApplicationForm />}
+        {requestType === "leave" && <LeaveApplicationForm headerBreadcrumbs={reportBreadcrumbs} />}
 
-        {requestType === "attendance" && <AttendanceRequestForm />}
+        {requestType === "attendance" && <AttendanceRequestForm headerBreadcrumbs={reportBreadcrumbs} />}
       </AppModal>
     </DashboardShell>
   );

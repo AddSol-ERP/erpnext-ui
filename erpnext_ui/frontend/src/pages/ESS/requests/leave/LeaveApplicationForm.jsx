@@ -47,7 +47,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 const LEAVE_FIELD_TABS = { employee: 0, leave_approver: 0, leave_type: 0, from_date: 0, to_date: 0, half_day: 1, description: 1 };
 
-export default function LeaveApplicationForm() {
+export default function LeaveApplicationForm({ headerBreadcrumbs }) {
   const { name } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -689,7 +689,7 @@ export default function LeaveApplicationForm() {
         ? t("requests.header.leaveEditSubtitle")
         : t("requests.header.leaveNewSubtitle"),
 
-      breadcrumbs: [
+      breadcrumbs: headerBreadcrumbs || [
         { label: t("common.home"), path: "/" },
         { label: t("nav.ess"), path: "/ess" },
         { label: t("requests.header.leaveListTitle"), path: "/ess/leave" },
@@ -794,6 +794,7 @@ export default function LeaveApplicationForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     t,
+    headerBreadcrumbs,
     name,
     isEdit,
     setHeader,
