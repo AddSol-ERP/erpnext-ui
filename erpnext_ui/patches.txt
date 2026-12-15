@@ -63,3 +63,4 @@ erpnext_ui.patches.planning.seed_operation_heads
 erpnext_ui.patches.planning.rework_operation_schedule
 erpnext_ui.patches.planning.fix_extracted_report_modules
 erpnext_ui.patches.planning.hide_legacy_operation_head_list_columns
+erpnext_ui.patches.planning.sync_schedule_routing

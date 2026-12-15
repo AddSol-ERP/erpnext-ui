@@ -56,8 +56,8 @@ export default function PlanningDocumentForm({ reviewing, onCancel, onSave, savi
         </AppModal>
       )}
       {selected && (
-        <AppModal show onClose={() => setDialog(null)} title={selected.label} width="xl"
-          bodyClassName="px-3 py-6"
+        <AppModal show onClose={() => setDialog(null)} title={selected.label} width={selected.labelKey === "operationPlanning.operationResources" ? "full" : "xl"}
+          bodyClassName="px-5 py-6 sm:px-6"
           footer={<>
             {resources.filter((section) => section !== selected).map((section) => (
               <Button key={section.labelKey} type="button" variant="outline" className="h-auto min-h-9 whitespace-normal"
