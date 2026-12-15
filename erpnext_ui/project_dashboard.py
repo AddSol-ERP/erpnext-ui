@@ -13,6 +13,12 @@ KINDS = {
 	"stock": ("Stock Entry", "Stock Entry Detail"),
 }
 
+PLANNING_KINDS = {
+	"predesignCost": ("PreDesign Cost", None),
+	"operationSchedulePlan": ("Operation Schedule Plan", None),
+}
+DASHBOARD_KINDS = KINDS | PLANNING_KINDS
+
 
 def _project(project):
 	doc = frappe.get_doc("Project", project)
@@ -21,12 +27,14 @@ def _project(project):
 
 
 def _rows(project, company, kind):
-	doctype, childtype = KINDS[kind]
+	doctype, childtype = DASHBOARD_KINDS[kind]
 	if not frappe.has_permission(doctype, "read"):
 		return None
 	meta = frappe.get_meta(doctype)
-	filters = {"docstatus": ["!=", 2]}
-	if meta.has_field("company"):
+	# The Planning tiles open the existing lists, which scope by Project
+	# and include every document status, including cancelled plans.
+	filters = {} if kind in PLANNING_KINDS else {"docstatus": ["!=", 2]}
+	if kind not in PLANNING_KINDS and meta.has_field("company"):
 		filters["company"] = company
 	if not childtype:
 		filters["project"] = project
@@ -90,7 +98,7 @@ def dashboard(project):
 	p = _project(project)
 	mode = frappe.db.get_value("UI Manufacturing Planning Settings", {"company": p.company}, "planning_mode") or "BOM-based"
 	statistics = {}
-	for kind, (doctype, _) in KINDS.items():
+	for kind, (doctype, _) in DASHBOARD_KINDS.items():
 		if kind == "boms" and mode == "Direct planning":
 			continue
 		# Separate permission per type; an inaccessible type is never counted.
@@ -99,7 +107,7 @@ def dashboard(project):
 		rows = _rows(project, p.company, kind)
 		statuses = {}
 		for row in rows:
-			status = "Draft" if int(row["docstatus"] or 0) == 0 else row["status"] or "Submitted"
+			status = {0: "Draft", 2: "Cancelled"}.get(int(row["docstatus"] or 0)) or row["status"] or "Submitted"
 			statuses[status] = statuses.get(status, 0) + 1
 		statistics[kind] = {"total": len(rows), "statuses": statuses,
 			"can_create": bool(frappe.has_permission(doctype, "create"))}

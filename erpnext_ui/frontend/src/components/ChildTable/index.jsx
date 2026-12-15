@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { AttachmentsPanel } from "../Attachments";
 import AppModal from "../AppModal";
 import { FormField } from "../FormField";
@@ -35,9 +36,11 @@ export default function ChildTable({
   // No "Items" default here: a default parameter runs before the component
   // body, so it cannot call useTranslation. Resolved below instead.
   title: titleProp,
+  headerTarget,
   columns = [],
   value = [],
   onChange,
+  validateChange,
   disabled = false,
   pricingSide,
   compactFields,
@@ -59,6 +62,7 @@ export default function ChildTable({
   onOperationRulesChange,
   dateRangeFields,
   allowRowCancel = false,
+  resourceFields,
   inlineVendorFiles = false,
   responsiveCards = false,
   company,
@@ -127,6 +131,7 @@ export default function ChildTable({
   }, [value]);
 
   const update = (newData) => {
+    if (validateChange && !validateChange(newData)) return;
     dataRef.current = newData;
     setData(newData);
     onChange && onChange(newData);
@@ -136,6 +141,38 @@ export default function ChildTable({
     const updated = [...data];
     updated[rowIndex] = { ...updated[rowIndex] };
     updated[rowIndex][field] = val;
+    if (resourceFields && ["resource_type", "outsourced_team"].includes(field)) {
+      const isType = field === "resource_type";
+      if (isType) {
+        Object.assign(updated[rowIndex], { resource_source: "", employee: "", workstation: "", outsourced_team: "" });
+      }
+      update(updated);
+      if (!val) return;
+      const version = rowEditVersion.current;
+      const doctype = isType ? "Resource Type" : "Outsourced Team";
+      try {
+        const { data: linked } = await get(`resource/${doctype}/${encodeURIComponent(val)}`);
+        const row = dataRef.current[rowIndex];
+        if (version !== rowEditVersion.current || row?.[field] !== val) return;
+        if (!Number(linked.is_active)) throw new Error(t("operationPlanning.inactiveResource"));
+        const latest = [...dataRef.current];
+        latest[rowIndex] = {
+          ...row,
+          resource_source: isType ? linked.resource_source : row.resource_source,
+          capacity_unit: row.capacity_unit || (isType ? linked.default_capacity_unit : linked.capacity_unit) || "",
+          planned_capacity: isType ? row.planned_capacity : row.planned_capacity || linked.default_capacity || "",
+        };
+        update(latest);
+      } catch (error) {
+        if (version === rowEditVersion.current && dataRef.current[rowIndex]?.[field] === val) {
+          const latest = [...dataRef.current];
+          latest[rowIndex] = { ...latest[rowIndex], [field]: "" };
+          update(latest);
+          toast.error(error.message);
+        }
+      }
+      return;
+    }
     if (allowRowCancel && field === "piece_type" && val === "Offcut") {
       updated[rowIndex].job_card = "";
       updated[rowIndex].work_order = "";
@@ -271,12 +308,17 @@ export default function ChildTable({
     const missingRequired = columns.find(
       (column) => column.required && (row?.[column.field] == null || row[column.field] === ""),
     );
-    if (missingRequired) {
+    if (!disabled && missingRequired) {
       toast.error(t("common.fieldRequired", { field: missingRequired.label || missingRequired.field }));
       return;
     }
+    const resourceField = resourceFields?.[row?.resource_source];
+    if (!disabled && resourceFields && (!resourceField || !row[resourceField])) {
+      toast.error(t("operationPlanning.selectResource"));
+      return;
+    }
     if (
-      dateRangeFields &&
+      !disabled && dateRangeFields &&
       row?.[dateRangeFields.start] &&
       row?.[dateRangeFields.end] &&
       row[dateRangeFields.end] < row[dateRangeFields.start]
@@ -311,6 +353,10 @@ export default function ChildTable({
 
   const editorColumns = columns.filter((column) => {
     if (column.hideInEditor) return false;
+    if (resourceFields && Object.values(resourceFields).includes(column.field)) {
+      const row = data[editingRow];
+      return column.field === resourceFields[row?.resource_source] || Boolean(row?.[column.field]);
+    }
     if (precisionDoctype !== "BOM Item") return true;
     const basic = ["item_code", "item_name", "qty", "uom", "rate", "operation"];
     const pricing = ["custom_pricing_uom", "custom_rate_per_pricing_uom", "custom_chargeable_qty"];
@@ -329,27 +375,30 @@ export default function ChildTable({
             <FieldRenderer id={`child-row-${column.field}`} type={column.type} value={data[editingRow][column.field]} options={column.options}
               disabled={disabled || column.readOnly} onChange={(next) => handleChange(editingRow, column.field, next)} />
             <label htmlFor={`child-row-${column.field}`}>{column.label}{column.required && !disabled && <span className="ms-1 text-destructive">*</span>}</label>
-          </div> : <FormField key={column.field} label={column.label} required={column.required && !disabled} className={column.type === "link" && column.options === "Item" ? "sm:col-span-2" : undefined}>
-            {column.field === "operation_row" && approvalOperations ? <FormSelect value={data[editingRow][column.field] || ""} placeholder={t("production.selectOperation")} options={approvalOperations.filter((operation) => operation.name).map((operation, index) => ({ value: operation.name, label: `${index + 1}. ${operation.operation || "—"}` }))} disabled={disabled} onChange={(next) => handleChange(editingRow, column.field, next)} /> : precisionSupported && column.type === "number" && isBomMoneyField(column.field, column.fieldtype) ? <BomMoneyInput aria-label={column.label} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : data[editingRow][column.field]} disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} onChange={(next) => handleChange(editingRow, column.field, next)} /> : <FieldRenderer type={column.type} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : column.field === "custom_pricing_uom" && bomItemPricing?.item === editingBomItem ? (data[editingRow][column.field] || bomItemPricing.state?.pricing_uom || "") : (disabled || column.readOnly) && precisionSupported && ["Currency", "Float"].includes(column.fieldtype) && precision?.[column.field] != null && data[editingRow][column.field] != null && data[editingRow][column.field] !== "" ? Number(data[editingRow][column.field]).toFixed(precision[column.field]) : data[editingRow][column.field]} options={column.options} filters={editorFilters(column) || (column.options === "UI Operation Approval Instruction" ? { enabled: 1, ...(data[editingRow].perspective ? { perspective: data[editingRow].perspective } : {}), ...(data[editingRow].approval_point ? { approval_point: data[editingRow].approval_point } : {}) } : undefined)}
+          </div> : <FormField key={column.field} htmlFor={`child-row-${column.field}`} label={column.label} required={(column.required || (resourceFields && column.field === resourceFields[data[editingRow]?.resource_source])) && !disabled} className={column.type === "link" && column.options === "Item" ? "sm:col-span-2" : undefined}>
+            {column.field === "operation_row" && approvalOperations ? <FormSelect value={data[editingRow][column.field] || ""} placeholder={t("production.selectOperation")} options={approvalOperations.filter((operation) => operation.name).map((operation, index) => ({ value: operation.name, label: `${index + 1}. ${operation.operation || "—"}` }))} disabled={disabled} onChange={(next) => handleChange(editingRow, column.field, next)} /> : precisionSupported && column.type === "number" && isBomMoneyField(column.field, column.fieldtype) ? <BomMoneyInput aria-label={column.label} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : data[editingRow][column.field]} disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} onChange={(next) => handleChange(editingRow, column.field, next)} /> : <FieldRenderer id={`child-row-${column.field}`} type={column.type} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : column.field === "custom_pricing_uom" && bomItemPricing?.item === editingBomItem ? (data[editingRow][column.field] || bomItemPricing.state?.pricing_uom || "") : (disabled || column.readOnly) && precisionSupported && ["Currency", "Float"].includes(column.fieldtype) && precision?.[column.field] != null && data[editingRow][column.field] != null && data[editingRow][column.field] !== "" ? Number(data[editingRow][column.field]).toFixed(precision[column.field]) : data[editingRow][column.field]} options={column.options} filters={editorFilters(column) || (column.options === "UI Operation Approval Instruction" ? { enabled: 1, ...(data[editingRow].perspective ? { perspective: data[editingRow].perspective } : {}), ...(data[editingRow].approval_point ? { approval_point: data[editingRow].approval_point } : {}) } : undefined)}
               disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} attachmentField={column.field} onChange={(next) => handleChange(editingRow, column.field, next)} />}
             {pricingSide && column.field === "custom_chargeable_qty" && <UomPricingEstimate row={data[editingRow]} side={pricingSide} readOnly={disabled || !!data[editingRow].docstatus} fixedMoneyDecimals={precisionDoctype === "BOM Item"} />}
           </FormField>;
 
   if (inlineVendorFiles) return <InlineVendorFiles title={title} value={data} onChange={update} disabled={disabled} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} />;
 
+  // Keep row creation and editor state here even when the section owns the heading.
+  const addButton = !disabled && (
+    <Button type="button" size="sm" onClick={addRow}>
+      <Plus />
+      {t("common.addRow")}
+    </Button>
+  );
+
   return (
     <div className={`min-w-0 bg-card ${fillHeight ? "flex min-h-0 flex-1 flex-col overflow-hidden" : ""}`}>
-      {/* HEADER */}
-      <div className={`flex shrink-0 items-center justify-between gap-2 border-b border-border/60 px-3 py-2 ${simplifiedMaterialEditor ? "" : "sm:px-4"}`}>
-        <div className="text-sm font-semibold">{title}</div>
-
-        {!disabled && (
-          <Button type="button" size="sm" onClick={addRow}>
-            <Plus />
-            {t("common.addRow")}
-          </Button>
-        )}
-      </div>
+      {headerTarget === undefined ? (
+        <div className={`flex shrink-0 items-center justify-between gap-2 border-b border-border/60 px-3 py-2 ${simplifiedMaterialEditor ? "" : "sm:px-4"}`}>
+          <div className="text-sm font-semibold">{title}</div>
+          {addButton}
+        </div>
+      ) : headerTarget && createPortal(addButton, headerTarget)}
 
       <div className={`${responsiveCards ? "" : "md:hidden "}${fillHeight ? "min-h-0 flex-1 overflow-y-auto overscroll-contain" : parentScroll || responsiveCards ? "" : "max-h-[min(28rem,55dvh)] overflow-y-auto overscroll-contain"}`} role="region" aria-label={title} tabIndex={0}>
         {data.length === 0 ? emptyMessage : data.map((row, rowIndex) => responsiveCards ? <div key={rowIndex} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/60 px-3 py-2 sm:flex-nowrap">

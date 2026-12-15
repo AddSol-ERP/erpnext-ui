@@ -7,7 +7,9 @@ async function loadErpUIBuild(containerId) {
 	const ASSETS_BASE = "/assets/erpnext_ui/erp_ui";
 
 	try {
-		const res = await fetch(MANIFEST_URL);
+		// Frappe serves public assets with a max-age. The manifest's URL
+		// stays fixed between builds, even though the files it points to change.
+		const res = await fetch(MANIFEST_URL, { cache: "no-store" });
 		const manifest = await res.json();
 		const entry = manifest["src/main.jsx"] || {};
 		const jsFile = entry.file || "main.js";

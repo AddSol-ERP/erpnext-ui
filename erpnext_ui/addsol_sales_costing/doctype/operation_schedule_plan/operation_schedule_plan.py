@@ -29,6 +29,12 @@ class OperationSchedulePlan(Document):
 			self.project = frappe.db.get_value("PreDesign Cost", self.predesign_cost, "project")
 		if not self.project and self.quotation and frappe.get_meta("Quotation").has_field("custom_project"):
 			self.project = frappe.db.get_value("Quotation", self.quotation, "custom_project")
+		if self.work_order and self.project and not work_order_project:
+			# Older plans could link a Work Order that had no Project. Allow
+			# edits to those plans while enforcing the link on new assignments.
+			previous = self.get_doc_before_save()
+			if not previous or (previous.project, previous.work_order) != (self.project, self.work_order):
+				frappe.throw(_("Work Order {0} is not linked to this Project.").format(self.work_order))
 		if not self.company and self.project:
 			self.company = frappe.db.get_value("Project", self.project, "company")
 		if not self.company:

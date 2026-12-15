@@ -599,7 +599,21 @@ Variance` live in `addsol_nl_custom` and are rendered inside the SPA's **Store**
 module under `/store/reports/*` (the old `/reports/*` links redirect). The four
 Sales Costing reports (`PreDesign Cost Variance`, its Summary, `Operation Cost
 and Schedule`, and its Summary) are shipped in `erpnext_ui` under the
-`Addsol Sales Costing` module and are rendered under Projects > Planning.
+`Addsol Sales Costing` module and remain available in ERPNext Desk. The global Planning reports have
+their own routes. The Planning section on each Project Dashboard links directly to
+PreDesign Cost and Operation Schedule Plan. The dashboard counts both through
+its permission-aware statistics query using the same Project filter as their lists.
+The schedule list and Work Order picker query by the route Project. The single
+form shows context, related documents and schedule rows together. Resource
+assignment dialogs edit the same draft, and Save persists the entire plan.
+Save reviews both optional assignment counts before standard validation. Routing
+uses each row's head override or its Operation master, keeping the first occurrence
+and matching schedule details. Clearing the link keeps the schedule. Replacing
+rows requires confirmation and drops assignments for removed heads. Both saved
+forms use PrintPreview with native Frappe printview permission checks (read or print).
+PreDesign Cost shows its header, Cost Head rows and five responsive totals on one page.
+Its Sales route retains the Project query for project-specific lists, forms and sidebar
+selection. Planning tiles show the dashboard's permission-filtered status breakdown.
 `SPA_CUSTOM_REPORTS` (`api.py`) maps a key to `(report name, owning app)`, and
 `get_custom_report_data(report_key, filters)` runs it. Only the NL reports remain
 optional and are checked server-side before they are offered.

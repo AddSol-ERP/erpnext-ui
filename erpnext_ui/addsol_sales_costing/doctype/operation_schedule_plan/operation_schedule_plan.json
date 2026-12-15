@@ -2,7 +2,7 @@
  "autoname": "naming_series:",
  "doctype": "DocType",
  "engine": "InnoDB",
- "field_order": ["naming_series", "planning_context", "customer", "project", "context_column_break", "company", "work_order", "commercial_references", "quotation", "references_column_break", "sales_order", "predesign_cost", "schedule_section", "schedule_items", "plan_resources_section", "plan_resource_assignments", "resources_section", "resource_assignments", "amendment_section", "amended_from"],
+ "field_order": ["naming_series", "planning_context", "customer", "project", "context_column_break", "company", "work_order", "commercial_references", "quotation", "references_column_break", "sales_order", "predesign_cost", "routing", "schedule_section", "schedule_items", "plan_resources_section", "plan_resource_assignments", "resources_section", "resource_assignments", "amendment_section", "amended_from"],
  "fields": [
   {"default": "OSP-.YYYY.-.#####", "fieldname": "naming_series", "fieldtype": "Select", "label": "Naming Series", "options": "OSP-.YYYY.-.#####", "reqd": 1},
   {"collapsible": 1, "fieldname": "planning_context", "fieldtype": "Section Break", "label": "Planning Context"},
@@ -16,6 +16,7 @@
   {"fieldname": "references_column_break", "fieldtype": "Column Break"},
   {"fieldname": "sales_order", "fieldtype": "Link", "label": "Sales Order", "options": "Sales Order"},
   {"fieldname": "predesign_cost", "fieldtype": "Link", "label": "PreDesign Cost", "options": "PreDesign Cost"},
+  {"fieldname": "routing", "fieldtype": "Link", "label": "Routing", "options": "Routing"},
   {"collapsible": 1, "fieldname": "schedule_section", "fieldtype": "Section Break", "label": "Operation Schedule"},
   {"fieldname": "schedule_items", "fieldtype": "Table", "label": "Operation Schedule", "options": "Operation Schedule Plan Item", "reqd": 1},
   {"collapsible": 1, "fieldname": "plan_resources_section", "fieldtype": "Section Break", "label": "Plan-Level Resource Assignments"},

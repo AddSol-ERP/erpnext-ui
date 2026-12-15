@@ -1,0 +1,96 @@
+export function operationPlanningPath(project) {
+  return `/projects/view/${encodeURIComponent(project)}/operation-planning`;
+}
+
+export function operationPlanningBreadcrumbs(t, project) {
+  return [
+    { label: t("common.home"), path: "/" },
+    { label: t("projects.title"), path: "/projects" },
+    { label: project, path: `/projects/view/${encodeURIComponent(project)}` },
+  ];
+}
+
+export function scheduleAssignmentWithoutOperation(rows, assignments = []) {
+  const heads = new Set(rows.map((row) => row.operation_head).filter(Boolean));
+  return assignments.find((row) => row.operation_head && !heads.has(row.operation_head))?.operation_head;
+}
+
+export const RESOURCE_FIELDS = {
+  Employee: "employee",
+  Workstation: "workstation",
+  "Outsourced Team": "outsourced_team",
+};
+
+export function scheduleLinkFilters(field, doc) {
+  const company = doc.company ? { company: doc.company } : {};
+  const customer = doc.customer ? { customer: doc.customer } : {};
+  const project = doc.project ? { project: doc.project } : {};
+  return {
+    work_order: { ...company, project: doc.project },
+    quotation: { ...company, quotation_to: "Customer", ...(doc.customer ? { party_name: doc.customer } : {}) },
+    sales_order: { ...company, ...customer, ...project },
+    predesign_cost: { ...customer, ...project },
+  }[field];
+}
+
+export function scheduleRowFilters(field, table, doc) {
+  const scope = table === "plan_resource_assignments" ? "Plan-Level" : "Operation-Level";
+  return {
+    resource_type: { is_active: 1, assignment_scope: ["in", [scope, "Both"]] },
+    employee: { status: "Active" },
+    outsourced_team: { is_active: 1 },
+    operation_head: table === "resource_assignments"
+      ? { name: ["in", (doc.schedule_items || []).map((row) => row.operation_head).filter(Boolean)] }
+      : undefined,
+  }[field];
+}
+
+// Project links reuse the Sales route. The query survives reloads and distinguishes
+// them from estimates opened independently in Sales.
+export function sidebarPath({ pathname, search }) {
+  return /^\/sales\/PreDesign(?:%20| )Cost(?:\/|$)/.test(pathname) && new URLSearchParams(search).get("project")
+    ? "/projects" : pathname;
+}
+
+export function assignmentWarnings(doc) {
+  const heads = new Set((doc.schedule_items || []).map((row) => row.operation_head).filter(Boolean));
+  const seen = new Set();
+  const incomplete = (row) => {
+    const field = RESOURCE_FIELDS[row.resource_source];
+    const key = JSON.stringify([row.operation_head, row.resource_type, row[field]]);
+    if (seen.has(key)) return true;
+    seen.add(key);
+    return !row.resource_type || !field || !row[field] ||
+      Object.values(RESOURCE_FIELDS).some((other) => other !== field && row[other]);
+  };
+  // Both tables are optional. Only scheduled heads can receive operation assignments.
+  const warnings = [];
+  if (!doc.plan_resource_assignments?.length || doc.plan_resource_assignments.some(incomplete)) {
+    warnings.push("operationPlanning.planResources");
+  }
+  const rows = doc.resource_assignments || [];
+  if ((heads.size && !rows.length) || rows.some((row) => incomplete(row) || !heads.has(row.operation_head))) {
+    warnings.push("operationPlanning.operationResources");
+  }
+  return warnings;
+}
+
+// Routing rows can override the master. Keep the first occurrence because
+// OperationSchedulePlan.validate permits each head only once.
+export function routedSchedule(doc, operations, defaults) {
+  const previous = new Map((doc.schedule_items || []).map((row) => [row.operation_head, row]));
+  const heads = new Set();
+  const missing = new Set();
+  for (const row of operations) {
+    const head = row.custom_operation_head || defaults.get(row.operation);
+    if (head) heads.add(head);
+    else missing.add(row.operation || "#" + row.idx);
+  }
+  return {
+    missing: [...missing],
+    schedule_items: [...heads].map((operation_head, index) => ({
+      ...previous.get(operation_head), operation_head, idx: index + 1,
+    })),
+    resource_assignments: (doc.resource_assignments || []).filter((row) => heads.has(row.operation_head)),
+  };
+}

@@ -12,31 +12,31 @@ function FieldRenderer({ type, value, options, onChange, id, disabled = false, f
   const { t } = useTranslation();
   switch (type) {
     case "date":
-      return <Input type="date" value={value || ""} disabled={disabled} onChange={(event) => onChange(event.target.value)} />;
+      return <Input id={id} type="date" value={value || ""} disabled={disabled} onChange={(event) => onChange(event.target.value)} />;
     case "datetime":
-      return <Input type="datetime-local" step="1" value={value ? String(value).replace(" ", "T") : ""} disabled={disabled} onChange={(event) => onChange(event.target.value.replace("T", " "))} />;
+      return <Input id={id} type="datetime-local" step="1" value={value ? String(value).replace(" ", "T") : ""} disabled={disabled} onChange={(event) => onChange(event.target.value.replace("T", " "))} />;
     case "attach": {
-        const selectFile = async ([file]) => {
-          if (!file) return;
-          setUploading(true);
-          try {
-            const body = new FormData();
-            body.append("file", file);
-            body.append("is_private", "1");
-            if (attachmentDoctype && attachmentDocname) {
-              body.append("doctype", attachmentDoctype);
-              body.append("docname", attachmentDocname);
-              body.append("fieldname", attachmentField);
-            }
-            const response = await uploadFile("method/upload_file", body);
-            if (!response.message?.file_url) throw new Error(t("common.error"));
-            onChange(response.message.file_url);
-          } catch (error) {
-            toast.error(error.message);
-          } finally {
-            setUploading(false);
+      const selectFile = async ([file]) => {
+        if (!file) return;
+        setUploading(true);
+        try {
+          const body = new FormData();
+          body.append("file", file);
+          body.append("is_private", "1");
+          if (attachmentDoctype && attachmentDocname) {
+            body.append("doctype", attachmentDoctype);
+            body.append("docname", attachmentDocname);
+            body.append("fieldname", attachmentField);
           }
-        };
+          const response = await uploadFile("method/upload_file", body);
+          if (!response.message?.file_url) throw new Error(t("common.error"));
+          onChange(response.message.file_url);
+        } catch (error) {
+          toast.error(error.message);
+        } finally {
+          setUploading(false);
+        }
+      };
       return <div className="space-y-2">
         {/^\/(?:private\/)?files\//.test(value || "") && <a href={value} target="_blank" rel="noopener noreferrer" className="block truncate text-sm text-primary underline">{value.split("/").pop()}</a>}
         {!disabled && <div className="flex flex-wrap gap-2"><FilePicker disabled={uploading} label={uploading ? t("common.uploading") : attachmentLabel || t("attachments.addFiles")} onSelect={selectFile} />{attachmentCamera && <FilePicker camera disabled={uploading} label={t("attachments.camera")} accept="image/*" capture="environment" onSelect={selectFile} />}</div>}
@@ -46,6 +46,7 @@ function FieldRenderer({ type, value, options, onChange, id, disabled = false, f
     case "number":
       return (
         <Input
+          id={id}
           type="number"
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value)}
@@ -57,6 +58,7 @@ function FieldRenderer({ type, value, options, onChange, id, disabled = false, f
       const opts = typeof options === "string" ? options.split("\n") : [];
       return (
         <FormSelect
+          id={id}
           value={value ?? ""}
           onChange={onChange}
           placeholder="—"
@@ -83,6 +85,7 @@ function FieldRenderer({ type, value, options, onChange, id, disabled = false, f
     case "link":
       return (
         <LinkField
+          id={id}
           doctype={options}
           filters={filters}
           value={value}
@@ -95,6 +98,7 @@ function FieldRenderer({ type, value, options, onChange, id, disabled = false, f
     default:
       return (
         <Input
+          id={id}
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}

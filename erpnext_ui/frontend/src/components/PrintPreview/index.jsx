@@ -23,6 +23,7 @@ export default function PrintPreview() {
   const { doctype, name } = useParams();
   const hub = useHub();
   const navigate = useNavigate();
+  const planningList = useLocation().state?.planningList;
   const { setHeader } = useHeader();
   const { t } = useTranslation();
   const iframeRef = useRef(null);
@@ -98,7 +99,7 @@ export default function PrintPreview() {
       breadcrumbs: [
         { label: t("common.home"), path: "/" },
         { label: hub.charAt(0).toUpperCase() + hub.slice(1), path: `/${hub}` },
-        { label: decodedDoctype, path: `/${hub}/${encodeURIComponent(decodedDoctype)}` },
+        { label: decodedDoctype, path: planningList || `/${hub}/${encodeURIComponent(decodedDoctype)}` },
         { label: decodedName },
       ],
       actions: [

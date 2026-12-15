@@ -1,7 +1,9 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { AlertTriangle, ChevronRight } from "lucide-react";
 import { get } from "../../../services/api";
+import { useRole } from "../../../context/RoleContext";
 import { useHeader } from "../../../context/HeaderContext";
 import DashboardShell from "../../../components/dashboard/DashboardShell";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { cn } from "cn";
+import { operationPlanningBreadcrumbs, operationPlanningPath } from "../../Projects/operationPlanningContext";
 import FilterBar from "./FilterBar";
 import { REPORT_PAGES } from "./reportPages";
 import {
@@ -59,9 +62,14 @@ import { groupRows, isBlankCell } from "./group";
  * REAL rows.
  */
 
-export default function CustomReportPage({ reportKey, project, company }) {
+export default function CustomReportPage({ reportKey, project, company, operationPlanning = false }) {
   const { t } = useTranslation();
   const { setHeader } = useHeader();
+  const navigate = useNavigate();
+  const { canReadReport } = useRole() || {};
+  const isOperationSummary = reportKey === "sales-operation-cost-schedule-summary";
+  const companionReport = isOperationSummary ? "sales-operation-cost-schedule" : "sales-operation-cost-schedule-summary";
+  const showCompanionReport = operationPlanning && canReadReport?.(companionReport);
 
   const page = REPORT_PAGES[reportKey] || REPORT_PAGES["plate-stock-register"];
 
@@ -145,7 +153,7 @@ export default function CustomReportPage({ reportKey, project, company }) {
     setHeader({
       title: t(page.titleKey),
       subtitle: t(page.subtitleKey),
-      breadcrumbs: [
+      breadcrumbs: operationPlanning ? [...operationPlanningBreadcrumbs(t, project), { label: t(page.titleKey) }] : [
         { label: t("common.home"), path: "/" },
         ...(project ? [
           { label: t("projects.title"), path: "/projects" },
@@ -158,6 +166,11 @@ export default function CustomReportPage({ reportKey, project, company }) {
         { label: t(page.titleKey) },
       ],
       actions: [
+        ...(showCompanionReport ? [{
+          label: t(isOperationSummary ? "operationPlanning.detailedReport" : "operationPlanning.projectSummary"),
+          variant: "btn-outline-primary",
+          onClick: () => navigate(`${operationPlanningPath(project)}/reports/${companionReport}`),
+        }] : []),
         {
           label: t("common.refresh"),
           variant: "btn-outline-primary",
@@ -168,7 +181,7 @@ export default function CustomReportPage({ reportKey, project, company }) {
     });
     return () => setHeader({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page.titleKey, page.subtitleKey, page.deferInitialQuery, hasRun, filters, project]);
+  }, [operationPlanning, page.titleKey, page.subtitleKey, page.deferInitialQuery, hasRun, filters, project, showCompanionReport, companionReport]);
 
   useEffect(() => {
     // fetchReport setStates only after an awaited API response; the rule
@@ -247,7 +260,9 @@ export default function CustomReportPage({ reportKey, project, company }) {
           the rest fold into a popover that counts what is set inside it. */}
       {declaredFilters.length ? (
         <FilterBar
-          declared={declaredFilters}
+          declared={operationPlanning ? declaredFilters.map((filter) =>
+            filter.fieldname === "work_order" ? { ...filter, linkFilters: { project, ...(company ? { company } : {}) } } : filter,
+          ) : declaredFilters}
           values={filters}
           onChange={updateFilter}
           primary={primaryFilters}
@@ -337,7 +352,7 @@ export default function CustomReportPage({ reportKey, project, company }) {
                 // FLAT -- the report declares no grouping, so every row is its
                 // own row and every column is its own value. See isGrouped.
                 data.map((row, i) => (
-                  <TableRow key={row.name || i}>
+                  <TableRow key={row.name || i} className={cn(operationPlanning && row.is_total && "bg-muted font-semibold")}>
                     {visibleColumns.map((col) => (
                       <TableCell
                         key={col.fieldname}
@@ -345,6 +360,8 @@ export default function CustomReportPage({ reportKey, project, company }) {
                           isNumericColumn(col)
                             ? "text-end tabular-nums"
                             : col.fieldtype === "Link" && "text-primary",
+                          operationPlanning && ["hours_variance", "start_variance", "schedule_variance"].includes(col.fieldname) &&
+                            (Number(row[col.fieldname]) > 0 ? "text-destructive" : Number(row[col.fieldname]) < 0 && "text-emerald-700 dark:text-emerald-400"),
                         )}
                       >
                         {formatCell(row[col.fieldname], col)}

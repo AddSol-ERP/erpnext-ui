@@ -5,6 +5,7 @@ export default function LinkFieldWrapper({
   value,
   onChange,
   error,
+  filters,
   disabled = false,
 }) {
   const isDisabled = disabled || field.read_only;
@@ -12,6 +13,8 @@ export default function LinkFieldWrapper({
     <div className="flex flex-col gap-1" aria-invalid={error ? true : undefined}>
       <LinkField
         doctype={field.options}
+        filters={filters}
+        id={field.fieldname}
         value={value || ""}
         onChange={(val) => onChange(val)}
         placeholder={`Search ${field.options || field.label}...`}
