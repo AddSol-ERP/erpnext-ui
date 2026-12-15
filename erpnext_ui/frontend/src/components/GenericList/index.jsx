@@ -14,13 +14,14 @@ import { ListRow } from "../List/ListRow";
 import DataTable from "../List/DataTable";
 import { StatusBadge } from "../List/StatusBadge";
 import KanbanBoard from "../List/KanbanBoard";
+import RecordImage from "../List/RecordImage";
 import ViewSortControls from "../List/ViewSortControls";
 import { statusTone } from "../List/statusTones";
 import { formatMoney } from "../../lib/money";
 import useListPagination from "../../hooks/useListPagination";
 import { listFilterHandlers } from "../../lib/filterChips";
 import { getApprovalMeta } from "../../lib/approvalMeta";
-import { Plus, RefreshCcw } from "lucide-react";
+import { Plus, RefreshCcw, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Extract the hub name from the first segment of the current path. */
@@ -835,7 +836,8 @@ export default function GenericListPage({ doctypeOverride }) {
               <ListRow
                 key={item.raw?.name || idx}
                 item={item}
-                index={(allRecords ? 0 : limit_start) + idx + 1}
+                index={decodedDoctype === "Employee" ? undefined : (allRecords ? 0 : limit_start) + idx + 1}
+                leading={decodedDoctype === "Employee" ? <RecordImage title={item.title} icon={UserRound} sizeClassName="size-7" /> : undefined}
                 onClick={handleRowClick}
                 actions={isQuotationList ? selection(item.raw.name) : null}
               />
@@ -851,6 +853,8 @@ export default function GenericListPage({ doctypeOverride }) {
           onRowClick={(row) => handleRowClick(row.raw)}
           loading={loading}
           rowOffset={allRecords ? 0 : limit_start}
+          showIndex={decodedDoctype !== "Employee"}
+          leadingCell={decodedDoctype === "Employee" ? (row) => <RecordImage title={row.title} icon={UserRound} sizeClassName="size-7" /> : undefined}
         />
       }
       pagination={

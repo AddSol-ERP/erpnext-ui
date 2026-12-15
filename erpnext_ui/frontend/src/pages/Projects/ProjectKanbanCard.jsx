@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { StatusBadge } from "../../components/List/StatusBadge";
 import { statusTone } from "../../components/List/statusTones";
 import ProjectHealthIndicators from "../../components/List/ProjectHealthIndicators";
+import RecordImage from "../../components/List/RecordImage";
 
 export default function ProjectKanbanCard({ project, health, onOpen }) {
   const { t } = useTranslation();
@@ -13,14 +14,10 @@ export default function ProjectKanbanCard({ project, health, onOpen }) {
     <button
       type="button"
       onClick={() => onOpen(project)}
-      className="group flex h-44 min-w-0 flex-col rounded-lg border border-border/70 bg-card p-3.5 text-start shadow-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4"
+      className="group flex min-h-44 min-w-0 flex-col bg-card p-3.5 text-start transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-4"
     >
       <span className="flex min-w-0 items-center gap-3">
-        {project.customer_image ? (
-          <img src={project.customer_image} alt="" className="size-10 shrink-0 rounded-lg border border-border/60 bg-background object-contain p-0.5" />
-        ) : (
-          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><FolderKanban className="size-5" /></span>
-        )}
+        <RecordImage src={project.customer_image} title={project.project_name || project.name} icon={FolderKanban} imageClassName="bg-background object-contain p-0.5" />
         <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
           <span className="min-w-0 truncate text-sm font-semibold tracking-tight text-foreground" title={project.project_name || project.name}>
             {project.project_name || project.name}

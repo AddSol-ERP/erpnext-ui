@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
 
-export function ListRow({ item, onClick, index, actions, className = "" }) {
+export function ListRow({ item, onClick, index, actions, leading, className = "" }) {
   const status = item.statusLabel || item.status;
   const statusColor = item.statusColor || item.status;
 
@@ -40,6 +40,7 @@ export function ListRow({ item, onClick, index, actions, className = "" }) {
           {index}
         </span>
       )}
+      {leading}
 
       {/* LEFT */}
       <div className="min-w-0 flex-grow">

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Plus, RefreshCcw, Search, Settings2 } from "lucide-react";
+import { FolderKanban, Plus, RefreshCcw, Search, Settings2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useHeader } from "../../context/HeaderContext";
@@ -18,6 +18,8 @@ import { StatusBadge } from "../../components/List/StatusBadge";
 import { statusTone } from "../../components/List/statusTones";
 import ViewSortControls from "../../components/List/ViewSortControls";
 import ProjectKanbanCard from "./ProjectKanbanCard";
+import RecordGrid from "../../components/List/RecordGrid";
+import RecordImage from "../../components/List/RecordImage";
 
 const DEFAULT_PAGE_SIZE = "20";
 const PROJECT_PREFERENCE_KEY = "erpnext-ui:generic-list-preferences:v1";
@@ -180,7 +182,6 @@ export default function Projects() {
   })), [result.rows, t]);
   const columns = useMemo(() => [
     { id: "projectId", header: `${t("projects.projectId")} / ${t("manufacturing.project")}`, cell: (row) => <div className="min-w-0 leading-tight"><span className="block whitespace-nowrap">{row.raw.name}</span>{row.title !== row.raw.name && <span className="block max-w-xs truncate text-xs font-normal text-muted-foreground" title={row.title}>{row.title}</span>}</div> },
-    { id: "company", header: t("store.filters.company"), hideBelow: "lg", cell: (row) => <span className="text-xs text-muted-foreground">{row.raw.company || "—"}</span> },
     { id: "customer", header: t("store.filters.customer"), hideBelow: "lg", cell: (row) => <span className="text-xs text-muted-foreground">{row.raw.customer || "—"}</span> },
     { id: "status", header: t("common.status"), cell: (row) => <StatusBadge tone={row.statusColor}>{row.statusLabel}</StatusBadge> },
     { id: "completion", header: t("projects.completion"), cell: (row) => <span className="text-xs tabular-nums">{Number(row.raw.percent_complete || 0).toFixed(0)}%</span> },
@@ -223,6 +224,7 @@ export default function Projects() {
           onSearch={setSearchInput}
           value={searchInput}
           resultCount={total}
+          rowClassName={headerTarget ? "xl:hidden" : undefined}
           resultCountClassName={headerTarget ? "xl:hidden" : undefined}
           searchClassName={headerTarget ? "xl:hidden" : undefined}
           compact
@@ -247,11 +249,11 @@ export default function Projects() {
       </div>
     }
     cards={view === "kanban" ? (
-      <div className="grid grid-cols-1 items-stretch gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+      <RecordGrid>
         {listData.map((item) => <ProjectKanbanCard key={item.raw.name} project={item.raw} health={projectHealth[item.raw.name]} onOpen={openProject} />)}
-      </div>
-    ) : listData.map((item, index) => <ListRow key={item.raw.name} item={item} index={page * effectivePageSize + index + 1} onClick={openProject} />)}
-    table={<DataTable columns={columns} data={listData} rowKey={(row) => row.raw.name} onRowClick={(row) => openProject(row.raw)} rowOffset={page * effectivePageSize} className="[&_th]:h-8 [&_th]:px-2.5 [&_td]:px-2.5 [&_td]:py-1" />}
+      </RecordGrid>
+    ) : listData.map((item) => <ListRow key={item.raw.name} item={item} leading={<RecordImage title={item.title} icon={FolderKanban} sizeClassName="size-7" />} onClick={openProject} />)}
+    table={<DataTable columns={columns} data={listData} rowKey={(row) => row.raw.name} onRowClick={(row) => openProject(row.raw)} showIndex={false} leadingCell={(row) => <RecordImage title={row.title} icon={FolderKanban} sizeClassName="size-7" />} className="[&_th]:h-8 [&_th]:px-2.5 [&_td]:px-2.5 [&_td]:py-1" />}
     pagination={<Pagination currentPage={page + 1} totalPages={Math.max(1, Math.ceil(total / effectivePageSize))} totalItems={total} pageSize={effectivePageSize}
       pageSizeValue={pageSizeSelection}
       onPageSizeChange={(value) => { setPageSizeSelection(value); setPage(0); setLoading(true); }}

@@ -1,6 +1,8 @@
 import { FileText, FolderKanban, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { StatusBadge } from "./StatusBadge";
+import RecordGrid from "./RecordGrid";
+import RecordImage from "./RecordImage";
 
 const CARD_ICONS = { folder: FolderKanban, document: FileText, user: UserRound };
 
@@ -34,17 +36,13 @@ export default function KanbanBoard({
   const renderCard = (item, showStatus) => {
     const image = imageField && item.raw?.[imageField];
     return (
-      <article key={item.raw?.name} className="min-w-0 overflow-hidden rounded-md border border-border/70 bg-card shadow-sm">
+      <article key={item.raw?.name} className="min-w-0 bg-card">
         <button
           type="button"
           onClick={() => onItemClick(item.raw)}
           className="flex w-full min-w-0 items-start gap-3 p-3 text-start transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
-          {image ? (
-            <img src={image} alt="" className="size-10 shrink-0 rounded-md border border-border/60 object-cover" />
-          ) : (
-            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><Icon className="size-5" /></span>
-          )}
+          <RecordImage src={image} title={item.title} icon={Icon} imageClassName="object-cover" />
           <span className="min-w-0 flex-1">
             <span
               className={`text-sm font-semibold text-foreground ${titleLines === 2 ? "line-clamp-2 h-10 leading-5 break-words" : "block break-words"}`}
@@ -79,23 +77,23 @@ export default function KanbanBoard({
 
   if (!hasStatus) {
     return (
-      <div className="grid grid-cols-1 items-start gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+      <RecordGrid>
         {items.map((item) => renderCard(item, true))}
-      </div>
+      </RecordGrid>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 items-start gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-px bg-border/70 sm:grid-cols-2 xl:grid-cols-3">
       {groups.map((group) => (
-        <section key={group.label} aria-label={group.label} className="min-w-0 rounded-lg border border-border/70 bg-muted/20">
+        <section key={group.label} aria-label={group.label} className="min-w-0 bg-card">
           <header className="flex items-center justify-between gap-2 border-b border-border/60 px-3 py-2">
             <div className="flex min-w-0 items-center gap-2">
             <StatusBadge tone={group.color}>{group.label}</StatusBadge>
             </div>
             <span className="text-xs tabular-nums text-muted-foreground">{group.items.length}</span>
           </header>
-          <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-px bg-border/70 sm:grid-cols-2">
             {group.items.map((item) => renderCard(item, false))}
           </div>
         </section>

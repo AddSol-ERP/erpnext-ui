@@ -98,6 +98,7 @@ export default function ActionBar({
   hiddenChipFields = [],
   leading = null,
   compact = false,
+  rowClassName,
   searchClassName,
   resultCountClassName,
   headerActionsClassName,
@@ -287,7 +288,7 @@ export default function ActionBar({
         {filterControl}
       </>, floatingTarget)}
       {/* ROW 1: search + inline filters + actions (flush inside list card) */}
-      <div ref={rowRef} data-slot="list-action-row" className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 p-2 sm:flex sm:flex-wrap sm:gap-2 sm:p-3", compact && "sm:gap-3 sm:px-3 sm:py-1")}>
+      <div ref={rowRef} data-slot="list-action-row" className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 p-2 sm:flex sm:flex-wrap sm:gap-2 sm:p-3", compact && "py-1 sm:gap-3 sm:px-3 sm:py-1", rowClassName)}>
         {leading}
         {/* SEARCH — full width on mobile. With inline filters it takes a fixed
             slot instead of `sm:w-1/2`: five filters plus a half-width search
