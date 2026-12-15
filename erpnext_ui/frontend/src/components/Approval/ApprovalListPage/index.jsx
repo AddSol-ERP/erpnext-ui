@@ -5,7 +5,8 @@ import { useHeader } from "../../../context/HeaderContext";
 import ActionBar from "../../ActionBar";
 import Pagination from "../../Pagination";
 import { get } from "../../../services/api";
-import ListLayout from "../../ListLayout";
+import RecordListLayout from "../../List/RecordListLayout";
+import KanbanBoard from "../../List/KanbanBoard";
 import ApprovalPreview from "../ApprovalPreview";
 import { ListRow } from "../../List/ListRow";
 import DataTable from "../../List/DataTable";
@@ -117,6 +118,7 @@ const ApprovalListPage = () => {
   const [showPreview, setShowPreview] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [view, setView] = useState("list");
 
   const {
     page,
@@ -583,8 +585,8 @@ const ApprovalListPage = () => {
         onSuccess={loadData}
       />
 
-      <ListLayout
-        contentMode="auto"
+      <RecordListLayout
+        view={view} views={["list", "kanban"]} onViewChange={setView} sortOptions={[]}
         loading={loading}
         error={error}
         onRetry={loadData}
@@ -597,7 +599,8 @@ const ApprovalListPage = () => {
             {...filterUi}
           />
         }
-        cards={
+        grid={<KanbanBoard items={listData} onItemClick={handleRowClick} groupByStatus={false} />}
+        listCards={
           <div className="flex flex-col">
             {listData.map((item, idx) => (
               <ListRow

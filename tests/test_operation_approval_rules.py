@@ -17,6 +17,41 @@ with patch.dict(sys.modules, {"frappe": frappe}):
 
 
 class ApprovalPolicyTests(unittest.TestCase):
+    def test_template_is_snapshotted_and_cannot_be_overwritten_on_later_save(self):
+        class Row(dict):
+            __getattr__ = dict.get
+            __setattr__ = dict.__setitem__
+            def set(self, key, value): self[key] = value
+        class Doc(Row):
+            def get_doc_before_save(self): return self.get("before")
+        class Template(Row):
+            def check_permission(self, permission): self.checked = permission
+        template = Template(enabled=1, rule_name="Customer hold", approval_point="After Work", approval_role="Inspector", attachment_required=1)
+        row = Row(name="R1", approval_template="Customer hold", approval_point="Before Start", approval_role="Wrong")
+        doc = Doc(doctype="Operation", name="Inspect", custom_approval_rules=[row])
+        with patch.object(rules.frappe, "get_doc", return_value=template, create=True):
+            rules.validate_rules(doc)
+        self.assertEqual((row.approval_point, row.approval_role, row.instruction_snapshot, row.attachment_required), ("After Work", "Inspector", "Customer hold", 1))
+        previous = Row(row.copy())
+        row.approval_role = "Wrong"
+        doc.before = Row(custom_approval_rules=[previous])
+        with patch.object(rules.frappe, "get_doc", side_effect=AssertionError("snapshot must remain stable"), create=True):
+            rules.validate_rules(doc)
+        self.assertEqual(row.approval_role, "Inspector")
+
+    def test_inactive_template_cannot_be_newly_selected(self):
+        class Row(dict):
+            __getattr__ = dict.get
+            __setattr__ = dict.__setitem__
+            def set(self, key, value): self[key] = value
+        class Doc(Row):
+            def get_doc_before_save(self): return None
+        class Template(Row):
+            def check_permission(self, permission): pass
+        doc = Doc(doctype="Operation", name="Inspect", custom_approval_rules=[Row(approval_template="Inactive")])
+        with patch.object(rules.frappe, "get_doc", return_value=Template(enabled=0), create=True), self.assertRaisesRegex(ValueError, "enabled"):
+            rules.validate_rules(doc)
+
     def test_routing_rules_resolve_repeated_operations_by_row_index(self):
         class Row(dict):
             __getattr__ = dict.get
@@ -91,6 +126,19 @@ class ApprovalPolicyTests(unittest.TestCase):
         self.assertEqual(len(bom.custom_approval_rules), 1)
         self.assertEqual((bom.custom_approval_rules[0].operation, bom.custom_approval_rules[0].operation_row), ("Cut", "NEW"))
         self.assertEqual(bom.custom_approval_rules[0].attachment_required, 1)
+
+    def test_bom_copies_explicit_routing_template_before_master_defaults(self):
+        class Row(dict):
+            __getattr__ = dict.get
+            __setattr__ = dict.__setitem__
+        class Bom(Row):
+            def get_doc_before_save(self): return None
+            def append(self, key, value): self.setdefault(key, []).append(Row(value))
+        bom = Bom(operations=[Row(name="ROW1", operation="Inspect", custom_approval_template="Customer review")], custom_approval_rules=[])
+        with patch.object(rules.frappe, "get_doc", side_effect=AssertionError("must use routing rule"), create=True):
+            rules.apply_bom_defaults(bom)
+        self.assertEqual(bom.custom_approval_rules[0].approval_template, "Customer review")
+        self.assertEqual(bom.custom_approval_rules[0].operation_row, "ROW1")
 
     def test_multiple_rules_gate_start_and_release_independently(self):
         rows = [

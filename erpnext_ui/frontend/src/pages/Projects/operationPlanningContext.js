@@ -36,6 +36,7 @@ export function scheduleLinkFilters(field, doc) {
 export function scheduleRowFilters(field, table, doc) {
   const scope = table === "plan_resource_assignments" ? "Plan-Level" : "Operation-Level";
   return {
+    approval_template: { enabled: 1 },
     resource_type: { is_active: 1, assignment_scope: ["in", [scope, "Both"]] },
     employee: { status: "Active" },
     outsourced_team: { is_active: 1 },
@@ -81,15 +82,22 @@ export function routedSchedule(doc, operations, defaults) {
   const previous = new Map((doc.schedule_items || []).map((row) => [row.operation_head, row]));
   const heads = new Set();
   const missing = new Set();
+  const templates = new Map();
   for (const row of operations) {
     const head = row.custom_operation_head || defaults.get(row.operation);
-    if (head) heads.add(head);
+    if (head) {
+      heads.add(head);
+      if (!templates.has(head)) templates.set(head, new Set());
+      templates.get(head).add(row.custom_approval_template || "");
+    }
     else missing.add(row.operation || "#" + row.idx);
   }
   return {
     missing: [...missing],
+    conflictingRules: [...templates].filter(([, values]) => values.size > 1).map(([head]) => head),
     schedule_items: [...heads].map((operation_head, index) => ({
       ...previous.get(operation_head), operation_head, idx: index + 1,
+      approval_template: previous.get(operation_head)?.approval_template || (templates.get(operation_head).size === 1 ? [...templates.get(operation_head)][0] : ""),
     })),
     resource_assignments: (doc.resource_assignments || []).filter((row) => heads.has(row.operation_head)),
   };

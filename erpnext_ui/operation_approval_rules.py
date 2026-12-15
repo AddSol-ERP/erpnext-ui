@@ -5,7 +5,7 @@ import frappe
 RULE_FIELDS = ("custom_approval_stage", "custom_approval_role", "custom_approval_reason")
 AUDIT_FIELDS = ("custom_approval_by", "custom_approval_at")
 STAGES = ("Before Start", "Before Completion")
-COPY_FIELDS = ("approval_point", "perspective", "instruction", "instruction_snapshot", "approval_role", "note", "attachment_required")
+COPY_FIELDS = ("approval_template", "approval_point", "perspective", "instruction", "instruction_snapshot", "approval_role", "note", "attachment_required")
 
 
 def rule_row_index(rule):
@@ -28,6 +28,10 @@ def apply_bom_defaults(doc):
 	configured_codes = {row.get("operation") for row in doc.get("custom_approval_rules") or [] if not row.get("operation_row") and not row.get("operation_row_index")}
 	for index, row in enumerate(doc.get("operations") or [], start=1):
 		if row.name in old_names or row.name in configured or index in configured_indexes or row.get("operation") in configured_codes or not row.get("operation"):
+			continue
+		if row.get("custom_approval_template"):
+			doc.append("custom_approval_rules", {"approval_template": row.custom_approval_template,
+				"operation": row.operation, "operation_row": row.name})
 			continue
 		operation = frappe.get_doc("Operation", row.operation)
 		for rule in operation.get("custom_approval_rules") or []:
@@ -60,11 +64,30 @@ def validate_rules(doc):
 			if rule.get("operation") and matched.get("operation") != rule.get("operation"):
 				frappe.throw("The selected operation does not match the operation row.")
 			rule.operation = matched.get("operation")
+		previous = previous_rules.get(rule.get("name"))
+		if rule.get("approval_template"):
+			if previous and previous.get("approval_template") == rule.get("approval_template"):
+				# Keep the previously accepted snapshot even if the catalogue changes.
+				for field in COPY_FIELDS[1:]:
+					rule.set(field, previous.get(field))
+			else:
+				template = frappe.get_doc("UI Operation Approval Template", rule.approval_template)
+				template.check_permission("read")
+				if not template.enabled:
+					frappe.throw("Select an enabled approval rule.")
+				for field in ("approval_point", "approval_role", "attachment_required"):
+					rule.set(field, template.get(field))
+				rule.instruction_snapshot = template.rule_name
+				rule.instruction = None
+				rule.perspective = None
+				rule.note = None
+			if rule.get("approved_by") or rule.get("approved_at") or rule.get("approval_attachment"):
+				frappe.throw("Approval status can only be recorded on a job card.")
+			continue
 		if rule.get("approval_point") not in ("Before Start", "After Work") or not rule.get("perspective") or not rule.get("instruction") or not rule.get("approval_role"):
 			frappe.throw("Each approval rule requires an approval point, perspective, instruction and role.")
 		if rule.get("approved_by") or rule.get("approved_at") or rule.get("approval_attachment"):
 			frappe.throw("Approval status can only be recorded on a job card.")
-		previous = previous_rules.get(rule.get("name"))
 		if previous and all(previous.get(field) == rule.get(field) for field in ("instruction", "perspective", "approval_point")):
 			rule.instruction_snapshot = previous.get("instruction_snapshot")
 		else:

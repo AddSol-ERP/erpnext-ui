@@ -2,7 +2,7 @@
  "autoname": "naming_series:",
  "doctype": "DocType",
  "engine": "InnoDB",
- "field_order": ["naming_series", "planning_context", "customer", "project", "context_column_break", "company", "work_order", "commercial_references", "quotation", "references_column_break", "sales_order", "predesign_cost", "routing", "schedule_section", "schedule_items", "plan_resources_section", "plan_resource_assignments", "resources_section", "resource_assignments", "amendment_section", "amended_from"],
+ "field_order": ["naming_series", "planning_context", "customer", "project", "context_column_break", "company", "work_order", "commercial_references", "quotation", "references_column_break", "sales_order", "sales_order_item", "predesign_cost", "routing", "schedule_section", "schedule_items", "plan_resources_section", "plan_resource_assignments", "resources_section", "resource_assignments", "amendment_section", "amended_from"],
  "fields": [
   {"default": "OSP-.YYYY.-.#####", "fieldname": "naming_series", "fieldtype": "Select", "label": "Naming Series", "options": "OSP-.YYYY.-.#####", "reqd": 1},
   {"collapsible": 1, "fieldname": "planning_context", "fieldtype": "Section Break", "label": "Planning Context"},
@@ -15,6 +15,7 @@
   {"fieldname": "quotation", "fieldtype": "Link", "label": "Quotation", "options": "Quotation"},
   {"fieldname": "references_column_break", "fieldtype": "Column Break"},
   {"fieldname": "sales_order", "fieldtype": "Link", "label": "Sales Order", "options": "Sales Order"},
+  {"fieldname": "sales_order_item", "fieldtype": "Link", "label": "Sales Order Item", "options": "Sales Order Item", "description": "The specific Sales Order line this plan describes."},
   {"fieldname": "predesign_cost", "fieldtype": "Link", "label": "PreDesign Cost", "options": "PreDesign Cost"},
   {"fieldname": "routing", "fieldtype": "Link", "label": "Routing", "options": "Routing"},
   {"collapsible": 1, "fieldname": "schedule_section", "fieldtype": "Section Break", "label": "Operation Schedule"},
@@ -33,7 +34,8 @@
  "permissions": [
   {"amend": 1, "cancel": 1, "create": 1, "delete": 1, "read": 1, "report": 1, "role": "Sales Manager", "submit": 1, "write": 1},
   {"amend": 1, "cancel": 1, "create": 1, "delete": 1, "read": 1, "report": 1, "role": "System Manager", "submit": 1, "write": 1},
-  {"read": 1, "report": 1, "role": "Projects Manager"}
+  {"read": 1, "report": 1, "role": "Projects Manager"},
+  {"read": 1, "role": "Manufacturing User"}
  ],
  "sort_field": "modified",
  "sort_order": "DESC"

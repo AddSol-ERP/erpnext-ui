@@ -10,13 +10,12 @@ import { useRole } from "../../context/RoleContext";
 import { get, getMethod } from "../../services/api";
 import { getDoctypeConfig } from "../../config/doctypes";
 import ActionBar from "../../components/ActionBar";
-import ListLayout from "../../components/ListLayout";
+import RecordListLayout from "../../components/List/RecordListLayout";
 import Pagination from "../../components/Pagination";
 import { ListRow } from "../../components/List/ListRow";
 import DataTable from "../../components/List/DataTable";
 import { StatusBadge } from "../../components/List/StatusBadge";
 import { statusTone } from "../../components/List/statusTones";
-import ViewSortControls from "../../components/List/ViewSortControls";
 import ProjectKanbanCard from "./ProjectKanbanCard";
 import RecordGrid from "../../components/List/RecordGrid";
 import RecordImage from "../../components/List/RecordImage";
@@ -192,16 +191,6 @@ export default function Projects() {
     field,
     label: field === "project_name" ? t("projects.title") : field === "status" ? t("common.status") : field === "name" ? t("common.id") : field === "creation" ? t("common.created") : t("common.modified"),
   }));
-  const projectViewSortControls = <ViewSortControls
-    views={views}
-    view={view}
-    onViewChange={(nextView) => setPreference({ view: nextView })}
-    sortOptions={projectSortOptions}
-    sortField={sortField}
-    sortDirection={sortDirection}
-    onSortFieldChange={(nextField) => { setPreference({ sortField: nextField }); setPage(0); }}
-    onSortDirectionChange={(nextDirection) => { setPreference({ sortDirection: nextDirection }); setPage(0); }}
-  />;
   const tabs = <div role="group" aria-label={t("projects.activity")} className="inline-flex shrink-0 items-center self-stretch">
     {["active", "inactive"].map((value) => <button key={value} type="button" aria-pressed={tab === value}
       className={`min-h-9 border-b-2 px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === value ? "border-primary bg-primary/10 text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
@@ -211,13 +200,15 @@ export default function Projects() {
   </div>;
   return <>
   {headerTarget && createPortal(<div className="flex items-center gap-2"><div className="relative w-40 2xl:w-60"><Search aria-hidden="true" className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input type="search" className="h-8 ps-8" aria-label={t("common.search")} placeholder={t("common.searchPlaceholder")} value={searchInput} onChange={(event) => setSearchInput(event.target.value)} /></div><span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">{t("common.resultCount", { count: total })}</span>{canManageHealth && <Button type="button" variant="outline" size="icon-sm" onClick={() => navigate("/projects/health-settings")} aria-label={t("projects.health.settingsTitle")} title={t("projects.health.settingsTitle")}><Settings2 /></Button>}<Button type="button" variant="outline" size="icon-sm" disabled={loading} onClick={() => setRefresh((value) => value + 1)} aria-label={t("common.refresh")} title={t("common.refresh")}><RefreshCcw /></Button></div>, headerTarget)}
-  <ListLayout
-    contentMode={view === "kanban" ? "kanban" : "auto"}
+  <RecordListLayout
+    view={view} views={views} onViewChange={(nextView) => setPreference({ view: nextView })}
+    sortOptions={projectSortOptions} sortField={sortField} sortDirection={sortDirection}
+    onSortFieldChange={(nextField) => { setPreference({ sortField: nextField }); setPage(0); }}
+    onSortDirectionChange={(nextDirection) => { setPreference({ sortDirection: nextDirection }); setPage(0); }}
     loading={loading}
     error={error}
     onRetry={() => setRefresh((value) => value + 1)}
     tabs={tabs}
-    tabsActions={projectViewSortControls}
     topActions={
       <div className="w-full">
         <ActionBar
@@ -248,11 +239,12 @@ export default function Projects() {
         />
       </div>
     }
-    cards={view === "kanban" ? (
+    grid={
       <RecordGrid>
         {listData.map((item) => <ProjectKanbanCard key={item.raw.name} project={item.raw} health={projectHealth[item.raw.name]} onOpen={openProject} />)}
       </RecordGrid>
-    ) : listData.map((item) => <ListRow key={item.raw.name} item={item} leading={<RecordImage title={item.title} icon={FolderKanban} sizeClassName="size-7" />} onClick={openProject} />)}
+    }
+    listCards={listData.map((item) => <ListRow key={item.raw.name} item={item} leading={<RecordImage title={item.title} icon={FolderKanban} sizeClassName="size-7" />} onClick={openProject} />)}
     table={<DataTable columns={columns} data={listData} rowKey={(row) => row.raw.name} onRowClick={(row) => openProject(row.raw)} showIndex={false} leadingCell={(row) => <RecordImage title={row.title} icon={FolderKanban} sizeClassName="size-7" />} className="[&_th]:h-8 [&_th]:px-2.5 [&_td]:px-2.5 [&_td]:py-1" />}
     pagination={<Pagination currentPage={page + 1} totalPages={Math.max(1, Math.ceil(total / effectivePageSize))} totalItems={total} pageSize={effectivePageSize}
       pageSizeValue={pageSizeSelection}

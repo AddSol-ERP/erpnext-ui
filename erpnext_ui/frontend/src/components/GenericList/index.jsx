@@ -10,13 +10,12 @@ import { plainText, shortenText } from "../../lib/displayText";
 import { openInDesk } from "../../lib/deskUrl";
 import ActionBar from "../ActionBar";
 import Pagination from "../Pagination";
-import ListLayout from "../ListLayout";
+import RecordListLayout from "../List/RecordListLayout";
 import { ListRow } from "../List/ListRow";
 import DataTable from "../List/DataTable";
 import { StatusBadge } from "../List/StatusBadge";
 import KanbanBoard from "../List/KanbanBoard";
 import RecordImage from "../List/RecordImage";
-import ViewSortControls from "../List/ViewSortControls";
 import { statusTone } from "../List/statusTones";
 import { formatMoney } from "../../lib/money";
 import useListPagination from "../../hooks/useListPagination";
@@ -37,7 +36,7 @@ const LIST_PREFERENCE_KEY = "erpnext-ui:generic-list-preferences:v1";
 const STANDARD_SORT_FIELDS = { name: "Name", creation: "Created", modified: "Modified" };
 
 function readListPreferences(preferenceScope, listConfig) {
-  const views = listConfig.views || ["list"];
+  const views = listConfig.views || ["list", "kanban"];
   const defaultView = views.includes(listConfig.defaultView) ? listConfig.defaultView : views[0];
   const defaultSort = listConfig.defaultSort || { field: "modified", direction: "desc" };
   try {
@@ -191,7 +190,7 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
 
   const fieldsCache = useRef({});
   const listConfig = config.list || {};
-  const availableViews = listConfig.views || ["list"];
+  const availableViews = listConfig.views || ["list", "kanban"];
   const preferenceScope = `${currentUser || "anonymous"}:${decodedDoctype}`;
   const preferences = preferencesByDoctype[preferenceScope] || readListPreferences(preferenceScope, listConfig);
   const currentView = availableViews.includes(preferences.view)
@@ -806,23 +805,14 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
   ];
 
   return (
-    <ListLayout
-      contentMode={currentView === "kanban" ? "kanban" : "auto"}
+    <RecordListLayout
+      view={currentView} views={availableViews} onViewChange={(view) => updatePreference({ view })}
+      sortOptions={sortOptions} sortField={currentSortField} sortDirection={currentSortDirection}
+      onSortFieldChange={(sortField) => { updatePreference({ sortField }); resetPage(); }}
+      onSortDirectionChange={(sortDirection) => { updatePreference({ sortDirection }); resetPage(); }}
       loading={loading}
       error={error}
       onRetry={loadData}
-      tabsActions={availableViews.length > 1 || sortOptions.length > 0 ? (
-        <ViewSortControls
-          views={availableViews}
-          view={currentView}
-          onViewChange={(view) => updatePreference({ view })}
-          sortOptions={sortOptions}
-          sortField={currentSortField}
-          sortDirection={currentSortDirection}
-          onSortFieldChange={(sortField) => { updatePreference({ sortField }); resetPage(); }}
-          onSortDirectionChange={(sortDirection) => { updatePreference({ sortDirection }); resetPage(); }}
-        />
-      ) : null}
       topActions={
         <>
           {isQuotationList && (
@@ -858,8 +848,7 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
           </div>
         </>
       }
-      cards={
-        currentView === "kanban" ? (
+      grid={
           <KanbanBoard
             items={listData}
             onItemClick={handleRowClick}
@@ -867,11 +856,12 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
             imageField={validatedImageField}
             icon={listConfig.cardIcon}
             titleLines={listConfig.cardTitleLines}
-            groupByStatus={listConfig.groupByStatus !== false}
+            groupByStatus={listConfig.groupByStatus === true}
             fieldLabels={fieldLabels}
             renderActions={isQuotationList ? (item) => selection(item.raw.name) : null}
           />
-        ) : (
+      }
+      listCards={
           <div className="flex flex-col">
             {listData.map((item, idx) => (
               <ListRow
@@ -884,7 +874,6 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
               />
             ))}
           </div>
-        )
       }
       table={
         <DataTable

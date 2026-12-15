@@ -14,6 +14,10 @@
  *   statusField → drives the status badge color
  */
 export const DOCTYPE_CONFIG = {
+  "UI Operation Approval Template": {
+    list: { titleField: "rule_name", subtitleField: "approval_role", metaField: "approval_point", statusField: "enabled" },
+    searchFields: ["rule_name"],
+  },
   "UI Operation Approval Perspective": {
     list: { titleField: "perspective_name", statusField: "enabled" },
     searchFields: ["perspective_name"],
@@ -24,6 +28,10 @@ export const DOCTYPE_CONFIG = {
   },
   Operation: {
     list: { titleField: "name", subtitleField: "description" },
+    searchFields: ["name"],
+  },
+  Routing: {
+    list: { titleField: "name" },
     searchFields: ["name"],
   },
   "UI BOM Template": {

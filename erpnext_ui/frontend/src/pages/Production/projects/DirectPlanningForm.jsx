@@ -9,6 +9,7 @@ import PlanningWarehouseFields from "./PlanningWarehouseFields";
 import PlanCreationActions from "./PlanCreationActions";
 import { canSaveAndSubmitPlan, submitSavedPlan } from "./submitPlan";
 import PlanningReviewDialog from "./PlanningReviewDialog";
+import OperationScheduleReference from "./OperationScheduleReference";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -80,6 +81,7 @@ export default function DirectPlanningForm({ project, data, warehouses, onWareho
       <PlanningWarehouseFields company={data.project.company} warehouses={warehouses} disabled={busy} onChange={(key, value) => { requestKey.current = null; draftOptions.current = null; onWarehouse(key, value); }} />
     </div>
     {!loading && !items.length && <p className="mt-3 text-sm text-muted-foreground">{t("bomCreation.noSalesItems")}</p>}
+    <OperationScheduleReference project={project} salesOrder={selected?.sales_order} salesOrderItem={selected?.row} />
     <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-border/60 pt-3"><Button type="button" size="sm" disabled={!canCreate || canSubmit === null} onClick={() => setReviewAction({ submitAfterSave: Boolean(canSubmit) })}>{t(canSubmit ? "productionPlanForm.saveAndSubmit" : "common.save")}</Button></div>
     <PlanningReviewDialog show={Boolean(reviewAction) && !reviewingDetails} onClose={() => setReviewAction(null)} onConfirm={() => { const submitAfterSave = Boolean(reviewAction?.submitAfterSave); setReviewAction(null); submit(submitAfterSave); }} onCheck={review} saving={busy} submitAfterSave={reviewAction?.submitAfterSave} entries={[
       { id: "materials", label: t("productionPlanForm.materials") },

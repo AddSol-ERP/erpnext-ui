@@ -12,6 +12,7 @@ import { statusTone } from "../../../components/List/statusTones";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Timeline from "./Timeline";
+import OperationScheduleReference from "./OperationScheduleReference";
 
 function PlanningSection(props) {
   return <FormSection {...props} className="overflow-visible bg-transparent p-0 ring-0 hover:shadow-none [&>div:first-child>div:first-child]:flex [&>div:first-child>div:first-child]:items-start [&>div:first-child>div:first-child]:gap-2" />;
@@ -45,6 +46,8 @@ export default function PlanningContent({ step = "plans", data, source, sourceNa
       {source === "BOM" && <div className="mt-3 flex flex-wrap items-center gap-3"><Button type="button" variant="outline" size="sm" disabled={busy} onClick={onCreateBom}>{t("manufacturing.createBom")}</Button>
         {!!data.draft_boms?.length && <details><summary className="cursor-pointer text-sm text-primary">{t("manufacturing.draftBoms")} ({data.draft_boms.length})</summary><div className="space-y-2 pt-2">{data.draft_boms.map((bom) => <div key={bom.name} className="flex flex-wrap items-center gap-2 text-sm"><span>{bom.name} · {bom.item || "—"}</span><Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => onResumeBom(bom.name)}>{t("manufacturing.resumeBom")}</Button></div>)}</div></details>}
       </div>}
+      {source === "BOM" && <OperationScheduleReference project={data.project.name} salesOrder={pendingItems.find((row) => row.row === salesLine)?.sales_order} salesOrderItem={salesLine} />}
+      {source === "Material Request" && <p className="mt-3 text-xs text-muted-foreground">{t("operationPlanning.unresolvedRequestLine")}</p>}
       {((source === "BOM" && bomItems[0]?.bom) || (source === "Material Request" && sourceName && requestItem)) && <div className="mt-4 grid gap-x-4 gap-y-3 border-t border-border/60 pt-4 sm:grid-cols-2 xl:grid-cols-3">
         {field("start", <Input id="start" type="datetime-local" value={start} disabled={busy} onChange={(event) => onStart(event.target.value)} />)}
         <PlanningWarehouseFields company={data.project.company} warehouses={warehouses} onChange={onWarehouse} disabled={busy} />

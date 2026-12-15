@@ -1,6 +1,8 @@
 """Apply optional operation start preferences before ERPNext schedules job cards."""
 
 from datetime import timedelta
+import hashlib
+import json
 
 import frappe
 from erpnext.manufacturing.doctype.work_order.work_order import WorkOrder
@@ -19,6 +21,7 @@ class PreferredScheduleWorkOrder(WorkOrder):
 		super().validate()
 		from erpnext_ui.operation_approval_rules import validate_rules
 		validate_rules(self)
+		validate_plan_review(self)
 		for row in self.operations:
 			start, end = row.get("custom_preferred_start"), row.get("custom_preferred_end")
 			if start and end and get_datetime(end) <= get_datetime(start):
@@ -63,6 +66,55 @@ class PreferredScheduleWorkOrder(WorkOrder):
 		if preferred_end and row.planned_end_time and get_datetime(row.planned_end_time) > get_datetime(preferred_end):
 			frappe.msgprint(f"Operation {row.operation} is scheduled after its preferred end time.", alert=True)
 		return result
+
+
+def validate_plan_review(order):
+	"""Require an explicit, current acknowledgement of differing rule choices."""
+	if not frappe.get_meta("Work Order").has_field("custom_operation_plan_reviewed"):
+		return
+	previous = order.get_doc_before_save()
+	if previous and int(previous.docstatus or 0) == 1:
+		return
+	if not order.get("sales_order") or not order.get("sales_order_item"):
+		return
+	plans = frappe.get_all("Operation Schedule Plan", filters={"sales_order": order.sales_order,
+		"sales_order_item": order.sales_order_item, "docstatus": 1}, fields=["name", "modified"], limit_page_length=2)
+	if len(plans) > 1:
+		if int(order.docstatus or 0) == 1:
+			frappe.throw("Multiple submitted operation plans exist for this Sales Order line. Resolve them before submitting the Work Order.")
+		return
+	if not plans:
+		return
+	plan = frappe.get_doc("Operation Schedule Plan", plans[0].name)
+	planned = {row.operation_head: row.get("approval_template") or "" for row in plan.schedule_items}
+	comparison = []
+	for row in order.get("operations") or []:
+		head = row.get("custom_operation_head")
+		if not head and row.get("operation") and frappe.get_meta("Operation").has_field("custom_operation_head"):
+			head = frappe.db.get_value("Operation", row.operation, "custom_operation_head")
+		if head not in planned:
+			continue
+		actual = sorted((rule.get("approval_template") or "legacy:" + (rule.get("instruction_snapshot") or rule.get("instruction") or "rule"))
+			for rule in order.get("custom_approval_rules") or [] if rule.get("operation_row") == row.name)
+		if row.get("custom_approval_stage"):
+			actual.append("legacy:" + (row.get("custom_approval_reason") or "rule"))
+		comparison.append((row.name, head, planned[head], actual))
+	conflicts = any(actual != ([expected] if expected else []) for _, _, expected, actual in comparison)
+	if not conflicts:
+		order.custom_operation_plan_reviewed = 0
+		order.custom_operation_plan_review_hash = None
+		return
+	signature = hashlib.sha256(json.dumps([plan.name, str(plan.modified), comparison], sort_keys=True, default=str).encode()).hexdigest()
+	if order.get("custom_operation_plan_reviewed"):
+		if not previous or not previous.get("custom_operation_plan_reviewed"):
+			order.custom_operation_plan_review_hash = signature
+		elif previous.get("custom_operation_plan_review_hash") == signature:
+			order.custom_operation_plan_review_hash = signature
+		else:
+			order.custom_operation_plan_reviewed = 0
+			order.custom_operation_plan_review_hash = None
+	if int(order.docstatus or 0) == 1 and not order.get("custom_operation_plan_reviewed"):
+		frappe.throw("Review the differing operation approval rules and confirm the operation plan review before submitting.")
 
 
 @frappe.whitelist(allow_guest=False, methods=["POST"])

@@ -5,7 +5,8 @@ import { useHeader } from "../../../context/HeaderContext";
 import { useRole } from "../../../context/RoleContext";
 import { get } from "../../../services/api";
 import ActionBar from "../../../components/ActionBar";
-import ListLayout from "../../../components/ListLayout";
+import RecordListLayout from "../../../components/List/RecordListLayout";
+import KanbanBoard from "../../../components/List/KanbanBoard";
 import DataTable from "../../../components/List/DataTable";
 import { ListRow } from "../../../components/List/ListRow";
 import { StatusBadge } from "../../../components/List/StatusBadge";
@@ -23,6 +24,7 @@ export default function OperationApprovals() {
   const { userRoles } = useRole();
   const manager = userRoles?.some((role) => ["Manufacturing Manager", "System Manager"].includes(role));
   const [scope, setScope] = useState("mine");
+  const [view, setView] = useState("list");
   const [rows, setRows] = useState([]);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({});
@@ -77,7 +79,7 @@ export default function OperationApprovals() {
   const currentPage = Math.min(page, totalPages);
   const offset = (currentPage - 1) * PAGE_SIZE;
   const pageRows = visible.slice(offset, offset + PAGE_SIZE);
-  const listData = pageRows.map((row) => ({ title: row.job_card, subtitle: [row.operation, row.instruction, row.approval_point].filter(Boolean).join(" · "), status: row.ready ? "complete" : "pending", statusLabel: row.ready ? "Ready" : "Waiting for work", raw: row }));
+  const listData = pageRows.map((row) => ({ title: row.job_card, subtitle: [row.operation, row.instruction, row.approval_point].filter(Boolean).join(" · "), status: row.ready ? "complete" : "pending", statusColor: row.ready ? "complete" : "pending", statusLabel: row.ready ? "Ready" : "Waiting for work", raw: row }));
   const columns = [
     { id: "job_card", header: "Job card / Work order", cell: (row) => <div><div className="font-medium">{row.raw.job_card}</div><div className="text-muted-foreground">{row.raw.work_order || "—"}</div></div> },
     { id: "project", header: "Project", hideBelow: "lg", cell: (row) => row.raw.project || "—" },
@@ -90,11 +92,13 @@ export default function OperationApprovals() {
 
   return <>
     {selected && (!project || selected.project === project) && <JobCardPreviewModal show doc={doc} focusRule={selected.rule_name} onClose={() => setSelected(null)} onSuccess={load} />}
-    <ListLayout
+    <RecordListLayout
+      view={view} views={["list", "kanban"]} onViewChange={setView} sortOptions={[]}
       tabs={<div className="flex items-center" role="group" aria-label="Approval scope">{[{ key: "mine", label: "My approvals" }, ...(manager ? [{ key: "all", label: "All pending" }] : [])].map((tab) => <button key={tab.key} type="button" aria-pressed={scope === tab.key} onClick={() => { setScope(tab.key); resetPage(); }} className="px-3 text-xs font-medium">{tab.label}{scope === tab.key && !loading ? ` (${project ? rows.filter((row) => row.project === project).length : rows.length})` : ""}</button>)}</div>}
-      contentMode="auto" loading={loading} error={error} onRetry={load}
+      loading={loading} error={error} onRetry={load}
       actionBar={<ActionBar onSearch={(value) => { setSearch(value); resetPage(); }} resultCount={visible.length} filterConfig={filterConfig} selectedFilters={filters} {...filterUi} />}
-      cards={<div className="card-stack flex flex-col gap-2.5">{listData.map((item, index) => <ListRow key={`${item.raw.job_card}-${item.raw.rule_name}`} item={item} index={offset + index + 1} onClick={setSelected} />)}</div>}
+      listCards={<div className="card-stack flex flex-col gap-2.5">{listData.map((item, index) => <ListRow key={`${item.raw.job_card}-${item.raw.rule_name}`} item={item} index={offset + index + 1} onClick={setSelected} />)}</div>}
+      grid={<KanbanBoard items={listData} onItemClick={setSelected} groupByStatus={false} rowKey={(item) => `${item.raw.job_card}-${item.raw.rule_name}`} cardFields={["project", "work_order", "approval_role", "perspective"]} fieldLabels={{ project: "Project", work_order: "Work order", approval_role: "Role", perspective: "Perspective" }} />}
       table={<DataTable columns={columns} data={listData} rowKey={(row) => `${row.raw.job_card}-${row.raw.rule_name}`} onRowClick={(row) => setSelected(row.raw)} rowOffset={offset} />}
       pagination={<Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setPage} totalItems={visible.length} pageSize={PAGE_SIZE} disabled={loading} />}
       isEmpty={!loading && visible.length === 0} emptyTitle="No pending approvals" emptyDescription={search || Object.keys(filters).length ? "Try changing your search or filters." : "Pending operation approvals will appear here."}

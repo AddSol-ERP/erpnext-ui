@@ -4,6 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "approval_template",
   "operation_row",
   "operation_row_index",
   "approval_point",
@@ -20,6 +21,13 @@
   "approval_attachment"
  ],
  "fields": [
+  {
+   "fieldname": "approval_template",
+   "fieldtype": "Link",
+   "label": "Approval Rule",
+   "options": "UI Operation Approval Template",
+   "in_list_view": 1
+  },
   {
    "fieldname": "operation_row",
    "fieldtype": "Data",

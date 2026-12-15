@@ -1,6 +1,6 @@
 const ALLOWED = new Set([
   "Project", "BOM", "UI BOM Template", "Production Plan", "Work Order", "Stock Entry",
-  "Operation", "UI Operation Approval Perspective", "UI Operation Approval Instruction",
+  "Operation", "Routing", "UI Operation Approval Perspective", "UI Operation Approval Instruction", "UI Operation Approval Template",
   "Cutting Plan",
 ]);
 

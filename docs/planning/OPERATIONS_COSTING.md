@@ -202,14 +202,14 @@ not guessed for legacy rows, and submitted Work Order snapshots are not changed.
 Filters: `company` (required), **`project` or `work_order` (at least one
 required** - the report can never silently scan the site), `operation_head`.
 
-One row per Project + Operation Head, plus planned-only rows for heads that
+One row per Project + Sales Order line + Operation Head, plus planned-only rows for heads that
 have no matching Work Order operation and a Total row (`is_total: 1`). All Work
 Order operations under a head are combined. Draft Work Orders are included;
 cancelled ones are excluded.
 
 | Column | Meaning |
 | --- | --- |
-| Operation Schedule Plan dates | latest active plan dates by `(project, operation_head)` |
+| Operation Schedule Plan dates | dates by `(project, sales_order_item, operation_head)` when exactly one submitted plan exists; unlinked plans are shown separately and ambiguous plans are not selected |
 | Effective Rate / Hr | `custom_budget_rate` (row snapshot -> Operation master) falling back to `hour_rate` - all in company currency |
 | Rate Source | *Budget Rate*, *Workstation hour_rate*, or a mixed/missing-rate indication |
 | Planned Hours / Planned Cost | Sum of Work Order Operation minutes ÷ 60 (hours), and each operation's hours × its budget rate |

@@ -36,8 +36,16 @@ from erpnext_ui.planning_master_data import (
 
 def sync_routing_operation_heads(doc, event=None):
 	"""Routing.validate: every row inherits its heads and rate from the Operation."""
+	previous = doc.get_doc_before_save()
+	old_rows = {row.name: row for row in (previous.get("operations") or [])} if previous else {}
 	for row in doc.get("operations") or []:
 		_fill(row)
+		old = old_rows.get(row.name)
+		if row.get("custom_approval_template") and (not old or old.get("custom_approval_template") != row.get("custom_approval_template")):
+			template = frappe.get_doc("UI Operation Approval Template", row.custom_approval_template)
+			template.check_permission("read")
+			if not template.enabled:
+				frappe.throw("Select an enabled approval rule.")
 
 
 def sync_bom_operation_heads(doc, event=None):

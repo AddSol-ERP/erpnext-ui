@@ -80,6 +80,7 @@ def get_detail_columns():
 			"options": "Project",
 			"width": 150,
 		},
+		{"fieldname": "sales_order_item", "label": _("Sales Order Item Row"), "fieldtype": "Data", "width": 160},
 		{"fieldname": "work_orders", "label": _("Work Orders"), "fieldtype": "Data", "width": 180},
 		{"fieldname": "operations", "label": _("Operations"), "fieldtype": "Data", "width": 220},
 		{"fieldname": "operation_count", "label": _("Operation Count"), "fieldtype": "Int", "width": 110},
@@ -172,19 +173,23 @@ def get_detail_rows(filters, require_scope=True):
 		head = op.operation_head or ""
 		if head_filter and head != head_filter:
 			continue
-		key = (op.project or "", head)
+		key = (op.project or "", op.get("sales_order_item") or "", head)
 		grouped.setdefault(key, []).append(op)
 
 	rows = []
-	for (proj, head), members in grouped.items():
-		plan = plan_by_head.get((proj, head))
-		rows.append(_head_detail_row(proj, head, members, plan, effort_by_id, effort_by_key, currency))
+	for (proj, sales_line, head), members in grouped.items():
+		plan = plan_by_head.get((proj, sales_line, head)) if sales_line else None
+		row = _head_detail_row(proj, head, members, plan, effort_by_id, effort_by_key, currency)
+		row["sales_order_item"] = sales_line
+		rows.append(row)
 
-	for (proj, head), plan in sorted(plan_by_head.items()):
-		if (proj, head) not in grouped and (not head_filter or head == head_filter):
-			rows.append(_plan_only_row(proj, head, plan, currency))
+	for (proj, sales_line, head), plan in sorted(plan_by_head.items()):
+		if not work_order and (not sales_line or (proj, sales_line, head) not in grouped) and (not head_filter or head == head_filter):
+			row = _plan_only_row(proj, head, plan, currency)
+			row["sales_order_item"] = sales_line
+			rows.append(row)
 
-	rows.sort(key=lambda r: (r["project"] or "", r["operation_head"] or ""))
+	rows.sort(key=lambda r: (r["project"] or "", r.get("sales_order_item") or "", r["operation_head"] or ""))
 	rows.append(_total_row(rows, currency))
 
 	stats = _stats(
@@ -506,6 +511,7 @@ def _operation_rows(company, project, work_order):
 	columns = [
 		"wo.name AS work_order",
 		"wo.project AS project",
+		"wo.sales_order_item AS sales_order_item",
 		"op.name AS wo_operation",
 		"op.idx AS idx",
 		"op.operation AS operation",
@@ -610,20 +616,23 @@ def _job_card_effort(company, project, work_order, wo_names):
 
 
 def _operation_schedule_plan(projects):
-	"""Return planned date ranges keyed by project and Operation Head."""
+	"""Return dates by project, exact sales line and head; skip ambiguous plans."""
 	if not projects or not frappe.db.exists("DocType", "Operation Schedule Plan"):
 		return {}
 	project_set = set(projects)
 	headers = frappe.get_all(
 		"Operation Schedule Plan",
-		filters={"docstatus": ("<", 2)},
-		fields=["name", "project", "modified"],
+		filters={"docstatus": 1},
+		fields=["name", "project", "sales_order_item", "modified"],
 		order_by="modified desc, name desc",
 	)
 	selected = {}
 	for header in headers:
 		if header.project in project_set:
-			selected.setdefault(header.project, header.name)
+			key = (header.project, header.sales_order_item or "")
+			selected.setdefault(key, []).append(header.name)
+	# Multiple active plans have no defined precedence. Do not guess.
+	selected = {key: names[0] for key, names in selected.items() if len(names) == 1}
 	if not selected:
 		return {}
 	rows = frappe.get_all(
@@ -631,13 +640,13 @@ def _operation_schedule_plan(projects):
 		filters={"parent": ("in", tuple(selected.values())), "parenttype": "Operation Schedule Plan"},
 		fields=["parent", "operation_head", "start_date", "end_date"],
 	)
-	project_of = {name: project for project, name in selected.items()}
+	key_of = {name: key for key, name in selected.items()}
 	by_head = {}
 	for row in rows:
-		project = project_of.get(row.parent)
-		if not project or not row.operation_head:
+		key = key_of.get(row.parent)
+		if not key or not row.operation_head:
 			continue
-		entry = by_head.setdefault((project, row.operation_head), {"start_date": row.start_date, "end_date": row.end_date})
+		entry = by_head.setdefault((*key, row.operation_head), {"start_date": row.start_date, "end_date": row.end_date})
 		if row.start_date and (not entry["start_date"] or row.start_date < entry["start_date"]):
 			entry["start_date"] = row.start_date
 		if row.end_date and (not entry["end_date"] or row.end_date > entry["end_date"]):
@@ -792,8 +801,9 @@ def build_detail_message(stats):
 		)
 	lines.append(
 		_(
-			"Operation Schedule Plan dates and Job Card actual timestamps are grouped by Project "
-			"and Operation Head; actual start is earliest and actual end is latest across its operations."
+			"Operation Schedule Plan dates and Job Card actual timestamps are grouped by Project, "
+			"Sales Order line and Operation Head. Unlinked plans are not matched to Work Orders; "
+			"ambiguous plans are omitted. Actual start is earliest and actual end is latest across operations."
 		)
 	)
 	lines.append(

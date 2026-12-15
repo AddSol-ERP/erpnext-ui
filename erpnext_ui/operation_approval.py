@@ -33,7 +33,7 @@ class ApprovalJobCard(JobCard):
 			for rule in work_order.get("custom_approval_rules") or []:
 				if rule.get("operation_row") == self.operation_id:
 					self.append("custom_approval_rules", {key: rule.get(key) for key in (
-						"operation", "operation_row", "approval_point", "perspective", "instruction",
+						"operation", "operation_row", "approval_template", "approval_point", "perspective", "instruction",
 						"instruction_snapshot", "approval_role", "note", "attachment_required")})
 			row = frappe.db.get_value("Work Order Operation", {"name": self.operation_id, "parent": self.work_order}, list(RULE_FIELDS), as_dict=True)
 			if row:
@@ -55,7 +55,7 @@ class ApprovalJobCard(JobCard):
 				log_fields = ("name", "from_time", "to_time", "completed_qty", "operation", "employee")
 				if [tuple(approval_value(field, row.get(field)) for field in log_fields) for row in self.get("time_logs") or []] != [tuple(approval_value(field, row.get(field)) for field in log_fields) for row in old.get("time_logs") or []] or self.get("process_loss_qty") != old.get("process_loss_qty"):
 					frappe.throw("Work records cannot be changed after an after-work approval.")
-			fields = ("name", "operation", "operation_row", "approval_point", "perspective", "instruction", "instruction_snapshot", "approval_role", "note", "attachment_required", "approval_attachment", "approved_by", "approved_at")
+			fields = ("name", "operation", "operation_row", "approval_template", "approval_point", "perspective", "instruction", "instruction_snapshot", "approval_role", "note", "attachment_required", "approval_attachment", "approved_by", "approved_at")
 			if [tuple(approval_value(field, row.get(field)) for field in fields) for row in self.get("custom_approval_rules") or []] != [tuple(approval_value(field, row.get(field)) for field in fields) for row in old.get("custom_approval_rules") or []]:
 				frappe.throw("Job card approval rules cannot be changed directly.")
 			for field in (*RULE_FIELDS, *AUDIT_FIELDS, "work_order", "operation_id"):

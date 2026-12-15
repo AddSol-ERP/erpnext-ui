@@ -2,6 +2,7 @@ import { CONTAINER_TIER } from "../../config/containers";
 import AppModal from "../AppModal";
 import PlanningDocumentForm from "../../pages/Projects/PlanningDocumentForm";
 import { operationPlanningBreadcrumbs, operationPlanningPath, routedSchedule, scheduleAssignmentWithoutOperation, scheduleLinkFilters, scheduleRowFilters, RESOURCE_FIELDS } from "../../pages/Projects/operationPlanningContext";
+import ScheduleSalesLineSelect from "../../pages/Projects/ScheduleSalesLineSelect";
 import { inspectionFieldVisible } from "../../pages/Projects/bom/visibility";
 import CuttingSourceRequest from "../../pages/Production/cutting/CuttingSourceRequest";
 import CuttingWorkSession from "../../pages/Production/cutting/CuttingWorkSession";
@@ -398,8 +399,9 @@ export default function GenericFormPage({ embedded, planningAccess }) {
           }
           if (request !== routingRequest.current) return;
           const current = docRef.current;
-          const { missing, schedule_items, resource_assignments } = routedSchedule(current, operations, defaults);
+          const { missing, conflictingRules, schedule_items, resource_assignments } = routedSchedule(current, operations, defaults);
           if (missing.length) toast.warning(t("operationPlanning.missingHeads", { names: missing.join(", ") }));
+          if (conflictingRules.length) toast.warning(t("operationPlanning.routingRuleConflict", { names: conflictingRules.join(", ") }));
           if (!schedule_items.length) {
             if (!missing.length) toast.warning(t("operationPlanning.noOperations"));
             return;
@@ -425,9 +427,9 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     const sourceRequest = decodedDoctype === "Cutting Plan" && fieldname === "source_serial_no" ? ++cuttingSourceRequest.current : null;
     markDirty();
     const clearedPlanningLinks = planningSchedule && value !== docRef.current[fieldname] ? {
-      customer: ["quotation", "sales_order", "predesign_cost"],
+      customer: ["quotation", "sales_order", "sales_order_item", "predesign_cost"],
       quotation: ["predesign_cost"],
-      sales_order: ["predesign_cost", "work_order", "customer"],
+      sales_order: ["predesign_cost", "work_order", "customer", "sales_order_item"],
     }[fieldname] : undefined;
     const cleared = Object.fromEntries((clearedPlanningLinks || []).map((field) => [field, null]));
     setDoc((prev) => ({ ...prev, ...cleared, [fieldname]: value,
@@ -655,6 +657,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     const newErrors = validateRequired(docRef.current, meta, t);
     if (decodedDoctype === "Operation Schedule Plan") {
       if (planningSchedule && isNew && !docRef.current.sales_order) newErrors.sales_order = t("operationPlanning.salesOrderRequired");
+      if (planningSchedule && isNew && !docRef.current.sales_order_item) newErrors.sales_order_item = t("operationPlanning.salesLineRequired");
       if (planningSchedule && !docRef.current.schedule_items?.length) {
         newErrors.schedule_items = t("operationPlanning.scheduleRequired");
       }
@@ -1452,6 +1455,9 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     const configuredReadOnly = !isNew && doctypeConfig?.readOnlyFields?.includes(field.fieldname);
     const planningItemLocked = decodedDoctype === "BOM" && Boolean(location.state?.planningItem);
     const fieldDisabled = (planningSchedule && (saving || routingLoading || ["project", "company", "customer"].includes(field.fieldname))) || isReadOnly || Boolean(field.read_only) || Boolean(configuredReadOnly) || (planningItemLocked && ["project", "item"].includes(field.fieldname));
+    if (planningSchedule && field.fieldname === "sales_order_item") {
+      return <ScheduleSalesLineSelect order={doc.sales_order} value={value} disabled={fieldDisabled} onChange={(row) => handleFieldChange(field.fieldname, row)} />;
+    }
     if (decodedDoctype === "BOM" && field.fieldname === "item") {
       return <ProjectSalesItemSelect project={doc.project || ""} value={doc.item} disabled={fieldDisabled} showOrderLines onSelect={(row) => {
         handleFieldChange("item", row?.item_code || "");
@@ -1509,9 +1515,10 @@ export default function GenericFormPage({ embedded, planningAccess }) {
         {rows.map((row, rowIdx) => {
           if (row.length === 1 && row[0].fieldtype === "Table") {
             const cf = row[0];
+            if (["BOM", "Work Order"].includes(decodedDoctype) && cf.fieldname === "custom_approval_rules") return null;
             const childFields =
               cf.options && childMeta[cf.options] ? childMeta[cf.options] : [];
-            const editableChildFields = childFields.filter((field) => field.fieldname && !(decodedDoctype === "Stock Entry" && cf.options === "Stock Entry Detail" && field.fieldname === "custom_store_job_card") && (!field.hidden || (cf.options === "UI Operation Approval Rule" && field.fieldname === "operation_row" && ["BOM", "Work Order"].includes(decodedDoctype))) && !(["BOM Operation", "Work Order Operation"].includes(cf.options) && ["custom_approval_stage", "custom_approval_role", "custom_approval_reason"].includes(field.fieldname)) && !(cf.options === "UI Operation Approval Rule" && decodedDoctype === "Operation" && ["operation", "operation_row"].includes(field.fieldname)) && !["Section Break", "Column Break", "Tab Break", "Fold", "Page Break", "HTML", "Button"].includes(field.fieldtype) && !["parent", "parenttype", "parentfield", "idx", "custom_estimated_chargeable_qty", "custom_estimated_pricing_amount"].includes(field.fieldname));
+            const editableChildFields = childFields.filter((field) => field.fieldname && !(decodedDoctype === "BOM" && field.fieldname === "custom_approval_template") && !(decodedDoctype === "Stock Entry" && cf.options === "Stock Entry Detail" && field.fieldname === "custom_store_job_card") && (!field.hidden || (cf.options === "UI Operation Approval Rule" && field.fieldname === "operation_row" && ["BOM", "Work Order"].includes(decodedDoctype))) && !(["BOM Operation", "Work Order Operation"].includes(cf.options) && ["custom_approval_stage", "custom_approval_role", "custom_approval_reason"].includes(field.fieldname)) && !(cf.options === "UI Operation Approval Rule" && decodedDoctype === "Operation" && ["operation", "operation_row"].includes(field.fieldname)) && !["Section Break", "Column Break", "Tab Break", "Fold", "Page Break", "HTML", "Button"].includes(field.fieldtype) && !["parent", "parenttype", "parentfield", "idx", "custom_estimated_chargeable_qty", "custom_estimated_pricing_amount"].includes(field.fieldname));
             const listChildFields = editableChildFields.filter((field) => field.in_list_view || field.reqd || (planningSchedule && cf.fieldname === "schedule_items" && field.fieldname === "chp"));
             return (
               <div key={rowIdx} className={fillTable ? "flex min-h-0 flex-1 flex-col" : compactStockReview ? "" : "mb-3"}>
@@ -1575,7 +1582,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                                 ? "link"
                                 : "text",
                       options: c.options,
-                      filters: planningSchedule ? scheduleRowFilters(c.fieldname, cf.fieldname, doc) : decodedDoctype === "Cutting Plan" && c.fieldname === "job_card" ? (cf.options === "Cutting Plan Piece" ? { name: ["in", (doc.job_cards || []).map((row) => row.job_card).filter(Boolean)] } : { ...(doc.company ? { company: doc.company } : {}), custom_cutting_required: 1, docstatus: ["!=", 2], status: ["not in", ["Completed", "Cancelled"]] }) : undefined,
+                      filters: planningSchedule ? scheduleRowFilters(c.fieldname, cf.fieldname, doc) : c.fieldname === "custom_approval_template" ? { enabled: 1 } : decodedDoctype === "Cutting Plan" && c.fieldname === "job_card" ? (cf.options === "Cutting Plan Piece" ? { name: ["in", (doc.job_cards || []).map((row) => row.job_card).filter(Boolean)] } : { ...(doc.company ? { company: doc.company } : {}), custom_cutting_required: 1, docstatus: ["!=", 2], status: ["not in", ["Completed", "Cancelled"]] }) : undefined,
                       required: c.reqd,
                       readOnly: !!c.read_only || (isStockReview && cf.options === "Stock Entry Detail" && c.fieldname === "project" && !!doc.project),
                       fetchFrom: decodedDoctype === "PreDesign Cost" && cf.options === "PreDesign Cost Item"
@@ -1621,7 +1628,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                     ) : (
                       <FormField
                         label={field.label}
-                        required={(Boolean(field.reqd) || (planningSchedule && isNew && field.fieldname === "sales_order") || (decodedDoctype === "BOM" && field.fieldname === "quality_inspection_template" && Number(doc.inspection_required) === 1)) && !isReadOnly}
+                        required={(Boolean(field.reqd) || (planningSchedule && isNew && ["sales_order", "sales_order_item"].includes(field.fieldname)) || (decodedDoctype === "BOM" && field.fieldname === "quality_inspection_template" && Number(doc.inspection_required) === 1)) && !isReadOnly}
                         name={field.fieldname}
                         htmlFor={field.fieldname}
                         error={errors[field.fieldname]}

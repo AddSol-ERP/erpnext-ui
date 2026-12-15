@@ -9,6 +9,9 @@ class OperationSchedulePlan(Document):
 	def before_validate(self):
 		if self.is_new() and not self.sales_order:
 			frappe.throw(_("Select a Sales Order before creating an Operation Schedule Plan."))
+		if self.is_new() and not self.sales_order_item:
+			frappe.throw(_("Select a Sales Order item before creating an Operation Schedule Plan."))
+		self._validate_sales_order_item()
 		if self.sales_order:
 			order = frappe.db.get_value("Sales Order", self.sales_order, ["project", "customer", "company"], as_dict=True)
 			if not order:
@@ -55,9 +58,29 @@ class OperationSchedulePlan(Document):
 			if project_company and project_company != self.company:
 				frappe.throw(_("Project {0} belongs to Company {1}.").format(self.project, project_company))
 
+	def _validate_sales_order_item(self):
+		"""Keep the row identity exact; legacy plans may not have a row yet."""
+		if not self.sales_order_item:
+			return
+		if not self.sales_order:
+			frappe.throw(_("Select a Sales Order for the Sales Order item."))
+		row = frappe.db.get_value(
+			"Sales Order Item", self.sales_order_item, ["parent", "parenttype", "parentfield"], as_dict=True
+		)
+		if not row or row.parent != self.sales_order or row.parenttype != "Sales Order" or row.parentfield != "items":
+			frappe.throw(_("The selected Sales Order item must belong to Sales Order {0}.").format(self.sales_order))
+
 	def validate(self):
 		seen_heads = set()
+		previous = self.get_doc_before_save()
+		previous_items = {row.name: row for row in (previous.get("schedule_items") or [])} if previous else {}
 		for row in self.get("schedule_items") or []:
+			old = previous_items.get(row.name)
+			if row.get("approval_template") and (not old or old.get("approval_template") != row.approval_template):
+				template = frappe.get_doc("UI Operation Approval Template", row.approval_template)
+				template.check_permission("read")
+				if not template.enabled:
+					frappe.throw(_("Row #{0}: select an enabled approval rule.").format(row.idx))
 			if not row.operation_head:
 				frappe.throw(_("Row #{0}: select an Operation Head.").format(row.idx))
 			if not row.start_date or not row.end_date:

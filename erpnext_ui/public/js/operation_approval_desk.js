@@ -7,7 +7,7 @@ function add_approval_row_button(frm, cdt, cdn) {
   const wrapper = gridRow?.grid_form?.wrapper;
   if (!row || !wrapper || wrapper.find(".ui-add-operation-approval").length) return;
   const button = $("<button type='button' class='btn btn-default btn-sm ui-add-operation-approval'></button>")
-    .text(__("Add approval rule"));
+    .text(__("Select approval rule"));
   button.on("click", () => {
     if (!row.operation) {
       frappe.msgprint(__("Select an operation first."));
@@ -18,20 +18,32 @@ function add_approval_row_button(frm, cdt, cdn) {
       frappe.msgprint(__("Save the document before adding rules to repeated operations."));
       return;
     }
-    const rule = frm.add_child("custom_approval_rules", {
-      operation: row.operation,
-      operation_row: row.name,
-    });
-    frm.refresh_field("custom_approval_rules");
-    gridRow.hide_form();
-    frm.scroll_to_field("custom_approval_rules");
-    frm.fields_dict.custom_approval_rules.grid.grid_rows_by_docname[rule.name]?.toggle_view(true);
+    const current = (frm.doc.custom_approval_rules || []).filter((rule) => rule.operation_row === row.name && rule.approval_template);
+    if (current.length > 1) {
+      frappe.msgprint(__("This operation has multiple reusable rules; review them before changing the selection."));
+      return;
+    }
+    frappe.prompt([{
+      fieldname: "template", label: __("Approval Rule"), fieldtype: "Link", options: "UI Operation Approval Template",
+      default: current[0]?.approval_template || "", get_query: () => ({ filters: { enabled: 1 } }),
+    }], ({ template }) => {
+      if (current[0]) frappe.model.clear_doc(current[0].doctype, current[0].name);
+      if (template) frm.add_child("custom_approval_rules", { operation: row.operation, operation_row: row.name, approval_template: template });
+      frm.refresh_field("custom_approval_rules");
+      frm.dirty();
+    }, __("Select approval rule"), __("Apply"));
   });
   wrapper.append($("<div class='mb-3'></div>").append(button));
 }
 
 frappe.ui.form.on("BOM Operation", { form_render: add_approval_row_button });
 frappe.ui.form.on("Work Order Operation", { form_render: add_approval_row_button });
+
+function lock_approval_details(frm) {
+  if (frm.get_field("custom_approval_rules")) frm.set_df_property("custom_approval_rules", "read_only", 1);
+}
+frappe.ui.form.on("BOM", { refresh: lock_approval_details });
+frappe.ui.form.on("Work Order", { refresh: lock_approval_details });
 
 frappe.ui.form.on("UI Operation Approval Rule", {
   form_render(frm, cdt, cdn) {

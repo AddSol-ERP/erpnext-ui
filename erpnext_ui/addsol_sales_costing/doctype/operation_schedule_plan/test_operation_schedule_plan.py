@@ -11,6 +11,28 @@ from erpnext_ui.addsol_sales_costing.doctype.operation_schedule_plan.operation_s
 from erpnext_ui.addsol_sales_costing.doctype.resource_type.resource_type import ResourceType
 
 
+class TestOperationScheduleSalesLine(FrappeTestCase):
+	def test_sales_line_must_belong_to_selected_order(self):
+		plan = frappe.new_doc("Operation Schedule Plan")
+		plan.sales_order = "SO-1"
+		plan.sales_order_item = "LINE-1"
+		with patch(
+			"erpnext_ui.addsol_sales_costing.doctype.operation_schedule_plan.operation_schedule_plan.frappe.db.get_value",
+			return_value=frappe._dict(parent="SO-1", parenttype="Sales Order", parentfield="items"),
+		):
+			plan._validate_sales_order_item()
+		with patch(
+			"erpnext_ui.addsol_sales_costing.doctype.operation_schedule_plan.operation_schedule_plan.frappe.db.get_value",
+			return_value=frappe._dict(parent="SO-2", parenttype="Sales Order", parentfield="items"),
+		):
+			with self.assertRaises(frappe.ValidationError):
+				plan._validate_sales_order_item()
+
+	def test_legacy_plan_without_line_remains_valid(self):
+		plan = frappe.new_doc("Operation Schedule Plan")
+		plan._validate_sales_order_item()
+
+
 class TestOperationSchedulePlanResourceScopes(FrappeTestCase):
 	def test_plan_level_child_is_direct_and_has_no_operation_head(self):
 		parent_field = frappe.get_meta("Operation Schedule Plan").get_field("plan_resource_assignments")

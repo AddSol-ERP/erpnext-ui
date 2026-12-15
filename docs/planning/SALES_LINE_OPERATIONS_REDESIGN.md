@@ -1,0 +1,70 @@
+# Sales line operation planning and reusable approval rules
+
+Status: implementation in progress. Sales line selection, reusable rule snapshots,
+production reference display and line-scoped report grouping are implemented.
+Live-site migration and end-to-end verification remain outstanding. Rule
+differences require an explicit, current review before Work Order submission.
+Existing legacy rules remain in force and are not automatically converted.
+
+## Goal
+
+Plan tentative operations against a specific Sales Order Item, independently of a Work Order. Show that plan when production is prepared, so the planner can compare the intended work with the operations that will actually be performed. Configure approval rules once and select them per operation instead of configuring them repeatedly on BOMs and Work Orders.
+
+Today an Operation Schedule Plan identifies a Sales Order but not its item row; its Work Order link is optional. Its CHP checkbox is informational. Separate operation approval rules can enforce Job Card actions and carry approval history. Existing reports select schedule dates at project and head grain, which can conflate different sales lines.
+
+## Phase 1: discovery and model decisions
+
+- Inventory plans, sales line references, operation-head mappings, approval configurations and approval history. Identify incomplete or ambiguous links.
+- Decide whether a sales line has one current submitted plan with amendment history or multiple selectable current plans. One current plan is the initial recommendation, subject to workflow and data review.
+- Define matching and comparison for repeated heads, partial quantities and multiple Work Orders per line. Do not assume a head uniquely identifies a production operation until the data confirms it.
+- Define how a sales line is resolved from Production Plans and Work Orders, including direct, BOM-based, material-request and legacy paths. Never infer a line from item code alone.
+- Specify rule conflict resolution, permissions, snapshot timing and treatment of changed or cancelled source documents.
+
+## Phase 2: reusable approval rules
+
+- Introduce an administrator-managed rule catalogue with a name, approval point, authorized role and evidence requirement. Keep configuration simple and support inactive rules without invalidating historical references.
+- Preserve a snapshot of the applied requirements on execution records and retain approval decisions, timestamps, users and evidence.
+- Validate rule selection and approval authorization server-side. Define how existing multi-rule or other non-equivalent configurations are represented before migrating them; do not discard requirements to fit a simplified model.
+
+## Phase 3: simplify operation forms
+
+- Replace on-the-fly configuration in Routing, BOM and draft Work Order operation workflows with an optional reusable rule selector per operation. Show the rule details read-only.
+- Carry selections forward from Routing to BOM to Work Order. Preserve operation-row identity, including repeated operation names.
+- Apply consistent behavior in React and Desk, while enforcing it on the server. Existing submitted records and audit history must remain readable.
+
+## Phase 4: plan by Sales Order line
+
+- Add a Sales Order Item reference to the schedule plan and validate that it belongs to the chosen order and matches the project and company. Display item, quantity, UOM and delivery date for context.
+- Redesign the form for routing-derived and manual planned operations, dates, resources and an optional approval rule for each operation. Preserve the existing hold-point meaning during transition.
+- Make routing replacement and any removed schedule rows or resource assignments explicit. Keep plan-level and operation-level resource validation.
+- Define plan version and status selection according to phase 1; support historical records without silently assigning a guessed line.
+
+## Phase 5: production planning and comparison
+
+- Resolve and display the applicable plan when a line is selected in both direct and BOM-based production planning. Provide a link to the full plan and clear states for no plan, inaccessible plan and unresolved source line.
+- At the Work Order stage compare tentative and production operations, dates, resources and rules. Identify unmatched and ambiguous rows explicitly.
+- If planned and BOM-derived rules differ, show both and require an explicit resolution before Work Order submission. Define the behavior for a deliberately blank rule as part of that resolution.
+- Treat tentative information as a reference; do not silently overwrite production operations, dates or resource assignments.
+
+## Phase 6: execution and reports
+
+- Apply the chosen rule to the corresponding Job Card operation, enforce its approval point and retain an auditable decision and evidence. Snapshot rule requirements so later catalogue edits do not change work already underway.
+- Revise planned-versus-actual reporting to use the resolved sales line and head before project aggregation. Distinguish tentative schedule dates, Work Order planned dates and Job Card actuals. Avoid duplicating plan measures when one line has multiple Work Orders.
+- Clearly report records that cannot be matched rather than attributing them to another line.
+
+## Phase 7: migration and verification
+
+- Preview migration: backfill a sales line only where the source is unambiguous and convert existing approval configurations only where semantics are preserved. Provide a review list for all other cases.
+- `erpnext_ui.operation_planning.preview_legacy_schedule_lines` provides a read-only, System Manager-only inventory of unlinked schedules and their Sales Order rows. It does not backfill or infer a choice.
+- `erpnext_ui.operation_planning.preview_legacy_approval_rules` lists detailed legacy rules, including approved Job Card rules, for review. No historical approval is rewritten.
+- Preserve submitted Work Orders, existing approvals and audit history. Make rollout and rollback procedures explicit, including compatibility during deployment.
+- Test duplicate item codes on separate lines, repeated heads, partial quantities, split Work Orders, rule conflicts, missing and inactive rules, approvals, evidence, permissions, amendments, cancellations and legacy data.
+- Verify React and Desk workflows; check mobile, tablet and desktop layouts. Run relevant backend tests and the repository-required frontend build and checks.
+
+## Acceptance criteria
+
+1. A planner can create a tentative plan for a specific Sales Order line using routing or manual operations, without a Work Order.
+2. A user selects a reusable approval rule per operation rather than configuring its details on the transaction.
+3. Production can see the correct line's plan and resolve differing planned and production rules before submitting the Work Order.
+4. Job Card approval enforcement and history reflect the applied rule snapshot.
+5. Reports do not attribute one sales line's plan to another, and ambiguous legacy data is surfaced for review.

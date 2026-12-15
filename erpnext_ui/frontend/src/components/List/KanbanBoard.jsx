@@ -18,6 +18,7 @@ export default function KanbanBoard({
   renderActions,
   renderMetrics,
   groupByStatus = true,
+  rowKey = (item) => item.raw?.name,
 }) {
   const { t } = useTranslation();
   const groups = [];
@@ -36,7 +37,7 @@ export default function KanbanBoard({
   const renderCard = (item, showStatus) => {
     const image = imageField && item.raw?.[imageField];
     return (
-      <article key={item.raw?.name} className="min-w-0 bg-card">
+      <article key={rowKey(item)} className="min-w-0 bg-card">
         <button
           type="button"
           onClick={() => onItemClick(item.raw)}

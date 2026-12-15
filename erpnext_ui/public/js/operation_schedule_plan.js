@@ -29,6 +29,10 @@ frappe.ui.form.on("Operation Schedule Plan", {
 				...(frm.doc.company ? { company: frm.doc.company } : {}),
 			},
 		}));
+		frm.set_query("sales_order_item", () => ({
+			query: "erpnext_ui.operation_planning.search_sales_order_items",
+			filters: { sales_order: frm.doc.sales_order || "" },
+		}));
 		frm.set_query("predesign_cost", () => ({
 			filters: {
 				...(frm.doc.customer ? { customer: frm.doc.customer } : {}),
@@ -67,9 +71,10 @@ frappe.ui.form.on("Operation Schedule Plan", {
 		clear_plan_links(frm, ["predesign_cost"]);
 	},
 	sales_order(frm) {
-		clear_plan_links(frm, ["work_order", "predesign_cost"]);
+		clear_plan_links(frm, ["work_order", "predesign_cost", "sales_order_item"]);
 	},
 	refresh(frm) {
+		frm.set_df_property("sales_order_item", "reqd", frm.is_new() ? 1 : 0);
 		if (frm.doc.project || frm.doc.work_order) {
 			frm.add_custom_button(
 				__("Operation Cost and Schedule"),
