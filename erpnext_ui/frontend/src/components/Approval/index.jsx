@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useHeader } from "../../context/HeaderContext";
 import { useRole } from "../../context/RoleContext";
+import { statusBadgeClass } from "../List/statusTones";
 import { useNavigate } from "react-router-dom";
 import {
   APPROVAL_QUEUE_DOCTYPES,
@@ -70,22 +71,18 @@ const APPROVAL_DOCTYPES = APPROVAL_QUEUE_DOCTYPES.map((doctype) => ({
   ...TILE_CONFIG[doctype],
 }));
 
-const TILE_BADGE = {
-  danger: "bg-destructive/15 text-destructive ring-destructive/30",
-  warning: "bg-amber-500/15 text-amber-600 ring-amber-500/30 dark:text-amber-400",
-  success:
-    "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30 dark:text-emerald-400",
-};
-
-function getStatusClass(pending) {
+// No local badge map: it used to be STATUS_BADGE re-keyed as
+// danger/warning/success with byte-identical values, so a hue change in
+// statusTones.js silently missed this tile. Returns the shared TONE key.
+function getStatusTone(pending) {
   if (pending > 10) return "danger";
-  if (pending > 0) return "warning";
-  return "success";
+  if (pending > 0) return "pending";
+  return "complete";
 }
 
 function ApprovalTile({ tile, onClick, className = "" }) {
   const { t } = useTranslation();
-  const status = getStatusClass(tile.pending);
+  const status = getStatusTone(tile.pending);
   const Icon = tile.icon;
 
   return (
@@ -103,7 +100,7 @@ function ApprovalTile({ tile, onClick, className = "" }) {
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Icon className="size-5" />
           </div>
           <div className="truncate text-sm font-semibold">
@@ -112,7 +109,7 @@ function ApprovalTile({ tile, onClick, className = "" }) {
         </div>
 
         {tile.pending > 0 && (
-          <Badge variant="outline" className={TILE_BADGE[status]}>
+          <Badge variant="outline" className={statusBadgeClass(status)}>
             {tile.pending}
           </Badge>
         )}
@@ -120,7 +117,7 @@ function ApprovalTile({ tile, onClick, className = "" }) {
 
       <div className="mt-auto flex items-end justify-between">
         <div>
-          <div className="text-xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
+          <div className="text-xl font-bold tabular-nums text-warning">
             {tile.pending}
           </div>
           <div className="text-xs text-muted-foreground">
@@ -129,7 +126,7 @@ function ApprovalTile({ tile, onClick, className = "" }) {
         </div>
 
         <div className="text-end">
-          <div className="text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+          <div className="text-xl font-bold tabular-nums text-success">
             {tile.approved}
           </div>
           <div className="text-xs text-muted-foreground">
@@ -220,7 +217,7 @@ export default function Approval() {
             >
               <CardContent className="flex flex-col gap-3 p-4">
                 <div className="flex items-center gap-3">
-                  <Skeleton className="size-11 rounded-xl" />
+                  <Skeleton className="size-11 rounded-lg" />
                   <Skeleton className="h-4 w-28" />
                 </div>
                 <div className="flex justify-between">

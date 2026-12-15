@@ -1,3 +1,4 @@
+import { CONTAINER_TIER } from "../../../../config/containers";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -715,7 +716,7 @@ export default function ExpenseClaimForm() {
 
   /* ================= UI ================= */
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-[1600px] flex-col gap-3">
+    <div className={`mx-auto flex h-full min-h-0 w-full flex-col gap-3 ${CONTAINER_TIER.list}`}>
       <ConfirmDialog
         open={cancelOpen}
         loading={cancelling}

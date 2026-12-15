@@ -553,7 +553,7 @@ export default function ApprovalPreview({
                     }
                     className={
                       a.primary && !a.destructive
-                        ? "bg-emerald-600 text-white hover:bg-emerald-600/85"
+                        ? "bg-success text-white hover:bg-success/85"
                         : a.destructive
                           ? "bg-destructive text-white hover:bg-destructive/90"
                           : undefined

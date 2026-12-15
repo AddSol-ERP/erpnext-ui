@@ -29,7 +29,7 @@ export default function SummaryBand({
   const contactLine = contacts.filter(Boolean).join(" · ");
 
   return (
-    <section className="rounded-xl border border-border bg-muted/40 p-4">
+    <section className="rounded-none border border-border bg-muted/40 p-4">
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0 space-y-0.5">
           {name && (

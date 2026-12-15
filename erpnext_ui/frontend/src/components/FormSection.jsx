@@ -49,7 +49,7 @@ export default function FormSection({
     <section
       className={cn(
         "group/section relative overflow-hidden rounded-none bg-card ring-1 ring-foreground/10",
-        "transition-shadow duration-200 hover:shadow-[var(--shadow-soft)]",
+        "transition-shadow duration-200 hover:shadow-soft",
         !collapsible && "p-3",
         className,
       )}
@@ -60,7 +60,10 @@ export default function FormSection({
             "flex flex-wrap items-center justify-between gap-2",
             collapsible
               ? cn(
-                  "min-h-9 px-3 py-1.5",
+                  // No `py-1.5`: the toggle below is `min-h-9`, so padding
+                  // here would push the header past the 32px floor it is
+                  // meant to guarantee rather than adding breathing room.
+                  "min-h-9 px-3",
                   isOpen && "border-b border-border/60 bg-muted/40",
                 )
               : "mb-2",
@@ -71,7 +74,7 @@ export default function FormSection({
             className={cn(
               "flex min-w-0 items-center gap-2",
               collapsible &&
-                "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset",
+                "min-h-9 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset",
             )}
             onClick={collapsible ? toggle : undefined}
             onKeyDown={

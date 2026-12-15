@@ -1,4 +1,8 @@
+/* global process */
+// The suite runs under Node, and locating a sibling app's doctype JSON needs
+// the working directory (see findOffcutDoctype below).
 import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { resolve, dirname } from "node:path";
 import {
   resolveForwardActions,
   resolveDocstatusActions,
@@ -1195,13 +1199,34 @@ ok(
 // Three flex children used to claim it at once: search was `sm:w-1/2`, and BOTH
 // the filter row and the action cluster were `flex-1`. The filters got what was
 // left after search took half and actions took half of the remainder.
-
+//
+// Both assertions were written before the responsive pass: every class gained
+// an `sm:` prefix (the row is a GRID on mobile -- `grid-cols-[minmax(0,1fr)_auto]`
+// -- and only becomes flex from `sm` up), the search ternary gained a third
+// `compact` branch, and the cluster is `flex-nowrap` at base with `sm:flex-wrap`
+// above, because a mobile cluster in the grid's second column must not wrap.
+// Exact literals for the old shapes matched nothing.
+//
+// What each gate protects is the PROPERTY, so assert that: the inline slot must
+// be fixed AND non-shrinking (the filters would otherwise squeeze it), and
+// `w-1/2` -- the half that used to be taken out of the filters -- must not
+// appear in the inline branch at all.
+const searchSlot =
+  actionBarSrc.match(/showInline \? "([^"]*)" : [^\n]*/)?.[1] || "";
 ok("toolbar: inline search takes a fixed slot instead of half the row",
-   /showInline \? "w-56 shrink-0" : "w-full sm:w-1\/2 sm:flex-none"/.test(actionBarSrc));
+   /^sm:w-\d+ sm:shrink-0$/.test(searchSlot) &&
+     !/w-1\/2/.test(searchSlot),
+   "five inline filters plus a half-width search do not fit; the half is taken from the filters the inline row exists to give space to");
+// The cluster's own class list is asserted by PROPERTY rather than verbatim:
+// `shrink-0` (never squeezed), `justify-end`, no wrap on mobile, wrap from `sm`.
+const clusterClass =
+  (actionBarSrc.match(/"flex shrink-0 [^"]*justify-end[^"]*"/) || [])[0] || "";
 ok("toolbar: the action cluster yields the slack only when inline",
-   /showInline \? "ml-auto" : "flex-1"/.test(actionBarSrc) &&
-   /"flex shrink-0 flex-wrap items-center justify-end gap-1\.5"/.test(actionBarSrc),
-   "inline: ml-auto lets the filter row grow. NOT inline: flex-1 pins the actions right");
+   /showInline \? "sm:ml-auto" : "sm:flex-1"/.test(actionBarSrc) &&
+     /flex-nowrap/.test(clusterClass) &&
+     /sm:flex-wrap/.test(clusterClass) &&
+     /shrink-0/.test(clusterClass),
+   "inline: sm:ml-auto lets the filter row grow. NOT inline: sm:flex-1 pins the actions right");
 ok("toolbar: the result-count pill never grows",
    /inline-flex h-7 shrink-0 items-center/.test(actionBarSrc));
 ok("toolbar: the filter row may shrink and wraps internally",
@@ -1227,8 +1252,17 @@ const walk = (dir, out = []) => {
   }
   return out;
 };
+// `${...}` becomes `:p` ONLY at a segment boundary. An interpolation glued to
+// a literal segment is a query/fragment tail, not a path segment:
+// `.../review${transfer ? "?transfer=1" : ""}` is `/.../review` at runtime, but
+// a blanket replace yields the segment `review:p`, which can never match the
+// registered `review` -- and the audit then reported a live route as dead.
+// Dropping the glued ones is safe across all 150 navigate() targets: every one
+// is a `?...`/`#...` tail or a suffix, never text that extends the path.
 const norm = (q) =>
-  q.replace(/\$\{[^}]*\}/g, ":p").split("?")[0].split("#")[0].replace(/\/$/, "") || "/";
+  q.replace(/(^|\/)\$\{[^}]*\}/g, "$1:p")
+    .replace(/\$\{[^}]*\}/g, "")
+    .split("?")[0].split("#")[0].replace(/\/$/, "") || "/";
 const pat = (q) =>
   "^/" + norm(q).split("/").filter(Boolean)
     .map((s) => (s.startsWith(":") ? "[^/]+" : s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
@@ -1609,9 +1643,27 @@ ok(
   /show=\{!!editingRow && !pickerOpen\}/.test(receiptFormCode),
   "picking a line also sets `editing`, and that must show in the workbench pane",
 );
+// The Edit button's handler is a BLOCK now, not a one-liner: it also opens the
+// workbench on a PO receipt (`setPickerOpen(true)`), because on that purpose
+// the row is edited through the picker rather than the inline dialog -- which
+// is what `show={!!editingRow && !pickerOpen}` then resolves to. Matching
+// `onClick={() => setEditing(row._rid)}` matched nothing.
+//
+// The load-bearing half is that the button SETS the editing row: that state is
+// what renders a surface (the line dialog, or the workbench pane), and a button
+// setting nothing is exactly the dead Edit button the gate above documents.
+// Anchored on the button's own aria-label so the assertion cannot be satisfied
+// by some other handler in the file.
 ok(
   "receipt picker: the tray Edit button opens the line dialog",
-  /onClick=\{\(\) => setEditing\(row\._rid\)\}/.test(receiptFormCode),
+  // `\{?` accepts EITHER handler shape -- a one-liner `() => setEditing(...)` or
+  // the block it is today. The contract is that the button SETS the editing
+  // row, not how the arrow is written; requiring the block would fail a
+  // legitimate simplification back to a one-liner.
+  /aria-label=\{t\("store\.receipt\.editLine"\)\}[^>]*onClick=\{\(\) => \{?[^}]*setEditing\(row\._rid\)/.test(
+    receiptFormCode,
+  ),
+  "setting `editing` is what renders a surface; on a PO receipt the same handler also opens the workbench",
 );
 ok(
   "receipt picker: the workbench has both sections in one render",
@@ -2651,6 +2703,15 @@ ok(
 const customReportPageSrc = readSrc(
   "../../src/pages/Reports/custom-report/CustomReportPage.jsx",
 );
+// The `countFields` declarations MOVED out of CustomReportPage.jsx into
+// reportPages.js. Reading only the old file yielded an EMPTY key set, and
+// `countLabelKeys.length > 0` then failed this gate with `unresolved: ` -- an
+// empty list, i.e. a gate that had stopped testing anything at all while still
+// reporting red. Both files are scanned so the next move cannot silently
+// disable it again.
+const reportPagesSrc = readSrc(
+  "../../src/pages/Reports/custom-report/reportPages.js",
+);
 const roleContextSrc = readSrc("../../src/context/RoleContext.jsx");
 const storeIndexSrc = readSrc("../../src/pages/Store/index.jsx");
 const doctypesSrc = readSrc("../../src/config/doctypes.js");
@@ -2663,6 +2724,7 @@ const countLabelKeys = [
   ...new Set(
     [
       ...customReportPageSrc.matchAll(/labelKey:\s*"reports\.(\w+)"/g),
+      ...reportPagesSrc.matchAll(/labelKey:\s*"reports\.(\w+)"/g),
     ].map((m) => `reports.${m[1]}`),
   ),
 ];
@@ -2734,23 +2796,33 @@ ok(
 // An optional app gate must FAIL CLOSED. `apps` defaults to `{}`, so a site
 // without addsol_nl_custom never shows an NL-only tile -- including before the
 // access fetch resolves, which is the window a null-guard would miss.
+//
 // Read the useState initialiser as a block rather than one strict regex: a
 // comment sits between `reports` and `apps`, so adjacency assertions were the
-// wrong tool and failed on correct code.
+// wrong tool and failed on correct code. The RESET is compared key-by-key for
+// the same reason -- it once carried a hardcoded literal that predated the
+// `capabilities` key, so it failed on a reset which was *more* complete than the
+// gate expected. What matters is that every key the state declares is emptied
+// again on the failure path: a key left out keeps whatever the last successful
+// fetch granted, and a later network blip would then fail OPEN for that slice.
 const accessInitBlock =
   roleContextSrc.match(/useState\(\{([\s\S]*?)\}\);/)?.[1] || "";
+const accessKeys = [...accessInitBlock.matchAll(/(\w+):\s*\{\}/g)].map(
+  (m) => m[1],
+);
+const accessReset =
+  roleContextSrc.match(/catch \(e\) \{[\s\S]*?setDoctypeAccess\((\{[^)]*\})\)/)?.[1] ||
+  "";
 ok(
   "the optional-app gate defaults to denied and is cleared on fetch failure",
-  ["approvals", "reports", "apps"].every(
-    (k) => new RegExp(`${k}:\\s*\\{\\}`).test(accessInitBlock),
+  ["approvals", "capabilities", "reports", "apps"].every((k) =>
+    accessKeys.includes(k),
   ) &&
-    /setDoctypeAccess\(\{ approvals: \{\}, reports: \{\}, apps: \{\} \}\)/.test(
-      roleContextSrc,
-    ) &&
+    accessKeys.every((k) => new RegExp(`${k}:\\s*\\{\\}`).test(accessReset)) &&
     /const hasApp = \(appName\) => Boolean\(doctypeAccess\.apps\?\.\[appName\]\)/.test(
       roleContextSrc,
     ),
-  "a default of {} plus Boolean() means an unknown app is denied",
+  "a default of {} plus Boolean() means an unknown app is denied -- and every key in the initialiser must also be emptied on the failure path, or a stale grant survives the blip",
 );
 
 // DOCTYPE_CONFIG is static, so an NL-only doctype tile MUST be app-gated at the
@@ -3222,13 +3294,28 @@ ok(
 // concerns. The guarantee comes from `expandForSave`, which builds each child
 // from an EXPLICIT literal rather than spreading the row, so a new client-only
 // key cannot leak into the payload by being forgotten in a delete list.
+//
+// The literal is no longer a single object: a Circle row saves `diameter_mm`
+// instead of `length_mm`/`width_mm`, so there is one literal per branch. The
+// gate therefore asserts the PROPERTY, not the shape -- every key written into
+// the child is a known doctype field, both shapes are still built, and no
+// spread appears anywhere in the function. Checking `...row` alone would miss a
+// wholesale copy that never uses spread syntax (`JSON.parse(JSON.stringify(row))`).
 ok(
   "client-only keys cannot reach the save payload: expandForSave builds an explicit literal",
-  /const child = \{ length_mm: row\.length_mm, width_mm: row\.width_mm \}/.test(offcutCode) &&
-    !/\.\.\.row/.test(
-      offcutCode.match(/function expandForSave[\s\S]{0,700}/)?.[0] || "",
-    ) &&
-    /rows\.flatMap\(expandForSave\)\.map\(\(row\) => stripChildRow\(row\)\)/.test(offcutCode),
+  (() => {
+    const fn = offcutCode.match(/function expandForSave[\s\S]*?\n\}/)?.[0] || "";
+    if (!fn) return false;
+    if (/\.\.\./.test(fn)) return false;
+    const written = [
+      ...[...fn.matchAll(/(\w+):/g)].map((m) => m[1]),
+      ...[...fn.matchAll(/child\.(\w+)\s*=/g)].map((m) => m[1]),
+    ];
+    if (!written.length) return false;
+    if (!written.every((k) => ["shape", "diameter_mm", "length_mm", "width_mm", "pricing_qty", "name"].includes(k))) return false;
+    if (!fn.includes('shape: "Circle"') || !fn.includes('shape: "Rectangle"')) return false;
+    return /rows\.flatMap\(expandForSave\)\.map\(\(row\) => stripChildRow\(row\)\)/.test(offcutCode);
+  })(),
   "a spread of the row would carry _rid and pieces into a document that has neither",
 );
 ok(
@@ -3367,16 +3454,83 @@ ok(
 // ---------------------------------------------------------------------------
 // A bespoke list hand-writes its field array, so nothing meta-validates it.
 // ---------------------------------------------------------------------------
-// Frozen from addsol_nl_custom/.../doctype/plate_offcut/plate_offcut.json, plus
-// the seven standard Frappe columns. If that doctype gains or drops a field,
-// THIS LIST is what has to be updated -- and the assertion below is what says so.
-const PLATE_OFFCUT_FIELDS = new Set([
-  "name", "creation", "modified", "docstatus", "owner", "modified_by", "idx",
-  "source_serial_no", "source_item", "source_batch", "heat_number", "warehouse",
-  "thickness_mm", "source_length_mm", "source_width_mm", "source_weight_kg",
-  "source_cost_per_kg", "ratio", "scrap_weight_kg", "scrap_value", "offcuts",
-  "total_offcut_weight_kg", "total_offcut_value", "stock_entry", "amended_from",
+// Ground truth is the doctype JSON, not a hand-copied snapshot of it.
+//
+// This set WAS frozen and it went stale: addsol_nl_custom gained `project`,
+// `consumed_weight_kg` and `consumed_value`, `cutting-jobs.jsx` began
+// requesting them correctly, and the gate below failed for three fields that
+// all exist -- while 15 further doctype fields had never been copied across at
+// all. A frozen list can only ever be as current as whoever last touched it,
+// so read the file and the two cannot drift apart again.
+//
+// Layout rows (Section/Column/Tab Break, Fold) exist in `tabDocField` but have
+// no column in the table, so they are excluded: requesting one fails the query
+// exactly like a typo would.
+//
+// The frozen copy survives only as the fallback for a checkout that does not
+// have the sibling app, where it degrades to the old behaviour instead of
+// throwing and taking the whole suite down.
+// Located by walking up from the working directory rather than from
+// `import.meta.url`: this source is BUILT to `.smoke-tmp/out-rules/entry.mjs`
+// before it runs, so `import.meta.url` points one level deeper than it does
+// here and a relative URL is resolved against the wrong directory -- silently,
+// because a missing file is indistinguishable from a missing sibling app.
+// AGENTS.md runs the suite from `erpnext_ui/frontend`, so walking up from cwd
+// finds the sibling app at any depth, and degrades to the frozen fallback if
+// it genuinely is not checked out.
+const findOffcutDoctype = () => {
+  const suffix = [
+    "addsol_nl_custom",
+    "addsol_nl_custom",
+    "addsol_nl_custom",
+    "doctype",
+    "plate_offcut",
+    "plate_offcut.json",
+  ].join("/");
+  let dir = process.cwd();
+  for (let i = 0; i < 8; i += 1) {
+    const candidate = resolve(dir, suffix);
+    if (existsSync(candidate)) return candidate;
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return null;
+};
+const OFFCUT_DOCTYPE_PATH = findOffcutDoctype();
+const OFFCUT_LAYOUT_ROWS = new Set([
+  "Section Break",
+  "Tab Break",
+  "Column Break",
+  "Fold",
 ]);
+const OFFCUT_STANDARD_FIELDS = [
+  "name",
+  "creation",
+  "modified",
+  "docstatus",
+  "owner",
+  "modified_by",
+  "idx",
+];
+const PLATE_OFFCUT_FIELDS = (() => {
+  if (OFFCUT_DOCTYPE_PATH) {
+    const meta = JSON.parse(readFileSync(OFFCUT_DOCTYPE_PATH, "utf8"));
+    return new Set([
+      ...OFFCUT_STANDARD_FIELDS,
+      ...meta.fields
+        .filter((f) => !OFFCUT_LAYOUT_ROWS.has(f.fieldtype))
+        .map((f) => f.fieldname),
+    ]);
+  }
+  return new Set([
+    ...OFFCUT_STANDARD_FIELDS,
+    "source_serial_no", "source_item", "source_batch", "heat_number", "warehouse",
+    "thickness_mm", "source_length_mm", "source_width_mm", "source_weight_kg",
+    "source_cost_per_kg", "ratio", "scrap_weight_kg", "scrap_value", "offcuts",
+    "total_offcut_weight_kg", "total_offcut_value", "stock_entry", "amended_from",
+  ]);
+})();
 
 const offcutRequested = [
   ...(offcutListSrc.match(/const FIELDS = \[([\s\S]*?)\];/)?.[1] || "").matchAll(
@@ -3428,8 +3582,19 @@ ok(
 );
 // The regression this guards: routing the refusal into the page-level banner
 // makes a perfectly normal plate look like a broken save.
+// The block's real boundary is the debounce timer it closes with, so slice to
+// that instead of budgeting a character count. The old pattern capped the gap
+// at 900 chars AND required `)` immediately after `currentRows`; the call
+// gained two further arguments (scrap weight, pricing qty) and the block gained
+// the comment explaining why a refusal belongs under the plate field rather
+// than in the red banner -- 967 chars -- so it failed on code doing exactly
+// what it asks.
+const estimateFrom = offcutFormSrc.indexOf("fetchEstimate(serialNo, currentRows");
+const estimateTo = offcutFormSrc.indexOf("ESTIMATE_DEBOUNCE_MS", estimateFrom);
 const estimateBlock =
-  offcutFormSrc.match(/fetchEstimate\(serialNo, currentRows\)[\s\S]{0,900}?ESTIMATE_DEBOUNCE_MS/)?.[0] || "";
+  estimateFrom === -1 || estimateTo === -1
+    ? ""
+    : offcutFormSrc.slice(estimateFrom, estimateTo);
 ok(
   "an estimate refusal never reaches the page-level error banner",
   /setPlateNotice\(/.test(estimateBlock) &&
@@ -3581,11 +3746,21 @@ ok(
   !/window\.location/.test(offcutCode),
   "the router owns the query string; a raw read misses a client-side navigation",
 );
-// An open detail panel naming a piece that is no longer listed reads as a bug.
+// The inline detail panel was DELIBERATELY removed: each row now navigates to
+// the submitted Plate Offcut detail page instead of expanding a panel over the
+// register tabs (doc comment at the top of offcut-stock.jsx). `setSelected` and
+// `res.pieces.some` no longer exist anywhere in the module, so the old guard --
+// "the panel closes when its row leaves the page" -- was asserting a surface
+// that had been replaced, and failed the moment it was.
+//
+// What that rule actually protected is that nothing on this screen can be left
+// naming a piece that is no longer listed. With no selection state at all that
+// holds by construction; the assertion below keeps it that way.
 ok(
-  "the offcut detail panel closes when its row leaves the page",
-  /setSelected\(\(prev\) => \(prev && res\.pieces\.some/.test(offcutStockSrc),
-  "filtering or paging away would otherwise leave a panel describing an absent row",
+  "the offcut register keeps no selection state that could outlive its row",
+  !/setSelected/.test(offcutStockSrc) &&
+    /onRowClick=\{[\s\S]{0,160}navigate\(/.test(offcutStockSrc),
+  "a panel left open across a filter or page change describes a piece that is no longer listed",
 );
 
 // ---------------------------------------------------------------------------
@@ -4046,9 +4221,22 @@ ok(
     /errors\.rows\[row\._rid\] = \["missing"\]/.test(offcutFormSrc),
   "a half-typed row is incomplete, not invalid -- otherwise passing through 25000 to reach 2500 flashes an error",
 );
+// The shape ternary renders ONE dimension input for a Circle (diameter) and
+// TWO for a Rectangle (length + width), so there are three in source and only
+// ever one or two on screen. A hard count of 2 was right before Circle rows
+// existed and failed the moment they were added -- while every input was in
+// fact marked. Assert the rule instead of the tally: the number of marked
+// inputs equals the number of dimension inputs, so whichever branch renders,
+// it is marked.
+const dimensionInputs = (
+  offcutFormSrc.match(/value=\{row\.(diameter_mm|length_mm|width_mm)/g) || []
+).length;
+const markedDimensionInputs = (
+  offcutFormSrc.match(/aria-invalid=\{issues\.length > 0\}/g) || []
+).length;
 ok(
-  "both dimension inputs are marked, since either may be the wrong one",
-  (offcutFormSrc.match(/aria-invalid=\{issues\.length > 0\}/g) || []).length === 2,
+  "every dimension input is marked, since either may be the wrong one",
+  dimensionInputs > 0 && markedDimensionInputs === dimensionInputs,
   "Input already styles aria-invalid, so setting the attribute is the whole job",
 );
 
@@ -4101,38 +4289,101 @@ ok(
 // height comes from its icon block and padding, not its text. That is what makes
 // more columns a saving rather than a trade -- narrower clips the label instead
 // of wrapping it. Without it, four columns would make every row taller.
+//
+// The description's CLASS changed in the design pass (`mt-0.5 ... text-sm` ->
+// `text-xs`, margin dropped), so matching the old literal found nothing. What
+// matters is that both strings truncate -- and that each carries a `title=`
+// attribute, because truncating without one hides the value rather than
+// clipping it (AGENTS.md responsive rule: long text may truncate, but the full
+// value must stay reachable).
 ok(
   "tiles have a fixed height, so narrowing a column saves rows rather than adding them",
-  /className="truncate font-semibold"/.test(actionTileSrc) &&
-    /className="mt-0\.5 truncate text-sm text-muted-foreground"/.test(actionTileSrc),
+  /className="truncate font-semibold" title=/.test(actionTileSrc) &&
+    /className="[^"]*truncate[^"]*text-muted-foreground" title=/.test(actionTileSrc),
   "if the description wrapped, four columns would make rows taller and the page scroll more",
 );
+// The grid was REWRITTEN, and both halves of the old assertion are now wrong.
+// Classes come from `COL_CLASSES[count]` joined with `cn(...)`, so there is no
+// single literal to match (`grid grid-cols-1 gap-4 xl:grid-cols-4"`); the
+// intermediate steps are BACK rather than removed (`sm:grid-cols-2` is a
+// deliberate step, so asserting its absence fails); and the gap is 2, not 4.
+//
+// What the section still promises is the two ENDS: four columns at xl, and
+// two-up on mobile -- design language §8 fixes mobile density at 2-up on every
+// hub, which is why `mobileCols` defaults to 2 rather than being passed
+// per-hub. Keep the 2xl exclusion: this build emits no `2xl:` utility.
 ok(
-  "the grid is one column, four from xl",
-  /grid grid-cols-1 gap-4 xl:grid-cols-4"/.test(moduleGridSrc) &&
-    !/sm:grid-cols-2/.test(moduleGridSrc) &&
+  "the grid reaches four columns from xl and is two-up on mobile",
+  /cols = 4, mobileCols = 2/.test(moduleGridSrc) &&
+    /4: "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"/.test(moduleGridSrc) &&
+    /mobile === 2 \? "grid-cols-2" : "grid-cols-1"/.test(moduleGridSrc) &&
     !/2xl:grid-cols-5/.test(moduleGridSrc),
-  "the intermediate steps were removed deliberately; 2xl emits no utility in this build",
+  "design language §8 fixes mobile at 2-up; xl is the four-column step",
 );
-// BREAKPOINTS is passed to `gridCorners`, which is a deliberate NO-OP. An array
-// nothing reads is exactly the thing that rots silently: the day corner rounding
-// is re-enabled it would compute for one density while the CSS used another.
+// `breakpoints` is passed to `gridCorners`, which takes no arguments at all
+// (gridCorners.js: "intentionally a no-op"). An array nothing reads is exactly
+// the thing that rots silently: the day corner rounding is re-enabled it would
+// compute for one density while the CSS used another.
+//
+// Comparing two LISTS could not work any more, because the source no longer
+// has two lists. The densities are now two expressions of one value -- the
+// requested `cols` -- and `breakpoints` is built with the same guards
+// (`count >= 2` -> sm, `>= 3` -> lg, `>= 4` -> xl) that select
+// `COL_CLASSES[count]`. So the check is a CASCADING CURVE comparison: resolve
+// each representation to columns-per-breakpoint and require them to agree for
+// every supported `cols`. Cascade semantics are what make `sm:grid-cols-1` at
+// `cols: 1` -- which has no `breakpoints` step, because `count >= 2` is false --
+// agree rather than differ: CSS inherits the step down, so both read 1 column
+// from sm up. A hand-added `md:` step in COL_CLASSES with no matching guard,
+// or a `cols: 5` in a guard with no matching class, is a divergence.
 ok(
-  "ModuleGrid's BREAKPOINTS match its grid classes, step for step",
+  "ModuleGrid's breakpoints match its grid classes, step for step",
   (() => {
-    // Read each entry's OWN `min`, never its position. Inferring the name from
-    // the index is wrong the moment the steps are not contiguous -- with only
-    // {base, xl} the second entry was being reported as `sm`, so the guard
-    // failed on correct code and would have passed on some wrong combinations.
-    const declared = [...moduleGridSrc.matchAll(/\{([^}]*cols:\s*\d+[^}]*)\}/g)].map((m) => {
-      const min = m[1].match(/min:\s*"([\w-]+)"/);
-      const cols = m[1].match(/cols:\s*(\d+)/);
-      return `${min ? min[1] : "base"}:${cols[1]}`;
+    const ORDER = ["base", "sm", "md", "lg", "xl", "2xl"];
+    const objAt = moduleGridSrc.indexOf("const COL_CLASSES = {");
+    const objEnd = moduleGridSrc.indexOf("\n};", objAt);
+    if (objAt === -1 || objEnd === -1) return false;
+    const classes = {};
+    for (const [, n, cls] of moduleGridSrc
+      .slice(objAt, objEnd)
+      .matchAll(/(\d+):\s*"([^"]+)"/g)) {
+      classes[n] = cls;
+    }
+    const bpAt = moduleGridSrc.indexOf("const breakpoints =");
+    if (bpAt === -1) return false;
+    const steps = [
+      ...moduleGridSrc.slice(bpAt).matchAll(/count >= (\d+) \? \[\{ min: "(\w+)", cols: (\d+) \}/g),
+    ].map(([, at, min, cols]) => ({ at: Number(at), min, cols: Number(cols) }));
+    if (Object.keys(classes).length !== 4 || steps.length !== 3) return false;
+
+    // Both sides take the base from the SAME `mobile` expression, so resolving
+    // it as `count > 1 ? 2 : 1` (the `mobileCols = 2` default) mirrors it.
+    const curve = (pairs) => {
+      const out = {};
+      let cur = null;
+      for (const bp of ORDER) {
+        const hit = pairs.find((p) => p[0] === bp);
+        if (hit) cur = hit[1];
+        if (cur !== null) out[bp] = cur;
+      }
+      return out;
+    };
+    return Object.entries(classes).every(([n, cls]) => {
+      const count = Number(n);
+      const base = count > 1 ? 2 : 1;
+      const css = [
+        ["base", base],
+        ...[...cls.matchAll(/(?:([\w-]+):)?grid-cols-(\d+)/g)].map(([, bp, c]) => [
+          bp || "base",
+          Number(c),
+        ]),
+      ];
+      const bp = [
+        ["base", base],
+        ...steps.filter((s) => count >= s.at).map((s) => [s.min, s.cols]),
+      ];
+      return JSON.stringify(curve(css)) === JSON.stringify(curve(bp));
     });
-    const classes = [...moduleGridSrc.matchAll(/(?:([\w-]+):)?grid-cols-(\d+)/g)].map(
-      ([, bp, cols]) => `${bp || "base"}:${cols}`,
-    );
-    return declared.length > 0 && declared.join(",") === classes.join(",");
   })(),
   "gridCorners is a no-op today, so this array is unverified until it is not",
 );
@@ -4200,14 +4451,35 @@ ok(
   );
   const fileCreateAt = uploadSrc.indexOf('"doctype": "File"');
 
+  // The allow-list MOVED and this gate did not follow it. It demanded
+  // `DOCUMENT_ATTACHMENT_CONFIG.get(doctype)` within 300 chars of
+  // `def _attachment_types`, which failed twice over: the docstring between
+  // them is longer than the budget, and the call now carries a default
+  // argument (`get(doctype, DEFAULT_DOCUMENT_ATTACHMENT_TYPES)`).
+  //
+  // The reason it moved is that `UI Attachment Rule` -- an admin-managed row,
+  // read by `_attachment_policy` -- became the authorisation boundary, so an
+  // admin can enable a doctype that has no config entry; it then gets
+  // DEFAULT_DOCUMENT_ATTACHMENT_TYPES. That is deliberate (comment above the
+  // constant), and a normal user cannot reach it: creating the rule needs
+  // admin rights, and `upload_document` still calls `_require_write` on the
+  // record. So "absent from the config must refuse" is no longer the contract.
+  //
+  // What is still load-bearing is the FAIL-CLOSED half: a doctype no rule
+  // enables returns None BEFORE any config read, and upload throws on None
+  // rather than falling through to `config = types.get(type_key)`.
+  const attachmentTypesSrc = uiDocsSrc.slice(
+    uiDocsSrc.indexOf("def _attachment_types"),
+    uiDocsSrc.indexOf("def _require_write"),
+  );
   ok(
-    "upload refuses any doctype not in the config",
-    /def _attachment_types[\s\S]{0,300}DOCUMENT_ATTACHMENT_CONFIG\.get\(doctype\)/.test(
-      uiDocsSrc,
-    ) &&
+    "a doctype no policy row enables is refused before its types are read",
+    /if not policy\.get\("enabled"\):\s*\n\s*return None/.test(attachmentTypesSrc) &&
+      attachmentTypesSrc.indexOf("return None") <
+        attachmentTypesSrc.indexOf("DOCUMENT_ATTACHMENT_CONFIG.get") &&
       /types is None/.test(uploadSrc) &&
       /does not support document attachments/.test(uploadSrc),
-    "the config allow-list IS the authorisation boundary, so an unconfigured doctype must refuse rather than fall through",
+    "the UI Attachment Rule row is the boundary; without it the upload must throw, not fall through to a default type list",
   );
   ok(
     "the parent's write permission is checked on the RECORD, not just the doctype",
@@ -4254,14 +4526,35 @@ ok(
 // step must actually finish it. The OLD footer was Skip ("Submit without
 // attaching") + a prominent Done that only CLOSED the dialog, so the flow
 // looped: Submit -> dialog -> Done -> untouched draft -> Submit -> dialog.
+// The mode selector is `submitAction = !readOnly && onSubmit` now rather than
+// a literal `onSubmit ?`, so that pattern matched nothing. What must hold is
+// the FOOTER: in pre-submit mode the primary button INVOKES onSubmit -- which
+// is what finishes the step -- with Cancel as the way out, and `Done` exists
+// only in browse mode, where closing IS the whole point. Asserting the whole
+// ternary keeps neither half able to drift on its own: a Done that only
+// closes, put back in pre-submit mode, is the loop this replaced.
+// BOTH halves of the flow have to hold, per call site. The submit handler must
+// DIVERT to the attach step for an unsaved draft, and the dialog's own
+// `onSubmit` must come back with `closeAttach(); submitNow();`. The gate used
+// to test a bare `submitNow();` anywhere in the file -- and each form has TWO
+// of them (line 1258 the direct path, line 1615 the dialog's), so it would
+// still pass if the dialog's onSubmit stopped submitting, which is precisely
+// the "Done that only closes" failure the gate exists to prevent.
+const preSubmitFlow = (src) =>
+  /if \(isEdit && [^\n]*docstatus\) \{[\s\S]{0,160}setAttachForSubmit\(true\);[\s\S]{0,80}setShowAttach\(true\);[\s\S]{0,40}return;/.test(
+    src,
+  ) &&
+  /onSubmit=\{\s*attachForSubmit\s*\? \(\) => \{\s*closeAttach\(\);\s*submitNow\(\);/.test(src);
 ok(
   "the pre-submit dialog submits via onSubmit, and Cancel is the way out",
-  /onSubmit \?/.test(attachPanelSrc) &&
+  /submitAction = !readOnly && onSubmit/.test(attachPanelSrc) &&
+    /submitAction \? \([\s\S]*?onClick=\{onSubmit\}[\s\S]*?common\.submit[\s\S]*?\) : \(\s*<Button onClick=\{onClose\}>\s*\{t\("common\.done"\)\}/.test(
+      attachPanelSrc,
+    ) &&
     /t\("common\.cancel"\)/.test(attachPanelSrc) &&
-    /t\("common\.submit"\)/.test(attachPanelSrc) &&
     !/onSkip/.test(attachPanelSrc) &&
-    /submitNow\(\);/.test(prFormSrc) &&
-    /submitNow\(\);/.test(offcutFormSrc),
+    preSubmitFlow(prFormSrc) &&
+    preSubmitFlow(offcutFormSrc),
   "a mandatory file would make a receipt unsubmittable from a phone with no gallery; a Done that only closes is the loop this replaced",
 );
 // The authorisation allow-list is also the UI contract: a doctype missing from
@@ -4339,7 +4632,15 @@ ok(
 // field: this app adds no custom DocTypes, so there is nowhere else for it.
 ok(
   "upload_document takes an optional name and remark, and keeps the prefix server-owned",
-  /def upload_document\(doctype, docname, type_key, file_name=None, remark=None\)/.test(uiDocsSrc) &&
+  // The signature grew a sixth parameter (`bom_item=None`, feeding
+  // `_validate_bom_item_scope`) and an exact match failed on it. What matters
+  // is that the four load-bearing params are present IN ORDER and each
+  // defaults to None -- so a caller may omit them -- with any further optional
+  // params allowed to trail. The prefix/extension/remark rules below are the
+  // actual contract and are asserted verbatim.
+  /def upload_document\(doctype, docname, type_key, file_name=None, remark=None(?:, [a-z_]+=[A-Za-z_]+)*\)/.test(
+    uiDocsSrc,
+  ) &&
     /_safe_stem\(file_name, original_name, extension\)/.test(uiDocsSrc) &&
     /f"\[\{type_key\}\]\{sequence\}-\{stem\}.\{extension\}"/.test(uiDocsSrc) &&
     /remark_value = \(remark or ""\)\.strip\(\)\[:140\] or None/.test(uiDocsSrc) &&
@@ -4621,11 +4922,22 @@ ok(
 // modal -- the store module's exactly-one-dialog invariant), and nothing
 // uploads on selection alone, because with a multi-select there is no single
 // file the name could belong to.
+// TWO components carry a camera input, so "exactly one capture" was wrong the
+// moment `RequiredAttachmentInput` (the save/submit requirement row) was added
+// beside `AttachmentsPanel`: line 381 uses `<FilePicker camera
+// capture="environment">`, line 536 a raw `<input type="file"
+// capture="environment">`, each with its OWN multi-file input next to it. The
+// rule was never "one in the file" -- it is that no input is BOTH `capture`
+// and `multiple`. FilePicker forwards both props onto a single `<input>`
+// (FilePicker.jsx:9), so a `multiple` camera would fight the multi-select, and
+// every pick must be staged rather than uploaded, because with a multi-select
+// there is no single file a typed name could belong to.
+const cameraInputs =
+  attachPanelSrc.match(/<(?:input|FilePicker)[^>]*capture="environment"[^>]*>/g) || [];
 ok(
   "the panel stages picks for naming, and keeps the camera input separate",
-  /multiple/.test(attachPanelSrc) &&
-    /capture="environment"/.test(attachPanelSrc) &&
-    (attachPanelSrc.match(/capture="environment"/g) || []).length === 1 &&
+  cameraInputs.length >= 1 &&
+    cameraInputs.every((el) => !/\bmultiple\b/.test(el)) &&
     /onChange=\{\(event\) => \{\s*stage\(type, event\.target\.files\);/.test(attachPanelSrc) &&
     !/await uploadAttachment\(\{[^}]*event\.target\.files/s.test(attachPanelSrc),
   "a capture attribute on the multi-file input would fight the multi-select, and uploading straight off selection leaves the typed name with nowhere to go",
@@ -4830,9 +5142,13 @@ ok(
     /catch \(e\)[\s\S]{0,900}toast\.error\(e\.message \|\|/.test(qiForm),
     "without this the rejection escaped the handler, navigate() never ran, and a Save that failed looked identical to one that did nothing",
   );
+  // The navigate call is a TERNARY (`Incoming ? /quality/inspection/<name> :
+  // /quality/inspection`), so matching the bare literal `navigate("/quality/
+  // inspection");` can never match. What matters is ORDER: navigation sits
+  // inside the try, after saveDocument, and a catch follows it.
   ok(
     "navigation happens only after a successful save",
-    /try \{[\s\S]{0,900}saveDocument[\s\S]{0,900}navigate\("\/quality\/inspection"\);[\s\S]{0,40}\} catch/.test(
+    /try \{[\s\S]{0,900}saveDocument[\s\S]{0,900}navigate\([\s\S]{0,400}\);\s*\} catch/.test(
       qiForm,
     ),
     "navigating on failure hides the document the user still has to fix",
@@ -4870,15 +5186,29 @@ ok(
     "Stock Entry",
     "Job Card",
   ];
-  const declared = (qiFormSrc.slice(
-    qiFormSrc.indexOf("const REFERENCE_TYPES"),
-    qiFormSrc.indexOf("const REFERENCE_TYPES") + 400,
-  ).match(/"([A-Z][A-Za-z ]+)"/g) || []).map((m) => m.replace(/"/g, ""));
+  // The list MOVED: it now lives in src/lib/inspectionTypes.js (one module,
+  // because four surfaces need these values -- form select, list row label,
+  // list filter, hub tiles), and the form IMPORTS it. Indexing on `const
+  // REFERENCE_TYPES` inside the form source therefore found nothing, and the
+  // assertion compared an empty array against seven entries -- failing on a
+  // list that is character-for-character identical to the doctype's.
+  //
+  // Read it where it is declared, and ALSO check the form takes it from there
+  // rather than declaring a copy: a gate that only read the module would pass
+  // while the form quietly hardcoded its own list.
+  const inspectionTypesSrc = readSrc("../../src/lib/inspectionTypes.js");
+  const refTypesAt = inspectionTypesSrc.indexOf("export const REFERENCE_TYPES = [");
+  const declared = (
+    inspectionTypesSrc.slice(refTypesAt, refTypesAt + 400).match(/"([A-Z][A-Za-z ]+)"/g) || []
+  ).map((m) => m.replace(/"/g, ""));
 
   ok(
     "every reference_type option matches ERPNext's Dynamic Link options exactly",
-    declared.length === ERPNEXT_REFERENCE_TYPES.length &&
-      ERPNEXT_REFERENCE_TYPES.every((t, i) => declared[i] === t),
+    refTypesAt !== -1 &&
+      declared.length === ERPNEXT_REFERENCE_TYPES.length &&
+      ERPNEXT_REFERENCE_TYPES.every((t, i) => declared[i] === t) &&
+      /import \{[^}]*REFERENCE_TYPES[^}]*\} from "[^"]*lib\/inspectionTypes"/.test(qiFormSrc) &&
+      !/const REFERENCE_TYPES\s*=/.test(qiFormSrc),
     "these are posted as values, so a stray character is a link failure naming the document, not the field",
   );
 
@@ -4903,16 +5233,32 @@ ok(
   // THE field that can silently become wrong. reference_name is a Dynamic Link
   // whose target doctype IS reference_type, so a stale name pairs a Purchase
   // Receipt with a Delivery Note and ERPNext reports it as a missing document.
+  //
+  // The handler writes FOUR fields one per line, so the old pattern -- which
+  // demanded `updateDoc({ reference_type, reference_name: "" })` on a single
+  // line -- could never match it. The other three are the same trap one level
+  // down: item_code, item_serial_no and batch_no all key off the reference, so
+  // changing the type and leaving any behind pairs the new doctype with the old
+  // row's item. Assert all four.
+  const refChangeAt = qiFormSrc.indexOf("const handleReferenceTypeChange");
+  const refChange = qiFormSrc.slice(refChangeAt, refChangeAt + 400);
   ok(
     "changing the reference type clears the reference name",
-    /const handleReferenceTypeChange[\s\S]{0,400}updateDoc\(\{ reference_type, reference_name: "" \}\)/.test(
-      qiFormSrc,
-    ),
+    refChangeAt !== -1 &&
+      /updateDoc\(\{\s*reference_type,\s*reference_name: ""/.test(refChange) &&
+      ["item_code", "item_serial_no", "batch_no"].every((f) =>
+        refChange.includes(`${f}: ""`),
+      ),
     "a stale reference is reported as \"Could not find Reference Name\" -- naming the document, so it reads as if it were deleted",
   );
+  // The guard is STRONGER than the old literal: the field is also disabled
+  // once the document is submitted (`Boolean(doc.docstatus) || !...`), so an
+  // exact `disabled={!doc.reference_type}` matched nothing. What matters is
+  // that a chosen reference type is part of the reference name's disabled
+  // expression.
   ok(
     "the reference name field is disabled until a type is chosen",
-    /disabled=\{!doc\.reference_type\}/.test(qiFormSrc),
+    /disabled=\{[^}]*!doc\.reference_type[^}]*\}/.test(qiFormSrc),
     "an empty doctype fires a link search against nothing",
   );
   // AGENTS.md invariant 14: a parent list filtered by a child-table field
@@ -4949,9 +5295,17 @@ ok(
       /doc: payloadFrom\(current\),/.test(qiFormSrc),
     "two copies meant Submit could post a document Save would refuse",
   );
+  // The submit call is MULTI-LINE and carries a third property
+  // (`initialAttachment`), so a one-line `{ doctype, name }` pattern could
+  // never match it. Match the argument block instead and assert what is
+  // actually POSTed -- the doctype and the stored name -- which is the
+  // invariant, not the line breaking.
+  const submitArgs =
+    (qiFormSrc.match(/submitDocument\(\{([\s\S]*?)\}\s*\)/) || [])[1] || "";
   ok(
     "the Submit action actually submits",
-    /submitDocument\(\{ doctype: "Quality Inspection", name: savedName \}\)/.test(qiFormSrc) &&
+    /doctype:\s*"Quality Inspection"/.test(submitArgs) &&
+      /name:\s*savedName/.test(submitArgs) &&
       /label: t\("common\.submit"\),[\s\S]{0,200}onClick: handleSubmit/.test(qiFormSrc),
     "Submit used to call handleSave -- a second save that reported success and submitted nothing",
   );
@@ -4971,11 +5325,32 @@ ok(
     "a new field added without setDirty would leave Save hidden and the edit unreachable",
   );
 
+  // The old pattern walked a FIXED character budget from `requiredFields(`
+  // to `return;`. The guard block legitimately grew -- it now also carries the
+  // serial-staleness check and a two-line comment -- pushing `return;` to 722
+  // chars against a 400 cap, so the assertion failed on code that was doing
+  // exactly what it asks. Slice the real guard block instead, from the call to
+  // the point where saving begins, and require the four field names and the
+  // early return to be inside it.
+  const guardFrom = qiFormSrc.indexOf(
+    "const errs = requiredFields(",
+    qiFormSrc.indexOf("const handleSubmit"),
+  );
+  const guardTo = qiFormSrc.indexOf("setSaving(true)", guardFrom);
+  const guardBlock =
+    guardFrom === -1 || guardTo === -1
+      ? ""
+      : qiFormSrc.slice(guardFrom, guardTo);
   ok(
     "the four fields are checked before the save is attempted",
-    /const errs = requiredFields\([\s\S]{0,300}inspection_type[\s\S]{0,300}reference_name[\s\S]{0,400}return;/.test(
-      qiFormSrc,
-    ),
+    guardBlock !== "" &&
+      [
+        "inspection_type",
+        "reference_type",
+        "reference_name",
+        "sample_size",
+      ].every((f) => guardBlock.includes(f)) &&
+      /return;/.test(guardBlock),
     "otherwise the server reports all four in one toast with no field marked",
   );
 }
@@ -5049,13 +5424,22 @@ ok(
   );
 
   const pendingApi = readSrc("../../../api.py");
+  // Scope every check to get_pending_inspection_items: `payload["total"] =
+  // len(rows)` appears in several endpoints, and an ordering check against the
+  // whole file compares unrelated functions.
+  const pendStart = pendingApi.indexOf("def get_pending_inspection_items");
+  const pendFn = pendStart < 0 ? "" :
+    pendingApi.slice(pendStart, pendingApi.indexOf("\ndef ", pendStart + 10) + 1);
   ok(
     "the pending report applies batch/serial filters before paging",
-    /batch_no=None, serial_no=None, start=0, limit=50/.test(pendingApi) &&
-      /if batch_no:\s*\n\s*rows = \[row for row in rows if row\["batch_no"\] == batch_no\]/.test(pendingApi) &&
-      /if serial_no:\s*\n\s*rows = \[row for row in rows if row\["serial_no"\] == serial_no\]/.test(pendingApi) &&
-      /payload\["total"\] = len\(rows\)/.test(pendingApi),
-    "Bin has no batch/serial columns, so filtering after expansion is the only place that can make total, value and rows agree",
+    !!pendFn &&
+      /batch_no=None,/.test(pendFn) && /serial_no=None,/.test(pendFn) &&
+      /if batch_no:\s*\n\s*rows = \[row for row in rows if batch_no in row\["batch_no"\]\.split\(", "\)\]/.test(pendFn) &&
+      /if serial_no:\s*\n\s*rows = \[row for row in rows if serial_no in row\["serial_no"\]\.split\(", "\)\]/.test(pendFn) &&
+      pendFn.indexOf("if batch_no:") < pendFn.indexOf("page_rows = rows[") &&
+      pendFn.indexOf("if serial_no:") < pendFn.indexOf("page_rows = rows[") &&
+      /payload\["total"\] = len\(rows\)/.test(pendFn),
+    "Bin has no batch/serial columns, so filtering after expansion is the only place that can make total, value and rows agree -- and equality would drop a row whose comma-joined labels merely CONTAIN the batch",
   );
 }
 
@@ -5216,9 +5600,33 @@ ok(
 // Guarded by scanning src/ rather than listing the known offenders, because the
 // fix is a shared `getMethod()` helper and the point is that nobody uses `get`
 // for a method call again.
+//
+// Three sites looked like offenders and are NOT, which is why the check reads
+// the whole statement, considers every dereference of the result, and carries
+// an explicit no-wrap list:
+//   - `TransferHistory` unwraps in a chained `.then((r) => r.message)` that a
+//     window starting after the call's closing paren could not see;
+//   - `employeeScope` reads `res?.user || res?.message?.user`, covering both
+//     response shapes deliberately, so its FIRST dereference is not `.message`
+//     even though it is correctly unwrapped;
+//   - `docTransition` reads `.docs` off `frappe.desk.form.load.getdoc`, whose
+//     response genuinely has no wrapper (see NO_WRAP below).
+// A gate that fails on correct code gets edited until it passes, which is how
+// the real four slipped through in the first place -- so the exceptions are
+// named here rather than being discovered by whoever hits them next.
 // ---------------------------------------------------------------------------
 {
   const methodCall = /(?:const|let)\s+(\w+)\s*=\s*await\s+(get|getMethod)\(\s*[`"']method\/[^`"']+[`"']/gs;
+
+  // Endpoints whose response is deliberately NOT wrapped in `message`.
+  //
+  // frappe/handler.py:59-62 only does `frappe.response["message"] = data` when
+  // the whitelisted function actually RETURNS something. `getdoc` returns
+  // None and writes `frappe.response.docs` instead (frappe/desk/form/load.py:
+  // 60-62), which `as_json()` dumps at the TOP level of the body. Reading
+  // `.message` off it would be the bug -- so this call site is correct as
+  // written and must not be "fixed" into one.
+  const NO_WRAP = ["method/frappe.desk.form.load.getdoc"];
 
   const offenders = [];
   // `walk` already exists (it powers the navigate() audit) and yields absolute
@@ -5229,14 +5637,26 @@ ok(
     for (const m of text.matchAll(methodCall)) {
       const [, varName, fn] = m;
       if (fn === "getMethod") continue;
-      // How is the variable consumed just after the call?
-      const tail = text.slice(m.index + m[0].length, m.index + m[0].length + 900);
-      const uses = [...tail.matchAll(new RegExp(`\\b${varName}\\??\\.(\\w+)`, "g"))].map(
-        (u) => u[1],
-      );
-      if (uses.length && !uses.includes("message")) {
-        offenders.push(`${rel}: ${varName}.${uses[0]}`);
-      }
+      if (NO_WRAP.some((endpoint) => m[0].includes(endpoint))) continue;
+
+      // The whole statement, not a fixed window: an unwrap can live in a
+      // chained `.then((r) => r.message)` that sits AFTER the call's closing
+      // paren, and a window starting there misses it.
+      const semi = text.indexOf(";", m.index);
+      const stmt = text.slice(m.index, semi === -1 ? m.index + 400 : semi);
+      // Every dereference of the result, wherever it happens.
+      const derefs = [
+        ...text
+          .slice(m.index + m[0].length, m.index + m[0].length + 900)
+          .matchAll(new RegExp(`\\b${varName}\\??\\.(\\w+)`, "g")),
+      ].map((u) => u[1]);
+
+      // Unwrapped if `.message` is read in the statement itself, or if this
+      // variable is ever dereferenced as `.message`. Both are legitimate:
+      // `res?.user || res?.message?.user` covers both response shapes on
+      // purpose, and `.then((r) => r.message)` unwraps before assignment.
+      if (/\.message\b/.test(stmt) || derefs.includes("message")) continue;
+      if (derefs.length) offenders.push(`${rel}: ${varName}.${derefs[0]}`);
     }
   }
   ok(
@@ -5540,8 +5960,14 @@ ok(
   );
   ok(
     "production: preview and dashboard share one action implementation, so they cannot disagree",
-    /from "\.\.\/\.\.\/jobActions"/.test(jcPreviewSrc) &&
-      /from "\.\.\/jobActions"/.test(woPreviewSrc) &&
+    // Each modal sits in its own folder under `pages/Production/`, so reaching
+    // `pages/Production/jobActions.js` takes TWO levels on both surfaces. The
+    // work-order pattern here used ONE (`../jobActions`), which matches neither
+    // file -- so this gate failed while both surfaces were already correct.
+    // Accept any number of `../` so the assertion tests WHICH module is
+    // imported, not the depth of the folder it happens to live in.
+    /from ["'](?:\.\.\/)+jobActions["']/.test(jcPreviewSrc) &&
+      /from ["'](?:\.\.\/)+jobActions["']/.test(woPreviewSrc) &&
       !/(start_job|pause_job|complete_job)/.test(jcPreviewSrc),
     "each surface must call jobActions.js, not its own endpoint strings",
   );
@@ -5569,10 +5995,19 @@ ok(
       Object.keys(json.production || {}).map((k) => `production.${k}`),
     );
   }
+  // i18next resolves a pluralised key to `<key>_one` / `<key>_other` (plus
+  // `_few`/`_many`/`_zero` for languages that need them) when the call passes
+  // `count`. The bare base key is never stored, so requiring it literally fails
+  // correct code: `t("production.viewItemRequests", { count })` has both
+  // variants present in all three locales and was still reported missing in
+  // all three. Accept the suffix variants as the presence of the key.
+  const PLURAL = ["_zero", "_one", "_two", "_few", "_many", "_other", "_plural"];
+  const hasKey = (set, key) => set.has(key) || PLURAL.some((s) => set.has(key + s));
+
   const missingKeys = [];
   for (const key of usedProdKeys) {
     for (const lang of ["en", "hi", "ar"]) {
-      if (!locales[lang].has(key)) missingKeys.push(`${lang}: ${key}`);
+      if (!hasKey(locales[lang], key)) missingKeys.push(`${lang}: ${key}`);
     }
   }
   ok(
@@ -5656,6 +6091,252 @@ ok("qty: null is a dash", formatQty(null) === "—");
       "preview.totalQty",
       "details.commercial",
     ].every((key) => keys.en.includes(key)),
+  );
+}
+
+
+// ---------------------------------------------------------------------------
+// DESIGN-LANGUAGE GATES -- docs/UI_DESIGN_REVIEW.md sections 1-4.
+//
+// Every rule below fails SILENTLY in the browser. A raw `text-amber-600`
+// compiles, renders and simply stops following the user's brand colour; a
+// literal `shadow-[0_2px_8px_...]` is the one elevation value that light and
+// dark cannot move together; a re-declared badge map is a hue that drifts the
+// next time statusTones.js is edited. Nothing at runtime reports any of it,
+// so a scan is the only guard -- the same reasoning as the cursor invariant.
+// ---------------------------------------------------------------------------
+
+const walkSrc = (dir, out = []) => {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) walkSrc(full, out);
+    else if (/\.jsx?$/.test(entry.name)) out.push(full);
+  }
+  return out;
+};
+const designFiles = walkSrc(new URL("../../src", import.meta.url).pathname);
+const relOf = (file) => file.slice(file.indexOf("/src/"));
+
+const DESIGN_HUES = "success|warning|info|destructive";
+const DESIGN_PREFIX =
+  "bg|text|border|ring|fill|stroke|shadow|from|via|to|divide|decoration|outline|accent|caret|placeholder|selection";
+const DESIGN_PALETTE =
+  "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone";
+
+// The lookbehind keeps `my-text-emerald-600` and `data-amber-500` out of it:
+// a palette class only counts when the utility prefix starts a token.
+const RAW_PALETTE = new RegExp(
+  `(?<![\\w-])(?:${DESIGN_PREFIX})-(?:${DESIGN_PALETTE})-\\d{2,3}(?:/\\d+)?`,
+);
+// `shadow-[...]` is legal only when it references a token. A literal colour
+// there is a value the --elev-* ramp cannot reach, so light/dark drift apart.
+const LITERAL_SHADOW = /shadow-\[[^\]]*(?:#[0-9a-fA-F]{3,8}|rgba?\()/;
+// Surfaces are sharp, controls rounded-lg, badges pill. 2xl+ exists nowhere in
+// the language, so its presence means a new radius value was invented.
+const OVERSIZE_RADIUS = /rounded-(?:2xl|3xl|4xl|5xl|6xl)\b/;
+// The ring shape statusTones.js owns. A second declaration of it is the
+// duplicate map this gate exists to catch.
+const RING_BADGE_SRC = `bg-(${DESIGN_HUES})/\\d+\\s+text-(${DESIGN_HUES})\\s+ring-(${DESIGN_HUES})/\\d+`;
+
+const paletteOffenders = [];
+const shadowOffenders = [];
+const radiusOffenders = [];
+const duplicateMaps = [];
+
+for (const file of designFiles) {
+  const src = readFileSync(file, "utf8");
+  const rel = relOf(file);
+
+  if (RAW_PALETTE.test(src)) paletteOffenders.push(rel);
+  if (LITERAL_SHADOW.test(src)) shadowOffenders.push(rel);
+  if (OVERSIZE_RADIUS.test(src)) radiusOffenders.push(rel);
+
+  // Object literals only (`const NAME = {`), brace-matched: a status->class
+  // table is the shape that drifts. Inline single badges and array legends
+  // (AttendanceLegend) name one hue each and are not a map.
+  for (const m of src.matchAll(/const\s+[A-Za-z_$][\w$]*\s*=\s*\{/g)) {
+    const open = m.index + m[0].length - 1;
+    let depth = 0;
+    let close = -1;
+    for (let i = open; i < src.length; i++) {
+      if (src[i] === "{") depth++;
+      else if (src[i] === "}" && --depth === 0) {
+        close = i;
+        break;
+      }
+    }
+    if (close === -1) continue;
+    const body = src.slice(open, close + 1);
+    const hues = new Set();
+    for (const b of body.matchAll(new RegExp(RING_BADGE_SRC, "g"))) hues.add(b[1]);
+    if (hues.size >= 2 && rel !== "/src/components/List/statusTones.js") {
+      duplicateMaps.push(`${rel}: ${[...hues].join("/")}`);
+    }
+  }
+}
+
+ok(
+  "design: no raw Tailwind palette class survives in src/",
+  paletteOffenders.length === 0,
+  paletteOffenders.join(", "),
+);
+ok(
+  "design: no literal colour is baked into a shadow-[...]",
+  shadowOffenders.length === 0,
+  shadowOffenders.join(", "),
+);
+ok(
+  "design: no radius value outside the language (2xl and up)",
+  radiusOffenders.length === 0,
+  radiusOffenders.join(", "),
+);
+{
+  // Comments are stripped first: the rationale comment in dialog.jsx
+  // deliberately names `rounded-xl` while explaining why it is not used,
+  // and a gate that reads prose would fail on its own explanation.
+  const dialogSrc = readFileSync(new URL("../../src/components/ui/dialog.jsx", import.meta.url), "utf8")
+    .replace(/\/\/[^\n]*/g, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  ok(
+    "design: the dialog uses the control radius, not a softer one",
+    /rounded-lg/.test(dialogSrc) && !/rounded-xl/.test(dialogSrc),
+  );
+}
+ok(
+  "design: badges are pills (rounded-full, not rounded-4xl)",
+  /rounded-full/.test(readFileSync(new URL("../../src/components/ui/badge.jsx", import.meta.url), "utf8")) &&
+    !/rounded-4xl/.test(readFileSync(new URL("../../src/components/ui/badge.jsx", import.meta.url), "utf8")),
+);
+ok(
+  "design: statusTones.js is the only module declaring a ring-badge status map",
+  duplicateMaps.length === 0,
+  duplicateMaps.join(", "),
+);
+
+// The token layer itself: if these go missing, every `text-success` in the
+// app silently resolves to nothing and the whole purge above loses its target.
+{
+  const css = indexCssSrc;
+  const tokensPresent =
+    ["--bs-success", "--bs-warning", "--bs-info", "--elev-soft", "--elev-strong", "--cat-serial", "--cat-holiday"].every(
+      (t) => css.includes(`${t}:`),
+    ) &&
+    ["--color-success", "--color-warning", "--color-info", "--shadow-soft", "--shadow-strong"].every((t) =>
+      css.includes(`${t}:`),
+    );
+  ok("design: the status/elevation token layer is defined and exposed to Tailwind", tokensPresent);
+}
+
+/**
+ * Comments are not code: a rationale comment is allowed to name the very class
+ * the gate below rejects, so gates that read source strip prose first.
+ */
+function stripCommentsForGate(src) {
+  return src.replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+}
+
+
+// ---------------------------------------------------------------------------
+// LAYOUT GATES -- docs/UI_DESIGN_REVIEW.md section 3, Phase 3 (P1 E-I).
+//
+// Spacing and structure are the failures a reviewer notices only by putting
+// two screens side by side: a page that sits 32px under the top bar on one
+// route and 16px on another, a second copy of every breadcrumb, a hub grid
+// that is 2-up on Home and 1-up everywhere else. None of them throw, none
+// change a colour -- they are exactly the drift this document exists to stop.
+// ---------------------------------------------------------------------------
+
+// 1. The three widths live in one file. A page that spells out
+//    `max-w-[1600px]` again is a fourth tier waiting to happen, and 1400px
+//    was precisely that (two Store forms).
+{
+  const offenders = designFiles
+    .filter((f) => !f.endsWith("/config/containers.js"))
+    .filter((f) => /max-w-\[(?:1600|1100|1400)px\]/.test(stripCommentsForGate(readFileSync(f, "utf8"))))
+    .map(relOf);
+  const containers = readFileSync(new URL("../../src/config/containers.js", import.meta.url), "utf8");
+  const keys = [...containers.matchAll(/^\s{2}(\w+):/gm)].map((m) => m[1]).sort().join(",");
+  ok(
+    "layout: exactly three container tiers, declared once in config/containers.js",
+    offenders.length === 0 && keys === "form,list,read",
+    `${offenders.join(", ")} | keys: ${keys}`,
+  );
+}
+
+// 2. <main> owns top padding for EVERY shellMode. Pages must not re-add a
+//    root pt-*; if this class string changes, every page's offset changes with
+//    it and only a screenshot would show it.
+{
+  const shellSrc = readSrc("../../src/layout/AppShell.jsx");
+  ok(
+    "layout: <main> supplies px-4 pt-4 pb-4 to all three shell modes",
+    /px-4 pt-4 pb-4/.test(shellSrc) && !/\bp-4\b[^-]/.test(shellSrc.split("<main")[1]?.split(">")[0] || ""),
+  );
+}
+
+// 3. No surface may use the soft radius outside the shadcn primitives: the
+//    language is surfaces sharp, controls rounded-lg. ui/ is exempt because
+//    sidebar.jsx's only occurrence is inside an `inset` variant the app never
+//    mounts, and dialog.jsx names the rule in a comment.
+{
+  const strip = (src) => src.replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  const soft = designFiles
+    .filter((f) => !f.includes("/components/ui/"))
+    .filter((f) => /rounded-xl/.test(strip(readFileSync(f, "utf8"))))
+    .map(relOf);
+  ok("layout: no rounded-xl outside ui/ (surfaces are sharp)", soft.length === 0, soft.join(", "));
+}
+
+// 4. One eyebrow style. Two trackings (0.12em and `wide`) meant the same kind
+//    of heading looked different on Home than in MyTodos; the class now lives
+//    in config/typography.js and Section consumes it.
+{
+  const typo = readSrc("../../src/config/typography.js");
+  const sectionSrc = readSrc("../../src/components/Section.jsx");
+  const strayEyebrows = designFiles
+    .filter((f) => !f.endsWith("/config/typography.js"))
+    .filter((f) => /tracking-\[0\.12em\]/.test(stripCommentsForGate(readFileSync(f, "utf8"))))
+    .map(relOf);
+  ok(
+    "layout: the eyebrow style is declared once and Section uses it",
+    /tracking-\[0\.12em\]/.test(typo) &&
+      /EYEBROW_CLASS/.test(sectionSrc) &&
+      strayEyebrows.length === 0,
+    strayEyebrows.join(", "),
+  );
+}
+
+// 5. The top bar mounts each crumb row once. It used to be rendered twice --
+//    `hidden md:flex` and `md:hidden` -- with byte-identical content, so every
+//    crink existed twice in the DOM for a difference that was not there.
+{
+  const headerSrc = readSrc("../../src/components/PageHeader/index.jsx");
+  const mounts = (headerSrc.match(/<Breadcrumbs\b/g) || []).length;
+  const definitions = (headerSrc.match(/function Breadcrumbs\b/g) || []).length;
+  ok(
+    "layout: breadcrumbs are rendered once, not once per breakpoint",
+    mounts === 1 && definitions === 1,
+    `mounts: ${mounts}, definitions: ${definitions}`,
+  );
+}
+
+// 6. Mobile tile density is 2-up on EVERY hub (design language section 8). It
+//    used to be 2-up only on Home, which passed the prop explicitly.
+{
+  const gridSrc = readSrc("../../src/components/dashboard/ModuleGrid.jsx");
+  ok("layout: ModuleGrid defaults to 2-up on mobile", /mobileCols = 2/.test(gridSrc));
+}
+
+// 7. The dashboard's approval leads go through ActionTile. They were two
+//    hand-rolled cards (a Card and a raw <button>) duplicating the tile this
+//    page already renders sixteen of.
+{
+  const dashSrc = stripCommentsForGate(readSrc("../../src/pages/Dashboard/index.jsx"));
+  ok(
+    "layout: the dashboard's approval leads are ActionTiles, not hand-rolled cards",
+    (dashSrc.match(/<ActionTile\b/g) || []).length >= 2 &&
+      !/<Card\b/.test(dashSrc) &&
+      !/<button\b/.test(dashSrc),
   );
 }
 

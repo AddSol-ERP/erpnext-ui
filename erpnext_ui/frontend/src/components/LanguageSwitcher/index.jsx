@@ -18,7 +18,7 @@ export default function LanguageSwitcher() {
 			<DropdownMenuTrigger asChild>
 				<Button
 					variant="ghost"
-					size="icon-sm"
+					size="icon-lg"
 					title={t("theme.language")}
 					aria-label={t("theme.language")}
 				>

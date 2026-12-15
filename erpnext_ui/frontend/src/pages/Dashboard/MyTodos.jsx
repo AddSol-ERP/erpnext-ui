@@ -1,3 +1,4 @@
+import { EYEBROW_CLASS } from "../../config/typography";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -35,7 +36,7 @@ function TodoSection({ title, todos, count, icon, tone, emptyText, onOpen, t, la
         ) : (
           <Info className={`size-3.5 ${tone}`} />
         )}
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+        <h3 className={EYEBROW_CLASS}>{title}</h3>
         <Badge variant="secondary" className="ms-auto rounded-full px-2 py-0 text-xs tabular-nums">
           {count}
         </Badge>
@@ -174,7 +175,7 @@ export default function MyTodos() {
   const openTodo = (todo) => openInDesk("ToDo", todo.name);
 
   return (
-    <Card className="overflow-hidden rounded-xl border-primary/15 bg-gradient-to-br from-card via-card to-primary/[0.06] shadow-sm">
+    <Card className="overflow-hidden border-primary/15 bg-gradient-to-br from-card via-card to-primary/[0.06] shadow-sm">
       <CardContent className="p-0">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-2.5 py-1.5">
           <div className="flex min-w-0 items-center gap-2">
@@ -185,7 +186,13 @@ export default function MyTodos() {
             <Button
               type="button"
               variant="ghost"
-              size="icon-xs"
+              // `icon-lg` (size-9 -> 32.4px at the 14.4px root font), not the
+              // `icon-xs` this was: `size-6` renders 21.6px square, which is
+              // under the 24px WCAG 2.2 target-size floor, let alone the 32px
+              // the screenshot matrix holds icon-only controls to. It is an
+              // isolated affordance in a card header, so the extra 10px costs
+              // nothing.
+              size="icon-lg"
               className="text-muted-foreground"
               aria-label={t("dashboard.myTodos.helpButton")}
               title={t("dashboard.myTodos.helpButton")}
@@ -227,7 +234,7 @@ export default function MyTodos() {
               todos={actionTodos}
               count={actionCount}
               icon={CheckSquare}
-              tone="text-amber-600"
+              tone="text-warning"
               emptyText={t("dashboard.myTodos.emptySection")}
               onOpen={openTodo}
               t={t}
@@ -238,7 +245,7 @@ export default function MyTodos() {
               todos={informationTodos}
               count={informationCount}
               icon={Info}
-              tone="text-sky-600"
+              tone="text-info"
               emptyText={t("dashboard.myTodos.emptySection")}
               onOpen={openTodo}
               t={t}
@@ -247,7 +254,7 @@ export default function MyTodos() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center px-4 py-5 text-center">
-            <span className="mb-2 flex size-9 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+            <span className="mb-2 flex size-9 items-center justify-center rounded-full bg-success/10 text-success">
               <CheckSquare className="size-4" />
             </span>
             <p className="text-sm font-medium">{t("dashboard.myTodos.emptyTitle")}</p>

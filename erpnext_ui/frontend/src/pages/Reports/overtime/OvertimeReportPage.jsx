@@ -151,11 +151,11 @@ export default function OvertimeReportPage() {
   const getStatusBadge = (status) => {
     switch (status) {
       case "Approved":
-        return "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30";
+        return "bg-success/15 text-success ring-success/30";
       case "Rejected":
         return "bg-destructive/15 text-destructive ring-destructive/30";
       default:
-        return "bg-amber-500/15 text-amber-600 ring-amber-500/30";
+        return "bg-warning/15 text-warning ring-warning/30";
     }
   };
 
@@ -502,7 +502,7 @@ export default function OvertimeReportPage() {
                         <TableCell className="text-end font-semibold">
                           {emp.totalHours.toFixed(2)}
                         </TableCell>
-                        <TableCell className="text-end text-emerald-600">
+                        <TableCell className="text-end text-success">
                           {emp.approvedHours.toFixed(2)}
                         </TableCell>
                       </TableRow>

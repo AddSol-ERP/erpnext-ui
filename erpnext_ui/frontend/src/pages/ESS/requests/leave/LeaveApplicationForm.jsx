@@ -1,3 +1,4 @@
+import { CONTAINER_TIER } from "../../../../config/containers";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -822,7 +823,7 @@ export default function LeaveApplicationForm({ headerBreadcrumbs }) {
 
   /* ================= UI ================= */
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-[1600px] flex-col gap-3">
+    <div className={`mx-auto flex h-full min-h-0 w-full flex-col gap-3 ${CONTAINER_TIER.list}`}>
       <ConfirmDialog
         open={rejectOpen}
         loading={approving}
@@ -866,7 +867,7 @@ export default function LeaveApplicationForm({ headerBreadcrumbs }) {
       {awaitingApproval && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2.5 text-sm text-sky-700 dark:text-sky-400"
+          className="flex items-start gap-2 rounded-lg border border-info/40 bg-info/10 px-3 py-2.5 text-sm text-info"
         >
           {t("requests.leave.awaitingApproval")}
         </div>
@@ -953,7 +954,7 @@ export default function LeaveApplicationForm({ headerBreadcrumbs }) {
             )}
 
             {leaveBalance !== null && !fieldErrors.leave_type && (
-              <small className="text-xs text-emerald-600 dark:text-emerald-400">
+              <small className="text-xs text-success">
                 {t("requests.leave.balance", { days: leaveBalance })}
               </small>
             )}

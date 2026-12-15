@@ -121,7 +121,7 @@ export default function InspectionReview({
               index={index + 1}
               className={cn(
                 "cursor-pointer",
-                !answered && "ring-2 ring-inset ring-amber-500/40",
+                !answered && "ring-2 ring-inset ring-warning/40",
               )}
               item={{
                 title: parameter.parameter,

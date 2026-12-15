@@ -158,11 +158,11 @@ export default function AttendanceCalendar({
 
   const statusClass = (status) => {
     if (status === "Present")
-      return "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30";
+      return "bg-success/15 text-success ring-success/30";
     if (status === "Absent")
       return "bg-destructive/15 text-destructive ring-destructive/30";
     if (status === "Half Day")
-      return "bg-amber-500/15 text-amber-600 ring-amber-500/30";
+      return "bg-warning/15 text-warning ring-warning/30";
     return "bg-primary/15 text-primary ring-primary/30";
   };
 
@@ -195,9 +195,9 @@ export default function AttendanceCalendar({
         title={employee ? fullStatus : undefined}
         className={`flex min-h-[72px] min-w-0 flex-col justify-between rounded-md border border-border p-1 text-start sm:min-h-[90px] sm:rounded-lg sm:p-2 ${
           isWeeklyOff
-            ? "bg-slate-500/10"
+            ? "bg-cat-weekoff/10"
             : isHoliday
-              ? "bg-teal-500/10"
+              ? "bg-cat-holiday/10"
               : "bg-card"
         } ${employee ? "cursor-pointer opacity-100 focus-visible:outline-2 focus-visible:outline-primary" : "cursor-default opacity-70"}`}
         onClick={() =>
@@ -220,11 +220,11 @@ export default function AttendanceCalendar({
               <span className="sm:hidden" aria-hidden="true">{shortStatus}</span><span className="hidden sm:inline">{statusLabel(status)}</span>
             </div>
           ) : isWeeklyOff ? (
-            <div className="inline-flex max-w-full items-center justify-center rounded-full bg-slate-500 px-1 py-0.5 text-[10px] font-medium text-white sm:w-fit sm:px-2 sm:text-[11px]">
+            <div className="inline-flex max-w-full items-center justify-center rounded-full bg-cat-weekoff px-1 py-0.5 text-[10px] font-medium text-white sm:w-fit sm:px-2 sm:text-[11px]">
               <span className="sm:hidden" aria-hidden="true">{shortStatus}</span><span className="hidden sm:inline">{t("reports.weeklyOff")}</span>
             </div>
           ) : isHoliday ? (
-            <div className="inline-flex max-w-full items-center justify-center rounded-full bg-teal-500 px-1 py-0.5 text-[10px] font-medium text-white sm:w-fit sm:px-2 sm:text-[11px]">
+            <div className="inline-flex max-w-full items-center justify-center rounded-full bg-cat-holiday px-1 py-0.5 text-[10px] font-medium text-white sm:w-fit sm:px-2 sm:text-[11px]">
               <span className="sm:hidden" aria-hidden="true">{shortStatus}</span><span className="hidden sm:inline">{t("reports.holiday")}</span>
             </div>
           ) : (
@@ -233,9 +233,9 @@ export default function AttendanceCalendar({
         ) : (
           /* TEAM MODE */
           <div className="min-w-0 text-[9px] leading-tight [overflow-wrap:anywhere] sm:text-[10px]">
-            <div className="text-emerald-600">P: {team?.Present || 0}</div>
+            <div className="text-success">P: {team?.Present || 0}</div>
             <div className="text-destructive">A: {team?.Absent || 0}</div>
-            <div className="text-amber-600">
+            <div className="text-warning">
               H: {team?.["Half Day"] || 0}
             </div>
             <div className="text-primary">L: {team?.["On Leave"] || 0}</div>

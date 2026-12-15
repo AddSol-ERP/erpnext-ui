@@ -14,7 +14,7 @@ export default function Timeline({ orders, cards, onOrder, onJob }) {
   const bar = (start, end, actual, key) => {
     const a = stamp(start), b = stamp(end);
     if (!Number.isFinite(a)) return null;
-    return <span key={key} title={`${start} → ${end || "…"}`} className={`absolute h-2 rounded ${actual ? "top-4 bg-emerald-500" : "top-1 bg-primary/40"}`}
+    return <span key={key} title={`${start} → ${end || "…"}`} className={`absolute h-2 rounded ${actual ? "top-4 bg-success" : "top-1 bg-primary/40"}`}
       style={{ left: `${Math.max(0, 100 * (a - min) / (max - min))}%`, width: `${Math.max(0.5, 100 * ((Number.isFinite(b) ? b : a) - a) / (max - min))}%` }} />;
   };
   return <div className="overflow-x-auto"><div className="min-w-[800px] space-y-2">

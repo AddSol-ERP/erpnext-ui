@@ -51,7 +51,7 @@ function ItemCell({ item }) {
         )}
 
         {item.is_free_item ? (
-          <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600">
+          <span className="rounded-full bg-success/15 px-1.5 py-0.5 text-[10px] font-medium text-success">
             {item.__freeLabel}
           </span>
         ) : null}
@@ -99,7 +99,7 @@ export default function ItemTable({ items, currency }) {
     setExpanded((current) => ({ ...current, [key]: !current[key] }));
 
   return (
-    <section className="rounded-xl border border-border p-3">
+    <section className="rounded-none border border-border p-3">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold">
           {t("approvals.preview.itemsCount", { n: rows.length })}

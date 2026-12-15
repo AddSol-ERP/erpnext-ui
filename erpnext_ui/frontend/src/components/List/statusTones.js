@@ -1,17 +1,51 @@
 /** Shared status → tone classes for list/detail badges. */
 export const STATUS_BADGE = {
   open: "bg-muted text-muted-foreground ring-border",
-  pending: "bg-amber-500/15 text-amber-600 ring-amber-500/30 dark:text-amber-400",
+  pending: "bg-warning/15 text-warning ring-warning/30",
   complete:
-    "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30 dark:text-emerald-400",
+    "bg-success/15 text-success ring-success/30",
   danger: "bg-destructive/15 text-destructive ring-destructive/30",
-  info: "bg-sky-500/15 text-sky-600 ring-sky-500/30 dark:text-sky-400",
+  info: "bg-info/15 text-info ring-info/30",
   warning:
-    "bg-orange-500/15 text-orange-600 ring-orange-500/30 dark:text-orange-400",
+    "bg-warning/15 text-warning ring-warning/30",
 };
 
 export function statusBadgeClass(tone = "open") {
   return STATUS_BADGE[tone] || STATUS_BADGE.open;
+}
+
+/**
+ * Outline shape of the same map: border + tint instead of ring + tint.
+ *
+ * A ring reads too heavy on a dense table row, so this is a second SHAPE,
+ * never a second colour map — every hue below is the same token the ring
+ * shape uses, which is what stops a module re-declaring its own palette.
+ */
+export const STATUS_BADGE_OUTLINE = {
+  open: "border-border bg-muted/50 text-muted-foreground",
+  pending: "border-warning/40 bg-warning/10 text-warning",
+  complete: "border-success/40 bg-success/10 text-success",
+  danger: "border-destructive/40 bg-destructive/10 text-destructive",
+  info: "border-info/40 bg-info/10 text-info",
+  warning: "border-warning/40 bg-warning/10 text-warning",
+};
+
+export function statusBadgeOutlineClass(tone = "open") {
+  return STATUS_BADGE_OUTLINE[tone] || STATUS_BADGE_OUTLINE.open;
+}
+
+/** Solid status dot (project-health indicators): no ring, no label. */
+export const STATUS_DOT = {
+  open: "bg-muted-foreground/50",
+  pending: "bg-warning",
+  complete: "bg-success",
+  danger: "bg-destructive",
+  info: "bg-info",
+  warning: "bg-warning",
+};
+
+export function statusDotClass(tone = "open") {
+  return STATUS_DOT[tone] || STATUS_DOT.open;
 }
 
 /**

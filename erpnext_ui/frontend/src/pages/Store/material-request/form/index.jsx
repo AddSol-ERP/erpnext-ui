@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { CONTAINER_TIER } from "../../../../config/containers";
 import UomPricingEstimate from "../../../../components/UomPricingEstimate";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -818,7 +820,7 @@ export default function MaterialRequestForm() {
 
   if (!cfg && !isEdit) {
     return (
-      <div className="mx-auto w-full max-w-[1100px] pt-4">
+      <div className={cn("mx-auto w-full", CONTAINER_TIER.form)}>
         <FormErrorSummary
           summary={t("store.mr.unknownPurpose")}
           fieldErrors={{}}
@@ -828,7 +830,7 @@ export default function MaterialRequestForm() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 pt-4 md:h-full md:min-h-0">
+    <div className={cn("mx-auto flex w-full flex-col gap-3 md:h-full md:min-h-0", CONTAINER_TIER.form)}>
       <FormErrorSummary summary={error} fieldErrors={fieldErrors} />
       {(qcReference.request === name ? qcReference.inspection : "") || doc.custom_qc_inspection ? <p className="text-sm text-muted-foreground">{t("store.mr.qcReference")}: <button type="button" className="text-primary underline" onClick={() => navigate(`/quality/inspection/${encodeURIComponent(qcReference.inspection || doc.custom_qc_inspection)}`)}>{qcReference.inspection || doc.custom_qc_inspection}</button></p> : null}
 
@@ -956,7 +958,7 @@ export default function MaterialRequestForm() {
             className={
               bomAdded.added > 0
                 ? "rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
-                : "rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-xs text-amber-700"
+                : "rounded-md border border-warning/40 bg-warning/5 px-3 py-2 text-xs text-warning"
             }
           >
             {bomAdded.added > 0
@@ -1033,7 +1035,7 @@ export default function MaterialRequestForm() {
                   </p>
                 )}
                 {row.project && !cache?.loading && cache && !cache.hasBom && (
-                  <p className="mt-1 text-[11px] text-amber-600">
+                  <p className="mt-1 text-[11px] text-warning">
                     {t("store.projectItems.noBomShort")}
                   </p>
                 )}

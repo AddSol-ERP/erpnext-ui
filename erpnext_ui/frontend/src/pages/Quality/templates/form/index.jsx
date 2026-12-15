@@ -1,3 +1,4 @@
+import { CONTAINER_TIER } from "../../../../config/containers";
 import { useEffect, useRef, useState } from "react";
 import { ClipboardList, ListChecks, Pencil, Trash2 } from "lucide-react";
 import { get } from "../../../../services/api";
@@ -319,7 +320,7 @@ export default function QualityTemplateForm() {
   /* ================= UI ================= */
 
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-[1600px] flex-col">
+    <div className={`mx-auto flex h-full min-h-0 w-full flex-col ${CONTAINER_TIER.list}`}>
     <Tabs value={activeTab} onValueChange={setActiveTab} className="min-h-0 flex-1 gap-0 overflow-hidden bg-card">
       <TabsList className="h-auto w-full shrink-0 justify-start gap-0 overflow-x-auto rounded-none border-b border-border/60 bg-card p-0">
         {[ ["details", t("quality.basicInfo")], ["parameters", t("quality.inspectionParameters")], ["metadata", t("common.metadata")] ].map(([id, label]) => <TabsTrigger key={id} value={id} className="min-h-9 flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 py-1 text-xs text-muted-foreground shadow-none after:hidden data-[state=active]:border-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary">{label}</TabsTrigger>)}

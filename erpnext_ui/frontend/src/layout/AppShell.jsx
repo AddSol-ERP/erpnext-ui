@@ -576,13 +576,21 @@ export default function AppShell({ children }) {
           <GlobalTools />
         </header>
 
+        {/*
+          ONE padding contract for every shellMode: `px-4 pt-4 pb-4`
+          unconditionally, so a page starts the same 16px below the top bar
+          and ends the same 16px above the docked toolbar whether it was
+          reached from a hub (list), a GenericForm (tabbed-form) or a bespoke
+          form (default). Only the SCROLL OWNER differs: list/tabbed-form keep
+          overflow-hidden because the page owns its own scroll region; default
+          scrolls here. Pages must not re-add a root `pt-*` — that is what used
+          to make the same form sit 16px, 24px or 32px down depending on route.
+        */}
         <main
-          className={`min-h-0 flex-1 ${["list", "tabbed-form"].includes(shellMode) ? "px-4" : "p-4"} ${
+          className={`min-h-0 flex-1 px-4 pt-4 pb-4 ${
             ["list", "tabbed-form"].includes(shellMode)
               ? "overflow-hidden"
               : "overflow-x-hidden overflow-y-auto"
-          } ${
-            ["list", "tabbed-form"].includes(shellMode) ? "pb-0" : "pb-4"
           }`}
         >
           {children}

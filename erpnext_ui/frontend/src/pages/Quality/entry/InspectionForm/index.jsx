@@ -1,3 +1,4 @@
+import { CONTAINER_TIER } from "../../../../config/containers";
 import ItemQrScanner from "../../../../components/ItemQrScanner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -1143,7 +1144,7 @@ export default function InspectionForm() {
 
   /* ================= UI ================= */
   return (
-    <div className="mx-auto w-full max-w-[1100px]">
+    <div className={`mx-auto w-full ${CONTAINER_TIER.form}`}>
       {qcTransferStatus.inspection === name && <div role={qcTransferStatus.status === "error" || qcTransferStatus.status === "unavailable" ? "alert" : "status"} className="mb-3 text-sm">{t(`quality.qcTransfer.status.${qcTransferStatus.status}`)} {qcTransferStatus.request && <button type="button" className="text-primary underline" onClick={() => navigate(`/store/material-request/${encodeURIComponent(qcTransferStatus.request)}`)}>{qcTransferStatus.request}</button>}</div>}
       <div className="mb-3">
         <ItemQrScanner disabled={Boolean(doc.docstatus)} onScan={async scan => {

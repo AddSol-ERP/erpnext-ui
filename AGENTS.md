@@ -9,6 +9,9 @@ Workflows, and print formats.
 Read it before making a non-trivial change. This file is the operating contract.
 For Planning behavior and the app cutover sequence, read `docs/planning/README.md`
 and its linked specifications before changing costing or schedule logic.
+**UI consistency rules → `docs/UI_DESIGN_REVIEW.md`** — the design language
+(radius, elevation, status tokens, buttons, containers, states, motion) is
+mandatory for new and changed screens; see the checklist in §4.
 
 ---
 
@@ -38,6 +41,20 @@ and its linked specifications before changing costing or schedule logic.
   touch targets and keyboard access. Use browser-based checks when practical,
   and report when visual or interactive verification was not possible.
 
+## Consistent screen experience
+
+- Every screen should use the same professional visual language and shared
+  layout/control components wherever they fit. A screen supplies its data and
+  domain-specific content; it should not recreate standard page structure,
+  filter, sort, view, pagination or action controls.
+- When a screen needs behavior the shared components do not support, extend the
+  shared component API so other screens can use it too. Before adding a
+  screen-specific layout or control, identify the reason and tell the user
+  which screen would diverge and why.
+- Treat visual differences between screens as a defect unless they are an
+  intentional, documented consequence of different workflows. Check the same
+  layout at mobile, tablet and desktop widths.
+
 ---
 
 ## 1. Commands
@@ -63,7 +80,7 @@ browser-free:
 # lib/profileFlags, LinkField/searchTerm and config/storePurposes
 SSR_ENTRY=.smoke-tmp/rules.jsx SSR_OUT=.smoke-tmp/out-rules \
   npx vite build --config .smoke-tmp/vite.config.mjs
-node .smoke-tmp/out-rules/entry.mjs        # -> "327 passed, 0 failed"
+node .smoke-tmp/out-rules/entry.mjs        # -> "670 passed, 0 failed"
 
 # SSR render smoke test (Leave/Attendance/Expense forms, GenericForm,
 # DocStatusField, EmployeeDocuments) with fetch and the API stubbed to throw
@@ -81,16 +98,29 @@ node .smoke-tmp/out/entry.mjs              # -> "all forms render"
 # title/children/footer inline. Without it this suite fails 9 assertions.
 SSR_MODAL_STUB=1 SSR_ENTRY=.smoke-tmp/storecheck.jsx SSR_OUT=.smoke-tmp/out-store \
   npx vite build --config .smoke-tmp/vite.config.mjs
-node .smoke-tmp/out-store/entry.mjs        # -> "108 passed, 0 failed"
+node .smoke-tmp/out-store/entry.mjs        # -> "151 passed, 0 failed"
 ```
 
-All three currently pass. All exit `1` on failure.
+All three are green. Current: **rules 670 passed / 0 failed**, **forms "all
+forms render"**, **store 151 passed / 0 failed** — each exits `0`. Before
+2026-12-12 the store suite's three failures and the rules suite's thirty-two
+were pre-existing and gated on *"no new failures against a measured baseline"*;
+both sets are now closed and catalogued in `docs/UI_DESIGN_REVIEW.md` §5. Any
+new failure is therefore a regression, not an inherited one. Always rebuild a
+suite before running it — the committed `out-rules/entry.mjs` lags `rules.jsx`,
+so running it cold executes a month-old test set.
 
-> ⚠️ **Running these dirties tracked files.** `.smoke-tmp/out/entry.mjs` and
-> `.smoke-tmp/out-rules/entry.mjs` are build artifacts that are **committed to
-> git** (≈2.5 MB). `git checkout -- erpnext_ui/frontend/.smoke-tmp/` after
-> running, and don't commit the churn. (`out-store/` is untracked — just delete
-> it.)
+> The "restore by name" rule below covers *churn* — rebuilding an unchanged
+> suite. When you have edited `storecheck.jsx` (or `rules.jsx`) the rebuilt
+> `out-store/` **is** the artifact: commit it, don't restore it, or the
+> committed bundle stops matching the source that produced it.
+
+> ⚠️ **Running these dirties tracked files.** `out-rules/`, `out-store/` and six
+> other `out-*/` directories are **committed to git** (≈3 MB). `out/` is the
+> exception — it is untracked. Restore each one by name
+> (`git checkout -- erpnext_ui/frontend/.smoke-tmp/out-rules`, …) after running,
+> and don't commit the churn. **Do not blanket-checkout `.smoke-tmp/`** — that
+> reverts `rules.jsx` as well and silently discards gate edits.
 
 **The rules suite also audits routing.** It parses every `path=` in `App.jsx` and
 every `navigate()` literal under `src/`, and asserts that each target resolves to
@@ -407,6 +437,27 @@ the code does, and don't delete a comment that encodes a rationale without
 replacing it with the new rationale.
 
 **No new dependencies** without asking.
+
+**UI consistency** — every new or changed screen follows the design language in
+`docs/UI_DESIGN_REVIEW.md`. Checklist before landing UI work:
+
+1. Radius: surfaces sharp (`rounded-none`), controls `rounded-lg`, badges pill —
+   no new radius values.
+2. Elevation/shadow from tokens (`--shadow-soft`/`--shadow-strong`), never a
+   literal `shadow-[…]` utility.
+3. Status colors from `components/List/statusTones.js` + `--bs-*` tokens —
+   **no raw Tailwind palette classes** (`amber-*`, `emerald-*`, `red-*`, …);
+   they bypass brand-color theming.
+4. Buttons via `ui/button` (or `lib/mapVariant.js` for legacy `btn-*` keys) —
+   no hand-rolled `<button>` styling.
+5. Cards use the shared surface (`rounded-none bg-card ring-1 ring-foreground/10`);
+   tables use `ui/table` / `List/DataTable`.
+6. Page container from the three tiers (1600 / 1100 / `max-w-5xl`) with uniform
+   top padding; section headings via `components/Section.jsx` only.
+7. Every data surface has loading (skeleton), error + Retry, and empty-with-CTA;
+   every async button has busy/disabled. Never render a blank body on failure.
+8. All new strings added to **all three** locales; motion respects
+   `prefers-reduced-motion`.
 
 ---
 

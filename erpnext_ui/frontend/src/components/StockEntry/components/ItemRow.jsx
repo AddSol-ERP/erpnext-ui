@@ -14,8 +14,8 @@ export default function ItemRow({ item, updateQty, removeItem, updateUOM }) {
   const getStockClass = () => {
     if (available <= 0) return "text-destructive";
     if (isOver) return "text-destructive";
-    if (isLow) return "text-amber-600 dark:text-amber-400";
-    return "text-emerald-600 dark:text-emerald-400";
+    if (isLow) return "text-warning";
+    return "text-success";
   };
 
   const getStatusText = () => {
@@ -57,7 +57,7 @@ export default function ItemRow({ item, updateQty, removeItem, updateUOM }) {
             )}
 
             {available > 0 && isOver && (
-              <div className="text-amber-600 dark:text-amber-400">
+              <div className="text-warning">
                 {t("store.item.willAdjust", { qty: available })}
               </div>
             )}

@@ -322,7 +322,7 @@ export default function LeaveBalance({ context = "ess" }) {
           {(meta.is_hr || meta.is_hod) && (
             <Badge
               variant="outline"
-              className="bg-sky-500/15 text-sky-600 ring-sky-500/30"
+              className="bg-info/15 text-info ring-info/30"
             >
               {meta.is_hr ? t("reports.hrAccess") : t("reports.hodAccess")}
             </Badge>

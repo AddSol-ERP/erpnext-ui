@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { CONTAINER_TIER } from "../../config/containers";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -24,13 +26,9 @@ import {
   EmptyMedia,
 } from "@/components/ui/empty";
 import { gridCorners } from "../../lib/gridCorners";
+import { statusBadgeOutlineClass, statusTone } from "../../components/List/statusTones";
 
 const STAT_BP = [{ cols: 2 }, { min: "md", cols: 4 }];
-
-const STATUS_BADGE = {
-  Approved: "border-emerald-500/40 bg-emerald-500/10 text-emerald-600",
-  Rejected: "border-destructive/40 bg-destructive/10 text-destructive",
-};
 
 const STATUS_KEY = {
   Approved: "ess.overtime.statusApproved",
@@ -189,7 +187,7 @@ export default function OvertimeLogs() {
 
   if (!employee) {
     return (
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col items-center gap-3 py-16 text-center">
+      <div className={`mx-auto flex w-full flex-col items-center gap-3 py-16 text-center ${CONTAINER_TIER.list}`}>
         <div className="flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
           <UserX className="size-7" />
         </div>
@@ -212,7 +210,7 @@ export default function OvertimeLogs() {
   const pendingCount = logs.filter((l) => l.status === "Draft").length;
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] pt-4">
+    <div className={cn("mx-auto w-full", CONTAINER_TIER.list)}>
       {/* ── Summary Cards ── */}
       <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">
         <StatCard
@@ -285,10 +283,7 @@ export default function OvertimeLogs() {
                   <TableCell>
                     <Badge
                       variant="outline"
-                      className={
-                        STATUS_BADGE[log.status] ||
-                        "border-amber-500/40 bg-amber-500/10 text-amber-600"
-                      }
+                      className={statusBadgeOutlineClass(statusTone(log.status))}
                     >
                       {t(STATUS_KEY[log.status] || "ess.overtime.statusDraft")}
                     </Badge>

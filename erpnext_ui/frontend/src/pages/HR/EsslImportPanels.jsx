@@ -76,7 +76,7 @@ export function AttendancePreviewPanel({ preview }) {
   const weekdays = new Intl.DateTimeFormat(i18n.language || "en", { weekday: "short", timeZone: "UTC" });
   const size = 15;
   const start = Math.min(offset, Math.max(0, Math.ceil(employees.size / size) - 1) * size);
-  const tones = { eligible: "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300", skipped: "bg-muted text-muted-foreground", attention: "bg-amber-500/15 text-amber-900 dark:text-amber-300" };
+  const tones = { eligible: "bg-success/10 text-success", skipped: "bg-muted text-muted-foreground", attention: "bg-warning/15 text-warning" };
   const notes = (row) => [row.action, row.existing_attendance, row.error, ...row.warnings].filter(Boolean).join("; ");
   const status = (row) => row.status === "Present" ? "P" : row.status === "Half Day" ? "½P" : row.status === "Absent" ? "A" : row.status;
   return <div className="space-y-3">

@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { CONTAINER_TIER } from "../../../config/containers";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { getMethod, post } from "../../../services/api";
@@ -127,11 +129,11 @@ export default function QuotationComparison() {
     });
     return () => setHeader({});
   }, [setHeader, editing, result, error, analyzing, saving, creating, saved, analyze, saveEvaluation, historicalName, navigate, names, pickerSelected, pickerLoading, applySelection]);
-  if (!historicalName && (editing || names.length < 2)) return <div className="mx-auto w-full max-w-[1600px] pt-2"><QuotationPicker selected={pickerSelected} setSelected={setPickerSelected} loading={pickerLoading} setLoading={setPickerLoading} /></div>;
+  if (!historicalName && (editing || names.length < 2)) return <div className={cn("mx-auto w-full", CONTAINER_TIER.list)}><QuotationPicker selected={pickerSelected} setSelected={setPickerSelected} loading={pickerLoading} setLoading={setPickerLoading} /></div>;
   if (error) return <div className="space-y-3 pt-2"><Alert variant="destructive"><AlertTriangle /><AlertTitle>Unable to load comparison</AlertTitle><AlertDescription>{error}</AlertDescription></Alert><Button variant="outline" onClick={() => historicalName ? navigate("/purchase/quotation-comparisons") : setEditing(true)}><ArrowLeft />{historicalName ? "Saved comparisons" : "Change selection"}</Button></div>;
   if (!result) return <div className="pt-4 text-sm text-muted-foreground" role="status">Loading quotations…</div>;
   const rows = buildItemRows(result.quotations);
-  return <div className="mx-auto w-full max-w-[1600px] space-y-3 pt-2">
+  return <div className={cn("mx-auto w-full space-y-3", CONTAINER_TIER.list)}>
 
     {historicalName ? <Alert><AlertTriangle /><AlertTitle>Saved snapshot</AlertTitle><AlertDescription>These values reflect the saved comparison and may have changed since {result.evaluation_date}. Use Compare current quotations to work with current records.</AlertDescription></Alert> : saved && <p className="text-sm text-muted-foreground" role="status">Evaluation {saved} saved.</p>}{actionError && <Alert variant="destructive"><AlertTriangle /><AlertTitle>Action could not be completed</AlertTitle><AlertDescription>{actionError}</AlertDescription></Alert>}
     <Tabs value={tab} onValueChange={setTab} className="w-full">

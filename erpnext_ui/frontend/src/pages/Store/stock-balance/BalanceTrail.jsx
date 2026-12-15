@@ -87,7 +87,7 @@ function BundleChips({ bundle, traces, permissionRequired }) {
   // same lie the old report told.
   if (permissionRequired) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-[11px] text-orange-600 ring-1 ring-inset ring-orange-500/30 dark:text-orange-400">
+      <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-warning ring-1 ring-inset ring-warning/30">
         <ShieldAlert className="size-3" />
         {t("store.balance.batchPermission")}
       </span>
@@ -108,7 +108,7 @@ function BundleChips({ bundle, traces, permissionRequired }) {
       {trace.batches.map((b) => (
         <span
           key={b.batch_no}
-          className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[11px] text-indigo-600 ring-1 ring-inset ring-indigo-500/30 dark:text-indigo-400"
+          className="rounded-full bg-cat-batch/15 px-2 py-0.5 text-[11px] text-cat-batch ring-1 ring-inset ring-cat-batch/30"
         >
           {t("store.balance.batch")}: {b.batch_no}
         </span>
@@ -116,7 +116,7 @@ function BundleChips({ bundle, traces, permissionRequired }) {
       {trace.serials.map((s) => (
         <span
           key={s.serial_no}
-          className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[11px] text-violet-600 ring-1 ring-inset ring-violet-500/30 dark:text-violet-400"
+          className="rounded-full bg-cat-serial/15 px-2 py-0.5 text-[11px] text-cat-serial ring-1 ring-inset ring-cat-serial/30"
         >
           {t("store.balance.serial")}: {s.serial_no}
         </span>
@@ -196,9 +196,9 @@ export function TrailTable({
                     <td className="py-1.5 pr-3">
                       <span className="inline-flex items-center gap-1">
                         {inbound ? (
-                          <ArrowDownLeft className="size-3 text-emerald-600 dark:text-emerald-400" />
+                          <ArrowDownLeft className="size-3 text-success" />
                         ) : (
-                          <ArrowUpRight className="size-3 text-orange-600 dark:text-orange-400" />
+                          <ArrowUpRight className="size-3 text-warning" />
                         )}
                         <span className="tabular-nums">
                           {num(Math.abs(r.actual_qty))}

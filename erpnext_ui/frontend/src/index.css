@@ -1,13 +1,40 @@
-@import "tailwindcss";
+/* Tailwind v4 auto-detects sources by default, which swept in `.smoke-tmp/`:
+   those committed test bundles are ~3 MB of generated JS whose strings get
+   scanned for class names. `.order-1`, `.order-2` and `.min-w-7` occur ONLY in
+   `rules.jsx` and were being emitted into production CSS, and because the scan
+   depended on which smoke artifacts happened to be on disk, a fresh checkout
+   could not reproduce the committed bundle. Opt out of auto-detection and name
+   the two real sources instead. */
+@import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/noto-sans-arabic";
 @import "@fontsource-variable/noto-sans-devanagari";
 
+@source "../index.html";
+@source "../src";
+
 /* Use data-theme attribute (set by utils/theme.js) for dark mode utilities.
    Default app mode is light; data-theme="dark" opts into dark. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Accessibility: the app ships many transitions, hover lifts and animated
+   skeletons; users who ask for reduced motion must get none of it.
+   Placed before component CSS so later rules cannot win by source order
+   without an !important — this block deliberately uses !important for that
+   reason (a plain declaration here would be overridden by Tailwind's own
+   transition utilities later in the cascade). */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
 
 :root {
 	--app-font-scale: 1;
@@ -57,13 +84,41 @@
 	--text-muted: #64748b;
 
 	/* ============================================================
-     STATUS COLORS
+     STATUS TOKENS — the single source of truth for status colour
+     (design language §3, docs/UI_DESIGN_REVIEW.md).
+
+     Exposed to Tailwind as text/bg/ring/border-success|warning|info
+     through `@theme inline` below, so JSX never names a palette
+     colour: raw `emerald-*`/`amber-*`/`sky-*` classes bypass the
+     user's brand theming and drift apart per call site. The
+     raw-palette gate in .smoke-tmp/rules.jsx fails the build on one.
+
+     These hold the TEXT step (the -600 shade, e.g. emerald-600);
+     tints are derived with the opacity modifier — `bg-success/15`
+     lands within a hair of the old `bg-emerald-500/15`.
+     Dark steps live in [data-theme="dark"] below.
+
+     `--bs-primary` is also written at runtime by utils/theme.js, so
+     the Theme panel's brand colour reaches every status-free use.
      ============================================================ */
 	--bs-primary: var(--brand-primary);
-	--bs-success: #22c55e;
-	--bs-warning: #f59e0b;
+	--bs-success: #059669;
+	--bs-warning: #d97706;
 	--bs-danger: #ef4444;
-	--bs-info: #06b6d4;
+	--bs-info: #0284c7;
+
+	/* Categorical chips — NON-status distinctions (a serial number is not
+     "pending", a holiday is not "info"), so they carry their own hues
+     instead of borrowing a status colour. `batch` is deliberately not
+     `primary`: the brand indigo is too dark to read as text on the dark
+     theme, and these chips already ship a lighter step for it. */
+	--cat-batch: #6366f1;
+	--cat-serial: #8b5cf6;
+	--cat-holiday: #14b8a6;
+	/* Weekly off: white text sits on it, so it is NOT derived from
+     --muted-foreground — that lightens in dark mode and would drop the
+     chip below 4.5:1. Held constant on purpose. */
+	--cat-weekoff: #64748b;
 
 	/* ============================================================
      BORDERS
@@ -96,10 +151,17 @@
 	--btn-text-muted: var(--text-secondary);
 
 	/* ============================================================
-     EFFECTS
+     ELEVATION RAMP (design language §2) — one value per step per
+     theme, surfaced as the shadow-* utilities by `@theme inline`
+     below. JSX must use those utilities, never a literal
+     `shadow-[0_…]` value, or light and dark silently drift apart.
      ============================================================ */
-	--shadow-soft: 0 6px 20px rgba(15, 23, 42, 0.08);
-	--shadow-strong: 0 12px 40px rgba(15, 23, 42, 0.12);
+	--elev-hairline: 0 1px 0 rgba(15, 23, 42, 0.06); /* sticky table headers */
+	--elev-soft: 0 6px 20px rgba(15, 23, 42, 0.08); /* resting card          */
+	--elev-strong: 0 12px 40px rgba(15, 23, 42, 0.12); /* overlay           */
+	--elev-up: 0 -4px 24px rgba(15, 23, 42, 0.06); /* bottom dock            */
+	--elev-lift: 0 2px 8px rgba(79, 70, 229, 0.35); /* brand-lifted step     */
+	--elev-focus: 0 0 0 4px rgba(79, 70, 229, 0.08); /* focus halo          */
 
 	--glow-primary: 0 0 20px rgba(79, 70, 229, 0.2);
 	--glow-accent: 0 0 20px rgba(79, 70, 229, 0.18);
@@ -175,28 +237,6 @@
 
 	--list-row-hover-transform: translateY(-2px);
 	--list-row-transition: all 0.2s ease;
-
-	/* Status colors */
-	--status-open-bg: rgba(79, 70, 229, 0.12);
-	--status-open-text: var(--bs-primary);
-
-	--status-pending-bg: rgba(245, 158, 11, 0.14);
-	--status-pending-text: var(--bs-warning);
-
-	--status-complete-bg: rgba(34, 197, 94, 0.14);
-	--status-complete-text: var(--bs-success);
-
-	--status-danger-bg: rgba(239, 68, 68, 0.12);
-	--status-danger-text: var(--bs-danger);
-
-	--status-dark-bg: rgba(100, 116, 139, 0.14);
-	--status-dark-text: #475569;
-
-	--status-warning-bg: rgba(245, 158, 11, 0.14);
-	--status-warning-text: var(--bs-warning);
-
-	--status-info-bg: rgba(6, 182, 212, 0.12);
-	--status-info-text: var(--bs-info);
 
 	/* Action bar */
 	--action-bar-bg: #ffffff;
@@ -375,1062 +415,6 @@
   border-bottom: 1px solid var(--bs-border-color);
 } */
 
-/* ===============================
-   HEADER
-   (Legacy .page-header rules removed — PageHeader is Tailwind-only)
-=============================== */
-.page-title {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-/* ✅ APPLY gradient ONLY HERE */
-.page-title-text {
-	font-size: calc(20px * var(--app-font-scale));
-	font-weight: 600;
-	letter-spacing: 0.3px;
-}
-
-/* ✅ subtitle clean */
-.page-subtitle {
-	font-size: calc(12px * var(--app-font-scale));
-	color: var(--text-muted);
-	opacity: 0.9;
-}
-
-.icon-box {
-	width: 42px;
-	height: 42px;
-	border-radius: 10px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-
-	background: var(--icon-box-bg);
-}
-
-body {
-	background:
-		radial-gradient(circle at 20% 20%, var(--body-radial-brand), transparent),
-		var(--bs-body-bg);
-}
-
-/* BASE STAT CARD */
-.card {
-	position: relative;
-
-	border-radius: var(--card-radius);
-	padding: var(--card-padding);
-
-	background: var(--card-bg);
-	backdrop-filter: var(--card-blur);
-
-	border: 1px solid var(--card-border);
-
-	box-shadow: var(--card-shadow);
-
-	transition: var(--card-transition);
-
-	overflow: hidden;
-}
-
-.card::before {
-	content: "";
-	position: absolute;
-	top: 0;
-	left: 0;
-
-	width: 4px;
-	height: 100%;
-
-	background: var(--bs-primary);
-
-	border-radius: 4px;
-	opacity: 0.8;
-}
-
-.card.success::before {
-	background: var(--bs-success);
-}
-
-.card.warning::before {
-	background: var(--bs-warning);
-}
-
-.card.danger::before {
-	background: var(--bs-danger);
-}
-
-.card.info::before {
-	background: var(--bs-info);
-}
-
-.card:hover {
-	transform: var(--card-hover-transform);
-
-	box-shadow: var(--card-hover-shadow-main), var(--card-hover-shadow-glow);
-}
-
-.stat-value {
-	font-size: calc(20px * var(--app-font-scale));
-	font-weight: 600;
-	letter-spacing: 0.3px;
-}
-
-.stat-label {
-	font-size: calc(12px * var(--app-font-scale));
-	color: var(--text-secondary);
-}
-
-.text-muted {
-	color: var(--text-muted) !important;
-	opacity: 0.85;
-}
-
-.btn {
-	border-radius: var(--btn-radius);
-	height: var(--btn-height);
-	padding: 0 16px;
-
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 6px;
-
-	font-size: calc(14px * var(--app-font-scale));
-	font-weight: 500;
-
-	transition: all 0.2s ease;
-	border: 1px solid transparent;
-
-	background-image: none !important;
-	box-shadow: none;
-}
-
-/* Icon inside button */
-.btn i {
-	font-size: calc(14px * var(--app-font-scale));
-}
-
-/* Disabled */
-.btn:disabled {
-	opacity: 0.6;
-	cursor: not-allowed;
-	box-shadow: none;
-}
-
-/* -------------------------
-   PRIMARY BUTTON (MAIN ACTION)
-   ------------------------- */
-.btn-primary {
-	background: var(--btn-primary-bg);
-	color: var(--btn-primary-text);
-	border: none;
-
-	box-shadow: 0 4px 14px var(--btn-primary-shadow);
-}
-
-.btn-primary:hover {
-	background: var(--btn-primary-hover);
-	transform: translateY(-1px);
-
-	box-shadow: 0 6px 18px var(--btn-primary-shadow);
-}
-
-.btn-primary:active {
-	transform: translateY(0);
-	box-shadow: inset 0 2px 6px var(--btn-primary-shadow);
-}
-
-/* -------------------------
-   OUTLINE BUTTON (SECONDARY)
-   ------------------------- */
-.btn-outline-primary {
-	background: transparent;
-	border: 1px solid var(--btn-border);
-	color: var(--btn-text);
-}
-
-.btn-outline-primary:hover {
-	background: var(--btn-outline-hover-bg);
-	color: var(--brand-accent);
-	border-color: var(--brand-accent);
-}
-
-/* -------------------------
-   SOFT BUTTON (SUBTLE ACTION)
-   ------------------------- */
-.btn-soft {
-	background: var(--btn-soft-bg);
-	color: var(--brand-accent);
-	border: none;
-}
-
-.btn-soft:hover {
-	background: var(--btn-soft-hover-bg);
-}
-
-/* -------------------------
-   ICON BUTTON (BACK / SMALL ACTIONS)
-   ------------------------- */
-.btn-icon {
-	width: 34px;
-	height: 34px;
-	padding: 0;
-
-	border-radius: 8px;
-
-	background: var(--btn-bg);
-	border: 1px solid var(--btn-border);
-	color: var(--btn-text);
-
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.btn-icon:hover {
-	background: var(--btn-soft-bg);
-	color: var(--brand-accent);
-}
-
-/* -------------------------
-   FILTER BUTTON (STATUS SWITCH)
-   ------------------------- */
-.btn-filter {
-	background: transparent;
-	border: 1px solid var(--btn-border);
-	color: var(--btn-text-muted);
-
-	border-radius: 8px;
-	padding: 4px 12px;
-	height: 32px;
-	font-size: calc(13px * var(--app-font-scale));
-}
-
-.btn-filter:hover {
-	background: var(--btn-soft-bg);
-	color: var(--brand-accent);
-}
-
-/* Active filter */
-.btn-filter.active {
-	background: var(--brand-accent);
-	color: var(--btn-primary-text);
-	border-color: var(--brand-accent);
-
-	box-shadow: 0 4px 12px var(--btn-soft-bg);
-}
-
-/* -------------------------
-   FILTER GROUP (OPTIONAL BUT PREMIUM)
-   ------------------------- */
-.filter-group {
-	display: inline-flex;
-	gap: 6px;
-	padding: 4px;
-
-	border-radius: 10px;
-	background: var(--btn-bg);
-	border: 1px solid var(--btn-border);
-}
-
-/* -------------------------
-   SIZE VARIANTS
-   ------------------------- */
-.btn-sm {
-	height: 32px;
-	padding: 0 12px;
-	font-size: calc(13px * var(--app-font-scale));
-}
-
-.btn-lg {
-	height: 44px;
-	padding: 0 20px;
-	font-size: calc(15px * var(--app-font-scale));
-}
-
-/* Wrapper */
-.app-logo-wrapper {
-	display: flex;
-	align-items: center;
-	height: 40px; /* control container */
-}
-
-/* Logo */
-.app-logo {
-	height: 100%;
-	max-height: 32px; /* 🔥 HARD LIMIT = slim */
-	width: auto;
-
-	object-fit: contain;
-
-	/* Trim fat around logo */
-	display: block;
-
-	/* Prevent oversized images */
-	max-width: 120px;
-
-	/* Clean look */
-	filter: brightness(1.1) contrast(1.1);
-
-	transition: all 0.25s ease;
-}
-
-/* Desktop slightly bigger but still slim */
-@media (min-width: 768px) {
-	.app-logo {
-		max-height: 36px;
-		max-width: 140px;
-	}
-}
-
-/* =========================================
-   BUTTON ACTIVE / CLICK STATE (BLUE)
-========================================= */
-
-/* Base active (all buttons) */
-.btn:active,
-.btn.active {
-	background: var(--bs-primary) !important;
-	border-color: var(--bs-primary) !important;
-	color: var(--btn-active-text) !important;
-
-	box-shadow: var(--btn-active-shadow) !important;
-	transform: var(--btn-active-scale);
-}
-
-/* Primary button active */
-.btn-primary:active,
-.btn-primary.active {
-	background: var(--bs-primary) !important;
-	border-color: var(--bs-primary) !important;
-	color: var(--btn-active-text) !important;
-
-	box-shadow: var(--btn-primary-active-shadow);
-}
-
-/* Outline → becomes blue on click */
-.btn-outline-primary:active,
-.btn-outline-primary.active {
-	background: var(--bs-primary) !important;
-	border-color: var(--bs-primary) !important;
-	color: var(--btn-active-text) !important;
-}
-
-/* Your custom filter buttons */
-.btn-filter:active,
-.btn-filter.active {
-	background: var(--bs-primary);
-	color: var(--btn-active-text);
-	border-color: var(--bs-primary);
-
-	box-shadow: var(--btn-filter-active-shadow);
-}
-
-/* Icon buttons */
-.btn-icon:active {
-	background: var(--btn-icon-active-bg);
-	color: var(--bs-primary);
-	border-color: var(--bs-primary);
-}
-
-/* ===============================
-   HEADER
-================================ */
-.list-header {
-	padding: var(--list-header-padding);
-	margin-bottom: var(--list-header-margin);
-
-	background: var(--list-header-bg);
-	backdrop-filter: var(--list-header-blur);
-
-	border: 1px solid var(--bs-border-color);
-	border-radius: var(--list-header-radius);
-}
-
-/* Search */
-.list-search {
-	max-width: 260px;
-}
-
-/* ===============================
-   LIST CONTAINER
-================================ */
-.list-container {
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-}
-
-/* ===============================
-   LIST ROW
-================================ */
-.list-row {
-	display: flex;
-	flex-direction: column;
-	gap: var(--list-row-gap);
-
-	padding: var(--list-row-padding);
-
-	background: var(--list-row-bg);
-	backdrop-filter: var(--list-row-blur);
-
-	border: 1px solid var(--bs-border-color);
-	border-radius: var(--list-row-radius);
-
-	transition: var(--list-row-transition);
-}
-
-/* Hover */
-.list-row:hover {
-	transform: var(--list-row-hover-transform);
-	background: var(--list-row-hover-bg);
-}
-
-/* ===============================
-   COLUMNS
-================================ */
-.list-col {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-}
-
-.list-col.main {
-	flex-direction: column;
-	align-items: flex-start;
-}
-
-.list-col.actions {
-	justify-content: space-between;
-}
-
-/* ===============================
-   TEXT
-================================ */
-.list-title {
-	font-size: calc(14px * var(--app-font-scale));
-	font-weight: 600;
-}
-
-.list-sub {
-	font-size: calc(12px * var(--app-font-scale));
-}
-
-/* ===============================
-   DESKTOP MODE
-================================ */
-@media (min-width: 768px) {
-	.list-row {
-		display: grid;
-		grid-template-columns: 2fr 1fr auto;
-		align-items: center;
-		gap: 20px;
-	}
-
-	.list-col.main {
-		flex-direction: column;
-	}
-
-	.list-col.actions {
-		justify-content: flex-end;
-		gap: 10px;
-	}
-}
-
-/* ===============================
-   STATUS
-================================ */
-.status-open {
-	background: var(--status-open-bg);
-	color: var(--status-open-text);
-}
-
-.status-pending {
-	background: var(--status-pending-bg);
-	color: var(--status-pending-text);
-}
-
-.status-complete {
-	background: var(--status-complete-bg);
-	color: var(--status-complete-text);
-}
-
-.status-danger {
-	background: var(--status-danger-bg);
-	color: var(--status-danger-text);
-}
-
-.status-dark {
-	background: var(--status-dark-bg);
-	color: var(--status-dark-text);
-}
-
-.status-warning {
-	background: var(--status-warning-bg);
-	color: var(--status-warning-text);
-}
-
-.status-info {
-	background: var(--status-info-bg);
-	color: var(--status-info-text);
-}
-
-/* ===============================
-   EMPTY STATE
-================================ */
-.list-empty {
-	padding: 40px;
-	text-align: center;
-	color: var(--text-muted);
-}
-
-/* ===============================
-   ACTION BAR
-================================ */
-.action-bar {
-	padding: var(--action-bar-padding);
-	margin-bottom: var(--action-bar-margin);
-
-	background: var(--action-bar-bg);
-	backdrop-filter: var(--action-bar-blur);
-
-	border: 1px solid var(--bs-border-color);
-	border-radius: var(--action-bar-radius);
-}
-
-/* SEARCH */
-/* ===============================
-   SEARCH BOX WRAPPER
-================================ */
-.search-box {
-	position: relative;
-	display: flex;
-	align-items: center;
-}
-
-/* ===============================
-   SEARCH INPUT
-================================ */
-.action-search {
-	width: var(--action-search-width);
-	height: var(--action-search-height);
-
-	padding-left: var(--action-search-padding-left);
-	padding-right: var(--action-search-padding-right);
-
-	border-radius: var(--action-search-radius);
-
-	background: var(--action-search-bg);
-	backdrop-filter: var(--action-search-blur);
-
-	border: 1px solid var(--bs-border-color);
-
-	color: var(--bs-body-color);
-
-	transition: var(--action-search-transition);
-}
-
-/* ===============================
-   ICON
-================================ */
-.search-icon {
-	position: absolute;
-	left: 12px;
-
-	font-size: calc(14px * var(--app-font-scale));
-	color: var(--text-muted);
-
-	pointer-events: none;
-
-	transition: 0.25s ease;
-}
-
-/* ===============================
-   HOVER
-================================ */
-.action-search:hover {
-	border-color: var(--action-search-hover-border);
-}
-
-/* ===============================
-   FOCUS (🔥 KEY PREMIUM PART)
-================================ */
-.action-search:focus {
-	background: var(--action-search-focus-bg);
-
-	border-color: var(--brand-accent);
-
-	box-shadow: var(--action-search-focus-shadow);
-
-	outline: none;
-}
-
-/* Icon glow on focus */
-.action-search:focus + .search-icon,
-.search-box:focus-within .search-icon {
-	color: var(--brand-accent);
-}
-
-/* ===============================
-   PLACEHOLDER
-================================ */
-.action-search::placeholder {
-	color: var(--text-muted);
-	opacity: 0.7;
-}
-
-/* ===============================
-   MOBILE
-================================ */
-@media (max-width: 768px) {
-	.action-search {
-		width: 160px;
-	}
-}
-
-/* ===============================
-   PAGINATION WRAPPER
-================================ */
-.pagination-container {
-	display: flex;
-	justify-content: end;
-	align-items: center;
-	gap: 8px;
-
-	margin-top: 18px;
-	padding: 10px;
-}
-
-/* PAGE NUMBERS */
-.pagination-pages {
-	display: flex;
-	gap: 6px;
-}
-
-/* DISABLED */
-.pagination-container .btn:disabled {
-	opacity: 0.4;
-	cursor: not-allowed;
-}
-
-.form-control,
-.form-select {
-	background: #111827;
-	border: 1px solid var(--bs-border-color);
-	color: var(--bs-body-color);
-}
-
-.form-control:focus {
-	border-color: var(--bs-primary);
-	box-shadow: var(--form-focus-shadow);
-}
-
-/* ===============================
-   FORM CONTAINER
-================================ */
-.form-container {
-	display: flex;
-	flex-direction: column;
-	gap: 18px;
-}
-
-/* ===============================
-   SECTION
-================================ */
-.form-section {
-	padding: var(--form-section-padding);
-
-	background: var(--form-section-bg);
-	backdrop-filter: var(--form-section-blur);
-
-	border: 1px solid var(--bs-border-color);
-	border-radius: var(--form-section-radius);
-
-	transition: var(--form-section-transition);
-}
-
-.form-section:hover {
-	border-color: var(--form-section-hover-border);
-}
-
-/* ===============================
-   SECTION TITLE
-================================ */
-.form-section-title {
-	font-size: calc(14px * var(--app-font-scale));
-	font-weight: 600;
-
-	margin-bottom: 12px;
-
-	color: var(--text-muted);
-
-	border-bottom: 1px solid var(--bs-border-color);
-	padding-bottom: 6px;
-}
-
-/* ===============================
-   FIELD
-================================ */
-.form-field {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-
-	margin-bottom: 10px;
-}
-
-/* LABEL */
-.form-label {
-	font-size: calc(12px * var(--app-font-scale));
-	font-weight: 500;
-	color: var(--text-muted);
-}
-
-/* ===============================
-   INPUT PREMIUM STYLE
-================================ */
-.form-control,
-.form-select {
-	height: var(--input-height);
-
-	border-radius: var(--input-radius);
-
-	background: var(--input-bg);
-	backdrop-filter: var(--input-blur);
-
-	border: 1px solid var(--bs-border-color);
-
-	color: var(--bs-body-color);
-
-	transition: var(--input-transition);
-}
-
-/* FOCUS */
-.form-control:focus,
-.form-select:focus {
-	border-color: var(--brand-accent);
-
-	box-shadow: var(--input-focus-shadow);
-
-	background: var(--input-focus-bg);
-
-	outline: none;
-}
-
-/* TEXTAREA */
-textarea.form-control {
-	height: auto;
-	min-height: 80px;
-	padding-top: 8px;
-}
-
-/* =========================================
-   CHILD TABLE WRAPPER
-========================================= */
-.child-table {
-	padding: var(--child-table-padding);
-
-	background: var(--child-table-bg);
-	backdrop-filter: var(--child-table-blur);
-
-	border: 1px solid var(--bs-border-color);
-	border-radius: var(--child-table-radius);
-}
-
-/* =========================================
-   TABLE RESET
-========================================= */
-.child-table .table {
-	margin-bottom: 0;
-	border-collapse: collapse; /* 🔥 FIX */
-}
-
-/* =========================================
-   HEADER
-========================================= */
-.child-table thead th {
-	background: var(--child-table-head-bg);
-
-	font-size: var(--child-table-head-font-size);
-	font-weight: 500;
-	letter-spacing: var(--child-table-head-letter-spacing);
-	text-transform: uppercase;
-
-	color: var(--child-table-head-text);
-
-	padding: var(--child-table-head-padding);
-
-	border-bottom: 1px solid var(--bs-border-color);
-}
-
-/* =========================================
-   ROW
-========================================= */
-.child-table tbody tr {
-	background: transparent;
-
-	border-bottom: 1px solid var(--child-row-border);
-
-	transition: var(--child-row-transition);
-}
-
-/* Hover */
-.child-table tbody tr:hover {
-	background: var(--child-row-hover-bg);
-}
-
-/* Active row (optional UX) */
-.child-table tbody tr.active {
-	background: var(--child-row-active-bg);
-}
-
-/* =========================================
-   CELLS
-========================================= */
-.child-table tbody td {
-	padding: 8px 10px;
-	vertical-align: middle;
-
-	border-right: 1px solid var(--child-cell-border);
-}
-
-.child-table tbody td:last-child {
-	border-right: none;
-}
-
-/* Index column */
-.child-table tbody td:first-child {
-	width: 40px;
-	text-align: center;
-
-	font-size: calc(12px * var(--app-font-scale));
-	color: var(--text-muted);
-}
-
-/* =========================================
-   INPUT (VISIBLE BUT CLEAN)
-========================================= */
-.child-table .form-control,
-.child-table .form-select {
-	height: 28px;
-
-	border-radius: 6px;
-
-	background: var(--child-input-bg);
-	border: 1px solid var(--child-input-border);
-
-	color: var(--bs-body-color);
-
-	font-size: calc(13px * var(--app-font-scale));
-	padding: 2px 6px;
-
-	transition: all 0.2s ease;
-}
-
-/* Hover */
-.child-table .form-control:hover {
-	background: var(--child-input-bg-hover);
-	border-color: var(--child-input-border-hover);
-}
-
-/* Focus */
-.child-table .form-control:focus,
-.child-table .form-select:focus {
-	background: var(--child-input-bg-focus);
-
-	border-color: var(--brand-accent);
-
-	box-shadow:
-		0 0 0 1px var(--child-input-focus-ring),
-		0 0 8px var(--child-input-focus-glow);
-
-	outline: none;
-}
-
-/* =========================================
-   DELETE BUTTON
-========================================= */
-.child-table .btn-icon {
-	width: 28px;
-	height: 28px;
-
-	border-radius: 6px;
-
-	background: transparent;
-	border: 1px solid var(--child-input-border);
-
-	display: flex;
-	align-items: center;
-	justify-content: center;
-
-	color: var(--text-muted);
-
-	transition: all 0.2s ease;
-}
-
-.child-table .btn-icon:hover {
-	background: var(--child-delete-hover-bg);
-	color: var(--bs-danger);
-	border-color: var(--bs-danger);
-}
-
-/* =========================================
-   EMPTY STATE
-========================================= */
-.child-table-empty {
-	text-align: center;
-	padding: 30px;
-
-	color: var(--text-muted);
-	font-size: calc(13px * var(--app-font-scale));
-}
-
-/* =========================================
-   MOBILE VIEW (CARD STYLE)
-========================================= */
-@media (max-width: 768px) {
-	.child-table .table {
-		display: none;
-	}
-
-	.child-card {
-		background: var(--child-card-bg);
-		border: 1px solid var(--bs-border-color);
-		border-radius: 10px;
-
-		padding: 12px;
-		margin-bottom: 10px;
-
-		backdrop-filter: blur(8px);
-	}
-
-	.child-card-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-
-		font-size: calc(13px * var(--app-font-scale));
-		font-weight: 500;
-
-		margin-bottom: 8px;
-	}
-
-	.child-card-field {
-		margin-bottom: 8px;
-	}
-
-	.child-label {
-		font-size: calc(11px * var(--app-font-scale));
-		color: var(--text-muted);
-		margin-bottom: 2px;
-	}
-}
-
-/* Active cell */
-.child-table .form-control:focus {
-	outline: none;
-
-	border-color: var(--brand-accent);
-
-	box-shadow:
-		0 0 0 1px var(--child-input-focus-ring),
-		0 0 6px var(--child-input-focus-glow);
-}
-
-/* Active row highlight */
-.child-table tbody tr:focus-within {
-	background: var(--child-row-focus-bg);
-}
-
-/* ===============================
-   PAGE LAYOUT FIX
-================================ */
-.page-wrapper {
-	height: calc(100vh - 64px); /* adjust frappe navbar */
-	display: flex;
-	flex-direction: column;
-}
-
-/* Sticky header — legacy .page-header sticky rules removed (AppShell owns layout) */
-
-/* Scroll content */
-.page-content {
-	flex: 1;
-	overflow-y: auto;
-}
-
-/* ===============================
-   FILE UPLOAD WRAPPER
-================================ */
-.file-upload {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-}
-
-/* Hide native input */
-.file-upload input[type="file"] {
-	display: none;
-}
-
-/* ===============================
-   BUTTON (MATCHES YOUR BTN SYSTEM)
-================================ */
-.file-upload-btn {
-	height: 38px;
-	padding: 0 14px;
-
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-
-	border-radius: 10px;
-
-	background: var(--upload-bg);
-	backdrop-filter: blur(8px);
-
-	border: 1px solid var(--glass-border);
-
-	color: var(--text-primary);
-
-	font-size: calc(14px * var(--app-font-scale));
-	font-weight: 500;
-
-	cursor: pointer;
-	transition: all 0.2s ease;
-}
-
-/* Hover */
-.file-upload-btn:hover {
-	background: var(--upload-hover-bg);
-	border-color: var(--brand-primary);
-	color: var(--brand-primary);
-}
-
-/* Active (click) */
-.file-upload-btn:active {
-	background: var(--brand-primary);
-	color: #fff;
-
-	box-shadow: 0 0 0 2px var(--upload-active-ring);
-}
-
-/* ===============================
-   FILE NAME DISPLAY
-================================ */
-.file-upload-name {
-	font-size: calc(13px * var(--app-font-scale));
-	color: var(--text-muted);
-
-	max-width: 200px;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
 @keyframes bg-shift {
 	0% {
 		background-position:
@@ -1501,6 +485,21 @@ body {
 	--bs-border-color: rgba(255, 255, 255, 0.08);
 
 	/* ===============================
+     STATUS TOKENS (DARK)
+     Lighter steps of the :root values — the -600 shades sit at ~3:1 on
+     #0a0f1a, and this replaces the per-call-site `dark:text-emerald-400`
+     sprinkles the raw-palette gate now forbids.
+  ============================== */
+	--bs-success: #34d399;
+	--bs-warning: #fbbf24;
+	--bs-info: #38bdf8;
+
+	--cat-batch: #818cf8;
+	--cat-serial: #a78bfa;
+	--cat-holiday: #2dd4bf;
+	/* --cat-weekoff intentionally not overridden: see :root. */
+
+	/* ===============================
      CARD
   ============================== */
 	--card-bg: rgba(255, 255, 255, 0.03);
@@ -1556,8 +555,14 @@ body {
 	--title-gradient-end: #9aa4b2;
 
 	--btn-primary-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
-	--shadow-soft: 0 6px 20px rgba(0, 0, 0, 0.25);
-	--shadow-strong: 0 12px 40px rgba(0, 0, 0, 0.45);
+	/* Dark half of the elevation ramp (see :root) — the shadow-* utilities
+     read whichever half the current theme selects. */
+	--elev-hairline: 0 1px 0 rgba(255, 255, 255, 0.06);
+	--elev-soft: 0 6px 20px rgba(0, 0, 0, 0.25);
+	--elev-strong: 0 12px 40px rgba(0, 0, 0, 0.45);
+	--elev-up: 0 -4px 24px rgba(0, 0, 0, 0.35);
+	--elev-lift: 0 2px 8px rgba(79, 70, 229, 0.45);
+	--elev-focus: 0 0 0 4px rgba(79, 70, 229, 0.14);
 
 	/* ===============================
      SHADCN / TAILWIND SEMANTIC TOKENS (DARK)
@@ -1655,210 +660,6 @@ body {
 	gap: 6px;
 }
 
-/* MOBILE */
-@media (max-width: 768px) {
-	.warehouse-grid {
-		grid-template-columns: 1fr; /* stack */
-	}
-}
-
-.form-select:disabled,
-.form-control:disabled {
-	background: var(--input-disabled-bg);
-	border-color: var(--input-disabled-border);
-
-	color: var(--input-disabled-text);
-	opacity: var(--input-disabled-opacity);
-
-	cursor: not-allowed;
-	box-shadow: none;
-}
-
-/* prevent hover override */
-.form-select:disabled:hover {
-	background: var(--input-disabled-bg);
-	border-color: var(--input-disabled-border);
-}
-
-.form-select-sm {
-	font-size: calc(12px * var(--app-font-scale));
-	padding: 2px 6px;
-}
-
-.dropdown-menu {
-	max-height: 260px;
-	overflow-y: auto;
-	border-radius: 12px;
-	padding: 4px;
-}
-
-/* Each item */
-.rich-item {
-	border-radius: 10px;
-	padding: 10px;
-	transition: all 0.15s ease;
-}
-
-/* Hover */
-.rich-item:hover {
-	background: var(--btn-soft-bg);
-}
-
-/* Icon */
-.rich-icon {
-	width: 32px;
-	height: 32px;
-	border-radius: 8px;
-
-	display: flex;
-	align-items: center;
-	justify-content: center;
-
-	background: rgba(79, 70, 229, 0.1);
-	color: var(--brand-primary);
-	font-size: calc(14px * var(--app-font-scale));
-}
-
-/* Clamp */
-.line-clamp-2 {
-	display: -webkit-box;
-	-webkit-line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
-.toast-container {
-	position: fixed;
-	bottom: 20px; /* 👈 instead of top */
-	right: 20px;
-	z-index: 9999;
-
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-}
-
-/* CARD */
-.toast {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-
-	min-width: 280px;
-	max-width: 340px;
-
-	padding: 12px 14px;
-	border-radius: 12px;
-
-	background: #1e1e2f;
-	color: #fff;
-
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-
-	animation: slideIn 0.25s ease;
-	position: relative;
-	overflow: hidden;
-}
-
-/* ICON */
-.toast-icon {
-	font-size: calc(18px * var(--app-font-scale));
-	display: flex;
-	align-items: center;
-}
-
-/* BODY */
-.toast-body {
-	flex: 1;
-}
-
-.toast-message {
-	font-weight: 500;
-}
-
-.toast-sub {
-	font-size: calc(12px * var(--app-font-scale));
-	opacity: 0.7;
-	margin-top: 2px;
-}
-
-/* CLOSE */
-.toast-close {
-	background: transparent;
-	border: none;
-	color: #aaa;
-	cursor: pointer;
-}
-
-.toast-close:hover {
-	color: #fff;
-}
-
-/* TYPES */
-.toast-success {
-	border-left: 4px solid #22c55e;
-}
-.toast-error {
-	border-left: 4px solid #ef4444;
-}
-.toast-warning {
-	border-left: 4px solid #f59e0b;
-}
-.toast-info {
-	border-left: 4px solid #3b82f6;
-}
-.toast-loading {
-	border-left: 4px solid #9ca3af;
-}
-
-/* PROGRESS BAR */
-.toast-progress {
-	position: absolute;
-	bottom: 0;
-	left: 0;
-	height: 3px;
-	width: 100%;
-	background: rgba(255, 255, 255, 0.2);
-	animation: progress 3s linear forwards;
-}
-
-/* SPINNER */
-.spinner {
-	width: 14px;
-	height: 14px;
-	border: 2px solid #fff;
-	border-top: 2px solid transparent;
-	border-radius: 50%;
-	animation: spin 1s linear infinite;
-}
-
-/* ANIMATIONS */
-@keyframes slideIn {
-	from {
-		transform: translateX(100%);
-		opacity: 0;
-	}
-	to {
-		transform: translateX(0);
-		opacity: 1;
-	}
-}
-
-@keyframes progress {
-	from {
-		width: 100%;
-	}
-	to {
-		width: 0%;
-	}
-}
-
-@keyframes spin {
-	to {
-		transform: rotate(360deg);
-	}
-}
-
 /* Light */
 .btn-close {
 	--bs-btn-close-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000000'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414'/%3e%3c/svg%3e");
@@ -1881,132 +682,32 @@ body {
 	background-color: white !important;
 }
 
-.modal-body {
-	overflow-x: visible !important;
-}
-
-.modal {
-	overflow: visible !important;
-}
-
-.modal-dialog {
-	overflow: visible !important;
-}
-
-.modal-content {
-	overflow: visible !important;
-}
-
-.dropdown-menu {
-	z-index: 2000 !important;
-}
-
-.body-container {
-	overflow: hidden;
-}
-
-/* Allow flex child to shrink below content height for proper scrolling */
-.min-h-0 {
-	min-height: 0;
-}
-
-.section-body-scroll {
-	overflow-y: auto;
-	overflow-x: hidden;
-	padding-bottom: 60px; /* 🔥 space for footer */
-	display: flex;
-	flex-direction: column;
-	min-height: 0;
-}
-
-.app-footer-credit {
-	/* background: #fff; */
-	border-top: 1px solid #eee;
-}
-
 /* 🔥 main scroll area */
 .list-scroll {
 	overflow-y: auto;
 	padding-bottom: 10px;
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent) transparent;
 }
 
-/* 🔥 pagination sticky bottom */
-.pagination-sticky {
-	border-top: 1px solid #eee;
-	padding: 8px 0;
+.list-scroll::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
 }
 
-/* optional: smoother UX */
-.list-container {
-	padding-bottom: 10px;
+.list-scroll::-webkit-scrollbar-track {
+	background: transparent;
 }
 
-/* wrapper must fill page */
-.list-layout {
-	height: 100%;
+.list-scroll::-webkit-scrollbar-thumb {
+	background: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+	border: 2px solid transparent;
+	border-radius: 999px;
+	background-clip: padding-box;
 }
 
-/* top bar */
-.list-layout-header {
-	flex-shrink: 0;
-	/* background: #fff; */
-	z-index: 5;
-}
-
-/* scroll only this */
-.list-layout-body {
-	flex-grow: 1;
-	overflow-y: auto;
-	padding: 8px 0;
-}
-
-/* bottom fixed */
-.list-layout-footer {
-	flex-shrink: 0;
-	/* background: #fff; */
-	border-top: 1px solid #eee;
-	/* padding: 8px 0; */
-}
-
-/* empty */
-.list-empty {
-	text-align: center;
-	padding: 40px;
-	color: #888;
-}
-
-/* ===============================
-   HEADER MICRO INTERACTIONS
-   (Legacy .page-header descendant rules removed — PageHeader is Tailwind-only)
-=============================== */
-
-/* 🔹 group spacing */
-.header-tools {
-	display: flex;
-	align-items: center;
-}
-
-/* 🔹 make theme button feel like icon control */
-.header-tools .btn {
-	width: 34px;
-	height: 34px;
-	padding: 0;
-	border-radius: 8px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-/* 🔥 subtle hover (premium feel) */
-.header-tools .btn:hover {
-	background: var(--hover-bg);
-	transform: translateY(-1px);
-	transition: 0.2s ease;
-}
-
-/* 🔥 active press */
-.header-tools .btn:active {
-	transform: scale(0.95);
+.list-scroll::-webkit-scrollbar-thumb:hover {
+	background-color: color-mix(in srgb, var(--muted-foreground) 70%, transparent);
 }
 
 /* ============================================================
@@ -2068,6 +769,26 @@ body {
 	--color-chrome-foreground: var(--chrome-foreground);
 	--color-chrome-muted: var(--chrome-muted);
 	--color-table-header: var(--table-header-bg);
+	/* Status / categorical colour (design language §3): the ONLY way JSX
+     may reach a status hue. `bg-success/15` derives the tint, so the
+     token stays the single value that light/dark and brand theming
+     move together. */
+	--color-success: var(--bs-success);
+	--color-warning: var(--bs-warning);
+	--color-info: var(--bs-info);
+	--color-cat-batch: var(--cat-batch);
+	--color-cat-serial: var(--cat-serial);
+	--color-cat-holiday: var(--cat-holiday);
+	--color-cat-weekoff: var(--cat-weekoff);
+	/* Elevation ramp (design language §2): `shadow-soft` etc. resolve to
+     whichever --elev-* half the active theme defines, so a literal
+     shadow-[0_…] in JSX would be the only surface that does not. */
+	--shadow-hairline: var(--elev-hairline);
+	--shadow-soft: var(--elev-soft);
+	--shadow-strong: var(--elev-strong);
+	--shadow-up: var(--elev-up);
+	--shadow-lift: var(--elev-lift);
+	--shadow-focus: var(--elev-focus);
 	--radius-sm: calc(var(--radius) * 0.6);
 	--radius-md: calc(var(--radius) * 0.8);
 	--radius-lg: var(--radius);

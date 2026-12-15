@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { CONTAINER_TIER } from "../../../config/containers";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -345,7 +347,7 @@ export default function SupplierQuotationSettings() {
   ).length;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-3 pt-4">
+    <div className={cn("mx-auto flex w-full flex-col gap-3", CONTAINER_TIER.form)}>
       {loadError ? (
         <div className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />

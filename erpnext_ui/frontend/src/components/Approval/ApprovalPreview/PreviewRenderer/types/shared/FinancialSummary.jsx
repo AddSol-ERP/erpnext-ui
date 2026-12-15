@@ -58,7 +58,7 @@ export default function FinancialSummary({ doc, currency }) {
     Math.abs(roundedTotal - grandTotal) >= 0.005;
 
   return (
-    <section className="flex h-full flex-col rounded-xl border border-border p-3">
+    <section className="flex h-full flex-col rounded-none border border-border p-3">
       <h3 className="mb-2 text-sm font-semibold">
         {t("approvals.preview.financialSummary")}
       </h3>

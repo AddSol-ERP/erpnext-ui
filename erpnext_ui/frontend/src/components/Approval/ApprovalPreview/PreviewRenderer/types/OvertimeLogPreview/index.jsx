@@ -22,10 +22,10 @@ export default function OvertimeLogPreview({ doc }) {
 
   const statusBadge =
     doc.status === "Approved"
-      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+      ? "bg-success/15 text-success"
       : doc.status === "Rejected"
         ? "bg-destructive/10 text-destructive"
-        : "bg-amber-500/15 text-amber-600 dark:text-amber-400";
+        : "bg-warning/15 text-warning";
 
   return (
     <BasePreview>

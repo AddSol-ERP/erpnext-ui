@@ -46,7 +46,11 @@ export function FormField({
       {error && (
         <p
           role="alert"
-          className={toastOnly ? "sr-only" : "text-xs font-medium text-destructive"}
+          // Always VISIBLE, even under toastOnly (ESS): sr-only left a red
+          // border with no message once the toast was dismissed, so the user
+          // saw an invalid field with no reason. The toast still fires from
+          // FormErrorSummary — same double-reporting GenericForm does.
+          className="text-xs font-medium text-destructive"
         >
           {error}
         </p>

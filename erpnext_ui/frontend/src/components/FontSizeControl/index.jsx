@@ -25,7 +25,7 @@ export default function FontSizeControl() {
 			<PopoverTrigger asChild>
 				<Button
 					variant="ghost"
-					size="icon-sm"
+					size="icon-lg"
 					title={t("theme.textSize")}
 					aria-label={t("theme.textSize")}
 				>

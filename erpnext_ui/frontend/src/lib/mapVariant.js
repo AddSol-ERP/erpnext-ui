@@ -5,10 +5,11 @@
 export function mapVariant(variant = "") {
   switch (variant) {
     case "btn-success":
-      return {
-        variant: "default",
-        className: "bg-emerald-600 text-white hover:bg-emerald-600/85",
-      };
+      // The tokenized `success` variant on ui/button — not a raw
+      // `bg-success` class, which bypasses status/brand theming
+      // (design language §4; the raw-palette gate in .smoke-tmp/rules.jsx
+      // fails the build on one).
+      return { variant: "success", className: "" };
     case "btn-outline-primary":
       return {
         variant: "outline",

@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { CONTAINER_TIER } from "../../../config/containers";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw, Save, Settings2, Warehouse } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -113,7 +115,7 @@ export default function QualityInspectionSettings() {
   }, [dirty, load, loading, saving, setHeader, t]);
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4">
+    <div className={cn("mx-auto w-full space-y-4", CONTAINER_TIER.read)}>
       {error ? (
         <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           {error}

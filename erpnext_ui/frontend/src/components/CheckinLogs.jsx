@@ -141,7 +141,7 @@ export default function CheckinLogs({ employee = null, date, onResult }) {
                       variant="outline"
                       className={
                         isIn
-                          ? "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30"
+                          ? "bg-success/15 text-success ring-success/30"
                           : "bg-muted text-muted-foreground ring-border"
                       }
                     >

@@ -206,6 +206,28 @@ sticky employee column (logical `start-0` for RTL), sticky day headers and horiz
 day scrolling. Selecting a cell reveals punches/shift/notes without changing records.
 Deployment and source/report semantics: `docs/essl-attendance-import.md`.
 
+#### Project health cards and thresholds (`erpnext_ui/project_health.py`)
+
+Project cards call `get_project_health(projects)` once for the visible page (at
+most 20 names). The endpoint applies Project read permissions and returns only
+traffic-light summaries. Cost and schedule values are computed only for the
+existing Planning report roles. Cost compares the submitted PreDesign budget
+against the larger of committed Purchase Order and actual Purchase Invoice
+totals; those layers are never added together. Schedule compares the latest
+planned finish with actual finish, or today while the project remains open, and
+falls back to the Project due date if no operation plan is available. Quality
+counts non-cancelled Quality Inspections directly linked to Project Work Orders
+or their Job Cards; drafts are pending. Other inspection reference types are
+outside this card summary.
+
+`Project Health Settings` is a Single DocType. Its SPA page is guarded to System
+Managers / Administrator, and both settings endpoints enforce the same server
+gate. Cost warning/critical percentages, schedule warning/critical days, pending
+inspection warning count, and rejected-inspection critical count are validated
+by the DocType controller. Defaults are 5% / 10%, 1 / 8 days, and one pending /
+one rejected inspection. `bench migrate` syncs the DocType and its after-migrate
+hook seeds defaults without overwriting saved thresholds.
+
 ### 3.3 `_get_scope()` — the HR visibility model (`api.py:173-267`)
 
 ```
@@ -2653,6 +2675,36 @@ off a raw `get("method/")` response, and one store assertion, *"ess: leave and
 expense attach actions are draft-only"*. **§10.1's "0 failed" is from
 2026-10-13 and is stale.** The `ok(...)` helper prints `FAIL: <name> got:
 <detail>`, so the names above are what a run prints.
+
+### 10.3 Last run — 2026-12-12, after the correctness campaign
+
+| Check | Result |
+|---|---|
+| rules suite | **670 passed, 0 failed** — exits `0` |
+| request-form render | **all forms render** |
+| store + ESS + receipt dialogs + balance + return | **140 passed, 0 failed** — exits `0` |
+| `npm run lint` | **19 problems** (18 errors, 1 warning) — **pre-existing**, 16 in `.smoke-tmp/`, 3 in `src/` |
+| `npm run build` | ✓ built, `erpnext_ui/public/erp_ui/` regenerated |
+
+**Both suites are green for the first time since 2026-10-13**, and the
+interim failures named in §10.2 are all closed — see `docs/UI_DESIGN_REVIEW.md`
+§5, which records each one and whether the **gate** or the **source** was
+wrong. The answer for every group was the gate except for one docstring
+(`_attachment_types` in `ui_documents.py`) and the original i18n work in
+`b00837b`. **No application logic changed** to make a suite pass.
+
+Two of the three store failures were anchor rot: *"banner does not claim rate
+is locked"* sliced rendered text at `"Basic Information"`, a section that only
+renders when there is **no** purchase order, so on a PO receipt it tested the
+whole page and matched the items table's `Rate` column; *"whole-number note
+sits on the quantity field"* anchored on `indexOf("Rejected")` for a field that
+no longer exists (it returned `-1`, so a correctly placed note failed `135 <
+-1`). The third, *"attach actions are draft-only"*, was a real contract change:
+the button now survives submit so files stay previewable, and the **write** is
+gated by `readOnly={isSubmitted}` on the dialog instead.
+
+Because both suites are green, the gate is no longer *"no new failures against
+a measured baseline"* — **any failure is a regression.**
 
 ## 11. Stock Entry rework (2026-10-13)
 

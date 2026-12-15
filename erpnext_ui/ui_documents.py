@@ -595,10 +595,19 @@ def delete_employee_document(file_name):
 
 
 def _attachment_types(doctype):
-    """Configured types for a doctype, or None when the doctype is not allowed.
+    """Configured types for a doctype, or None when attachments are not allowed.
 
-    Absent from DOCUMENT_ATTACHMENT_CONFIG means refused, which is the whole
-    reason this dict is the authorisation allow-list and not just a UI hint.
+    The authorisation boundary is the admin-managed `UI Attachment Rule` row
+    read by `_attachment_policy`, NOT this dict: absence from
+    DOCUMENT_ATTACHMENT_CONFIG no longer means refused, because an admin may
+    enable a doctype that has no entry of its own -- it then receives
+    DEFAULT_DOCUMENT_ATTACHMENT_TYPES, one safe general-purpose type (see the
+    comment above that constant). The config still decides WHICH types a
+    configured doctype offers: label, extensions and size limit.
+
+    What must never change is the order below: a doctype no policy row enables
+    returns None here, and `upload_document` turns that into a refusal before
+    anything is read or written. Fail closed first, fall back second.
     """
     policy = _attachment_policy(doctype)
     if not policy.get("enabled"):

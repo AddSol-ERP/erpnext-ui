@@ -101,6 +101,18 @@ function applyTheme(config = {}) {
   // THEME MODE SWITCH
   // =============================
   root.setAttribute("data-theme", mode);
+
+  // Browser chrome (theme-color meta) must track the mode, otherwise the
+  // mobile address bar stays white over the dark app. Matches --chrome:
+  // #ffffff light / #111827 dark (index.css :root / [data-theme="dark"]).
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) {
+    themeColor.setAttribute("content", mode === "dark" ? "#111827" : "#ffffff");
+  }
+
+  // Keep native form controls in sync with the mode so date/select pickers
+  // are not light-on-dark (CSS `color-scheme` alone is not set anywhere).
+  root.style.colorScheme = mode;
 }
 
 export default applyTheme;

@@ -16,7 +16,7 @@ export default function Addresses({ blocks = [] }) {
   if (visible.length === 0) return null;
 
   return (
-    <section className="rounded-xl border border-border p-3">
+    <section className="rounded-none border border-border p-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {visible.map((block) => (
           <div key={block.title} className="min-w-0">

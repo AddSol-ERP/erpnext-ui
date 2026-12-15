@@ -10,7 +10,7 @@ export function ActionButtons({ doc }) {
   return (
     <div className="flex gap-2">
       <Button variant="destructive">{t("approvals.reject")}</Button>
-      <Button className="bg-emerald-600 text-white hover:bg-emerald-600/85">
+      <Button className="bg-success text-white hover:bg-success/85">
         {t("approvals.approve")}
       </Button>
     </div>

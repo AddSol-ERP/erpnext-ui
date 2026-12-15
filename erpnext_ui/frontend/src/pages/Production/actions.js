@@ -154,17 +154,17 @@ export const WORK_ORDER_STATUS_UI = {
 export const JOB_CARD_ACTION_STYLE = {
   start: "bg-primary text-primary-foreground hover:bg-primary/90",
   pause:
-    "border-amber-500/40 bg-amber-500/10 text-amber-600 hover:bg-amber-500/20",
+    "border-warning/40 bg-warning/10 text-warning hover:bg-warning/20",
   resume:
-    "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20",
-  complete: "bg-emerald-600 text-white hover:bg-emerald-600/85",
+    "border-success/40 bg-success/10 text-success hover:bg-success/20",
+  complete: "bg-success text-white hover:bg-success/85",
 };
 
 export const WORK_ORDER_ACTION_STYLE = {
   startNext: "bg-primary text-primary-foreground hover:bg-primary/90",
-  stop: "border-amber-500/40 bg-amber-500/10 text-amber-600 hover:bg-amber-500/20",
+  stop: "border-warning/40 bg-warning/10 text-warning hover:bg-warning/20",
   reopen:
-    "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20",
+    "border-success/40 bg-success/10 text-success hover:bg-success/20",
 };
 
 export const JOB_CARD_ACTION_LABEL_KEY = {

@@ -16,7 +16,7 @@ import { cn } from "cn";
  */
 function statusChipClass(status) {
   if (status === "Accepted") {
-    return "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30";
+    return "bg-success/15 text-success ring-success/30";
   }
   if (status === "Rejected") {
     return "bg-destructive/15 text-destructive ring-destructive/30";

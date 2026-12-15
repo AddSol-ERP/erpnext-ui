@@ -17,6 +17,7 @@ export default function DataTable({
   rowClassName,
   rowOffset = 0,
   showIndex = true,
+  leadingCell,
 }) {
   const firstDataColumn = columns.findIndex((column) => !["select", "selection"].includes(column.id));
   if (loading) {
@@ -41,14 +42,14 @@ export default function DataTable({
   return (
     <div className={cn("relative w-full bg-transparent", className)}>
       <table className="w-full caption-bottom text-xs">
-        <thead className="sticky top-0 z-10 bg-table-header shadow-[0_1px_0_rgba(15,23,42,0.06)] [&_tr]:border-b [&_tr]:border-border/70">
+        <thead className="sticky top-0 z-10 bg-table-header shadow-hairline [&_tr]:border-b [&_tr]:border-border/70">
           <tr>
-            {showIndex && (
+            {(showIndex || leadingCell) && (
               <th
                 scope="col"
                 className="h-10 w-10 px-3 text-start align-middle text-xs font-semibold tracking-wider whitespace-nowrap uppercase text-muted-foreground"
               >
-                #
+                {showIndex ? "#" : <span className="sr-only">{columns[firstDataColumn]?.header}</span>}
               </th>
             )}
             {columns.map((col) => (
@@ -95,9 +96,9 @@ export default function DataTable({
                     : undefined
                 }
               >
-                {showIndex && (
+                {(showIndex || leadingCell) && (
                   <td className="px-3 py-2.5 align-middle text-xs tabular-nums text-muted-foreground">
-                    {rowOffset + index + 1}
+                    {leadingCell ? leadingCell(row, index) : rowOffset + index + 1}
                   </td>
                 )}
                 {columns.map((col, columnIndex) => (

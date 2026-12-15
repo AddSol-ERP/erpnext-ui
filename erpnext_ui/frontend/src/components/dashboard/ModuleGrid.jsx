@@ -9,7 +9,11 @@ const COL_CLASSES = {
   4: "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
 };
 
-export default function ModuleGrid({ items = [], onClick, cols = 4, mobileCols = 1 }) {
+// mobileCols defaults to 2: design language §8 says mobile tile density is
+// 2-up on EVERY hub, and it used to be 2-up only on Home (which passed it
+// explicitly) and 1-up on all sixteen others -- the same grid reading two
+// different ways depending on which hub you landed on.
+export default function ModuleGrid({ items = [], onClick, cols = 4, mobileCols = 2 }) {
   if (!items.length) return null;
   const count = COL_CLASSES[cols] ? cols : 4;
   const mobile = mobileCols === 2 && count > 1 ? 2 : 1;

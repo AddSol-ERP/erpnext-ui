@@ -27,7 +27,13 @@ import LanguageSwitcher from "../LanguageSwitcher";
 import FontSizeControl from "../FontSizeControl";
 import { TOP_BAR } from "../../config/topBar";
 
-/** Shared breadcrumb row (desktop inline + mobile wrap). */
+/**
+ * Breadcrumb row. Rendered ONCE: it used to be mounted twice (`hidden md:flex`
+ * and `md:hidden`) with identical content, because the two variants were
+ * believed to differ — they do not, both are `flex flex-wrap`, so the only
+ * effect was two copies of every crumb in the DOM and two `key` collisions
+ * waiting to happen.
+ */
 function Breadcrumbs({ breadcrumbs, navigate, className = "" }) {
   return (
     <div className={`flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground ${className}`}>
@@ -75,20 +81,28 @@ export function TopBarNav({ backFallback = "/" }) {
 
   return (
     <div className="flex shrink-0 items-center gap-0.5">
+      {/*
+        `icon-lg`, not `icon-sm`: the top bar is the one row every page shares,
+        so its controls are the app's most-used targets. `icon-sm` is `size-7`
+        and the root font is 14.4px, so it renders 25px tall -- under the 32px
+        floor the screenshot matrix holds every control to. `size-9` renders
+        32.4px and still fits the 50px bar. Measured slack at 360px viewport:
+        87px, and these six controls cost 42px of it.
+      */}
       {TOP_BAR.showBack && (
-        <Button variant="ghost" size="icon-sm" onClick={handleBack} aria-label={t("common.back")}>
+        <Button variant="ghost" size="icon-lg" onClick={handleBack} aria-label={t("common.back")}>
           <ArrowLeft />
         </Button>
       )}
       {TOP_BAR.showHome && (
-        <Button variant="ghost" size="icon-sm" onClick={() => navigate("/")} aria-label={t("common.home")}>
+        <Button variant="ghost" size="icon-lg" onClick={() => navigate("/")} aria-label={t("common.home")}>
           <House />
         </Button>
       )}
       {TOP_BAR.showDesk && (
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon-lg"
           className="hidden sm:inline-flex"
           title="Desk"
           onClick={() => (window.location.href = "/app")}
@@ -116,7 +130,7 @@ export function TitleBlock({
   return (
     <div className="min-w-0 flex-1">
       <div className="flex min-w-0 items-baseline gap-2">
-        <div className="truncate text-base font-semibold leading-tight md:text-lg">{title}</div>
+        <div className="min-w-0 truncate text-base font-semibold leading-tight md:text-lg">{title}</div>
 
         {/* Read-only lifecycle badge, supplied by the form via setHeader. */}
         {status?.label && (
@@ -128,15 +142,22 @@ export function TitleBlock({
           </StatusBadge>
         )}
 
+        {/*
+          The subtitle used to be `hidden md:block`, so on a phone the context
+          line simply was not there — the one place a user cannot see the
+          breadcrumb trail. It now shows at every width and truncates instead.
+          `shrink-0` + a 45% cap is what keeps it from eating the title: the
+          title is the only thing that can shrink, so a long subtitle clips
+          itself rather than squeezing the document name to nothing.
+        */}
         {subtitle && (
-          <div className="hidden truncate text-xs text-muted-foreground md:block">• {subtitle}</div>
+          <div className="max-w-[45%] min-w-0 shrink-0 truncate text-xs text-muted-foreground">
+            • {subtitle}
+          </div>
         )}
       </div>
       {breadcrumbs.length > 0 && (
-        <Breadcrumbs breadcrumbs={breadcrumbs} navigate={navigate} className="hidden md:flex" />
-      )}
-      {breadcrumbs.length > 0 && (
-        <Breadcrumbs breadcrumbs={breadcrumbs} navigate={navigate} className="md:hidden" />
+        <Breadcrumbs breadcrumbs={breadcrumbs} navigate={navigate} />
       )}
     </div>
   );
@@ -187,7 +208,7 @@ export function GlobalTools() {
       {TOP_BAR.showUser && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="max-w-40" title={user || "User"}>
+            <Button variant="outline" size="sm" className="h-9 max-w-40" title={user || "User"}>
               <CircleUser />
               <span className="hidden truncate sm:inline">{user || "User"}</span>
               <ChevronDown className="size-3 opacity-60" />
