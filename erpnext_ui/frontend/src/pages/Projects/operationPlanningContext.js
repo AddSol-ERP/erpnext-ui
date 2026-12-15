@@ -26,9 +26,9 @@ export function scheduleLinkFilters(field, doc) {
   const customer = doc.customer ? { customer: doc.customer } : {};
   const project = doc.project ? { project: doc.project } : {};
   return {
-    work_order: { ...company, project: doc.project },
+    work_order: { ...company, project: doc.project, ...(doc.sales_order ? { sales_order: doc.sales_order } : {}) },
     quotation: { ...company, quotation_to: "Customer", ...(doc.customer ? { party_name: doc.customer } : {}) },
-    sales_order: { ...company, ...customer, ...project },
+    sales_order: { ...company, ...project },
     predesign_cost: { ...customer, ...project },
   }[field];
 }

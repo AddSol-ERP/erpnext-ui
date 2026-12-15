@@ -424,9 +424,10 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     }
     const sourceRequest = decodedDoctype === "Cutting Plan" && fieldname === "source_serial_no" ? ++cuttingSourceRequest.current : null;
     markDirty();
-    const clearedPlanningLinks = planningSchedule ? {
+    const clearedPlanningLinks = planningSchedule && value !== docRef.current[fieldname] ? {
+      customer: ["quotation", "sales_order", "predesign_cost"],
       quotation: ["predesign_cost"],
-      sales_order: ["predesign_cost"],
+      sales_order: ["predesign_cost", "work_order", "customer"],
     }[fieldname] : undefined;
     const cleared = Object.fromEntries((clearedPlanningLinks || []).map((field) => [field, null]));
     setDoc((prev) => ({ ...prev, ...cleared, [fieldname]: value,
@@ -442,6 +443,17 @@ export default function GenericFormPage({ embedded, planningAccess }) {
         delete next[fieldname];
         return next;
       });
+    }
+
+    if (planningSchedule && fieldname === "sales_order" && value) {
+      try {
+        const response = await get(`resource/Sales Order/${encodeURIComponent(value)}`);
+        setDoc((prev) => prev.sales_order === value
+          ? { ...prev, customer: response.data?.customer || null }
+          : prev);
+      } catch (error) {
+        console.warn("Could not load the Sales Order customer:", error);
+      }
     }
 
     if (decodedDoctype === "Cutting Plan" && fieldname === "source_serial_no" && value) {
@@ -642,6 +654,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     if (!meta) return true;
     const newErrors = validateRequired(docRef.current, meta, t);
     if (decodedDoctype === "Operation Schedule Plan") {
+      if (planningSchedule && isNew && !docRef.current.sales_order) newErrors.sales_order = t("operationPlanning.salesOrderRequired");
       if (planningSchedule && !docRef.current.schedule_items?.length) {
         newErrors.schedule_items = t("operationPlanning.scheduleRequired");
       }
@@ -1088,10 +1101,31 @@ export default function GenericFormPage({ embedded, planningAccess }) {
             if (planningSchedule) {
               setScheduleProjectName(projectRes.data?.project_name || "");
               if (!Number(initialDoc.docstatus)) {
-                initialDoc.customer = projectRes.data?.customer || null;
+                if (!initialDoc.customer) initialDoc.customer = projectRes.data?.customer || null;
                 initialDoc.company = projectRes.data?.company || null;
               }
               if (isNew) initialDoc.sales_order = projectRes.data?.sales_order || null;
+              if (isNew && !initialDoc.sales_order) {
+                try {
+                  const orders = await get("resource/Sales Order", {
+                    fields: JSON.stringify(["name"]),
+                    filters: JSON.stringify([["project", "=", projectContext], ["docstatus", "!=", 2]]),
+                    limit_page_length: 2,
+                  });
+                  if (orders.data?.length === 1) initialDoc.sales_order = orders.data[0].name;
+                } catch (error) {
+                  console.warn("Could not load project Sales Orders:", error);
+                }
+              }
+              if (isNew && !initialDoc.sales_order) initialDoc.customer = null;
+              if (!Number(initialDoc.docstatus) && initialDoc.sales_order) {
+                try {
+                  const orderRes = await get(`resource/Sales Order/${encodeURIComponent(initialDoc.sales_order)}`);
+                  initialDoc.customer = orderRes.data?.customer || initialDoc.customer || null;
+                } catch (error) {
+                  console.warn("Could not load the Sales Order customer:", error);
+                }
+              }
             }
           } catch (error) {
             if (planningSchedule) throw error;
@@ -1417,7 +1451,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     const Renderer = getFieldRenderer(field.fieldtype);
     const configuredReadOnly = !isNew && doctypeConfig?.readOnlyFields?.includes(field.fieldname);
     const planningItemLocked = decodedDoctype === "BOM" && Boolean(location.state?.planningItem);
-    const fieldDisabled = (planningSchedule && (saving || routingLoading || ["project", "customer", "company"].includes(field.fieldname))) || isReadOnly || Boolean(field.read_only) || Boolean(configuredReadOnly) || (planningItemLocked && ["project", "item"].includes(field.fieldname));
+    const fieldDisabled = (planningSchedule && (saving || routingLoading || ["project", "company", "customer"].includes(field.fieldname))) || isReadOnly || Boolean(field.read_only) || Boolean(configuredReadOnly) || (planningItemLocked && ["project", "item"].includes(field.fieldname));
     if (decodedDoctype === "BOM" && field.fieldname === "item") {
       return <ProjectSalesItemSelect project={doc.project || ""} value={doc.item} disabled={fieldDisabled} showOrderLines onSelect={(row) => {
         handleFieldChange("item", row?.item_code || "");
@@ -1568,7 +1602,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
               {row.map((field) => {
                 const isBomProductRow = decodedDoctype === "BOM" && row.some((entry) => entry.fieldname === "item") && row.some((entry) => entry.fieldname === "quantity");
                 const colClass = totals ? "min-w-0" :
-                  planningSchedule && row.some((entry) => entry.fieldname === "routing") ? "min-w-0 md:col-span-6 lg:col-span-3" :
+                  planningSchedule && row.some((entry) => entry.fieldname === "project") ? "min-w-0 md:col-span-6" :
                   isBomProductRow && field.fieldname === "item"
                     ? "md:col-span-6 lg:col-span-8"
                     : isBomProductRow && ["quantity", "uom"].includes(field.fieldname)
@@ -1578,7 +1612,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                     : row.length === 2
                       ? "md:col-span-6"
                       : "md:col-span-12";
-                if (field.hidden) return null;
+                if (field.hidden || (planningSchedule && field.fieldname === "work_order" && !doc.sales_order)) return null;
 
                 return (
                   <div key={field.fieldname} className={`${decodedDoctype === "BOM" && field.fieldname === "item" ? "min-w-0 " : ""}${isBomForm && decodedDoctype !== "BOM" && field.fieldname === "item" ? "md:col-span-12" : colClass}`}>
@@ -1587,7 +1621,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                     ) : (
                       <FormField
                         label={field.label}
-                        required={(Boolean(field.reqd) || (decodedDoctype === "BOM" && field.fieldname === "quality_inspection_template" && Number(doc.inspection_required) === 1)) && !isReadOnly}
+                        required={(Boolean(field.reqd) || (planningSchedule && isNew && field.fieldname === "sales_order") || (decodedDoctype === "BOM" && field.fieldname === "quality_inspection_template" && Number(doc.inspection_required) === 1)) && !isReadOnly}
                         name={field.fieldname}
                         htmlFor={field.fieldname}
                         error={errors[field.fieldname]}
@@ -1839,7 +1873,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     body = <ProductionPlanForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} header={embedded.header} onNext={embedded.onNext} dirty={dirty} saving={saving} t={t} initialDialog={embedded.initialPlanDialog} restrictCreationOptions={isNew && Boolean(embedded.saveDraft)} reviewAction={planningReviewAction} onReviewClose={() => setPlanningReviewAction(null)} onReviewConfirm={() => handleSave(null, false, Boolean(planningReviewAction?.submitAfterSave), true)} />;
   } else if (compactPlanningForm) {
     body = <PlanningDocumentForm
-      reviewing={reviewResources} saving={saving}
+      reviewing={reviewResources} saving={saving} onFieldChange={handleFieldChange}
       onCancel={() => setReviewResources(false)}
       onSave={() => {
         setReviewResources(false);

@@ -5,20 +5,20 @@ export function planningDocumentSections(tabs, schedule, t) {
     const context = byName.get("planning_context");
     const fields = context?.fields || [];
     const routing = sections.flatMap((section) => section.fields).find((field) => field.fieldname === "routing");
-    const names = ["customer", "company", "project", "work_order"];
-    const ordered = names.flatMap((name) => fields.filter((field) => field.fieldname === name));
+    const names = ["project", "sales_order", "customer", "work_order"];
+    const ordered = names.flatMap((name) => sections.flatMap((section) => section.fields).filter((field) => field.fieldname === name));
     const contextFields = [
-      ...ordered.slice(0, 2), { fieldtype: "Column Break" }, ...ordered.slice(2),
-      ...fields.filter((field) => !names.includes(field.fieldname)),
+      ...ordered,
+      ...fields.filter((field) => field.fieldname !== "company" && !names.includes(field.fieldname)),
       ...(routing && !fields.includes(routing) ? [routing] : []),
       ...(byName.get("")?.fields || []),
-    ];
+    ].map((field) => field.fieldname === "routing" ? { ...field, label: t("operationPlanning.operationRouting") } : field);
     const resourceNames = ["plan_resources_section", "resources_section"];
     return {
       main: [
         { ...context, fieldname: "planning_context", label: t("operationPlanning.context"), fields: contextFields },
         ...sections.filter((section) => section.fieldname && section !== context && !resourceNames.includes(section.fieldname))
-          .map((section) => ({ ...section, fields: section.fields.filter((field) => field.fieldname !== "routing") })),
+          .map((section) => ({ ...section, fields: section.fields.filter((field) => !["routing", "sales_order", "quotation", "predesign_cost"].includes(field.fieldname)) })),
       ],
       resources: resourceNames.flatMap((name, index) => {
         const section = byName.get(name);

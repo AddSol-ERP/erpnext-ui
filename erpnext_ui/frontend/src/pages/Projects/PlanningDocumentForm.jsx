@@ -1,10 +1,11 @@
-import { assignmentWarnings } from "./operationPlanningContext";
+import { assignmentWarnings, scheduleLinkFilters } from "./operationPlanningContext";
+import LinkField from "../../components/LinkField";
 import { optionalSectionStatus } from "./optionalSectionStatus";
 import AppModal from "../../components/AppModal";
 import { Button } from "../../components/ui/button";
 import { planningDocumentSections, predesignPreview } from "./planningDocumentLayout";
 
-export default function PlanningDocumentForm({ reviewing, onCancel, onSave, saving, dialog, setDialog, schedule, tabs, doc, dirty, errors, renderSection, t }) {
+export default function PlanningDocumentForm({ reviewing, onCancel, onSave, onFieldChange, saving, dialog, setDialog, schedule, tabs, doc, dirty, errors, renderSection, t }) {
   const { main, resources } = planningDocumentSections(tabs, schedule, t);
   const warnings = schedule ? assignmentWarnings(doc) : [];
   const selected = resources.find((section) => section.labelKey === dialog);
@@ -39,6 +40,7 @@ export default function PlanningDocumentForm({ reviewing, onCancel, onSave, savi
             <Button type="button" disabled={saving} onClick={onSave}>{t("bomReview.confirmSave")}</Button>
           </>}>
           <div className="divide-y divide-border">
+            {schedule && <div className="space-y-2 py-3"><label htmlFor="review-predesign" className="text-sm font-medium">{t("operationPlanning.linkPredesign")}</label><LinkField id="review-predesign" doctype="PreDesign Cost" value={doc.predesign_cost || ""} filters={scheduleLinkFilters("predesign_cost", doc)} onChange={(value) => onFieldChange("predesign_cost", value)} disabled={saving} /><p className="text-xs text-muted-foreground">{t("operationPlanning.linkPredesignHint")}</p></div>}
             {resources.map((section) => {
               const table = section.fields.find((field) => field.fieldtype === "Table")?.fieldname;
               return <div key={section.labelKey} className="flex items-center justify-between gap-3 py-3">

@@ -16,11 +16,11 @@ const sectionsFor = (doctype, schedule = false) => {
 test("schedule shows context, related documents and schedule together with two separate resource dialogs", () => {
   const { main, resources } = sectionsFor("operation_schedule_plan", true);
   assert.deepEqual(main.filter((section) => section.fields.length).map((section) => section.fieldname),
-    ["planning_context", "commercial_references", "schedule_section"]);
+    ["planning_context", "schedule_section"]);
   assert.deepEqual(resources.map((section) => section.fields.find((field) => field.fieldtype === "Table").fieldname),
     ["plan_resource_assignments", "resource_assignments"]);
-  assert.deepEqual(main[0].fields.slice(0, 5).map((field) => field.fieldname),
-    ["customer", "company", undefined, "project", "work_order"]);
+  assert.deepEqual(main[0].fields.map((field) => field.fieldname),
+    ["project", "sales_order", "customer", "work_order", "routing", "naming_series"]);
   assert.equal(main[0].fields.find((field) => field.fieldname === "routing")?.options, "Routing");
   assert.equal(main.flatMap((section) => section.fields).filter((field) => field.fieldname === "routing").length, 1);
 });
@@ -49,7 +49,7 @@ test("work order and operation assignment pickers follow the current document", 
   for (const project of ["PROJ-1", "PROJ-2"]) {
     assert.deepEqual(scheduleLinkFilters("work_order", {
       project, company: "Example Company", sales_order: "SO-1",
-    }), { project, company: "Example Company" });
+    }), { project, company: "Example Company", sales_order: "SO-1" });
   }
   const doc = { schedule_items: [{ operation_head: "Assembly" }, { operation_head: "" }] };
   assert.deepEqual(scheduleRowFilters("operation_head", "resource_assignments", doc), {
@@ -97,7 +97,7 @@ test("Review Add targets the matching resource section for each warning", () => 
 
 test("routing preserves first head order, overrides, dates and only matching resources", () => {
   const { main } = sectionsFor("operation_schedule_plan", true);
-  assert.deepEqual(main[1].fields.map((field) => field.fieldname), ["quotation", "sales_order", "predesign_cost"]);
+  assert.equal(main.flatMap((section) => section.fields).some((field) => field.fieldname === "quotation"), false);
   const row = { operation_head: "A", start_date: "2026-12-01", end_date: "2026-12-02", chp: 1, name: "old" };
   const keep = { operation_head: "A", employee: "E" };
   const doc = { schedule_items: [row, { operation_head: "B" }], resource_assignments: [keep, { operation_head: "B" }] };

@@ -7,6 +7,17 @@ from frappe.model.document import Document
 
 class OperationSchedulePlan(Document):
 	def before_validate(self):
+		if self.is_new() and not self.sales_order:
+			frappe.throw(_("Select a Sales Order before creating an Operation Schedule Plan."))
+		if self.sales_order:
+			order = frappe.db.get_value("Sales Order", self.sales_order, ["project", "customer", "company"], as_dict=True)
+			if not order:
+				frappe.throw(_("Sales Order {0} does not exist.").format(self.sales_order))
+			if self.project and order.project != self.project:
+				frappe.throw(_("Sales Order {0} must belong to Project {1}.").format(self.sales_order, self.project))
+			if self.company and order.company != self.company:
+				frappe.throw(_("Sales Order {0} must belong to Company {1}.").format(self.sales_order, self.company))
+			self.customer = order.customer
 		work_order_project = None
 		work_order_company = None
 		if self.work_order:
