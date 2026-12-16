@@ -486,7 +486,7 @@ export default function ChildTable({
       </AppModal>}
       {editingRow != null && data[editingRow] && <AppModal show onClose={cancelRowEditor} width={onOperationRulesChange ? "xl" : "lg"}
         contentClassName={onOperationRulesChange && !compactBomOperations ? "h-[min(85vh,52rem)]" : undefined}
-        bodyClassName={onOperationRulesChange ? compactBomOperations ? "px-3 py-6" : "px-0 py-2 sm:py-2 md:overflow-hidden" : precisionDoctype === "BOM Item" ? "py-6" : undefined}
+        bodyClassName={onOperationRulesChange ? compactBomOperations ? "px-3 py-6" : "px-0 py-2 sm:py-2 md:overflow-hidden" : precisionDoctype === "BOM Item" || dateRangeFields ? "py-6" : undefined}
         preventOutsideClose={!!onOperationRulesChange}
         title={`${title} · ${t("common.row", { n: editingRow + 1 })}`}
         footer={disabled ? <Button type="button" variant="outline" onClick={cancelRowEditor}>{t("common.close")}</Button> : <><Button type="button" variant="outline" onClick={cancelRowEditor}>{t("common.cancel")}</Button><Button type="button" onClick={closeRowEditor}>{t("common.done")}</Button></>}>

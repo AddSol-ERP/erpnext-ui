@@ -21,7 +21,7 @@ Work through these items one at a time, reviewing each change and its verificati
 
 Plan tentative operations against a specific Sales Order Item, independently of a Work Order. Show that plan when production is prepared, so the planner can compare the intended work with the operations that will actually be performed. Configure approval rules once and select them per operation instead of configuring them repeatedly on BOMs and Work Orders.
 
-Today an Operation Schedule Plan identifies a Sales Order but not its item row; its Work Order link is optional. Its CHP checkbox is informational. Separate operation approval rules can enforce Job Card actions and carry approval history. Existing reports select schedule dates at project and head grain, which can conflate different sales lines.
+Previously, an Operation Schedule Plan identified a Sales Order but not its item row and used an informational CHP checkbox. The schedule now selects a reusable approval rule per head; existing legacy CHP values are not automatically converted into approval rules.
 
 ## Phase 1: discovery and model decisions
 

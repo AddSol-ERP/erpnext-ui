@@ -41,7 +41,7 @@ def get_sales_line_schedules(sales_order, sales_order_item):
 			"project": plan.project,
 			"items": [{"operation_head": row.operation_head, "description": row.description,
 				"start_date": row.start_date, "end_date": row.end_date,
-				"approval_template": row.get("approval_template"), "chp": row.chp}
+				"approval_template": row.get("approval_template")}
 				for row in plan.schedule_items],
 			"resources": [{"operation_head": row.get("operation_head"), "resource_type": row.resource_type,
 				"resource": row.get("employee") or row.get("workstation") or row.get("outsourced_team"),

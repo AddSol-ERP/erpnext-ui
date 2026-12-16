@@ -98,7 +98,7 @@ test("Review Add targets the matching resource section for each warning", () => 
 test("routing preserves first head order, overrides, dates and only matching resources", () => {
   const { main } = sectionsFor("operation_schedule_plan", true);
   assert.equal(main.flatMap((section) => section.fields).some((field) => field.fieldname === "quotation"), false);
-  const row = { operation_head: "A", start_date: "2026-12-01", end_date: "2026-12-02", chp: 1, name: "old" };
+  const row = { operation_head: "A", start_date: "2026-12-01", end_date: "2026-12-02", name: "old" };
   const keep = { operation_head: "A", employee: "E" };
   const doc = { schedule_items: [row, { operation_head: "B" }], resource_assignments: [keep, { operation_head: "B" }] };
   assert.deepEqual(routedSchedule(doc, [
@@ -122,6 +122,7 @@ test("selecting an unmapped or empty routing preserves manual operations and ass
 test("schedule rows expose individual approval rules and routing defaults", () => {
   const schema = JSON.parse(readFileSync(new URL("../../addsol_sales_costing/doctype/operation_schedule_plan_item/operation_schedule_plan_item.json", import.meta.url)));
   const field = schema.fields.find((entry) => entry.fieldname === "approval_template");
+  assert.equal(schema.fields.some((entry) => entry.fieldname === "chp"), false);
   assert.equal(field.fieldtype, "Link");
   assert.equal(field.options, "UI Operation Approval Template");
   assert.equal(field.in_list_view, 1);

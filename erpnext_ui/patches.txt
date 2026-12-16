@@ -69,3 +69,4 @@ erpnext_ui.patches.planning.hide_legacy_operation_head_list_columns
 erpnext_ui.patches.planning.sync_schedule_routing
 erpnext_ui.patches.planning.sync_schedule_sales_line
 erpnext_ui.patches.planning.sync_schedule_item_approval
+erpnext_ui.patches.planning.remove_schedule_chp_field

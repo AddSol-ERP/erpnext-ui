@@ -40,8 +40,8 @@ def ensure_operation_schedule_metadata():
 		from erpnext_ui.patches.planning.sync_schedule_sales_line import execute
 		execute()
 	child = "Operation Schedule Plan Item"
-	if not valid(child, "approval_template", "UI Operation Approval Template"):
-		from erpnext_ui.patches.planning.sync_schedule_item_approval import execute
+	if not valid(child, "approval_template", "UI Operation Approval Template") or frappe.get_meta(child, cached=False).get_field("chp"):
+		from erpnext_ui.patches.planning.remove_schedule_chp_field import execute
 		execute()
 
 

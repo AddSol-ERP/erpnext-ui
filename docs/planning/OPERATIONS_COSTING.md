@@ -117,10 +117,7 @@ Standalone, submittable `Operation Schedule Plan` linked to a specific Sales
 Order item and its Project, and optionally to a Quotation and PreDesign Cost.
 The former Work Order reference is retained only for historical data. Each
 `Operation Schedule Plan Item` contains an `operation_head`, `start_date`,
-`end_date`, and a `CHP` checkbox. CHP (Customer Hold Point) marks an operation
-that requires customer or customer representative review and approval before it
-can be marked complete. The flag is planning information only; capturing the
-review or approval is outside this app. A head appears at most once per plan.
+`end_date`, and an optional reusable approval rule. A head appears at most once per plan.
 The schedule has no Operation, planned time, budget rate, or amount fields.
 
 The plan has two separate assignment tables. `Plan-Level Resource Assignment`

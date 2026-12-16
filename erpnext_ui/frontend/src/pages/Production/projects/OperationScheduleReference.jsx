@@ -44,7 +44,7 @@ export default function OperationScheduleReference({ project, salesOrder, salesO
             const actual = approvalRules.filter((rule) => rule.operation_row === op.name);
             return !!op.custom_approval_stage || actual.length !== (row.approval_template ? 1 : 0) || (actual[0]?.approval_template || "") !== (row.approval_template || "");
           });
-          return <div key={`${row.operation_head}-${index}`} className="space-y-1 py-2 text-sm"><div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><span><strong>{t("operationPlanning.tentative")}:</strong> {row.operation_head}{row.approval_template ? ` · ${row.approval_template}` : ""}{row.chp ? " · CHP" : ""}</span><span className="text-muted-foreground">{row.start_date} – {row.end_date}</span></div>
+          return <div key={`${row.operation_head}-${index}`} className="space-y-1 py-2 text-sm"><div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><span><strong>{t("operationPlanning.tentative")}:</strong> {row.operation_head}{row.approval_template ? ` · ${row.approval_template}` : ""}</span><span className="text-muted-foreground">{row.start_date} – {row.end_date}</span></div>
             {operations && headsReady && <p className="text-xs text-muted-foreground">{matches.length ? matches.map((op) => {
               const rules = approvalRules.filter((rule) => rule.operation_row === op.name).map((rule) => rule.approval_template || rule.instruction_snapshot || rule.instruction).filter(Boolean);
               return `${t("operationPlanning.production")}: ${op.operation}${rules.length ? ` (${rules.join(", ")})` : ""} · ${op.planned_start_time || "—"} – ${op.planned_end_time || "—"}${op.workstation ? ` · ${op.workstation}` : ""}`;

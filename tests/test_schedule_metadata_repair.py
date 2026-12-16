@@ -13,7 +13,7 @@ master = types.ModuleType("erpnext_ui.planning_master_data")
 for name in ("assign_operation_head_defaults", "ensure_cost_heads", "ensure_operation_heads"):
     setattr(master, name, Mock())
 parent_patch = types.ModuleType("erpnext_ui.patches.planning.sync_schedule_sales_line")
-child_patch = types.ModuleType("erpnext_ui.patches.planning.sync_schedule_item_approval")
+child_patch = types.ModuleType("erpnext_ui.patches.planning.remove_schedule_chp_field")
 parent_patch.execute = Mock()
 child_patch.execute = Mock()
 spec = importlib.util.spec_from_file_location("planning_setup_test", Path(__file__).resolve().parents[1] / "erpnext_ui/planning_setup.py")
@@ -64,6 +64,11 @@ class MetadataRepairTests(unittest.TestCase):
             child_patch.execute.assert_not_called()
         finally:
             frappe.db.has_column.side_effect = None
+
+    def test_obsolete_chp_field_triggers_row_metadata_repair(self):
+        self.fields[("Operation Schedule Plan Item", "chp")] = "legacy"
+        self.repair()
+        child_patch.execute.assert_called_once_with()
 
 
 if __name__ == "__main__":
