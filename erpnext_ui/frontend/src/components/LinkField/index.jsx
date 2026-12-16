@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { get } from "../../services/api";
 import { Input } from "@/components/ui/input";
-import { linkSearchTerm, MIN_SEARCH_CHARS } from "./searchTerm";
+import { linkSearchTerm } from "./searchTerm";
 
 /** Wait this long after the last keystroke before hitting the search API. */
 const SEARCH_DEBOUNCE_MS = 300;
@@ -43,6 +43,8 @@ export default function LinkField({
   const [query, setQuery] = useState(value || "");
   const [options, setOptions] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [hasSearched, setHasSearched] = useState(false);
   const [show, setShow] = useState(false);
   const [position, setPosition] = useState({});
 
@@ -113,6 +115,7 @@ export default function LinkField({
   const runSearch = (txt) => {
     const id = ++requestId.current;
     setLoading(true);
+    setSearchError("");
 
     const params = {
       doctype,
@@ -126,10 +129,15 @@ export default function LinkField({
         // A newer search has already started -- discard this stale response.
         if (id !== requestId.current) return;
         setOptions(res.message || []);
+        setHasSearched(true);
         lastFetched.current = txt;
       })
-      .catch(() => {
-        if (id === requestId.current) setOptions([]);
+      .catch((error) => {
+        if (id === requestId.current) {
+          setOptions([]);
+          lastFetched.current = null;
+          setSearchError(error.message || t("common.failedToLoad", { name: doctype }));
+        }
       })
       .finally(() => {
         if (id === requestId.current) setLoading(false);
@@ -281,7 +289,7 @@ export default function LinkField({
         )}
 
         {/* OPTIONS */}
-        {!loading &&
+        {!loading && !searchError &&
           options.map((opt) => (
             <button
               key={opt.value}
@@ -301,10 +309,11 @@ export default function LinkField({
             </button>
           ))}
 
-        {/* EMPTY -- only once there is enough text to have searched */}
-        {!loading &&
+        {/* A completed default-list lookup can be empty too. */}
+        {!loading && searchError && <div role="alert" className="px-2 py-1.5 text-xs text-destructive">{searchError}</div>}
+        {!loading && !searchError &&
           options.length === 0 &&
-          query.trim().length >= MIN_SEARCH_CHARS && (
+          hasSearched && (
           <div className="px-2 py-1.5 text-xs text-muted-foreground">
             {t("common.noResults")}
           </div>

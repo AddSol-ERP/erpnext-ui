@@ -1,7 +1,7 @@
 import { CONTAINER_TIER } from "../../config/containers";
 import AppModal from "../AppModal";
 import PlanningDocumentForm from "../../pages/Projects/PlanningDocumentForm";
-import { operationPlanningBreadcrumbs, operationPlanningPath, routedSchedule, scheduleAssignmentWithoutOperation, scheduleLinkFilters, scheduleRowFilters, RESOURCE_FIELDS } from "../../pages/Projects/operationPlanningContext";
+import { operationPlanningBreadcrumbs, operationPlanningPath, routingSelection, scheduleAssignmentWithoutOperation, scheduleLinkFilters, scheduleRowFilters, RESOURCE_FIELDS } from "../../pages/Projects/operationPlanningContext";
 import ScheduleSalesLineSelect from "../../pages/Projects/ScheduleSalesLineSelect";
 import { applyPlannedApproval } from "../../pages/Production/projects/applyPlannedApproval";
 import { inspectionFieldVisible } from "../../pages/Projects/bom/visibility";
@@ -400,11 +400,14 @@ export default function GenericFormPage({ embedded, planningAccess }) {
           }
           if (request !== routingRequest.current) return;
           const current = docRef.current;
-          const { missing, conflictingRules, schedule_items, resource_assignments } = routedSchedule(current, operations, defaults);
+          const { missing, conflictingRules, schedule_items, resource_assignments, hasMappedOperations } = routingSelection(current, operations, defaults);
           if (missing.length) toast.warning(t("operationPlanning.missingHeads", { names: missing.join(", ") }));
           if (conflictingRules.length) toast.warning(t("operationPlanning.routingRuleConflict", { names: conflictingRules.join(", ") }));
-          if (!schedule_items.length) {
+          if (!hasMappedOperations) {
             if (!missing.length) toast.warning(t("operationPlanning.noOperations"));
+            accepted = true;
+            markDirty();
+            setDoc((prev) => ({ ...prev, routing: value }));
             return;
           }
           const removed = (current.resource_assignments || []).length - resource_assignments.length;
@@ -427,7 +430,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     }
     const sourceRequest = decodedDoctype === "Cutting Plan" && fieldname === "source_serial_no" ? ++cuttingSourceRequest.current : null;
     markDirty();
-    const clearedPlanningLinks = planningSchedule && value !== docRef.current[fieldname] ? {
+    const clearedPlanningLinks = decodedDoctype === "Operation Schedule Plan" && value !== docRef.current[fieldname] ? {
       customer: ["quotation", "sales_order", "sales_order_item", "predesign_cost"],
       quotation: ["predesign_cost"],
       sales_order: ["predesign_cost", "customer", "sales_order_item"],
@@ -448,7 +451,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
       });
     }
 
-    if (planningSchedule && fieldname === "sales_order" && value) {
+    if (decodedDoctype === "Operation Schedule Plan" && fieldname === "sales_order" && value) {
       try {
         const response = await get(`resource/Sales Order/${encodeURIComponent(value)}`);
         setDoc((prev) => prev.sales_order === value
@@ -657,8 +660,8 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     if (!meta) return true;
     const newErrors = validateRequired(docRef.current, meta, t);
     if (decodedDoctype === "Operation Schedule Plan") {
-      if (planningSchedule && isNew && !docRef.current.sales_order) newErrors.sales_order = t("operationPlanning.salesOrderRequired");
-      if (planningSchedule && isNew && !docRef.current.sales_order_item) newErrors.sales_order_item = t("operationPlanning.salesLineRequired");
+      if (isNew && !docRef.current.sales_order) newErrors.sales_order = t("operationPlanning.salesOrderRequired");
+      if (isNew && !docRef.current.sales_order_item) newErrors.sales_order_item = t("operationPlanning.salesLineRequired");
       if (planningSchedule && !docRef.current.schedule_items?.length) {
         newErrors.schedule_items = t("operationPlanning.scheduleRequired");
       }
@@ -998,6 +1001,12 @@ export default function GenericFormPage({ embedded, planningAccess }) {
         }
         const fields = effectiveMeta?.fields || bomMeta?.BOM?.fields || metaRes.data?.fields || [];
         if (planningAccess && !fields.length) throw new Error(t("common.failedToLoad", { name: decodedDoctype }));
+        if (decodedDoctype === "Operation Schedule Plan" && !fields.some((field) => field.fieldname === "sales_order_item" && !field.hidden)) {
+          throw new Error(t("operationPlanning.salesLineMetadataMissing"));
+        }
+        if (decodedDoctype === "Operation Schedule Plan" && !fields.some((field) => field.fieldname === "routing" && field.fieldtype === "Link" && field.options === "Routing" && !field.hidden)) {
+          throw new Error(t("operationPlanning.routingMetadataMissing"));
+        }
         setMeta(fields);
 
         const childMetaCache = {};
@@ -1456,7 +1465,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     const configuredReadOnly = !isNew && doctypeConfig?.readOnlyFields?.includes(field.fieldname);
     const planningItemLocked = decodedDoctype === "BOM" && Boolean(location.state?.planningItem);
     const fieldDisabled = (planningSchedule && (saving || routingLoading || ["project", "company", "customer"].includes(field.fieldname))) || isReadOnly || Boolean(field.read_only) || Boolean(configuredReadOnly) || (planningItemLocked && ["project", "item"].includes(field.fieldname));
-    if (planningSchedule && field.fieldname === "sales_order_item") {
+    if (decodedDoctype === "Operation Schedule Plan" && field.fieldname === "sales_order_item") {
       return <ScheduleSalesLineSelect order={doc.sales_order} value={value} disabled={fieldDisabled} onChange={(row) => handleFieldChange(field.fieldname, row)} />;
     }
     if (decodedDoctype === "BOM" && field.fieldname === "item") {
@@ -1630,7 +1639,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                     ) : (
                       <FormField
                         label={field.label}
-                        required={(Boolean(field.reqd) || (planningSchedule && isNew && ["sales_order", "sales_order_item"].includes(field.fieldname)) || (decodedDoctype === "BOM" && field.fieldname === "quality_inspection_template" && Number(doc.inspection_required) === 1)) && !isReadOnly}
+                        required={(Boolean(field.reqd) || (decodedDoctype === "Operation Schedule Plan" && isNew && ["sales_order", "sales_order_item"].includes(field.fieldname)) || (decodedDoctype === "BOM" && field.fieldname === "quality_inspection_template" && Number(doc.inspection_required) === 1)) && !isReadOnly}
                         name={field.fieldname}
                         htmlFor={field.fieldname}
                         error={errors[field.fieldname]}

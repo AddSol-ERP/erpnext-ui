@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { buildLayoutTree } from "../src/components/GenericForm/buildLayout.js";
-import { routedSchedule, assignmentWarnings, sidebarPath, scheduleAssignmentWithoutOperation, scheduleLinkFilters, scheduleRowFilters } from "../src/pages/Projects/operationPlanningContext.js";
+import { routedSchedule, routingSelection, assignmentWarnings, sidebarPath, scheduleAssignmentWithoutOperation, scheduleLinkFilters, scheduleRowFilters } from "../src/pages/Projects/operationPlanningContext.js";
 import { planningDocumentSections, predesignPreview } from "../src/pages/Projects/planningDocumentLayout.js";
 
 const sectionsFor = (doctype, schedule = false) => {
@@ -20,7 +20,7 @@ test("schedule shows context, related documents and schedule together with two s
   assert.deepEqual(resources.map((section) => section.fields.find((field) => field.fieldtype === "Table").fieldname),
     ["plan_resource_assignments", "resource_assignments"]);
   assert.deepEqual(main[0].fields.map((field) => field.fieldname),
-    ["project", "sales_order", "customer", "work_order", "routing", "naming_series"]);
+    ["project", "sales_order", "sales_order_item", "customer", "routing", "naming_series"]);
   assert.equal(main[0].fields.find((field) => field.fieldname === "routing")?.options, "Routing");
   assert.equal(main.flatMap((section) => section.fields).filter((field) => field.fieldname === "routing").length, 1);
 });
@@ -104,7 +104,17 @@ test("routing preserves first head order, overrides, dates and only matching res
   assert.deepEqual(routedSchedule(doc, [
     { operation: "one", custom_operation_head: "C" }, { operation: "two" }, { operation: "one" }, { operation: "missing" },
   ], new Map([["one", "A"], ["two", "A"]])), {
-    missing: ["missing"], schedule_items: [{ operation_head: "C", idx: 1 }, { ...row, idx: 2 }], resource_assignments: [keep],
+    missing: ["missing"], conflictingRules: [], schedule_items: [{ operation_head: "C", idx: 1, approval_template: "" }, { ...row, idx: 2, approval_template: "" }], resource_assignments: [keep],
   });
   assert.equal(doc.resource_assignments.length, 2);
+});
+
+test("selecting an unmapped or empty routing preserves manual operations and assignments", () => {
+  const doc = { schedule_items: [{ operation_head: "Manual" }], resource_assignments: [{ operation_head: "Manual", employee: "E1" }] };
+  for (const operations of [[], [{ operation: "No mapped head" }]]) {
+    const result = routingSelection(doc, operations, new Map());
+    assert.equal(result.hasMappedOperations, false);
+    assert.deepEqual(result.schedule_items, doc.schedule_items);
+    assert.deepEqual(result.resource_assignments, doc.resource_assignments);
+  }
 });

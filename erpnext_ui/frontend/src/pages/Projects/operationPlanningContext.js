@@ -102,3 +102,10 @@ export function routedSchedule(doc, operations, defaults) {
     resource_assignments: (doc.resource_assignments || []).filter((row) => heads.has(row.operation_head)),
   };
 }
+
+// Selecting an empty or unmapped routing must not discard a manual schedule.
+export function routingSelection(doc, operations, defaults) {
+  const result = routedSchedule(doc, operations, defaults);
+  if (result.schedule_items.length) return { ...result, hasMappedOperations: true };
+  return { ...result, hasMappedOperations: false, schedule_items: doc.schedule_items || [], resource_assignments: doc.resource_assignments || [] };
+}

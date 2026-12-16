@@ -18,6 +18,8 @@
 		"linkPredesignHint": "Link an existing estimate to this plan for reference.",
 		"salesOrderRequired": "Select a Sales Order for this project.",
 		"salesLineRequired": "Select a Sales Order line.",
+		"salesLineMetadataMissing": "The Sales Order line field is unavailable. Ask your administrator to update the app and run bench migrate, then reload this form.",
+		"routingMetadataMissing": "The Routing field is unavailable. Ask your administrator to update the app and run bench migrate, then reload this form.",
 		"selectSalesLine": "Select a Sales Order line",
 		"selectOrderFirst": "Select a Sales Order first",
 		"noLinePlan": "No submitted operation plan was found for this Sales Order line.",
