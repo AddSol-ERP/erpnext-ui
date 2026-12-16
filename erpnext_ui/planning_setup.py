@@ -8,6 +8,7 @@ from erpnext_ui.planning_master_data import (
 
 
 def setup_after_install():
+	ensure_operation_schedule_metadata()
 	create_predesign_custom_fields()
 	ensure_cost_heads()
 	ensure_default_cost_head_setting()
@@ -17,6 +18,31 @@ def setup_after_install():
 	# Runs on every migrate. Blank Operation head fields only, so re-running
 	# never replaces a mapping the site has maintained itself.
 	assign_operation_head_defaults()
+
+
+def ensure_operation_schedule_metadata():
+	"""Repair schedule metadata overwritten by another app's schema sync.
+
+	Planning was moved from another app that may still be installed. Its older
+	DocType files can be synchronized after our pre-schema patches. Check again
+	after all schema and fixture synchronization, without importing unchanged
+	metadata on every migrate.
+	"""
+	def valid(doctype, name, options):
+		if not frappe.db.exists("DocType", doctype):
+			return False
+		field = frappe.get_meta(doctype, cached=False).get_field(name)
+		return bool(field and field.fieldtype == "Link" and field.options == options and not field.hidden
+			and frappe.db.has_column(doctype, name))
+
+	parent = "Operation Schedule Plan"
+	if not valid(parent, "sales_order_item", "Sales Order Item") or not valid(parent, "routing", "Routing"):
+		from erpnext_ui.patches.planning.sync_schedule_sales_line import execute
+		execute()
+	child = "Operation Schedule Plan Item"
+	if not valid(child, "approval_template", "UI Operation Approval Template"):
+		from erpnext_ui.patches.planning.sync_schedule_item_approval import execute
+		execute()
 
 
 def ensure_resource_type_assignment_scopes():
