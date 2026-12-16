@@ -118,3 +118,18 @@ test("selecting an unmapped or empty routing preserves manual operations and ass
     assert.deepEqual(result.resource_assignments, doc.resource_assignments);
   }
 });
+
+test("schedule rows expose individual approval rules and routing defaults", () => {
+  const schema = JSON.parse(readFileSync(new URL("../../addsol_sales_costing/doctype/operation_schedule_plan_item/operation_schedule_plan_item.json", import.meta.url)));
+  const field = schema.fields.find((entry) => entry.fieldname === "approval_template");
+  assert.equal(field.fieldtype, "Link");
+  assert.equal(field.options, "UI Operation Approval Template");
+  assert.equal(field.in_list_view, 1);
+  assert.deepEqual(scheduleRowFilters("approval_template", "schedule_items", {}), { enabled: 1 });
+  const result = routedSchedule({}, [
+    { operation: "Cut", custom_operation_head: "Cutting", custom_approval_template: "Before start" },
+    { operation: "Inspect", custom_operation_head: "Inspection", custom_approval_template: "Customer hold" },
+  ], new Map());
+  assert.deepEqual(result.schedule_items.map(({ operation_head, approval_template }) => [operation_head, approval_template]),
+    [["Cutting", "Before start"], ["Inspection", "Customer hold"]]);
+});

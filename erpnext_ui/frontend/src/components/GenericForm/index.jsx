@@ -1044,6 +1044,9 @@ export default function GenericFormPage({ embedded, planningAccess }) {
             }
           }),
         );
+        if (decodedDoctype === "Operation Schedule Plan" && !(childMetaCache["Operation Schedule Plan Item"] || []).some((field) => field.fieldname === "approval_template" && field.fieldtype === "Link" && field.options === "UI Operation Approval Template" && !field.hidden)) {
+          throw new Error(t("operationPlanning.approvalRuleMetadataMissing"));
+        }
         setChildMeta(childMetaCache);
 
         const initialDoc = {};

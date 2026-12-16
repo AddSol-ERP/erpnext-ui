@@ -26,6 +26,7 @@ frappe.ui.form.on("Operation Schedule Plan", {
 			query: "erpnext_ui.operation_planning.search_sales_order_items",
 			filters: { sales_order: frm.doc.sales_order || "" },
 		}));
+		frm.set_query("approval_template", "schedule_items", () => ({ filters: { enabled: 1 } }));
 		frm.set_query("predesign_cost", () => ({
 			filters: {
 				...(frm.doc.customer ? { customer: frm.doc.customer } : {}),
