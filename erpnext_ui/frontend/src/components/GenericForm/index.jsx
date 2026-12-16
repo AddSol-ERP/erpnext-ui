@@ -3,6 +3,7 @@ import AppModal from "../AppModal";
 import PlanningDocumentForm from "../../pages/Projects/PlanningDocumentForm";
 import { operationPlanningBreadcrumbs, operationPlanningPath, routedSchedule, scheduleAssignmentWithoutOperation, scheduleLinkFilters, scheduleRowFilters, RESOURCE_FIELDS } from "../../pages/Projects/operationPlanningContext";
 import ScheduleSalesLineSelect from "../../pages/Projects/ScheduleSalesLineSelect";
+import { applyPlannedApproval } from "../../pages/Production/projects/applyPlannedApproval";
 import { inspectionFieldVisible } from "../../pages/Projects/bom/visibility";
 import CuttingSourceRequest from "../../pages/Production/cutting/CuttingSourceRequest";
 import CuttingWorkSession from "../../pages/Production/cutting/CuttingWorkSession";
@@ -429,7 +430,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     const clearedPlanningLinks = planningSchedule && value !== docRef.current[fieldname] ? {
       customer: ["quotation", "sales_order", "sales_order_item", "predesign_cost"],
       quotation: ["predesign_cost"],
-      sales_order: ["predesign_cost", "work_order", "customer", "sales_order_item"],
+      sales_order: ["predesign_cost", "customer", "sales_order_item"],
     }[fieldname] : undefined;
     const cleared = Object.fromEntries((clearedPlanningLinks || []).map((field) => [field, null]));
     setDoc((prev) => ({ ...prev, ...cleared, [fieldname]: value,
@@ -1543,6 +1544,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                   precisionDoctype={decodedDoctype === "BOM" ? cf.options : undefined}
                   title={isEmbedded && isProjectPlan && cf.fieldname === "mr_items" ? t("productionPlanForm.materials") : cf.label}
                   operationRules={["BOM Operation", "Work Order Operation"].includes(cf.options) ? doc.custom_approval_rules || [] : undefined}
+                  approvalChoiceOverride={decodedDoctype === "BOM" && cf.options === "BOM Operation"}
                   onOperationRulesChange={["BOM Operation", "Work Order Operation"].includes(cf.options) && meta?.some((field) => field.fieldname === "custom_approval_rules") ? (value) => handleFieldChange("custom_approval_rules", value) : undefined}
                   approvalOperations={cf.options === "UI Operation Approval Rule" && ["BOM", "Work Order"].includes(decodedDoctype) ? doc.operations || [] : undefined}
                   bomAttachments={decodedDoctype === "BOM" && cf.fieldname === "items" && attachmentsEnabled}
@@ -1875,7 +1877,14 @@ export default function GenericFormPage({ embedded, planningAccess }) {
   } else if (decodedDoctype === "BOM") {
     body = <BomForm tabs={tabsTree} renderSection={renderSectionCard} actions={embeddedActions} embedded={isEmbedded} t={t} doc={doc} errors={errors} reviewOpen={showBomReview} onReviewClose={() => setShowBomReview(false)} onReviewSave={() => handleSave(null, true)} onFieldChange={handleFieldChange} readOnly={isReadOnly} saving={saving} />;
   } else if (isWorkOrderForm) {
-    body = <WorkOrderForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} embedded={isEmbedded} header={embedded?.header} childMeta={childMeta} t={t} reviewAction={planningReviewAction} onReviewClose={() => setPlanningReviewAction(null)} onReviewConfirm={() => handleSave(null, false, Boolean(planningReviewAction?.submitAfterSave), true)} saving={saving} />;
+    body = <WorkOrderForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} embedded={isEmbedded} header={embedded?.header} childMeta={childMeta} t={t} reviewAction={planningReviewAction} onReviewClose={() => setPlanningReviewAction(null)} onReviewConfirm={() => handleSave(null, false, Boolean(planningReviewAction?.submitAfterSave), true)} saving={saving} onApplyPlannedRule={isReadOnly ? undefined : (operationName, template, operation) => {
+      if (!window.confirm(t("operationPlanning.confirmPlannedRule", { operation, rule: template || t("operationPlanning.noApprovalRule") }))) return;
+      try {
+        const changes = applyPlannedApproval(docRef.current, operationName, template);
+        markDirty();
+        setDoc((current) => ({ ...current, ...changes }));
+      } catch (error) { toast.error(error.message); }
+    }} />;
   } else if (isEmbedded && isProjectPlan) {
     body = <ProductionPlanForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} header={embedded.header} onNext={embedded.onNext} dirty={dirty} saving={saving} t={t} initialDialog={embedded.initialPlanDialog} restrictCreationOptions={isNew && Boolean(embedded.saveDraft)} reviewAction={planningReviewAction} onReviewClose={() => setPlanningReviewAction(null)} onReviewConfirm={() => handleSave(null, false, Boolean(planningReviewAction?.submitAfterSave), true)} />;
   } else if (compactPlanningForm) {

@@ -29,6 +29,8 @@ def apply_bom_defaults(doc):
 	for index, row in enumerate(doc.get("operations") or [], start=1):
 		if row.name in old_names or row.name in configured or index in configured_indexes or row.get("operation") in configured_codes or not row.get("operation"):
 			continue
+		if row.get("custom_approval_override"):
+			continue
 		if row.get("custom_approval_template"):
 			doc.append("custom_approval_rules", {"approval_template": row.custom_approval_template,
 				"operation": row.operation, "operation_row": row.name})

@@ -70,6 +70,33 @@ def preview_legacy_schedule_lines():
 	return results
 
 
+@frappe.whitelist(allow_guest=False, methods=["POST"])
+def link_legacy_schedule_line(name, sales_order_item):
+	"""Attach a reviewed legacy plan to one exact line, retaining its history."""
+	if frappe.session.user != "Administrator" and "System Manager" not in frappe.get_roles():
+		frappe.throw("Only a System Manager can link legacy schedules.", frappe.PermissionError)
+	frappe.db.get_value("Operation Schedule Plan", name, "name", for_update=True)
+	plan = frappe.get_doc("Operation Schedule Plan", name)
+	plan.check_permission("write")
+	if plan.docstatus == 2 or plan.get("sales_order_item"):
+		frappe.throw("Select a non-cancelled legacy plan that has no Sales Order line.")
+	if not plan.sales_order or not sales_order_item:
+		frappe.throw("Select the Sales Order and its item line.")
+	order = frappe.get_doc("Sales Order", plan.sales_order)
+	order.check_permission("read")
+	line = next((row for row in order.items if row.name == sales_order_item), None)
+	if not line or (plan.company and order.company != plan.company) or (plan.project and order.project != plan.project):
+		frappe.throw("The Sales Order line must belong to the plan's Sales Order, project and company.")
+	if plan.get("work_order"):
+		work_order = frappe.get_doc("Work Order", plan.work_order)
+		work_order.check_permission("read")
+		if (work_order.get("sales_order") and work_order.sales_order != order.name) or (work_order.get("sales_order_item") and work_order.sales_order_item != line.name):
+			frappe.throw("The selected line conflicts with the plan's existing Work Order reference.")
+	frappe.db.set_value("Operation Schedule Plan", plan.name, "sales_order_item", line.name)
+	plan.add_comment("Info", text=f"Sales Order line linked by {frappe.session.user}: {line.name}")
+	return {"name": plan.name, "sales_order_item": line.name}
+
+
 @frappe.whitelist(allow_guest=False)
 def preview_legacy_approval_rules():
 	"""List existing detailed rules for review; never rewrite approvals."""

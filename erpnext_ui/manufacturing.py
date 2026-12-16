@@ -97,6 +97,21 @@ def planning_mode(company):
 	return mode
 
 
+def copy_request_sales_lines(plan, request, allowed, company, project):
+	"""Copy only explicit, permission-checked request-to-order line links."""
+	request_rows = {item.name: item for item in request.items if item.name in allowed}
+	for row in plan.po_items:
+		source_row = request_rows.get(row.material_request_item)
+		if not source_row or not getattr(source_row, "sales_order", None) or not getattr(source_row, "sales_order_item", None):
+			continue
+		order = readable("Sales Order", source_row.sales_order)
+		line = next((item for item in order.items if item.name == source_row.sales_order_item), None)
+		if not line or order.company != company or order.project != project or line.item_code != row.item_code:
+			frappe.throw("The Material Request item's Sales Order line does not match this project and production item.")
+		row.sales_order = order.name
+		row.sales_order_item = line.name
+
+
 def workspace(project):
 	"""Read only permission-filtered parents; child rows never bypass their parent."""
 	p = readable("Project", project)
@@ -229,6 +244,9 @@ def prepare_plan(project, source, source_name, qty, source_warehouse, fg_warehou
 			if missing:
 				plan.add_items(missing)
 				plan.calculate_total_planned_qty()
+			# Preserve explicit Sales Order line references from the request. Never
+			# infer one from item code; multiple order lines can share an item.
+			copy_request_sales_lines(plan, doc, allowed, p.company, project)
 			if request_item:
 				for row in plan.po_items:
 					row.planned_qty = quantity

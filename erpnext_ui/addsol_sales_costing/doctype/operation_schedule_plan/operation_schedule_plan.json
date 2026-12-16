@@ -10,7 +10,7 @@
   {"fieldname": "project", "fieldtype": "Link", "label": "Project", "options": "Project", "in_list_view": 1},
   {"fieldname": "context_column_break", "fieldtype": "Column Break"},
   {"fieldname": "company", "fieldtype": "Link", "label": "Company", "options": "Company", "reqd": 1},
-  {"fieldname": "work_order", "fieldtype": "Link", "label": "Work Order", "options": "Work Order", "description": "Optional manufacturing order associated with this planning document."},
+  {"fieldname": "work_order", "fieldtype": "Link", "label": "Work Order", "options": "Work Order", "hidden": 1, "read_only": 1, "description": "Legacy reference retained for existing plans."},
   {"collapsible": 1, "fieldname": "commercial_references", "fieldtype": "Section Break", "label": "Related Documents"},
   {"fieldname": "quotation", "fieldtype": "Link", "label": "Quotation", "options": "Quotation"},
   {"fieldname": "references_column_break", "fieldtype": "Column Break"},

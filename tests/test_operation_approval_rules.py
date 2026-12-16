@@ -140,6 +140,18 @@ class ApprovalPolicyTests(unittest.TestCase):
         self.assertEqual(bom.custom_approval_rules[0].approval_template, "Customer review")
         self.assertEqual(bom.custom_approval_rules[0].operation_row, "ROW1")
 
+    def test_explicit_no_rule_does_not_restore_routing_or_master_default(self):
+        class Row(dict):
+            __getattr__ = dict.get
+            __setattr__ = dict.__setitem__
+        class Bom(Row):
+            def get_doc_before_save(self): return None
+            def append(self, key, value): self.setdefault(key, []).append(Row(value))
+        bom = Bom(operations=[Row(name="ROW1", operation="Inspect", custom_approval_template="Customer review", custom_approval_override=1)], custom_approval_rules=[])
+        with patch.object(rules.frappe, "get_doc", side_effect=AssertionError("must not restore defaults"), create=True):
+            rules.apply_bom_defaults(bom)
+        self.assertEqual(bom.custom_approval_rules, [])
+
     def test_multiple_rules_gate_start_and_release_independently(self):
         rows = [
             {"approval_point": "Before Start", "instruction_snapshot": "Approve drawing", "approval_role": "Manager"},

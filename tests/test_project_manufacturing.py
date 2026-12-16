@@ -51,6 +51,21 @@ class Doc(dict):
 
 
 class ManufacturingTests(unittest.TestCase):
+	def test_request_line_copies_only_exact_authorized_sales_line(self):
+		request = types.SimpleNamespace(items=[Doc(name="MR-LINE", sales_order="SO", sales_order_item="SO-LINE")])
+		plan = Doc(po_items=[Doc(material_request_item="MR-LINE", item_code="FG")])
+		order = types.SimpleNamespace(name="SO", company="C1", project="P1", items=[Doc(name="SO-LINE", item_code="FG")])
+		with patch.object(manufacturing, "readable", return_value=order):
+			manufacturing.copy_request_sales_lines(plan, request, {"MR-LINE"}, "C1", "P1")
+		self.assertEqual((plan.po_items[0].sales_order, plan.po_items[0].sales_order_item), ("SO", "SO-LINE"))
+
+	def test_request_line_rejects_a_different_sales_item(self):
+		request = types.SimpleNamespace(items=[Doc(name="MR-LINE", sales_order="SO", sales_order_item="SO-LINE")])
+		plan = Doc(po_items=[Doc(material_request_item="MR-LINE", item_code="FG")])
+		order = types.SimpleNamespace(name="SO", company="C1", project="P1", items=[Doc(name="SO-LINE", item_code="OTHER")])
+		with patch.object(manufacturing, "readable", return_value=order), self.assertRaisesRegex(ValueError, "does not match"):
+			manufacturing.copy_request_sales_lines(plan, request, {"MR-LINE"}, "C1", "P1")
+
 	def setUp(self):
 		self.project = Doc(name="P1", company="C1")
 		self.bom = Doc(name="B1", project="P1", company="C1", docstatus=1, is_active=1, item="FG", uom="Nos")

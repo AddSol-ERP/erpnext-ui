@@ -5,7 +5,7 @@ import PlanningReviewDialog from "../projects/PlanningReviewDialog";
 import OperationScheduleReference from "../projects/OperationScheduleReference";
 
 // Keep metadata-backed fields and the existing document controller intact.
-export default function WorkOrderForm({ tabs, doc, errors, renderSection, renderMetadata, actions = [], embedded, header, childMeta, t, reviewAction, onReviewClose, onReviewConfirm, saving }) {
+export default function WorkOrderForm({ tabs, doc, errors, renderSection, renderMetadata, actions = [], embedded, header, childMeta, t, reviewAction, onReviewClose, onReviewConfirm, saving, onApplyPlannedRule }) {
   const [dialog, setDialog] = useState(null);
   const fields = tabs.flatMap((tab) => tab.sections.flatMap((section) => section.fields));
   const primaryNames = [...(embedded ? [] : ["naming_series", "project", "company"]), "production_item", "item_name", "bom_no", "qty", "stock_uom", "planned_start_date", "source_warehouse", "wip_warehouse", "fg_warehouse"];
@@ -29,7 +29,7 @@ export default function WorkOrderForm({ tabs, doc, errors, renderSection, render
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       {renderSection(details, "work-order-details", 0, 1, false, true)}
       {(!doc.sales_order || !doc.sales_order_item) && <p className="mx-3 my-2 text-xs text-muted-foreground">{t("operationPlanning.unresolvedSalesLine")}</p>}
-      <OperationScheduleReference project={doc.project} salesOrder={doc.sales_order} salesOrderItem={doc.sales_order_item} operations={doc.operations || []} approvalRules={doc.custom_approval_rules || []} />
+      <OperationScheduleReference project={doc.project} salesOrder={doc.sales_order} salesOrderItem={doc.sales_order_item} operations={doc.operations || []} approvalRules={doc.custom_approval_rules || []} onApplyPlannedRule={Number(doc.docstatus) === 0 && !saving ? onApplyPlannedRule : undefined} />
       {Number(doc.docstatus) === 0 && renderSection({ label: "", fields: fieldsFor(["custom_operation_plan_reviewed"]) }, "work-order-plan-review", 0, 1, false, true)}
       {renderSection({ label: "", fields: fieldsFor(["required_items"]) }, "work-order-materials", 0, 1, false, true)}
     </div>

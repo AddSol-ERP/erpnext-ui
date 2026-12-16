@@ -68,6 +68,21 @@ class ReviewTests(unittest.TestCase):
         order.docstatus = 1
         module.validate_plan_review(order)
 
+    def test_missing_planned_operation_requires_review(self):
+        order = self.order()
+        order.operations = []
+        order.docstatus = 1
+        with self.assertRaisesRegex(ValueError, "confirm"):
+            module.validate_plan_review(order)
+
+    def test_repeated_head_requires_review_even_if_rules_match(self):
+        order = self.order()
+        order.operations.append(Row(name="OP2", operation="Weld", custom_operation_head="Weld"))
+        order.custom_approval_rules = [Row(operation_row="OP1", approval_template="CHP"), Row(operation_row="OP2", approval_template="CHP")]
+        order.docstatus = 1
+        with self.assertRaisesRegex(ValueError, "confirm"):
+            module.validate_plan_review(order)
+
 
 if __name__ == "__main__":
     unittest.main()

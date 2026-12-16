@@ -60,6 +60,7 @@ export default function ChildTable({
   approvalOperations,
   operationRules,
   onOperationRulesChange,
+  approvalChoiceOverride = false,
   dateRangeFields,
   allowRowCancel = false,
   resourceFields,
@@ -498,7 +499,7 @@ export default function ChildTable({
         {otherColumns.length > 0 && <details className="mt-3 border-t border-border pt-2"><summary className="cursor-pointer text-sm font-medium">{t("workOrderForm.moreItemDetails")}</summary><div className="grid gap-3 pt-3 sm:grid-cols-2">{otherColumns.map(renderEditorColumn)}</div></details>}
         {precisionDoctype === "BOM Item" && bomItemPricing?.item === editingBomItem && bomItemPricing.error && <p role="alert" className="mt-2 text-xs text-destructive">{t("store.form.estimateFailed")}</p>}
         </section>
-        {onOperationRulesChange && <div className={`min-w-0 border-t border-border bg-muted/20 md:w-1/2 md:border-s md:border-t-0 ${compactBomOperations ? "px-3 py-3 md:py-0" : "px-5 py-4 md:overflow-y-auto md:overscroll-contain"}`}><OperationApprovals operation={data[editingRow]} operations={data} rules={operationRules || []} onChange={onOperationRulesChange} disabled={disabled} embedded /></div>}
+        {onOperationRulesChange && <div className={`min-w-0 border-t border-border bg-muted/20 md:w-1/2 md:border-s md:border-t-0 ${compactBomOperations ? "px-3 py-3 md:py-0" : "px-5 py-4 md:overflow-y-auto md:overscroll-contain"}`}><OperationApprovals operation={data[editingRow]} operations={data} rules={operationRules || []} onChange={onOperationRulesChange} onChoiceChange={approvalChoiceOverride ? () => handleChange(editingRow, "custom_approval_override", 1) : undefined} disabled={disabled} embedded /></div>}
         </div>
       </AppModal>}
     </div>

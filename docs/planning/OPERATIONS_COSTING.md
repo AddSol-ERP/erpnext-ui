@@ -113,10 +113,9 @@ Properties that make this safe:
 
 ## 4. Operation Schedule Plan: planned dates by head
 
-Standalone, submittable `Operation Schedule Plan` linked to a Project and
-optionally to a Work Order, Quotation, Sales Order, and PreDesign Cost. A
-linked Work Order supplies a missing Project and Company; when both values
-are supplied, the controller checks that they match the Work Order. Each
+Standalone, submittable `Operation Schedule Plan` linked to a specific Sales
+Order item and its Project, and optionally to a Quotation and PreDesign Cost.
+The former Work Order reference is retained only for historical data. Each
 `Operation Schedule Plan Item` contains an `operation_head`, `start_date`,
 `end_date`, and a `CHP` checkbox. CHP (Customer Hold Point) marks an operation
 that requires customer or customer representative review and approval before it

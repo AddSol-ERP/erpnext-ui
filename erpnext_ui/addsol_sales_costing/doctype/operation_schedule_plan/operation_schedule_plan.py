@@ -21,34 +21,10 @@ class OperationSchedulePlan(Document):
 			if self.company and order.company != self.company:
 				frappe.throw(_("Sales Order {0} must belong to Company {1}.").format(self.sales_order, self.company))
 			self.customer = order.customer
-		work_order_project = None
-		work_order_company = None
-		if self.work_order:
-			if not frappe.db.exists("Work Order", self.work_order):
-				frappe.throw(_("Work Order {0} does not exist.").format(self.work_order))
-			work_order_project, work_order_company = frappe.db.get_value(
-				"Work Order", self.work_order, ["project", "company"]
-			)
-			if not self.project and work_order_project:
-				self.project = work_order_project
-			if not self.company and work_order_company:
-				self.company = work_order_company
-			if self.project and work_order_project and self.project != work_order_project:
-				frappe.throw(
-					_("Work Order {0} belongs to Project {1}.").format(self.work_order, work_order_project)
-				)
-			if self.company and work_order_company and self.company != work_order_company:
-				frappe.throw(_("Work Order {0} belongs to Company {1}.").format(self.work_order, work_order_company))
 		if not self.project and self.predesign_cost:
 			self.project = frappe.db.get_value("PreDesign Cost", self.predesign_cost, "project")
 		if not self.project and self.quotation and frappe.get_meta("Quotation").has_field("custom_project"):
 			self.project = frappe.db.get_value("Quotation", self.quotation, "custom_project")
-		if self.work_order and self.project and not work_order_project:
-			# Older plans could link a Work Order that had no Project. Allow
-			# edits to those plans while enforcing the link on new assignments.
-			previous = self.get_doc_before_save()
-			if not previous or (previous.project, previous.work_order) != (self.project, self.work_order):
-				frappe.throw(_("Work Order {0} is not linked to this Project.").format(self.work_order))
 		if not self.company and self.project:
 			self.company = frappe.db.get_value("Project", self.project, "company")
 		if not self.company:
@@ -61,6 +37,9 @@ class OperationSchedulePlan(Document):
 	def _validate_sales_order_item(self):
 		"""Keep the row identity exact; legacy plans may not have a row yet."""
 		if not self.sales_order_item:
+			previous = self.get_doc_before_save()
+			if previous and previous.get("sales_order_item"):
+				frappe.throw(_("A Sales Order item is required once the plan is linked to a line."))
 			return
 		if not self.sales_order:
 			frappe.throw(_("Select a Sales Order for the Sales Order item."))

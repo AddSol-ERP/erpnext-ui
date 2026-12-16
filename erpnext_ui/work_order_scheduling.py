@@ -88,23 +88,28 @@ def validate_plan_review(order):
 	plan = frappe.get_doc("Operation Schedule Plan", plans[0].name)
 	planned = {row.operation_head: row.get("approval_template") or "" for row in plan.schedule_items}
 	comparison = []
+	matched_heads = []
+	execution = []
 	for row in order.get("operations") or []:
 		head = row.get("custom_operation_head")
 		if not head and row.get("operation") and frappe.get_meta("Operation").has_field("custom_operation_head"):
 			head = frappe.db.get_value("Operation", row.operation, "custom_operation_head")
-		if head not in planned:
-			continue
+		if head in planned:
+			matched_heads.append(head)
+		execution.append((row.name, row.get("planned_start_time"), row.get("planned_end_time"), row.get("workstation")))
 		actual = sorted((rule.get("approval_template") or "legacy:" + (rule.get("instruction_snapshot") or rule.get("instruction") or "rule"))
 			for rule in order.get("custom_approval_rules") or [] if rule.get("operation_row") == row.name)
 		if row.get("custom_approval_stage"):
 			actual.append("legacy:" + (row.get("custom_approval_reason") or "rule"))
-		comparison.append((row.name, head, planned[head], actual))
-	conflicts = any(actual != ([expected] if expected else []) for _, _, expected, actual in comparison)
+		comparison.append((row.name, head, planned.get(head), actual))
+	missing = sorted(set(planned) - set(matched_heads))
+	ambiguous = sorted({head for head in matched_heads if matched_heads.count(head) > 1})
+	conflicts = bool(missing or ambiguous) or any(expected is None or actual != ([expected] if expected else []) for _, _, expected, actual in comparison)
 	if not conflicts:
 		order.custom_operation_plan_reviewed = 0
 		order.custom_operation_plan_review_hash = None
 		return
-	signature = hashlib.sha256(json.dumps([plan.name, str(plan.modified), comparison], sort_keys=True, default=str).encode()).hexdigest()
+	signature = hashlib.sha256(json.dumps([plan.name, str(plan.modified), comparison, execution, missing, ambiguous], sort_keys=True, default=str).encode()).hexdigest()
 	if order.get("custom_operation_plan_reviewed"):
 		if not previous or not previous.get("custom_operation_plan_reviewed"):
 			order.custom_operation_plan_review_hash = signature
@@ -114,7 +119,7 @@ def validate_plan_review(order):
 			order.custom_operation_plan_reviewed = 0
 			order.custom_operation_plan_review_hash = None
 	if int(order.docstatus or 0) == 1 and not order.get("custom_operation_plan_reviewed"):
-		frappe.throw("Review the differing operation approval rules and confirm the operation plan review before submitting.")
+		frappe.throw("Review the operation plan differences and confirm the operation plan review before submitting.")
 
 
 @frappe.whitelist(allow_guest=False, methods=["POST"])

@@ -2,11 +2,23 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { get } from "../../../services/api";
+import { Button } from "../../../components/ui/button";
 
-export default function OperationScheduleReference({ project, salesOrder, salesOrderItem, operations, approvalRules = [] }) {
+export default function OperationScheduleReference({ project, salesOrder, salesOrderItem, operations, approvalRules = [], onApplyPlannedRule }) {
   const { t } = useTranslation();
   const key = `${salesOrder || ""}:${salesOrderItem || ""}`;
   const [state, setState] = useState({ key: "", plans: [], error: "" });
+  const missingHeads = JSON.stringify([...new Set((operations || []).filter((op) => !op.custom_operation_head && op.operation).map((op) => op.operation))].sort());
+  const [heads, setHeads] = useState({ key: "[]", values: {}, error: "" });
+  useEffect(() => {
+    const names = JSON.parse(missingHeads);
+    if (!names.length) return;
+    let active = true;
+    get("resource/Operation", { fields: JSON.stringify(["name", "custom_operation_head"]), filters: JSON.stringify([["name", "in", names]]), limit_page_length: names.length })
+      .then((response) => { if (active) setHeads({ key: missingHeads, values: Object.fromEntries((response.data || []).map((row) => [row.name, row.custom_operation_head])), error: "" }); })
+      .catch((error) => { if (active) setHeads({ key: missingHeads, values: {}, error: error.message }); });
+    return () => { active = false; };
+  }, [missingHeads]);
   useEffect(() => {
     if (!salesOrder || !salesOrderItem) return;
     let active = true;
@@ -16,27 +28,33 @@ export default function OperationScheduleReference({ project, salesOrder, salesO
     return () => { active = false; };
   }, [salesOrder, salesOrderItem, key]);
   if (!salesOrder || !salesOrderItem) return null;
+  const headsReady = missingHeads === "[]" || heads.key === missingHeads;
+  const headOf = (op) => op.custom_operation_head || (headsReady ? heads.values[op.operation] : "");
   return <section className="mt-4 space-y-2 rounded-md border border-border p-3">
     <h3 className="text-sm font-semibold">{t("operationPlanning.title")}</h3>
+    {!headsReady && <p className="text-xs text-muted-foreground">{t("common.loading")}</p>}
+    {headsReady && heads.error && missingHeads !== "[]" && <p role="alert" className="text-xs text-destructive">{heads.error}</p>}
     {state.key !== key ? <p className="text-sm text-muted-foreground">{t("common.loading")}</p> : state.error ? <p role="alert" className="text-sm text-destructive">{state.error}</p> : !state.plans.length ? <p className="text-sm text-muted-foreground">{t("operationPlanning.noLinePlan")}</p> : <>
       {state.plans.length > 1 && <p role="alert" className="text-sm text-amber-700">{t("operationPlanning.multipleLinePlans")}</p>}
       {state.plans.map((plan) => <div key={plan.name} className="space-y-2">
         <Link className="text-sm text-primary underline" to={`/projects/view/${encodeURIComponent(project)}/operation-planning/Operation%20Schedule%20Plan/${encodeURIComponent(plan.name)}`}>{plan.name}</Link>
         <div className="divide-y divide-border">{plan.items.map((row, index) => {
-          const matches = (operations || []).filter((op) => op.custom_operation_head === row.operation_head);
+          const matches = (operations || []).filter((op) => headOf(op) === row.operation_head);
           const conflict = matches.some((op) => {
             const actual = approvalRules.filter((rule) => rule.operation_row === op.name);
             return !!op.custom_approval_stage || actual.length !== (row.approval_template ? 1 : 0) || (actual[0]?.approval_template || "") !== (row.approval_template || "");
           });
-          return <div key={`${row.operation_head}-${index}`} className="space-y-1 py-2 text-sm"><div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><span>{row.operation_head}{row.approval_template ? ` · ${row.approval_template}` : ""}{row.chp ? " · CHP" : ""}</span><span className="text-muted-foreground">{row.start_date} – {row.end_date}</span></div>
-            {operations && <p className="text-xs text-muted-foreground">{matches.length ? matches.map((op) => {
+          return <div key={`${row.operation_head}-${index}`} className="space-y-1 py-2 text-sm"><div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><span><strong>{t("operationPlanning.tentative")}:</strong> {row.operation_head}{row.approval_template ? ` · ${row.approval_template}` : ""}{row.chp ? " · CHP" : ""}</span><span className="text-muted-foreground">{row.start_date} – {row.end_date}</span></div>
+            {operations && headsReady && <p className="text-xs text-muted-foreground">{matches.length ? matches.map((op) => {
               const rules = approvalRules.filter((rule) => rule.operation_row === op.name).map((rule) => rule.approval_template || rule.instruction_snapshot || rule.instruction).filter(Boolean);
-              return `${op.operation}${rules.length ? ` (${rules.join(", ")})` : ""}`;
+              return `${t("operationPlanning.production")}: ${op.operation}${rules.length ? ` (${rules.join(", ")})` : ""} · ${op.planned_start_time || "—"} – ${op.planned_end_time || "—"}${op.workstation ? ` · ${op.workstation}` : ""}`;
             }).join(" · ") : t("operationPlanning.noMatchingOperation")}</p>}
             {conflict && <p role="alert" className="text-xs text-destructive">{t("operationPlanning.ruleConflict")}</p>}
+            {matches.length > 1 && <p role="alert" className="text-xs text-destructive">{t("operationPlanning.ambiguousOperations")}</p>}
+            {conflict && state.plans.length === 1 && matches.length === 1 && matches[0].name && onApplyPlannedRule && <Button type="button" size="sm" variant="outline" onClick={() => onApplyPlannedRule(matches[0].name, row.approval_template || "", matches[0].operation)}>{t("operationPlanning.usePlannedRule")}</Button>}
           </div>;
         })}</div>
-        {operations && operations.filter((op) => !plan.items.some((row) => row.operation_head === op.custom_operation_head)).map((op, index) => <p key={op.name || index} className="text-xs text-muted-foreground">{t("operationPlanning.unplannedOperation", { operation: op.operation })}</p>)}
+        {operations && headsReady && operations.filter((op) => !plan.items.some((row) => row.operation_head === headOf(op))).map((op, index) => <p key={op.name || index} className="text-xs text-muted-foreground">{t("operationPlanning.unplannedOperation", { operation: op.operation })}</p>)}
         {!!plan.resources?.length && <div className="text-xs text-muted-foreground"><strong>{t("operationPlanning.resources")}:</strong> {plan.resources.map((row) => [row.operation_head, row.resource_type, row.resource, row.planned_capacity ? `${row.planned_capacity} ${row.capacity_unit || ""}` : ""].filter(Boolean).join(" · ")).join("; ")}</div>}
       </div>)}
     </>}

@@ -28,6 +28,7 @@ function add_approval_row_button(frm, cdt, cdn) {
       default: current[0]?.approval_template || "", get_query: () => ({ filters: { enabled: 1 } }),
     }], ({ template }) => {
       if (current[0]) frappe.model.clear_doc(current[0].doctype, current[0].name);
+      if (frm.doctype === "BOM") frappe.model.set_value(cdt, cdn, "custom_approval_override", 1);
       if (template) frm.add_child("custom_approval_rules", { operation: row.operation, operation_row: row.name, approval_template: template });
       frm.refresh_field("custom_approval_rules");
       frm.dirty();

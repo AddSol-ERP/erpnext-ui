@@ -6,13 +6,6 @@ frappe.ui.form.on("Operation Schedule Plan", {
 				...(frm.doc.company ? { company: frm.doc.company } : {}),
 			},
 		}));
-		frm.set_query("work_order", () => ({
-			filters: {
-				...(frm.doc.company ? { company: frm.doc.company } : {}),
-				...(frm.doc.project ? { project: frm.doc.project } : {}),
-				...(frm.doc.sales_order ? { sales_order: frm.doc.sales_order } : {}),
-			},
-		}));
 		frm.set_query("quotation", () => {
 			const filters = { quotation_to: "Customer" };
 			if (frm.doc.customer) filters.party_name = frm.doc.customer;
@@ -59,29 +52,36 @@ frappe.ui.form.on("Operation Schedule Plan", {
 		}));
 	},
 	customer(frm) {
-		clear_plan_links(frm, ["project", "work_order", "quotation", "sales_order", "predesign_cost"]);
+		clear_plan_links(frm, ["project", "quotation", "sales_order", "predesign_cost"]);
 	},
 	project(frm) {
-		clear_plan_links(frm, ["work_order", "quotation", "sales_order", "predesign_cost"]);
+		clear_plan_links(frm, ["quotation", "sales_order", "predesign_cost"]);
 	},
 	company(frm) {
-		clear_plan_links(frm, ["project", "work_order", "quotation", "sales_order", "predesign_cost"]);
+		clear_plan_links(frm, ["project", "quotation", "sales_order", "predesign_cost"]);
 	},
 	quotation(frm) {
 		clear_plan_links(frm, ["predesign_cost"]);
 	},
 	sales_order(frm) {
-		clear_plan_links(frm, ["work_order", "predesign_cost", "sales_order_item"]);
+		clear_plan_links(frm, ["predesign_cost", "sales_order_item"]);
 	},
 	refresh(frm) {
 		frm.set_df_property("sales_order_item", "reqd", frm.is_new() ? 1 : 0);
-		if (frm.doc.project || frm.doc.work_order) {
+		if (!frm.is_new() && frm.doc.docstatus !== 2 && !frm.doc.sales_order_item && frm.doc.sales_order && frappe.user.has_role("System Manager")) {
+			frm.add_custom_button(__("Link Sales Order line"), () => {
+				frappe.prompt([{ fieldname: "line", label: __("Sales Order Item"), fieldtype: "Link", options: "Sales Order Item", reqd: 1,
+					get_query: () => ({ query: "erpnext_ui.operation_planning.search_sales_order_items", filters: { sales_order: frm.doc.sales_order } }) }],
+					({ line }) => frappe.call({ method: "erpnext_ui.operation_planning.link_legacy_schedule_line", args: { name: frm.doc.name, sales_order_item: line }, freeze: true }).then(() => frm.reload_doc()),
+					__("Link Sales Order line"), __("Link"));
+			});
+		}
+		if (frm.doc.project) {
 			frm.add_custom_button(
 				__("Operation Cost and Schedule"),
 				() => frappe.set_route("query-report", "Operation Cost and Schedule", {
 					company: frm.doc.company,
 					project: frm.doc.project,
-					work_order: frm.doc.work_order,
 				}),
 				__("View")
 			);

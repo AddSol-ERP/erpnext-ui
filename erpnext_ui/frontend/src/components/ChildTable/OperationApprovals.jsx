@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { FormField } from "../FormField";
 import LinkField from "../LinkField";
 
-export default function OperationApprovals({ operation, operations, rules, onChange, disabled, embedded = false }) {
+export default function OperationApprovals({ operation, operations, rules, onChange, onChoiceChange, disabled, embedded = false }) {
   const { t } = useTranslation();
   const operationIndex = operations.indexOf(operation) + 1;
   const belongs = (rule) => operation.name && rule.operation_row ? rule.operation_row === operation.name :
@@ -16,6 +16,7 @@ export default function OperationApprovals({ operation, operations, rules, onCha
   const change = (value) => {
     const remaining = rules.filter((rule) => !belongs(rule) || !rule.approval_template);
     if (value) remaining.push({ operation: operation.operation, operation_row: operation.name || "", operation_row_index: operation.name ? 0 : operationIndex, approval_template: value });
+    onChoiceChange?.();
     onChange(remaining);
   };
   return <section className={embedded ? "space-y-3" : "mt-4 space-y-3 border-t border-border pt-4"}>

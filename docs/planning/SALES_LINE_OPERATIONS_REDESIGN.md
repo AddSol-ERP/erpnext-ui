@@ -6,6 +6,17 @@ Live-site migration and end-to-end verification remain outstanding. Rule
 differences require an explicit, current review before Work Order submission.
 Existing legacy rules remain in force and are not automatically converted.
 
+## Review and remaining work
+
+Work through these items one at a time, reviewing each change and its verification before the next:
+
+1. **Sales Order line integrity — implemented.** Prevent clearing a line from a plan that already has one; allow unlinked legacy plans to remain editable and validate any newly chosen line against its order.
+2. **Planned versus production approvals — implemented.** A planner can explicitly replace a draft Work Order operation's requirements with its planned rule; the change must be confirmed and saved.
+3. **Unmatched operation heads — implemented.** Missing, unplanned and repeated head mappings require a current Work Order review; the review signature changes when the compared work changes.
+4. **Work Order comparison — implemented for available data.** Show tentative and Work Order dates, planned resources and actual workstations, with Operation-master head fallback. Other actual resources are not represented on the Work Order operation and are not inferred.
+5. **Rule selection and defaults — implemented.** An explicit BOM rule choice, including clearing it, prevents defaults being silently restored. Existing legacy requirements remain visible and enforced until deliberately replaced.
+6. **Migration and end-to-end verification — partially implemented.** Desk offers a permission-checked audited action for linking a legacy schedule to a selected line; explicitly linked Material Request lines flow to production. Existing legacy approval rules remain unchanged for review. Live Frappe migration, historical-data review and browser verification remain outstanding.
+
 ## Goal
 
 Plan tentative operations against a specific Sales Order Item, independently of a Work Order. Show that plan when production is prepared, so the planner can compare the intended work with the operations that will actually be performed. Configure approval rules once and select them per operation instead of configuring them repeatedly on BOMs and Work Orders.
@@ -56,6 +67,7 @@ Today an Operation Schedule Plan identifies a Sales Order but not its item row; 
 
 - Preview migration: backfill a sales line only where the source is unambiguous and convert existing approval configurations only where semantics are preserved. Provide a review list for all other cases.
 - `erpnext_ui.operation_planning.preview_legacy_schedule_lines` provides a read-only, System Manager-only inventory of unlinked schedules and their Sales Order rows. It does not backfill or infer a choice.
+- A System Manager can link a reviewed legacy plan to an exact Sales Order line through Desk. The server validates the order, project, company and any existing Work Order reference and records the change in the timeline.
 - `erpnext_ui.operation_planning.preview_legacy_approval_rules` lists detailed legacy rules, including approved Job Card rules, for review. No historical approval is rewritten.
 - Preserve submitted Work Orders, existing approvals and audit history. Make rollout and rollback procedures explicit, including compatibility during deployment.
 - Test duplicate item codes on separate lines, repeated heads, partial quantities, split Work Orders, rule conflicts, missing and inactive rules, approvals, evidence, permissions, amendments, cancellations and legacy data.
