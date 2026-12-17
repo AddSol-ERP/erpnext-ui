@@ -665,6 +665,11 @@
   "goBack": "Go back"
  },
  "manufacturing": {
+  "plannedAttachments": "Plan files",
+  "operationDateDifference": "Plan: {date} · Difference: {days} days",
+  "fromOperationPlanHelp": "Use a planned operation schedule",
+  "fromSalesItemHelp": "Choose an item from a Sales Order",
+  "fromMaterialRequestHelp": "Plan from a Material Request",
   "bomUnavailable": "This draft BOM is unavailable for this project or you do not have access.",
   "productionItem": "Production item",
   "productionQuantity": "Production quantity (stock UOM)",

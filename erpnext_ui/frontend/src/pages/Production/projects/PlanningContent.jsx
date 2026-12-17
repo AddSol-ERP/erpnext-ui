@@ -17,7 +17,7 @@ function PlanningSection(props) {
   return <FormSection {...props} hoverable={false} className="overflow-visible bg-transparent p-0 ring-0 [&>div:first-child>div:first-child]:flex [&>div:first-child>div:first-child]:items-start [&>div:first-child>div:first-child]:gap-2" />;
 }
 
-export default function PlanningContent({ step = "plans", data, visible, itemValid, bomValid, entry, schedule, onViewPlan, source, sourceName, start, warehouses, preview, busy,
+export default function PlanningContent({ step = "plans", data, visible, itemValid, bomValid, entry, schedule, onViewPlan, onChangeStart, source, sourceName, start, warehouses, preview, busy,
   onSourceName, onStart, onWarehouse, onCreateBom, onCreateOrders, onOrder, onJob,
   onResumeBom, onResumeWorkOrder, orderPlan, onAllOrders, bomItems = [], onBomItems,
   qty, onQty, requestItems = [], requestItem, onRequestItem, requestLoading, pendingItems = [], salesLine, onSalesLine, canCreatePlan, onCreateDetails }) {
@@ -31,7 +31,7 @@ export default function PlanningContent({ step = "plans", data, visible, itemVal
   const orderPlans = orderPlan ? data.plans.filter((plan) => plan.name === orderPlan) : data.plans;
   const visibleOrders = orderPlan ? data.work_orders.filter((order) => order.production_plan === orderPlan) : data.work_orders;
   return <>
-    {step === "plans" && visible && <PlanningSection title={<span className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span>{t("manufacturing.plan")}</span>{schedule && <span className="break-all text-xs font-normal text-muted-foreground">{schedule.name} · {schedule.sales_order}</span>}</span>} icon={CalendarRange} action={canCreatePlan || schedule ? <PlanCreationActions disabled={!canCreatePlan} onOpen={onCreateDetails} onViewPlan={schedule ? onViewPlan : undefined} /> : undefined} actionClassName="w-full justify-center md:w-auto md:justify-end" headerClassName="border-b border-border pb-2">
+    {step === "plans" && visible && <PlanningSection title={<span className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span>{t("manufacturing.plan")}</span>{schedule && <span className="break-all text-xs font-normal text-muted-foreground">{schedule.name} · {schedule.sales_order}</span>}</span>} icon={CalendarRange} action={canCreatePlan || schedule || onChangeStart ? <PlanCreationActions disabled={!canCreatePlan} onOpen={onCreateDetails} onViewPlan={schedule ? onViewPlan : undefined} onChangeStart={onChangeStart} /> : undefined} actionClassName="w-full justify-center md:w-auto md:justify-end" headerClassName="border-b border-border pb-2">
       {<div className="grid gap-3 sm:grid-cols-2">
         {entry === "request" && field("sourceDocument", <FormSelect value={sourceName} disabled={busy} onChange={onSourceName} placeholder={t("manufacturing.select")} options={options.map((row) => row.name)} />)}
         {entry === "request" && sourceName && <FormField label={t("manufacturing.productionItem")} required><FormSelect value={requestItem || ""} disabled={busy || requestLoading} placeholder={t("manufacturing.select")} options={requestItems.map((row) => ({ value: row.name, label: `${row.item_code} · ${row.item_name || row.item_code} · ${row.pending} ${row.stock_uom || ""}` }))} onChange={onRequestItem} />{!requestLoading && !requestItems.length && <p className="text-xs text-muted-foreground">{t("manufacturing.noRequestItems")}</p>}</FormField>}

@@ -6,11 +6,14 @@ import { toast } from "sonner";
 import { uploadFile } from "../../services/api";
 import { useTranslation } from "react-i18next";
 import FilePicker from "../Attachments/FilePicker";
+import TextEditorField from "../GenericForm/fieldTypes/TextEditorField";
 
-function FieldRenderer({ type, value, options, onChange, id, disabled = false, filters, attachmentDoctype, attachmentDocname, attachmentField, attachmentLabel, attachmentCamera = false }) {
+function FieldRenderer({ type, value, options, onChange, id, label, disabled = false, filters, attachmentDoctype, attachmentDocname, attachmentField, attachmentLabel, attachmentCamera = false }) {
   const [uploading, setUploading] = useState(false);
   const { t } = useTranslation();
   switch (type) {
+    case "richtext":
+      return <TextEditorField field={{ fieldname: id, label }} value={value} onChange={onChange} disabled={disabled} />;
     case "date":
       return <Input id={id} type="date" value={value || ""} disabled={disabled} onChange={(event) => onChange(event.target.value)} />;
     case "datetime":

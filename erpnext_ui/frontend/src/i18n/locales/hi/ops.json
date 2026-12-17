@@ -661,6 +661,11 @@
   "goBack": "वापस जाएँ"
  },
  "manufacturing": {
+  "plannedAttachments": "योजना की फ़ाइलें",
+  "operationDateDifference": "योजना: {date} · अंतर: {days} दिन",
+  "fromOperationPlanHelp": "नियोजित ऑपरेशन शेड्यूल का उपयोग करें",
+  "fromSalesItemHelp": "बिक्री आदेश से आइटम चुनें",
+  "fromMaterialRequestHelp": "सामग्री अनुरोध से योजना बनाएँ",
   "planningMode": "विनिर्माण योजना मोड",
   "creationDetailsDraftHelp": "सामग्री या योजना विकल्प देखने के लिए नीचे के फ़ील्ड भरें। चुनी गई कार्रवाई पहले एक ड्राफ्ट योजना बनाएगी।",
   "bomBasedMode": "BOM आधारित",

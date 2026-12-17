@@ -661,6 +661,11 @@
   "goBack": "ارجع"
  },
  "manufacturing": {
+  "plannedAttachments": "ملفات الخطة",
+  "operationDateDifference": "الخطة: {date} · الفرق: {days} أيام",
+  "fromOperationPlanHelp": "استخدم جدول عمليات مخططاً",
+  "fromSalesItemHelp": "اختر صنفاً من أمر مبيعات",
+  "fromMaterialRequestHelp": "خطط من طلب مواد",
   "planningMode": "وضع تخطيط التصنيع",
   "creationDetailsDraftHelp": "لمراجعة المواد أو خيارات التخطيط، أكمل الحقول أدناه. سينشئ الإجراء المحدد مسودة خطة أولاً.",
   "bomBasedMode": "يعتمد على قائمة المواد",

@@ -12,7 +12,7 @@ import PlanningReviewDialog from "./PlanningReviewDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export default function DirectPlanningForm({ project, data, schedule, visible, operationSource, onOperationSourceChange, onViewPlan, scheduleUnavailable, warehouses, onWarehouse, onCreated, onReview, canSubmit, reviewingDetails }) {
+export default function DirectPlanningForm({ project, data, schedule, visible, operationSource, onOperationSourceChange, onViewPlan, onChangeStart, onItemSelected, scheduleUnavailable, warehouses, onWarehouse, onCreated, onReview, canSubmit, reviewingDetails }) {
   const { t } = useTranslation();
   const [items, setItems] = useState([]);
   const [item, setItem] = useState("");
@@ -90,10 +90,10 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
       warehouse: warehouses.fg, sales_order: selected.sales_order, sales_order_item: selected.row }],
     mr_items: [], sub_assembly_items: [],
   } });
-  return <div hidden={!visible}><FormSection title={<span className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span>{t("manufacturing.plan")}</span>{schedule && <span className="break-all text-xs font-normal text-muted-foreground">{schedule.name} · {schedule.sales_order}</span>}</span>} icon={CalendarRange} hoverable={false} action={canCreate || schedule ? <PlanCreationActions disabled={!canCreate} onOpen={review} onViewPlan={schedule ? onViewPlan : undefined} /> : undefined} actionClassName="w-full justify-center md:w-auto md:justify-end" headerClassName="border-b border-border pb-2" className="overflow-visible bg-transparent p-0 ring-0 [&>div:first-child>div:first-child]:flex [&>div:first-child>div:first-child]:items-start [&>div:first-child>div:first-child]:gap-2">
+  return <div hidden={!visible}><FormSection title={<span className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span>{t("manufacturing.plan")}</span>{schedule && <span className="break-all text-xs font-normal text-muted-foreground">{schedule.name} · {schedule.sales_order}</span>}</span>} icon={CalendarRange} hoverable={false} action={canCreate || schedule || onChangeStart ? <PlanCreationActions disabled={!canCreate} onOpen={review} onViewPlan={schedule ? onViewPlan : undefined} onChangeStart={onChangeStart} /> : undefined} actionClassName="w-full justify-center md:w-auto md:justify-end" headerClassName="border-b border-border pb-2" className="overflow-visible bg-transparent p-0 ring-0 [&>div:first-child>div:first-child]:flex [&>div:first-child>div:first-child]:items-start [&>div:first-child>div:first-child]:gap-2">
     {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
     {<div className="grid gap-3 sm:grid-cols-2">
-      <FormField label={t("manufacturing.productionItem")} required><SalesItemSearch rows={items} value={selected?.item_code || ""} selected={item} disabled={busy || loading || !!schedule} t={t} onSelect={(row) => { requestKey.current = null; draftOptions.current = null; setItem(row.row); setQty(row.pending_qty ?? ""); }} />{schedule && <p className="break-all text-xs text-muted-foreground">{t("manufacturing.pendingSalesItem")}: {schedule.row}</p>}</FormField>
+      <FormField label={t("manufacturing.productionItem")} required><SalesItemSearch rows={items} value={selected?.item_code || ""} selected={item} disabled={busy || loading || !!schedule} t={t} onSelect={(row) => { requestKey.current = null; draftOptions.current = null; setItem(row.row); setQty(row.pending_qty ?? ""); onItemSelected?.(); }} />{schedule && <p className="break-all text-xs text-muted-foreground">{t("manufacturing.pendingSalesItem")}: {schedule.row}</p>}</FormField>
       <FormField label={t("manufacturing.productionQuantity")} required><Input type="number" min="0" step="any" value={qty} disabled={busy} onChange={(e) => change(setQty)(e.target.value)} />{selected && <p className="text-xs text-muted-foreground">{t("manufacturing.pendingProductionQuantity", { qty: selected.pending_qty, uom: selected.stock_uom })}</p>}</FormField>
     </div>}
     {validItem && <div className="mt-4 space-y-4 border-t border-border/60 pt-4"><div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">

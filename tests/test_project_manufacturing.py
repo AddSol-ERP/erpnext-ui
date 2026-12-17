@@ -51,6 +51,21 @@ class Doc(dict):
 
 
 class ManufacturingTests(unittest.TestCase):
+	def test_schedule_dates_prefill_unique_operations_without_overwriting_choices(self):
+		order = Doc(operations=[Doc(operation="Weld", custom_operation_head="Weld"),
+			Doc(operation="Cut", custom_operation_head="Cut", custom_preferred_start="2026-02-01 09:00:00")])
+		schedule = Doc(schedule_items=[Doc(operation_head="Weld", start_date="2026-01-01", end_date="2026-01-02"),
+			Doc(operation_head="Cut", start_date="2026-01-03", end_date="2026-01-03")])
+		manufacturing.apply_schedule_dates(order, schedule)
+		self.assertEqual(order.operations[0].custom_preferred_start, "2026-01-01 00:00:00")
+		self.assertEqual(order.operations[0].custom_preferred_end, "2026-01-02 23:59:00")
+		self.assertEqual(order.operations[1].custom_preferred_start, "2026-02-01 09:00:00")
+
+	def test_schedule_dates_do_not_guess_when_operation_head_is_repeated(self):
+		order = Doc(operations=[Doc(operation="Weld 1", custom_operation_head="Weld"), Doc(operation="Weld 2", custom_operation_head="Weld")])
+		manufacturing.apply_schedule_dates(order, Doc(schedule_items=[Doc(operation_head="Weld", start_date="2026-01-01", end_date="2026-01-02")]))
+		self.assertTrue(all(not row.get("custom_preferred_start") for row in order.operations))
+
 	def test_schedule_source_selects_unique_bom_operations_and_hold_points(self):
 		order = Doc(operations=[Doc(name="O1", operation="Cut", custom_operation_head="Cut", time_in_mins=20),
 			Doc(name="O2", operation="Weld", custom_operation_head="Weld", time_in_mins=30)],

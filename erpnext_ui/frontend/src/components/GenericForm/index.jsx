@@ -1552,9 +1552,19 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                     if (orphan) toast.error(t("operationPlanning.removeAssignmentsFirst", { operation: orphan }));
                     return !orphan;
                   } : undefined}
-                  responsiveCards={compactStockReview && cf.options === "Stock Entry Detail"}
+                  responsiveCards={(compactStockReview && cf.options === "Stock Entry Detail") || (isWorkOrderForm && cf.options === "Work Order Item")}
+                  workOrderMaterialRows={isWorkOrderForm && cf.options === "Work Order Item"}
                   company={doc.company}
                   singleScrollOperationEditor={isWorkOrderForm && cf.options === "Work Order Operation"}
+                  operationSchedule={isWorkOrderForm && cf.options === "Work Order Operation" ? { salesOrder: doc.sales_order, salesOrderItem: doc.sales_order_item, name: doc.custom_operation_schedule_plan } : undefined}
+                  onApplyPlannedRule={isWorkOrderForm && cf.options === "Work Order Operation" && !isReadOnly ? (operationName, template, operation) => {
+                    if (!window.confirm(t("operationPlanning.confirmPlannedRule", { operation, rule: template || t("operationPlanning.noApprovalRule") }))) return;
+                    try {
+                      const changes = applyPlannedApproval(docRef.current, operationName, template);
+                      markDirty();
+                      setDoc((current) => ({ ...current, ...changes }));
+                    } catch (error) { toast.error(error.message); }
+                  } : undefined}
                   simplifiedMaterialEditor={(compactStockReview && cf.options === "Stock Entry Detail") || (isWorkOrderForm && cf.options === "Work Order Item") || (isEmbedded && isProjectPlan && cf.options === "Material Request Plan Item")}
                   allowRowCancel={decodedDoctype === "Cutting Plan" || planningSchedule}
                   resourceFields={planningSchedule && ["plan_resource_assignments", "resource_assignments"].includes(cf.fieldname) ? RESOURCE_FIELDS : undefined}
@@ -1570,6 +1580,8 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                   bomName={decodedName}
                   scheduleAttachments={planningSchedule && cf.fieldname === "schedule_items" && attachmentsEnabled}
                   scheduleName={!isNew && !dirty ? decodedName : null}
+                  workOrderAttachments={isWorkOrderForm && cf.options === "Work Order Operation" && attachmentsEnabled}
+                  workOrderName={!isNew && !dirty ? decodedName : null}
                   totalField={decodedDoctype === "BOM" && cf.fieldname === "items" ? (bomTableColumns(cf.options, childFields)?.includes("amount") ? "amount" : "custom_purchase_amount") : undefined}
                   calculateBasePriceAmount={decodedDoctype === "PreDesign Cost" && cf.fieldname === "items"}
                   dateRangeFields={decodedDoctype === "Operation Schedule Plan" && cf.options === "Operation Schedule Plan Item"
@@ -1587,7 +1599,9 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                         ? "1"
                         : decodedDoctype === "Cutting Plan" ? c.default : undefined,
                       type:
-                        c.fieldtype === "Attach" || c.fieldtype === "Attach Image"
+                        isWorkOrderForm && cf.options === "Work Order Operation" && c.fieldname === "description" && c.fieldtype === "Text Editor"
+                          ? "richtext"
+                          : c.fieldtype === "Attach" || c.fieldtype === "Attach Image"
                           ? "attach"
                           : c.fieldtype === "Check"
                           ? "checkbox"
@@ -1632,6 +1646,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
               {row.map((field) => {
                 const isBomProductRow = decodedDoctype === "BOM" && row.some((entry) => entry.fieldname === "item") && row.some((entry) => entry.fieldname === "quantity");
                 const colClass = totals ? "min-w-0" :
+                  field.workOrderGrid ? "min-w-0 md:col-span-6 lg:col-span-4" :
                   planningSchedule && field.fieldname === "sales_order_item" ? "min-w-0 md:col-span-12" :
                   planningSchedule && row.some((entry) => entry.fieldname === "project") ? "min-w-0 md:col-span-4" :
                   isBomProductRow && field.fieldname === "item"
@@ -1903,14 +1918,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
   } else if (decodedDoctype === "BOM") {
     body = <BomForm tabs={tabsTree} renderSection={renderSectionCard} actions={embeddedActions} embedded={isEmbedded} t={t} doc={doc} errors={errors} reviewOpen={showBomReview} onReviewClose={() => setShowBomReview(false)} onReviewSave={() => handleSave(null, true)} onFieldChange={handleFieldChange} readOnly={isReadOnly} saving={saving} />;
   } else if (isWorkOrderForm) {
-    body = <WorkOrderForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} embedded={isEmbedded} header={embedded?.header} childMeta={childMeta} t={t} reviewAction={planningReviewAction} onReviewClose={() => setPlanningReviewAction(null)} onReviewConfirm={() => handleSave(null, false, Boolean(planningReviewAction?.submitAfterSave), true)} saving={saving} onApplyPlannedRule={isReadOnly ? undefined : (operationName, template, operation) => {
-      if (!window.confirm(t("operationPlanning.confirmPlannedRule", { operation, rule: template || t("operationPlanning.noApprovalRule") }))) return;
-      try {
-        const changes = applyPlannedApproval(docRef.current, operationName, template);
-        markDirty();
-        setDoc((current) => ({ ...current, ...changes }));
-      } catch (error) { toast.error(error.message); }
-    }} />;
+    body = <WorkOrderForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} embedded={isEmbedded} header={embedded?.header} childMeta={childMeta} t={t} reviewAction={planningReviewAction} onReviewClose={() => setPlanningReviewAction(null)} onReviewConfirm={() => handleSave(null, false, Boolean(planningReviewAction?.submitAfterSave), true)} saving={saving} />;
   } else if (isEmbedded && isProjectPlan) {
     body = <ProductionPlanForm tabs={tabsTree} doc={doc} errors={errors} renderSection={renderSectionCard} renderMetadata={renderMetadata} actions={embeddedActions} header={embedded.header} onNext={embedded.onNext} dirty={dirty} saving={saving} t={t} initialDialog={embedded.initialPlanDialog} restrictCreationOptions={isNew && Boolean(embedded.saveDraft)} reviewAction={planningReviewAction} onReviewClose={() => setPlanningReviewAction(null)} onReviewConfirm={() => handleSave(null, false, Boolean(planningReviewAction?.submitAfterSave), true)} />;
   } else if (compactPlanningForm) {

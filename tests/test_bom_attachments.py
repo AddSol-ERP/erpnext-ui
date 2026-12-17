@@ -1,6 +1,7 @@
 """Row attachment scope cannot escape a permission-checked BOM parent."""
 
 import ast
+import re
 import types
 import unittest
 from pathlib import Path
@@ -14,7 +15,7 @@ class BomAttachmentTests(unittest.TestCase):
 			node
 			for node in tree.body
 			if isinstance(node, ast.FunctionDef)
-			and node.name in ("_validate_bom_item_scope", "_validate_schedule_item_scope", "list_document_attachments")
+			and node.name in ("_validate_bom_item_scope", "_validate_schedule_item_scope", "_validate_work_order_operation_scope", "get_schedule_attachment_counts", "list_document_attachments")
 		]
 		for node in functions:
 			node.decorator_list = []
@@ -31,6 +32,7 @@ class BomAttachmentTests(unittest.TestCase):
 			"frappe": self.frappe,
 			"_": lambda x: x,
 			"_attachment_types": Mock(return_value={"BOM_FILE": {}}),
+			"DOCUMENT_KEY_PATTERN": re.compile(r"^\[([^\]]+)\]"),
 		}
 		exec(compile(ast.Module(body=functions, type_ignores=[]), "<attachments>", "exec"), self.ctx)
 
@@ -80,3 +82,27 @@ class BomAttachmentTests(unittest.TestCase):
 		self.frappe.db.exists.return_value = False
 		with self.assertRaises(PermissionError):
 			self.ctx["_validate_schedule_item_scope"]("Operation Schedule Plan", "OSP-2", "ROW-1")
+
+	def test_work_order_operation_scoped_to_exact_parent(self):
+		self.ctx["list_document_attachments"]("Work Order", "WO-1", operation_item="OP-1")
+		self.frappe.db.exists.assert_called_with("Work Order Operation", {"name": "OP-1", "parent": "WO-1", "parenttype": "Work Order", "parentfield": "operations"})
+		self.assertEqual(self.frappe.get_all.call_args.kwargs["filters"], {"attached_to_doctype": "Work Order Operation", "attached_to_name": "OP-1"})
+		self.ctx["list_document_attachments"]("Work Order", "WO-1")
+		self.assertEqual(self.frappe.get_all.call_args.kwargs["filters"], {"attached_to_doctype": "Work Order", "attached_to_name": "WO-1"})
+
+	def test_work_order_operation_scope_rejects_wrong_parent(self):
+		with self.assertRaises(PermissionError):
+			self.ctx["_validate_work_order_operation_scope"]("BOM", "BOM-1", "OP-1")
+		self.frappe.db.exists.return_value = False
+		with self.assertRaises(PermissionError):
+			self.ctx["_validate_work_order_operation_scope"]("Work Order", "WO-2", "OP-1")
+
+	def test_plan_attachment_counts_respect_plan_access_and_row_identity(self):
+		class Row(dict):
+			__getattr__ = dict.get
+		self.frappe.get_doc = Mock(return_value=Row(schedule_items=[Row(name="ROW-1")]))
+		self.frappe.get_all.side_effect = [[Row(file_name="[BOM_FILE]1-plan.pdf")], [Row(file_name="[BOM_FILE]1-row.pdf", attached_to_name="ROW-1"), Row(file_name="[OTHER]ignored.pdf", attached_to_name="ROW-1")]]
+		result = self.ctx["get_schedule_attachment_counts"]("OSP-1")
+		self.assertEqual(result, {"plan": 1, "items": {"ROW-1": 1}})
+		self.frappe.has_permission.assert_called_with("Operation Schedule Plan", "read", "OSP-1")
+		self.assertEqual(self.frappe.get_all.call_args_list[1].kwargs["filters"]["attached_to_name"], ["in", ["ROW-1"]])

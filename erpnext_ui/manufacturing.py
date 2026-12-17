@@ -304,6 +304,25 @@ def apply_planned_operations(order, schedule):
 				"approval_template": planned.approval_template})
 
 
+def apply_schedule_dates(order, schedule):
+	"""Prefill editable day boundaries only for uniquely matched operations."""
+	from collections import Counter
+
+	operations = order.get("operations") or []
+	heads = [row.get("custom_operation_head") or frappe.db.get_value("Operation", row.operation, "custom_operation_head") for row in operations]
+	counts = Counter(heads)
+	planned = {row.operation_head: row for row in schedule.schedule_items}
+	for row, head in zip(operations, heads):
+		if not head or counts[head] != 1 or head not in planned:
+			continue
+		item = planned[head]
+		row.custom_operation_head = head
+		if item.start_date and not row.get("custom_preferred_start"):
+			row.custom_preferred_start = f"{item.start_date} 00:00:00"
+		if item.end_date and not row.get("custom_preferred_end"):
+			row.custom_preferred_end = f"{item.end_date} 23:59:00"
+
+
 def make_orders(plan_name, source_warehouse, wip_warehouse, fg_warehouse):
 	"""Create native draft orders under plan lock; never submit or ignore permissions."""
 	plan = readable("Production Plan", plan_name)
@@ -353,11 +372,14 @@ def make_orders(plan_name, source_warehouse, wip_warehouse, fg_warehouse):
 				frappe.throw("Update the app and run bench migrate before creating Work Orders from an operation plan.")
 			wo.custom_operation_schedule_plan = plan_item.custom_operation_schedule_plan
 			wo.custom_operation_source = plan_item.get("custom_operation_source") or "BOM"
+			from erpnext_ui.operation_planning import validate_selected_schedule
+			schedule = validate_selected_schedule(wo.custom_operation_schedule_plan, wo.project, wo.company,
+				wo.sales_order, wo.sales_order_item)
+			if not all(frappe.get_meta("Work Order Operation").has_field(field) for field in ("custom_preferred_start", "custom_preferred_end")):
+				frappe.throw("Update the app and run bench migrate before applying planned operation dates.")
 			if wo.custom_operation_source == "Operation Plan":
-				from erpnext_ui.operation_planning import validate_selected_schedule
-				schedule = validate_selected_schedule(wo.custom_operation_schedule_plan, wo.project, wo.company,
-					wo.sales_order, wo.sales_order_item)
 				apply_planned_operations(wo, schedule)
+			apply_schedule_dates(wo, schedule)
 		for row in wo.required_items:
 			row.source_warehouse = source_warehouse
 		# Clear the native planner's creation-only validation bypass flags before saving.

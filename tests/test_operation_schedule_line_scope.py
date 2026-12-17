@@ -3,6 +3,7 @@ import importlib.util
 import sys
 import types
 import unittest
+from datetime import date, datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -28,6 +29,15 @@ class Row(dict):
 
 
 class ScheduleLineScopeTests(unittest.TestCase):
+    def test_report_compares_work_order_dates_with_operation_plan(self):
+        operation = Row(work_order="WO", operation="Weld", time_in_mins=60, budget_rate=10, custom_rate=10,
+            planned_start=None, planned_end=None, preferred_start=datetime(2026, 1, 3, 9), preferred_end=datetime(2026, 1, 6, 17))
+        plan = {"start_date": date(2026, 1, 1), "end_date": date(2026, 1, 4)}
+        with patch.object(queries, "_efforts_for", return_value=[]), patch.object(queries, "getdate", side_effect=lambda value: value.date() if isinstance(value, datetime) else value), patch.object(queries, "flt", side_effect=lambda value, precision=None: round(float(value or 0), precision) if precision is not None else float(value or 0)):
+            row = queries._head_detail_row("Project", "Weld", [operation], plan, {}, {}, "INR")
+        self.assertEqual(row["work_order_start_variance"], 2)
+        self.assertEqual(row["work_order_end_variance"], 2)
+
     def test_two_lines_remain_separate_and_ambiguous_line_is_skipped(self):
         headers = [Row(name="P1", project="Project", sales_order_item="L1"), Row(name="P2", project="Project", sales_order_item="L2"), Row(name="P3", project="Project", sales_order_item="L3"), Row(name="P4", project="Project", sales_order_item="L3")]
         rows = [Row(parent="P1", operation_head="Weld", start_date="2026-01-01", end_date="2026-01-02"), Row(parent="P2", operation_head="Weld", start_date="2026-02-01", end_date="2026-02-02")]

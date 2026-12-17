@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { get, post } from "../../../services/api";
 import { saveDocument } from "../../../lib/docTransition";
 import { useHeader } from "../../../context/HeaderContext";
-import { ArrowLeft, ArrowRight, RefreshCcw, Save } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarRange, ClipboardList, RefreshCcw, Save, ShoppingCart } from "lucide-react";
 import DashboardShell from "../../../components/dashboard/DashboardShell";
 import { Spinner } from "@/components/ui/spinner";
 import FormStepper from "../../../components/FormStepper";
@@ -82,6 +82,7 @@ function Workspace({ project }) {
   const [fromOperationPlan] = useState(Boolean(scheduleName));
   const [showOperationPlan, setShowOperationPlan] = useState(false);
   const [entry, setEntry] = useState(scheduleName ? "schedule" : "");
+  const [directItemSelected, setDirectItemSelected] = useState(false);
   const scheduleRefreshKey = `${step}:${params.get("plan") || ""}`;
   const schedule = schedules.find((row) => row.name === scheduleName);
   const scheduleRow = schedule?.row;
@@ -164,6 +165,14 @@ function Workspace({ project }) {
     try { await fn(); } catch (e) { setError(e.message); } finally { setBusy(false); }
   }, []);
   const invalidate = () => { revision.current += 1; setPreview(null); planDraftRef.current = null; };
+  const changePlanningStart = () => {
+    invalidate();
+    setEntry("");
+    setDirectItemSelected(false);
+    setSalesLine("");
+    setBomItems([{ bom: "", qty: 1 }]);
+    setParams((previous) => { const next = new URLSearchParams(previous); next.delete("operation_plan"); return next; });
+  };
   const changeOperationSource = (value) => { revision.current += 1; setOperationSource(value); };
   useEffect(() => {
     if (!scheduleRow) return;
@@ -257,10 +266,10 @@ function Workspace({ project }) {
         className="px-2 pt-2 sm:px-3 [&_button]:gap-1 [&_button]:pb-1.5 [&_button>span:first-child>span]:size-7"
         onSelect={busy || planDirty ? undefined : (index) => selectStep(STEP_KEYS[index])} />
       <div className="space-y-5 p-3 sm:p-5">
-      {step === "plans" && !selectedPlan && !fromOperationPlan && <div className="space-y-3 border-b border-border/60 pb-4">
-        {!fromOperationPlan && <div className="space-y-3">
-          <h2 className="text-sm font-semibold">{t("manufacturing.choosePlanningStart", { defaultValue: "How would you like to start?" })}</h2>
-          <div className="flex flex-wrap gap-2">{[["schedule", t("manufacturing.fromOperationPlan", { defaultValue: "Operation Plan" })], ["sales", t("manufacturing.fromSalesItem", { defaultValue: "Sales Order item" })], ...(data.planning_mode === "BOM-based" ? [["request", t("manufacturing.sources.Material Request")]] : [])].map(([value, label]) => <Button key={value} type="button" variant={entry === value ? "default" : "outline"} onClick={() => { if (value === entry) return; invalidate(); setEntry(value); setSource(value === "request" ? "Material Request" : "BOM"); setSourceName(""); setRequestItem(""); setSalesLine(""); setBomItems([{ bom: "", qty: 1 }]); setParams((previous) => { const next = new URLSearchParams(previous); next.delete("operation_plan"); return next; }); }}>{label}</Button>)}</div>
+      {step === "plans" && !selectedPlan && !fromOperationPlan && !schedule && !(entry === "sales" && (data.planning_mode === "Direct planning" ? directItemSelected : selectedSalesLine)) && <div className="space-y-3 border-b border-border/60 pb-4">
+        {!fromOperationPlan && <div className="space-y-4">
+          <h2 className="text-center text-base font-semibold sm:text-lg">{t("manufacturing.choosePlanningStart", { defaultValue: "How would you like to start?" })}</h2>
+          <div className={`mx-auto grid max-w-3xl grid-cols-2 gap-3 ${data.planning_mode === "BOM-based" ? "sm:grid-cols-3" : "sm:max-w-xl"}`}>{[["schedule", t("manufacturing.fromOperationPlan", { defaultValue: "Operation Plan" }), <CalendarRange className="size-5 text-primary" />, t("manufacturing.fromOperationPlanHelp", { defaultValue: "Use a planned operation schedule" })], ["sales", t("manufacturing.fromSalesItem", { defaultValue: "Sales Order item" }), <ShoppingCart className="size-5 text-primary" />, t("manufacturing.fromSalesItemHelp", { defaultValue: "Choose an item from a Sales Order" })], ...(data.planning_mode === "BOM-based" ? [["request", t("manufacturing.sources.Material Request"), <ClipboardList className="size-5 text-primary" />, t("manufacturing.fromMaterialRequestHelp", { defaultValue: "Plan from a Material Request" })]] : [])].map(([value, label, icon, help]) => <Button key={value} type="button" variant="outline" aria-pressed={entry === value} className={`h-auto min-h-24 min-w-0 flex-col gap-2 whitespace-normal px-3 py-3 text-center ${entry === value ? "border-primary bg-primary/10 text-foreground" : "bg-card"}`} onClick={() => { if (value === entry) return; invalidate(); setEntry(value); setDirectItemSelected(false); setSource(value === "request" ? "Material Request" : "BOM"); setSourceName(""); setRequestItem(""); setSalesLine(""); setBomItems([{ bom: "", qty: 1 }]); setParams((previous) => { const next = new URLSearchParams(previous); next.delete("operation_plan"); return next; }); }}>{icon}<span className="text-sm font-semibold">{label}</span><span className="text-xs font-normal leading-snug text-muted-foreground">{help}</span></Button>)}</div>
           {entry === "schedule" && <FormField label={t("manufacturing.pendingOperationPlans", { defaultValue: "Pending Operation Plans" })}><FormSelect value={scheduleName} disabled={busy || !schedulesLoaded} placeholder={t("manufacturing.selectOperationPlan", { defaultValue: "Select an operation plan" })} options={schedules.map((row) => ({ value: row.name, label: `${row.name} · ${row.item_code} · ${row.item_name || ""} · ${row.sales_order} · ${row.row} · ${row.pending_qty} ${row.stock_uom || ""}` }))} onChange={(value) => { invalidate(); setParams((previous) => { const next = new URLSearchParams(previous); if (value) next.set("operation_plan", value); else next.delete("operation_plan"); return next; }); }} /></FormField>}
           {entry === "schedule" && schedulesLoaded && !scheduleError && !schedules.length && <p className="text-xs text-muted-foreground">{t("manufacturing.noPendingOperationPlans", { defaultValue: "No operation plans are available for a new Production Plan." })}</p>}
           {entry === "schedule" && scheduleError && <p role="alert" className="text-sm text-destructive">{scheduleError}</p>}
@@ -281,7 +290,7 @@ function Workspace({ project }) {
         header: <span className="text-xs text-muted-foreground">{selectedPlan}</span>,
         onSaved: () => run(async () => { await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.delete("detail"); return next; }); setPlanRevision((value) => value + 1); }),
         onSubmitted: () => run(async () => { await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.delete("detail"); return next; }); setPlanRevision((value) => value + 1); }),
-      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : step === "plans" && data.planning_mode === "Direct planning" ? <DirectPlanningForm key={entry} project={project} data={data} schedule={schedule} visible={!!entry && (entry !== "schedule" || !!schedule)} operationSource={operationSource} onOperationSourceChange={changeOperationSource} onViewPlan={() => setShowOperationPlan(true)} scheduleUnavailable={Boolean(scheduleName && !schedule)} warehouses={warehouses} canSubmit={canSubmitPlan} reviewingDetails={Boolean(draftReview)} onWarehouse={(key, value) => setWarehouses((old) => ({ ...old, [key]: value }))} onReview={setDraftReview} onCreated={async (name, detail, warning, orders) => { await load(); setError(warning || ""); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", orders ? "orders" : "plans"); next.set("plan", name); if (orders?.length === 1) next.set("work_order", orders[0]); else next.delete("work_order"); if (detail) next.set("detail", detail); else next.delete("detail"); return next; }); }} /> : <PlanningContent step={step} data={data} visible={!!entry && (entry !== "schedule" || !!schedule)} itemValid={itemValid} bomValid={validBomItems} detailsValid={detailsValid} entry={entry} schedule={schedule} onViewPlan={() => setShowOperationPlan(true)} operationSource={operationSource} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy}
+      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : step === "plans" && data.planning_mode === "Direct planning" ? <DirectPlanningForm key={entry} project={project} data={data} schedule={schedule} visible={!!entry && (entry !== "schedule" || !!schedule)} operationSource={operationSource} onOperationSourceChange={changeOperationSource} onViewPlan={() => setShowOperationPlan(true)} onChangeStart={!fromOperationPlan && (schedule || (entry === "sales" && directItemSelected)) ? changePlanningStart : undefined} onItemSelected={() => setDirectItemSelected(true)} scheduleUnavailable={Boolean(scheduleName && !schedule)} warehouses={warehouses} canSubmit={canSubmitPlan} reviewingDetails={Boolean(draftReview)} onWarehouse={(key, value) => setWarehouses((old) => ({ ...old, [key]: value }))} onReview={setDraftReview} onCreated={async (name, detail, warning, orders) => { await load(); setError(warning || ""); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", orders ? "orders" : "plans"); next.set("plan", name); if (orders?.length === 1) next.set("work_order", orders[0]); else next.delete("work_order"); if (detail) next.set("detail", detail); else next.delete("detail"); return next; }); }} /> : <PlanningContent step={step} data={data} visible={!!entry && (entry !== "schedule" || !!schedule)} itemValid={itemValid} bomValid={validBomItems} detailsValid={detailsValid} entry={entry} schedule={schedule} onViewPlan={() => setShowOperationPlan(true)} onChangeStart={!fromOperationPlan && (schedule || (entry === "sales" && selectedSalesLine)) ? changePlanningStart : undefined} operationSource={operationSource} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy}
       onSource={(value) => { invalidate(); setSource(value); setSourceName(""); setRequestItem(""); setRequestItems([]); setRequestLoading(false); setQty(1); }}
       onSourceName={(value) => { invalidate(); setSourceName(value); setRequestItem(""); setRequestItems([]); setRequestLoading(!!value); }}
       requestItems={requestItems} requestItem={requestItem} requestLoading={requestLoading}

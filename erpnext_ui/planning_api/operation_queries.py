@@ -87,6 +87,10 @@ def get_detail_columns():
 		{"fieldname": "operation_head", "label": _("Operation Head"), "fieldtype": "Link", "options": "Operation Head", "width": 160},
 		{"fieldname": "planned_start", "label": _("Planned Start Date"), "fieldtype": "Date", "width": 120},
 		{"fieldname": "planned_end", "label": _("Planned End Date"), "fieldtype": "Date", "width": 120},
+		{"fieldname": "work_order_start", "label": _("Work Order Start"), "fieldtype": "Datetime", "width": 160},
+		{"fieldname": "work_order_start_variance", "label": _("Work Order Start Variance (Days)"), "fieldtype": "Float", "width": 150, "precision": 2},
+		{"fieldname": "work_order_end", "label": _("Work Order End"), "fieldtype": "Datetime", "width": 160},
+		{"fieldname": "work_order_end_variance", "label": _("Work Order End Variance (Days)"), "fieldtype": "Float", "width": 150, "precision": 2},
 		{"fieldname": "actual_start", "label": _("Actual Start Date / Time"), "fieldtype": "Datetime", "width": 160},
 		{"fieldname": "start_variance", "label": _("Start Variance (Days)"), "fieldtype": "Float", "width": 130, "precision": 2},
 		{"fieldname": "actual_end", "label": _("Actual End Date / Time"), "fieldtype": "Datetime", "width": 160},
@@ -216,6 +220,8 @@ def _head_detail_row(project, operation_head, operations, plan, effort_by_id, ef
 	has_missing_rate = False
 	planned_starts = []
 	planned_ends = []
+	preferred_starts = []
+	preferred_ends = []
 	work_orders = set()
 	operation_names = set()
 
@@ -239,11 +245,17 @@ def _head_detail_row(project, operation_head, operations, plan, effort_by_id, ef
 			planned_starts.append(getdate(op.planned_start))
 		if op.planned_end:
 			planned_ends.append(getdate(op.planned_end))
+		if op.get("preferred_start"):
+			preferred_starts.append(op.get("preferred_start"))
+		if op.get("preferred_end"):
+			preferred_ends.append(op.get("preferred_end"))
 
 	planned_start = (plan or {}).get("start_date") or _min(planned_starts)
 	planned_end = (plan or {}).get("end_date") or _max(planned_ends)
 	actual_start = _min(e["actual_start"] for e in all_efforts)
 	actual_end = _max(e["actual_end"] for e in all_efforts)
+	work_order_start = _min(preferred_starts)
+	work_order_end = _max(preferred_ends)
 	effective_rate = planned_cost / planned_hours if planned_hours else (actual_cost / actual_hours if actual_hours else 0.0)
 	if len(rate_sources) > 1 or (rate_sources and has_missing_rate):
 		rate_source = _("Mixed / some rates missing")
@@ -267,6 +279,10 @@ def _head_detail_row(project, operation_head, operations, plan, effort_by_id, ef
 		"hours_variance": flt(actual_hours - planned_hours, 2),
 		"planned_start": planned_start,
 		"planned_end": planned_end,
+		"work_order_start": work_order_start,
+		"work_order_end": work_order_end,
+		"work_order_start_variance": _date_variance(plan.get("start_date"), work_order_start) if len(operations) == 1 and plan and plan.get("start_date") and work_order_start else None,
+		"work_order_end_variance": _date_variance(plan.get("end_date"), work_order_end) if len(operations) == 1 and plan and plan.get("end_date") and work_order_end else None,
 		"actual_start": actual_start,
 		"start_variance": _date_variance(planned_start, actual_start),
 		"actual_end": actual_end,
@@ -518,6 +534,8 @@ def _operation_rows(company, project, work_order):
 		"op.time_in_mins AS time_in_mins",
 		"op.planned_start_time AS planned_start",
 		"op.planned_end_time AS planned_end",
+		"op.custom_preferred_start AS preferred_start" if meta_wo.has_field("custom_preferred_start") else "NULL AS preferred_start",
+		"op.custom_preferred_end AS preferred_end" if meta_wo.has_field("custom_preferred_end") else "NULL AS preferred_end",
 		f"{head_expr(OPERATION_HEAD_FIELD)} AS operation_head",
 		f"{rate_expr()} AS budget_rate",
 		f"{custom_rate_expr()} AS custom_rate",

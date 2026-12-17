@@ -48,12 +48,15 @@ export default function ChildTable({
   bomName,
   scheduleAttachments = false,
   scheduleName,
+  workOrderAttachments = false,
+  workOrderName,
   totalField,
   calculateBasePriceAmount = false,
   currency,
   fillHeight = false,
   parentScroll = false,
   singleScrollOperationEditor = false,
+  operationSchedule,
   simplifiedMaterialEditor = false,
   inlineBomFields = false,
   precisionDoctype,
@@ -61,6 +64,7 @@ export default function ChildTable({
   attachmentDocname,
   approvalOperations,
   operationRules,
+  onApplyPlannedRule,
   onOperationRulesChange,
   approvalChoiceOverride = false,
   dateRangeFields,
@@ -68,11 +72,11 @@ export default function ChildTable({
   resourceFields,
   inlineVendorFiles = false,
   responsiveCards = false,
+  workOrderMaterialRows = false,
   company,
 }) {
   const { t } = useTranslation();
   const title = titleProp ?? t("common.items");
-  const rowAttachments = bomAttachments || scheduleAttachments;
   const toast = useToast();
   const [data, setData] = useState(value || []);
   const [editingRow, setEditingRow] = useState(null);
@@ -81,6 +85,40 @@ export default function ChildTable({
   const rowEditVersion = useRef(0);
   const rowStructureVersion = useRef(0);
   const [attachmentRow, setAttachmentRow] = useState(null);
+  const [scheduleState, setScheduleState] = useState({ key: "", plan: null, heads: {}, error: "" });
+  const [planAttachmentState, setPlanAttachmentState] = useState({ name: "", plan: 0, items: {} });
+  const [planAttachmentScope, setPlanAttachmentScope] = useState(null);
+  const orderName = operationSchedule?.salesOrder;
+  const orderLine = operationSchedule?.salesOrderItem;
+  const planName = operationSchedule?.name || "";
+  const unresolvedOperations = JSON.stringify([...new Set((value || []).filter((row) => !row.custom_operation_head && row.operation).map((row) => row.operation))].sort());
+  const scheduleKey = `${orderName || ""}:${orderLine || ""}:${planName}:${unresolvedOperations}`;
+  useEffect(() => {
+    if (!singleScrollOperationEditor || !orderName || !orderLine) return;
+    let active = true;
+    const missing = JSON.parse(unresolvedOperations);
+    Promise.all([
+      get("method/erpnext_ui.operation_planning.get_sales_line_schedules", { sales_order: orderName, sales_order_item: orderLine }),
+      missing.length ? get("resource/Operation", { fields: JSON.stringify(["name", "custom_operation_head"]), filters: JSON.stringify([["name", "in", missing]]), limit_page_length: missing.length }) : Promise.resolve({ data: [] }),
+    ]).then(([result, masters]) => {
+      if (!active) return;
+      const plans = result.message || [];
+      setScheduleState({ key: scheduleKey, plan: planName ? plans.find((plan) => plan.name === planName) : plans.length === 1 ? plans[0] : null,
+        heads: Object.fromEntries((masters.data || []).map((row) => [row.name, row.custom_operation_head])), ambiguous: !planName && plans.length > 1, missingPlan: !!planName && !plans.some((plan) => plan.name === planName), error: "" });
+    }).catch((error) => { if (active) setScheduleState({ key: scheduleKey, plan: null, heads: {}, error: error.message }); });
+    return () => { active = false; };
+  }, [singleScrollOperationEditor, orderName, orderLine, planName, unresolvedOperations, scheduleKey]);
+  const resolvedPlanName = scheduleState.key === scheduleKey ? scheduleState.plan?.name : undefined;
+  useEffect(() => {
+    if (!resolvedPlanName) return;
+    let active = true;
+    get("method/erpnext_ui.ui_documents.get_schedule_attachment_counts", { docname: resolvedPlanName })
+      .then((response) => { if (active) setPlanAttachmentState({ name: resolvedPlanName, ...(response.message || { plan: 0, items: {} }) }); })
+      .catch(() => { if (active) setPlanAttachmentState({ name: resolvedPlanName, plan: 0, items: {} }); });
+    return () => { active = false; };
+  }, [resolvedPlanName]);
+  const planAttachmentCounts = planAttachmentState.name === resolvedPlanName ? planAttachmentState : { plan: 0, items: {} };
+  const rowAttachments = bomAttachments || scheduleAttachments || workOrderAttachments || Object.keys(planAttachmentCounts.items || {}).length > 0;
   const [precisionState, setPrecisionState] = useState({ key: "", values: null, error: false });
   const [bomItemPricing, setBomItemPricing] = useState(null);
   const precisionSupported = ["BOM Item", "BOM Operation", "BOM Scrap Item", "BOM Explosion Item"].includes(precisionDoctype);
@@ -342,21 +380,61 @@ export default function ChildTable({
   );
   const headClass = "h-9 px-3 text-start align-middle text-[11px] font-semibold tracking-wider whitespace-nowrap uppercase text-muted-foreground";
   const columnWidth = (column) => column.field === "item_name" ? "min-w-[24rem]" : column.type === "link" && column.options === "Item" ? "min-w-[14rem]" : "";
+  const operationHead = (row) => row?.custom_operation_head || scheduleState.heads[row?.operation];
+  const planForRow = (row) => {
+    if (!singleScrollOperationEditor || scheduleState.key !== scheduleKey || !scheduleState.plan) return null;
+    const head = operationHead(row);
+    if (!head || data.filter((item) => operationHead(item) === head).length !== 1) return null;
+    return scheduleState.plan.items.find((item) => item.operation_head === head) || null;
+  };
+  const dateDelta = (actual, expected) => {
+    const current = String(actual || "").slice(0, 10);
+    if (!current || !expected) return null;
+    const delta = (Date.parse(`${current}T00:00:00Z`) - Date.parse(`${expected}T00:00:00Z`)) / 86400000;
+    return Number.isFinite(delta) ? delta : null;
+  };
+  const renderDateVariance = (row, field) => {
+    if (!["custom_preferred_start", "custom_preferred_end"].includes(field)) return null;
+    const plan = planForRow(row);
+    if (!plan) return null;
+    const expected = field === "custom_preferred_start" ? plan.start_date : plan.end_date;
+    const delta = dateDelta(row[field], expected);
+    if (delta == null || delta === 0) return null;
+    return <p className="mt-1 whitespace-normal text-xs text-warning">{t("manufacturing.operationDateDifference", { defaultValue: "Plan: {date} · Difference: {days} days", date: expected, days: delta > 0 ? `+${delta}` : delta })}</p>;
+  };
+  const renderOperationComparison = (row, includeAction = false) => {
+    if (!singleScrollOperationEditor || scheduleState.key !== scheduleKey || !scheduleState.plan) return null;
+    const head = operationHead(row);
+    const matches = head ? data.filter((item) => operationHead(item) === head) : [];
+    if (matches.length > 1 && scheduleState.plan.items.some((item) => item.operation_head === head)) return <p role="alert" className="mt-1 whitespace-normal text-xs text-warning">{t("operationPlanning.ambiguousOperations")}</p>;
+    const plan = planForRow(row);
+    if (!plan) return <p className="mt-1 whitespace-normal text-xs text-muted-foreground">{t("operationPlanning.unplannedOperation", { operation: row.operation })}</p>;
+    const actualRules = (operationRules || []).filter((rule) => rule.operation_row === row.name);
+    const conflict = !!row.custom_approval_stage || actualRules.length !== (plan.approval_template ? 1 : 0) || (actualRules[0]?.approval_template || "") !== (plan.approval_template || "");
+    if (!conflict) return null;
+    return <div className="mt-1 space-y-1 whitespace-normal text-xs text-warning"><p>{t("operationPlanning.ruleConflict")} · {t("manufacturing.holdPoint", { defaultValue: "Hold Point" })}: {plan.approval_template || "—"}</p>{includeAction && row.name && onApplyPlannedRule && !disabled && <Button type="button" variant="outline" size="sm" onClick={() => onApplyPlannedRule(row.name, plan.approval_template || "", row.operation)}>{t("operationPlanning.usePlannedRule")}</Button>}</div>;
+  };
   const renderCell = (row, col, rowIndex, mobile = false) => (
     inlineBomFields && !disabled && !col.readOnly && col.type === "number" && ["qty", "stock_qty", "rate", "custom_purchase_rate", "hour_rate", "time_in_mins"].includes(col.field) && !(col.field === "rate" && row.is_stock_item != null && Number(row.is_stock_item) === 1) ? (
       precisionSupported && isBomMoneyField(col.field, col.fieldtype) ? <BomMoneyInput className={`${mobile ? "w-full" : "w-24"} h-7 px-2 text-end text-xs tabular-nums`} value={row[col.field] ?? ""} aria-label={`${col.label} · ${t("common.row", { n: rowIndex + 1 })}`} onChange={(value) => handleChange(rowIndex, col.field, value)} /> : <Input type="number" step="any" className={`${mobile ? "w-full" : "w-24"} h-7 px-2 text-end text-xs tabular-nums`} value={row[col.field] ?? ""}
         aria-label={`${col.label} · ${t("common.row", { n: rowIndex + 1 })}`} onChange={(event) => handleChange(rowIndex, col.field, event.target.value)} />
     ) : col.type === "attach" && /^\/(?:private\/)?files\//.test(row[col.field] || "") ? (
       <a className={mobile ? "block break-all text-primary underline" : "block max-w-72 truncate text-primary underline"} href={row[col.field]} target="_blank" rel="noopener noreferrer">{row[col.field].split("/").pop()}</a>
-    ) : <span className={mobile ? "block break-words [overflow-wrap:anywhere]" : "block max-w-72 truncate"} title={displayValue(row, col)}>{displayValue(row, col)}</span>
+    ) : <div className={mobile || (singleScrollOperationEditor && ["operation", "custom_preferred_start", "custom_preferred_end"].includes(col.field)) ? "block break-words [overflow-wrap:anywhere]" : "block max-w-72 truncate"} title={displayValue(row, col)}>{displayValue(row, col)}{renderDateVariance(row, col.field)}{col.field === "operation" && renderOperationComparison(row)}</div>
   );
   const renderActions = (rowIndex) => <div className="flex items-center justify-end gap-1">
     <Button type="button" variant="ghost" size="icon-sm" onClick={() => editRow(rowIndex)} aria-label={`${rowActionLabel} · ${t("common.row", { n: rowIndex + 1 })}`} title={rowActionLabel}><RowActionIcon /></Button>
     {!disabled && <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => deleteRow(rowIndex)} aria-label={`${t("common.delete")} · ${t("common.row", { n: rowIndex + 1 })}`}><Trash2 /></Button>}
   </div>;
+  const renderAttachmentActions = (row, rowIndex) => {
+    const planned = planForRow(row);
+    const plannedCount = planned?.name ? planAttachmentCounts.items?.[planned.name] || 0 : 0;
+    return <div className="flex flex-wrap gap-1">{(bomAttachments || scheduleAttachments || workOrderAttachments) && <Button type="button" variant="outline" size="sm" onClick={() => { setEditingRow(null); setAttachmentRow(rowIndex); }}>{t("attachments.open")}</Button>}{plannedCount > 0 && <Button type="button" variant="outline" size="sm" onClick={() => setPlanAttachmentScope({ row: planned.name, label: row.operation })}>{t("manufacturing.plannedAttachments", { defaultValue: "Plan files" })} ({plannedCount})</Button>}</div>;
+  };
 
   const editorColumns = columns.filter((column) => {
     if (column.hideInEditor) return false;
+    if (singleScrollOperationEditor) return column.required || ["operation", "description", "workstation", "time_in_mins", "custom_preferred_start", "custom_preferred_end", "planned_start_time", "planned_end_time", "sequence_id"].includes(column.field);
     if (resourceFields && Object.values(resourceFields).includes(column.field)) {
       const row = data[editingRow];
       return column.field === resourceFields[row?.resource_source] || Boolean(row?.[column.field]);
@@ -379,10 +457,11 @@ export default function ChildTable({
             <FieldRenderer id={`child-row-${column.field}`} type={column.type} value={data[editingRow][column.field]} options={column.options}
               disabled={disabled || column.readOnly} onChange={(next) => handleChange(editingRow, column.field, next)} />
             <label htmlFor={`child-row-${column.field}`}>{column.label}{column.required && !disabled && <span className="ms-1 text-destructive">*</span>}</label>
-          </div> : <FormField key={column.field} htmlFor={`child-row-${column.field}`} label={column.label} required={(column.required || (resourceFields && column.field === resourceFields[data[editingRow]?.resource_source])) && !disabled} className={column.type === "link" && column.options === "Item" ? "sm:col-span-2" : undefined}>
-            {column.field === "operation_row" && approvalOperations ? <FormSelect value={data[editingRow][column.field] || ""} placeholder={t("production.selectOperation")} options={approvalOperations.filter((operation) => operation.name).map((operation, index) => ({ value: operation.name, label: `${index + 1}. ${operation.operation || "—"}` }))} disabled={disabled} onChange={(next) => handleChange(editingRow, column.field, next)} /> : precisionSupported && column.type === "number" && isBomMoneyField(column.field, column.fieldtype) ? <BomMoneyInput aria-label={column.label} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : data[editingRow][column.field]} disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} onChange={(next) => handleChange(editingRow, column.field, next)} /> : <FieldRenderer id={`child-row-${column.field}`} type={column.type} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : column.field === "custom_pricing_uom" && bomItemPricing?.item === editingBomItem ? (data[editingRow][column.field] || bomItemPricing.state?.pricing_uom || "") : (disabled || column.readOnly) && precisionSupported && ["Currency", "Float"].includes(column.fieldtype) && precision?.[column.field] != null && data[editingRow][column.field] != null && data[editingRow][column.field] !== "" ? Number(data[editingRow][column.field]).toFixed(precision[column.field]) : data[editingRow][column.field]} options={column.options} filters={editorFilters(column) || (column.options === "UI Operation Approval Instruction" ? { enabled: 1, ...(data[editingRow].perspective ? { perspective: data[editingRow].perspective } : {}), ...(data[editingRow].approval_point ? { approval_point: data[editingRow].approval_point } : {}) } : undefined)}
+          </div> : <FormField key={column.field} htmlFor={`child-row-${column.field}`} label={column.label} required={(column.required || (resourceFields && column.field === resourceFields[data[editingRow]?.resource_source])) && !disabled} className={singleScrollOperationEditor && column.field === "description" ? "xl:col-span-2" : column.type === "link" && column.options === "Item" ? "sm:col-span-2" : undefined}>
+            {column.field === "operation_row" && approvalOperations ? <FormSelect value={data[editingRow][column.field] || ""} placeholder={t("production.selectOperation")} options={approvalOperations.filter((operation) => operation.name).map((operation, index) => ({ value: operation.name, label: `${index + 1}. ${operation.operation || "—"}` }))} disabled={disabled} onChange={(next) => handleChange(editingRow, column.field, next)} /> : precisionSupported && column.type === "number" && isBomMoneyField(column.field, column.fieldtype) ? <BomMoneyInput aria-label={column.label} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : data[editingRow][column.field]} disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} onChange={(next) => handleChange(editingRow, column.field, next)} /> : <FieldRenderer id={`child-row-${column.field}`} label={column.label} type={column.type} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : column.field === "custom_pricing_uom" && bomItemPricing?.item === editingBomItem ? (data[editingRow][column.field] || bomItemPricing.state?.pricing_uom || "") : (disabled || column.readOnly) && precisionSupported && ["Currency", "Float"].includes(column.fieldtype) && precision?.[column.field] != null && data[editingRow][column.field] != null && data[editingRow][column.field] !== "" ? Number(data[editingRow][column.field]).toFixed(precision[column.field]) : data[editingRow][column.field]} options={column.options} filters={editorFilters(column) || (column.options === "UI Operation Approval Instruction" ? { enabled: 1, ...(data[editingRow].perspective ? { perspective: data[editingRow].perspective } : {}), ...(data[editingRow].approval_point ? { approval_point: data[editingRow].approval_point } : {}) } : undefined)}
               disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} attachmentField={column.field} onChange={(next) => handleChange(editingRow, column.field, next)} />}
             {pricingSide && column.field === "custom_chargeable_qty" && <UomPricingEstimate row={data[editingRow]} side={pricingSide} readOnly={disabled || !!data[editingRow].docstatus} fixedMoneyDecimals={precisionDoctype === "BOM Item"} />}
+            {renderDateVariance(data[editingRow], column.field)}
           </FormField>;
 
   if (inlineVendorFiles) return <InlineVendorFiles title={title} value={data} onChange={update} disabled={disabled} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} />;
@@ -404,8 +483,17 @@ export default function ChildTable({
         </div>
       ) : headerTarget && createPortal(addButton, headerTarget)}
 
+      {singleScrollOperationEditor && planAttachmentCounts.plan > 0 && <div className="px-3 pt-2"><Button type="button" variant="outline" size="sm" onClick={() => setPlanAttachmentScope({ label: scheduleState.plan.name })}>{t("manufacturing.plannedAttachments", { defaultValue: "Plan files" })} ({planAttachmentCounts.plan})</Button></div>}
+
+      {singleScrollOperationEditor && scheduleState.key === scheduleKey && (scheduleState.error || scheduleState.ambiguous || scheduleState.missingPlan) && <p role="alert" className="px-3 py-2 text-xs text-destructive">{scheduleState.error || t(scheduleState.ambiguous ? "operationPlanning.multipleLinePlans" : "operationPlanning.noLinePlan")}</p>}
+      {singleScrollOperationEditor && scheduleState.key === scheduleKey && scheduleState.plan && scheduleState.plan.items.filter((item) => !data.some((row) => operationHead(row) === item.operation_head)).map((item) => <p key={item.operation_head} role="alert" className="px-3 py-1 text-xs text-warning">{item.operation_head}: {t("operationPlanning.noMatchingOperation")}</p>)}
+
       <div className={`${responsiveCards ? "" : "md:hidden "}${fillHeight ? "min-h-0 flex-1 overflow-y-auto overscroll-contain" : parentScroll || responsiveCards ? "" : "max-h-[min(28rem,55dvh)] overflow-y-auto overscroll-contain"}`} role="region" aria-label={title} tabIndex={0}>
-        {data.length === 0 ? emptyMessage : data.map((row, rowIndex) => responsiveCards ? <div key={rowIndex} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/60 px-3 py-2 sm:flex-nowrap">
+        {data.length === 0 ? emptyMessage : data.map((row, rowIndex) => workOrderMaterialRows ? <div key={rowIndex} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-border/60 px-3 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]">
+          <div className="order-1 min-w-0 text-sm"><p className="break-words font-medium [overflow-wrap:anywhere]">{row.item_code || "—"}</p>{row.item_name && row.item_name !== row.item_code && <p className="break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{row.item_name}</p>}</div>
+          <dl className="order-3 col-span-2 flex min-w-0 flex-wrap gap-x-4 gap-y-2 sm:order-2 sm:col-span-1">{visibleColumns.filter((column) => !["item_code", "item_name", "stock_uom"].includes(column.field)).map((column) => <div key={column.field} className="min-w-0 max-w-full"><dt className="text-xs text-muted-foreground">{column.label}</dt><dd className="break-words text-sm tabular-nums [overflow-wrap:anywhere]">{column.field === "required_qty" ? `${row.required_qty ?? "—"} ${row.stock_uom || ""}` : renderCell(row, column, rowIndex, true)}</dd></div>)}</dl>
+          <div className="order-2 shrink-0 sm:order-3">{renderActions(rowIndex)}</div>
+        </div> : responsiveCards ? <div key={rowIndex} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/60 px-3 py-2 sm:flex-nowrap">
           <div className="min-w-0 flex-1 basis-40 text-sm" title={[row.item_code, row.item_name].filter(Boolean).join(" · ")}>
             <span className="break-words font-medium [overflow-wrap:anywhere]">{row.item_code || "—"}</span>{row.item_name && row.item_name !== row.item_code && <span className="ms-2 break-words text-muted-foreground [overflow-wrap:anywhere]">{row.item_name}</span>}
           </div>
@@ -417,7 +505,7 @@ export default function ChildTable({
           <dl className={`grid min-w-0 grid-cols-2 gap-x-3 gap-y-2 ${responsiveCards ? "lg:grid-cols-4" : ""}`}>
             {visibleColumns.map((col) => <div key={col.field} className={`min-w-0 ${["item_code", "item_name", "description", "operation"].includes(col.field) ? "col-span-2" : ""}`}><dt className="text-xs text-muted-foreground">{col.label}</dt><dd className="mt-0.5 min-w-0 text-sm">{renderCell(row, col, rowIndex, true)}</dd></div>)}
           </dl>
-          {rowAttachments && <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => { setEditingRow(null); setAttachmentRow(rowIndex); }}>{t("attachments.open")}</Button>}
+          {rowAttachments && <div className="mt-2">{renderAttachmentActions(row, rowIndex)}</div>}
         </div>)}
         {totalField && totalColumnIndex >= 0 && <div className="flex justify-between gap-2 border-t border-border px-3 py-2 text-sm"><span className="text-muted-foreground">{t(totalField === "custom_purchase_amount" ? "bomForm.totalPurchaseAmount" : "bomForm.totalAmount")}</span><span className="font-semibold tabular-nums">{currency ? `${currency} ` : ""}{precisionSupported ? formatBomNumber(total, bomDisplayPrecision(totalField, "Currency", precision?.[totalField])) : total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>}
       </div>
@@ -458,7 +546,7 @@ export default function ChildTable({
                     </TableCell>
                   ))}
 
-                  {rowAttachments && <TableCell><Button type="button" variant="outline" size="sm" onClick={() => { setEditingRow(null); setAttachmentRow(rowIndex); }}>{t("attachments.open")}</Button></TableCell>}
+                  {rowAttachments && <TableCell>{renderAttachmentActions(row, rowIndex)}</TableCell>}
                   <TableCell>
                     {renderActions(rowIndex)}
                   </TableCell>
@@ -484,9 +572,12 @@ export default function ChildTable({
 
       {rowAttachments && attachmentRow != null && data[attachmentRow] && <AppModal show onClose={() => setAttachmentRow(null)} width="lg"
         title={`${t("attachments.open")} · ${data[attachmentRow].item_code || data[attachmentRow].operation_head || attachmentRow + 1}`}>
-        <AttachmentsPanel key={`${(scheduleAttachments ? scheduleName : bomName) || "new"}-${data[attachmentRow].name || attachmentRow}`} doctype={scheduleAttachments ? "Operation Schedule Plan" : "BOM"}
-          docname={(scheduleAttachments ? scheduleName : bomName) && data[attachmentRow].name ? (scheduleAttachments ? scheduleName : bomName) : null} bomItem={bomAttachments ? data[attachmentRow].name : undefined} scheduleItem={scheduleAttachments ? data[attachmentRow].name : undefined} readOnly={disabled} />
+        <AttachmentsPanel key={`${(scheduleAttachments ? scheduleName : workOrderAttachments ? workOrderName : bomName) || "new"}-${data[attachmentRow].name || attachmentRow}`} doctype={scheduleAttachments ? "Operation Schedule Plan" : workOrderAttachments ? "Work Order" : "BOM"}
+          docname={(scheduleAttachments ? scheduleName : workOrderAttachments ? workOrderName : bomName) && data[attachmentRow].name ? (scheduleAttachments ? scheduleName : workOrderAttachments ? workOrderName : bomName) : null} bomItem={bomAttachments ? data[attachmentRow].name : undefined} scheduleItem={scheduleAttachments ? data[attachmentRow].name : undefined} operationItem={workOrderAttachments ? data[attachmentRow].name : undefined} readOnly={disabled} />
       </AppModal>}
+      <AppModal show={Boolean(planAttachmentScope)} onClose={() => setPlanAttachmentScope(null)} width="lg" title={`${t("manufacturing.plannedAttachments", { defaultValue: "Plan files" })} · ${planAttachmentScope?.label || ""}`}>
+        {planAttachmentScope && resolvedPlanName && <AttachmentsPanel doctype="Operation Schedule Plan" docname={resolvedPlanName} scheduleItem={planAttachmentScope.row} readOnly />}
+      </AppModal>
       {editingRow != null && data[editingRow] && <AppModal show onClose={cancelRowEditor} width={onOperationRulesChange ? "xl" : "lg"}
         contentClassName={onOperationRulesChange && !compactBomOperations ? "h-[min(85vh,52rem)]" : undefined}
         bodyClassName={onOperationRulesChange ? compactBomOperations ? "px-3 py-6" : "px-0 py-2 sm:py-2 md:overflow-hidden" : precisionDoctype === "BOM Item" || dateRangeFields ? "py-6" : undefined}
@@ -496,6 +587,8 @@ export default function ChildTable({
         <div className={onOperationRulesChange ? `flex min-h-0 flex-col md:flex-row ${compactBomOperations ? "" : "md:h-full"}` : undefined}>
         <section className={onOperationRulesChange ? `min-w-0 md:w-1/2 ${compactBomOperations ? "px-3 py-0" : "px-5 py-4 md:overflow-y-auto md:overscroll-contain"}` : undefined}>
         {onOperationRulesChange && <h3 className="mb-3 text-sm font-semibold">{t("production.operationDetails")}</h3>}
+        {singleScrollOperationEditor && scheduleState.key === scheduleKey && scheduleState.error && <p role="alert" className="mb-3 text-xs text-destructive">{scheduleState.error}</p>}
+        {singleScrollOperationEditor && renderOperationComparison(data[editingRow], true)}
         <div className={onOperationRulesChange ? `${compactBomOperations ? "grid gap-3" : "grid gap-4"} xl:grid-cols-2` : "grid gap-4 sm:grid-cols-2"}>
           {importantColumns.map(renderEditorColumn)}
         </div>

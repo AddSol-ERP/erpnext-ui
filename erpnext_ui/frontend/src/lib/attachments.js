@@ -45,13 +45,14 @@ export async function validateRequiredAttachments({ doctype, docname, event }) {
  *
  * @returns {Promise<Array<object>>}
  */
-export async function fetchAttachments(doctype, docname, bomItem, scheduleItem) {
+export async function fetchAttachments(doctype, docname, bomItem, scheduleItem, operationItem) {
   if (!docname) return [];
   const res = await get(`method/${NS}.list_document_attachments`, {
     doctype,
     docname,
     ...(bomItem ? { bom_item: bomItem } : {}),
     ...(scheduleItem ? { schedule_item: scheduleItem } : {}),
+    ...(operationItem ? { operation_item: operationItem } : {}),
   });
   return res?.message?.files || [];
 }
@@ -71,7 +72,7 @@ export async function fetchAttachments(doctype, docname, bomItem, scheduleItem) 
  *
  * @returns {Promise<object>} the created File descriptor
  */
-export function uploadAttachment({ doctype, docname, typeKey, file, fileName, remark, bomItem, scheduleItem }) {
+export function uploadAttachment({ doctype, docname, typeKey, file, fileName, remark, bomItem, scheduleItem, operationItem }) {
   const formData = new FormData();
   formData.append("doctype", doctype);
   formData.append("docname", docname);
@@ -81,6 +82,7 @@ export function uploadAttachment({ doctype, docname, typeKey, file, fileName, re
   if (remark) formData.append("remark", remark);
   if (bomItem) formData.append("bom_item", bomItem);
   if (scheduleItem) formData.append("schedule_item", scheduleItem);
+  if (operationItem) formData.append("operation_item", operationItem);
   return uploadFile(`method/${NS}.upload_document`, formData);
 }
 
@@ -89,8 +91,8 @@ export function deleteAttachment(fileName) {
   return post(`method/${NS}.delete_document_attachment`, { file_name: fileName });
 }
 
-export function attachDocumentLink({ doctype, docname, typeKey, url, fileName, remark, bomItem, scheduleItem }) {
-  return post(`method/${NS}.attach_document_link`, { doctype, docname, type_key: typeKey, url, file_name: fileName, remark, bom_item: bomItem, schedule_item: scheduleItem });
+export function attachDocumentLink({ doctype, docname, typeKey, url, fileName, remark, bomItem, scheduleItem, operationItem }) {
+  return post(`method/${NS}.attach_document_link`, { doctype, docname, type_key: typeKey, url, file_name: fileName, remark, bom_item: bomItem, schedule_item: scheduleItem, operation_item: operationItem });
 }
 
 /** The `accept` attribute for one type, e.g. ".pdf,.jpg,.jpeg,.png". */

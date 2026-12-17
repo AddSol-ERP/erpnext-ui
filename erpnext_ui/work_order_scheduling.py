@@ -19,6 +19,13 @@ class PreferredScheduleWorkOrder(WorkOrder):
 
 	def validate(self):
 		super().validate()
+		previous = self.get_doc_before_save()
+		if previous:
+			removed = {row.name for row in previous.get("operations") or []} - {row.name for row in self.get("operations") or []}
+			if removed:
+				frappe.db.sql("""UPDATE `tabFile` SET attached_to_doctype = %s, attached_to_name = %s
+					WHERE attached_to_doctype = %s AND attached_to_name IN %s""",
+					("Work Order", self.name, "Work Order Operation", tuple(removed)))
 		from erpnext_ui.operation_approval_rules import validate_rules
 		validate_rules(self)
 		validate_plan_review(self)
@@ -109,7 +116,7 @@ def validate_plan_review(order):
 			head = frappe.db.get_value("Operation", row.operation, "custom_operation_head")
 		if head in planned:
 			matched_heads.append(head)
-		execution.append((row.name, row.get("planned_start_time"), row.get("planned_end_time"), row.get("workstation")))
+		execution.append((row.name, row.get("planned_start_time"), row.get("planned_end_time"), row.get("custom_preferred_start"), row.get("custom_preferred_end"), row.get("workstation")))
 		actual = sorted((rule.get("approval_template") or "legacy:" + (rule.get("instruction_snapshot") or rule.get("instruction") or "rule"))
 			for rule in order.get("custom_approval_rules") or [] if rule.get("operation_row") == row.name)
 		if row.get("custom_approval_stage"):

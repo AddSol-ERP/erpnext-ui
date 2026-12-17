@@ -56,6 +56,14 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "confirm"):
             module.validate_plan_review(order)
 
+    def test_confirmation_invalidated_when_preferred_dates_change(self):
+        order = self.order(custom_operation_plan_reviewed=1)
+        module.validate_plan_review(order)
+        order.previous = Row(docstatus=0, custom_operation_plan_reviewed=1, custom_operation_plan_review_hash=order.custom_operation_plan_review_hash)
+        order.operations[0].custom_preferred_start = "2026-02-01 09:00:00"
+        module.validate_plan_review(order)
+        self.assertEqual(order.custom_operation_plan_reviewed, 0)
+
     def test_matching_rule_needs_no_confirmation(self):
         order = self.order()
         order.docstatus = 1
