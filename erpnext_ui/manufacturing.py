@@ -19,6 +19,32 @@ def warehouse(name, company):
 	return name
 
 
+@frappe.whitelist()
+def work_order_item_defaults(item_code, company=None):
+	"""Return item details and a permitted company-specific source warehouse."""
+	if not (frappe.has_permission("Work Order", "create") or frappe.has_permission("Work Order", "write")):
+		frappe.throw("You do not have permission to edit Work Orders.", frappe.PermissionError)
+	item = readable("Item", item_code)
+	if item.disabled or not item.is_stock_item or item.has_variants or not item.stock_uom:
+		frappe.throw("Select an enabled stock item with a stock UOM.")
+	default_warehouse = ""
+	if company:
+		from erpnext.stock.doctype.item.item import get_item_defaults
+
+		readable("Company", company)
+		candidate = get_item_defaults(item.name, company).get("default_warehouse")
+		if candidate and frappe.has_permission("Warehouse", "read", candidate):
+			row = frappe.db.get_value("Warehouse", candidate, ["company", "is_group", "disabled"], as_dict=True)
+			if row and row.company == company and not row.is_group and not row.disabled:
+				default_warehouse = candidate
+	return {
+		"item_name": item.item_name, "description": item.description, "stock_uom": item.stock_uom,
+		"allow_alternative_item": item.allow_alternative_item,
+		"include_item_in_manufacturing": item.include_item_in_manufacturing,
+		"source_warehouse": default_warehouse,
+	}
+
+
 def request_job_material(job_card, item_code, qty, source_warehouse, schedule_date):
 	"""Request a stock transfer to WIP, retaining job context without changing WO totals."""
 	from frappe.utils import getdate, nowdate

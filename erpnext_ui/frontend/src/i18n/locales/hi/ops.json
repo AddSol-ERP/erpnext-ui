@@ -661,6 +661,10 @@
   "goBack": "वापस जाएँ"
  },
  "manufacturing": {
+  "requiredItems": "आवश्यक आइटम",
+  "reviewRequiredItems": "समीक्षा करें",
+  "reviewRequiredItemsHelp": "आगे बढ़ने से पहले आवश्यक आइटम की समीक्षा करें।",
+  "workOrderAttachmentsDisabled": "अटैचमेंट सेटिंग में वर्क ऑर्डर अटैचमेंट बंद या अनुपलब्ध हैं। इन्हें सक्षम करने के लिए व्यवस्थापक से कहें।",
   "plannedAttachments": "योजना की फ़ाइलें",
   "operationDateDifference": "योजना: {date} · अंतर: {days} दिन",
   "fromOperationPlanHelp": "नियोजित ऑपरेशन शेड्यूल का उपयोग करें",

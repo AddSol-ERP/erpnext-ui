@@ -665,6 +665,10 @@
   "goBack": "Go back"
  },
  "manufacturing": {
+  "requiredItems": "Required Items",
+  "reviewRequiredItems": "Review",
+  "reviewRequiredItemsHelp": "Review the required items before continuing.",
+  "workOrderAttachmentsDisabled": "Work Order attachments are disabled or unavailable in the attachment settings. Ask an administrator to enable them.",
   "plannedAttachments": "Plan files",
   "operationDateDifference": "Plan: {date} · Difference: {days} days",
   "fromOperationPlanHelp": "Use a planned operation schedule",

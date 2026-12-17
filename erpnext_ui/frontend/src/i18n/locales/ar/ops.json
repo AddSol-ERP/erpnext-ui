@@ -661,6 +661,10 @@
   "goBack": "ارجع"
  },
  "manufacturing": {
+  "requiredItems": "الأصناف المطلوبة",
+  "reviewRequiredItems": "مراجعة",
+  "reviewRequiredItemsHelp": "راجع الأصناف المطلوبة قبل المتابعة.",
+  "workOrderAttachmentsDisabled": "مرفقات أمر العمل معطلة أو غير متاحة في إعدادات المرفقات. اطلب من المسؤول تفعيلها.",
   "plannedAttachments": "ملفات الخطة",
   "operationDateDifference": "الخطة: {date} · الفرق: {days} أيام",
   "fromOperationPlanHelp": "استخدم جدول عمليات مخططاً",

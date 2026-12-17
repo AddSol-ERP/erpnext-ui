@@ -181,7 +181,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
   const routingRequest = useRef(0);
   const cuttingSourceRequest = useRef(0);
   useEffect(() => () => { routingRequest.current += 1; }, [doctype, name]);
-  const [attachmentsEnabled, setAttachmentsEnabled] = useState(false);
+  const [attachmentsEnabled, setAttachmentsEnabled] = useState(null);
   const [showAttachments, setShowAttachments] = useState(false);
   const [showCuttingSave, setShowCuttingSave] = useState(false);
   const [showBomReview, setShowBomReview] = useState(false);
@@ -1555,6 +1555,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                   responsiveCards={(compactStockReview && cf.options === "Stock Entry Detail") || (isWorkOrderForm && cf.options === "Work Order Item")}
                   workOrderMaterialRows={isWorkOrderForm && cf.options === "Work Order Item"}
                   company={doc.company}
+                  defaultSourceWarehouse={doc.source_warehouse}
                   singleScrollOperationEditor={isWorkOrderForm && cf.options === "Work Order Operation"}
                   operationSchedule={isWorkOrderForm && cf.options === "Work Order Operation" ? { salesOrder: doc.sales_order, salesOrderItem: doc.sales_order_item, name: doc.custom_operation_schedule_plan } : undefined}
                   onApplyPlannedRule={isWorkOrderForm && cf.options === "Work Order Operation" && !isReadOnly ? (operationName, template, operation) => {
@@ -1580,7 +1581,8 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                   bomName={decodedName}
                   scheduleAttachments={planningSchedule && cf.fieldname === "schedule_items" && attachmentsEnabled}
                   scheduleName={!isNew && !dirty ? decodedName : null}
-                  workOrderAttachments={isWorkOrderForm && cf.options === "Work Order Operation" && attachmentsEnabled}
+                  workOrderAttachments={isWorkOrderForm && cf.options === "Work Order Operation"}
+                  workOrderAttachmentsEnabled={attachmentsEnabled}
                   workOrderName={!isNew && !dirty ? decodedName : null}
                   totalField={decodedDoctype === "BOM" && cf.fieldname === "items" ? (bomTableColumns(cf.options, childFields)?.includes("amount") ? "amount" : "custom_purchase_amount") : undefined}
                   calculateBasePriceAmount={decodedDoctype === "PreDesign Cost" && cf.fieldname === "items"}
@@ -1740,7 +1742,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
           setSectionOpenOverrides((prev) => ({ ...prev, [secKey]: next }));
         }}
       >
-        {renderSectionFields(section.fields, fillTable, (decodedDoctype === "BOM" && ["bom-dialog-operations", "bom-dialog-scrap", "bom-dialog-exploded"].includes(secKey)) || (isWorkOrderForm && ["work-order-materials", "work-order-dialog-operations", "work-order-dialog-additional"].includes(secKey)) || (isEmbedded && isProjectPlan && secKey.startsWith("production-plan-")), displayValues, predesignForm && secKey === "section_totals")}
+        {renderSectionFields(section.fields, fillTable, (decodedDoctype === "BOM" && ["bom-dialog-operations", "bom-dialog-scrap", "bom-dialog-exploded"].includes(secKey)) || (isWorkOrderForm && ["work-order-materials", "work-order-dialog-requirements", "work-order-dialog-operations", "work-order-dialog-additional"].includes(secKey)) || (isEmbedded && isProjectPlan && secKey.startsWith("production-plan-")), displayValues, predesignForm && secKey === "section_totals")}
       </FormSection>
     );
   };
