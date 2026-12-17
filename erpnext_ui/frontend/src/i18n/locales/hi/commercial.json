@@ -1,5 +1,6 @@
 {
 	"operationPlanning": {
+		"productionItem": "उत्पादन आइटम",
 		"removeAssignmentsFirst": "इस ऑपरेशन को हटाने या बदलने से पहले {operation} के संसाधन असाइनमेंट हटाएँ।",
 		"newSchedule": "नई संचालन अनुसूची योजना",
 		"detailedReport": "विस्तृत रिपोर्ट",
@@ -18,6 +19,7 @@
 		"linkPredesignHint": "संदर्भ के लिए मौजूदा अनुमान इस योजना से जोड़ें।",
 		"salesOrderRequired": "इस परियोजना के लिए सेल्स ऑर्डर चुनें।",
 		"operationRouting": "ऑपरेशन रूटिंग",
+		"fetchFromRouting": "रूटिंग से ऑपरेशन लाएँ",
 		"verifyResources": "संसाधन आवंटन जाँचें",
 		"assignmentCount": "आवंटन: {count}",
 		"missingDates": "शेड्यूल की पंक्ति {row} में आरंभ और समाप्ति तिथि दर्ज करें।",

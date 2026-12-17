@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { get } from "../../../services/api";
 import { Button } from "../../../components/ui/button";
 
-export default function OperationScheduleReference({ project, salesOrder, salesOrderItem, operations, approvalRules = [], onApplyPlannedRule }) {
+export default function OperationScheduleReference({ project, salesOrder, salesOrderItem, selectedPlan, operationSource, operations, approvalRules = [], onApplyPlannedRule }) {
   const { t } = useTranslation();
   const key = `${salesOrder || ""}:${salesOrderItem || ""}`;
   const [state, setState] = useState({ key: "", plans: [], error: "" });
@@ -29,14 +29,16 @@ export default function OperationScheduleReference({ project, salesOrder, salesO
   }, [salesOrder, salesOrderItem, key]);
   if (!salesOrder || !salesOrderItem) return null;
   const headsReady = missingHeads === "[]" || heads.key === missingHeads;
+  const plans = selectedPlan ? state.plans.filter((plan) => plan.name === selectedPlan) : state.plans;
   const headOf = (op) => op.custom_operation_head || (headsReady ? heads.values[op.operation] : "");
-  return <section className="mt-4 space-y-2 rounded-md border border-border p-3">
+  return <section className="mt-5 space-y-2 border-t border-border/60 pt-4">
     <h3 className="text-sm font-semibold">{t("operationPlanning.title")}</h3>
+    {selectedPlan && operationSource && <p className="text-xs text-muted-foreground">{t("manufacturing.operationSource", { defaultValue: "Operations to use" })}: {operationSource === "Operation Plan" ? t("manufacturing.useOperationPlan", { defaultValue: "Operation Plan" }) : t("manufacturing.useBomOperations", { defaultValue: "BOM operations" })}</p>}
     {!headsReady && <p className="text-xs text-muted-foreground">{t("common.loading")}</p>}
     {headsReady && heads.error && missingHeads !== "[]" && <p role="alert" className="text-xs text-destructive">{heads.error}</p>}
-    {state.key !== key ? <p className="text-sm text-muted-foreground">{t("common.loading")}</p> : state.error ? <p role="alert" className="text-sm text-destructive">{state.error}</p> : !state.plans.length ? <p className="text-sm text-muted-foreground">{t("operationPlanning.noLinePlan")}</p> : <>
-      {state.plans.length > 1 && <p role="alert" className="text-sm text-amber-700">{t("operationPlanning.multipleLinePlans")}</p>}
-      {state.plans.map((plan) => <div key={plan.name} className="space-y-2">
+    {state.key !== key ? <p className="text-sm text-muted-foreground">{t("common.loading")}</p> : state.error ? <p role="alert" className="text-sm text-destructive">{state.error}</p> : !plans.length ? <p className="text-sm text-muted-foreground">{selectedPlan ? t("manufacturing.operationPlanUnavailable", { defaultValue: "This operation plan is unavailable, has no pending quantity, or you do not have access to it. Select another plan." }) : t("operationPlanning.noLinePlan")}</p> : <>
+      {plans.length > 1 && <p role="alert" className="text-sm text-amber-700">{t("operationPlanning.multipleLinePlans")}</p>}
+      {plans.map((plan) => <div key={plan.name} className="space-y-2">
         <Link className="text-sm text-primary underline" to={`/projects/view/${encodeURIComponent(project)}/operation-planning/Operation%20Schedule%20Plan/${encodeURIComponent(plan.name)}`}>{plan.name}</Link>
         <div className="divide-y divide-border">{plan.items.map((row, index) => {
           const matches = (operations || []).filter((op) => headOf(op) === row.operation_head);
@@ -51,7 +53,7 @@ export default function OperationScheduleReference({ project, salesOrder, salesO
             }).join(" · ") : t("operationPlanning.noMatchingOperation")}</p>}
             {conflict && <p role="alert" className="text-xs text-destructive">{t("operationPlanning.ruleConflict")}</p>}
             {matches.length > 1 && <p role="alert" className="text-xs text-destructive">{t("operationPlanning.ambiguousOperations")}</p>}
-            {conflict && state.plans.length === 1 && matches.length === 1 && matches[0].name && onApplyPlannedRule && <Button type="button" size="sm" variant="outline" onClick={() => onApplyPlannedRule(matches[0].name, row.approval_template || "", matches[0].operation)}>{t("operationPlanning.usePlannedRule")}</Button>}
+            {conflict && plans.length === 1 && matches.length === 1 && matches[0].name && onApplyPlannedRule && <Button type="button" size="sm" variant="outline" onClick={() => onApplyPlannedRule(matches[0].name, row.approval_template || "", matches[0].operation)}>{t("operationPlanning.usePlannedRule")}</Button>}
           </div>;
         })}</div>
         {operations && headsReady && operations.filter((op) => !plan.items.some((row) => row.operation_head === headOf(op))).map((op, index) => <p key={op.name || index} className="text-xs text-muted-foreground">{t("operationPlanning.unplannedOperation", { operation: op.operation })}</p>)}

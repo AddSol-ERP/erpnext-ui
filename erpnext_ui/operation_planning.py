@@ -3,6 +3,47 @@
 import frappe
 
 
+def validate_selected_schedule(name, project, company, sales_order, sales_order_item):
+	"""Reject stale or cross-line schedule links on every production-plan save."""
+	ensure_selection_fields()
+	plan = frappe.get_doc("Operation Schedule Plan", name)
+	plan.check_permission("read")
+	if (int(plan.docstatus or 0) != 1 or plan.project != project or plan.company != company
+		or plan.sales_order != sales_order or plan.sales_order_item != sales_order_item):
+		frappe.throw("The selected operation plan must be submitted and match the project, company and exact Sales Order line.")
+	return plan
+
+
+def ensure_selection_fields():
+	if not all(frappe.get_meta(doctype).has_field(field)
+		for doctype in ("Production Plan Item", "Work Order")
+		for field in ("custom_operation_schedule_plan", "custom_operation_source")):
+		frappe.throw("Update the app and run bench migrate before planning from an operation plan.")
+
+
+@frappe.whitelist(allow_guest=False)
+def get_project_production_schedules(project):
+	"""List accessible submitted schedules with a still-pending sales line."""
+	from erpnext_ui.api import get_project_pending_production_items
+
+	ensure_selection_fields()
+	lines = {row["row"]: row for row in get_project_pending_production_items(project)}
+	frappe.has_permission("Operation Schedule Plan", "read", throw=True)
+	result = []
+	for header in frappe.get_list(
+		"Operation Schedule Plan", filters={"project": project, "docstatus": 1},
+		fields=["name", "sales_order", "sales_order_item"], order_by="modified desc",
+		limit_page_length=0,
+	):
+		line = lines.get(header.sales_order_item)
+		if not line or line["sales_order"] != header.sales_order:
+			continue
+		plan = frappe.get_doc("Operation Schedule Plan", header.name)
+		plan.check_permission("read")
+		result.append({"name": plan.name, **line})
+	return result
+
+
 @frappe.whitelist(allow_guest=False)
 @frappe.validate_and_sanitize_search_inputs
 def search_sales_order_items(doctype, txt, searchfield, start, page_len, filters):

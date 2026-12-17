@@ -165,7 +165,7 @@ def creation_options(payload):
 	return options
 
 
-def create_documents(project, production_item, quantity, source_warehouse, fg_warehouse, planned_start, sales_order=None, sales_order_item=None, options=None):
+def create_documents(project, production_item, quantity, source_warehouse, fg_warehouse, planned_start, sales_order=None, sales_order_item=None, options=None, operation_plan=None, operation_source=None):
 	"""Create a BOM and plan in the caller's request transaction.
 
 	The caller must authorize the source line and handle idempotency. A failure
@@ -188,6 +188,9 @@ def create_documents(project, production_item, quantity, source_warehouse, fg_wa
 		plan.append("sales_orders", {"sales_order": sales_order})
 		plan.po_items[0].sales_order = sales_order
 		plan.po_items[0].sales_order_item = sales_order_item
+		if operation_plan:
+			plan.po_items[0].custom_operation_schedule_plan = operation_plan
+			plan.po_items[0].custom_operation_source = operation_source
 	for field, value in (options or {}).items():
 		if field in PLAN_OPTION_TABLES:
 			plan.set(field, [])
@@ -200,7 +203,7 @@ def create_documents(project, production_item, quantity, source_warehouse, fg_wa
 
 
 @frappe.whitelist(allow_guest=False, methods=["POST"])
-def create_direct_plan(project, sales_order, sales_order_item, quantity, source_warehouse, fg_warehouse, planned_start, request_key, plan_options=None):
+def create_direct_plan(project, sales_order, sales_order_item, quantity, source_warehouse, fg_warehouse, planned_start, request_key, plan_options=None, operation_plan=None, operation_source=None):
 	"""Create one plan per request key, using a project lock to serialize retries."""
 	from erpnext_ui.manufacturing import warehouse
 
@@ -220,6 +223,8 @@ def create_direct_plan(project, sales_order, sales_order_item, quantity, source_
 	frappe.db.get_value("Project", project_doc.name, "name", for_update=True)
 	options = creation_options(plan_options)
 	payload = [project, sales_order, sales_order_item, qty, source_warehouse, fg_warehouse, planned_start]
+	if operation_plan:
+		payload.append({"operation_plan": operation_plan, "operation_source": operation_source})
 	if options:
 		payload.append(options)
 	digest = hashlib.sha256(json.dumps(payload, separators=(",", ":"), ensure_ascii=False, sort_keys=True).encode()).hexdigest()
@@ -237,6 +242,11 @@ def create_direct_plan(project, sales_order, sales_order_item, quantity, source_
 	row = next((row for row in order.items if row.name == sales_order_item), None)
 	if not row:
 		frappe.throw("Select a valid sales order item.")
+	if operation_plan:
+		if operation_source not in ("Operation Plan", "BOM"):
+			frappe.throw("Select an operation source for the selected operation plan.")
+		from erpnext_ui.operation_planning import validate_selected_schedule
+		validate_selected_schedule(operation_plan, project, project_doc.company, order.name, row.name)
 	stock_qty = float(row.stock_qty or 0)
 	if not math.isfinite(stock_qty) or qty > stock_qty:
 		frappe.throw("Production quantity must not exceed the sales order item quantity in stock UOM.")
@@ -265,7 +275,10 @@ def create_direct_plan(project, sales_order, sales_order_item, quantity, source_
 				child_bom.check_permission("read")
 				if child_bom.company != project_doc.company:
 					frappe.throw("The subassembly BOM must belong to the project company.")
-	plan = create_documents(project, row.item_code, qty, source_warehouse, fg_warehouse, planned_start, order.name, row.name, options)
+	if operation_plan:
+		plan = create_documents(project, row.item_code, qty, source_warehouse, fg_warehouse, planned_start, order.name, row.name, options, operation_plan=operation_plan, operation_source=operation_source)
+	else:
+		plan = create_documents(project, row.item_code, qty, source_warehouse, fg_warehouse, planned_start, order.name, row.name, options)
 	# Internal idempotency record: permissions on the project, source, BOM and plan
 	# are checked above; this bookkeeping DocType is not writable by clients.
 	frappe.get_doc({"doctype": "UI Direct Planning Request", "request_key": key, "project": project,

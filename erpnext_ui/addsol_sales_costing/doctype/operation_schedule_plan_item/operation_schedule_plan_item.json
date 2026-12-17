@@ -8,7 +8,7 @@
   {"fieldname": "description", "fieldtype": "Data", "label": "Description"},
   {"fieldname": "start_date", "fieldtype": "Date", "in_list_view": 1, "label": "Start Date", "reqd": 1},
   {"fieldname": "end_date", "fieldtype": "Date", "in_list_view": 1, "label": "End Date", "reqd": 1},
-  {"fieldname": "approval_template", "fieldtype": "Link", "in_list_view": 1, "label": "Approval Rule", "options": "UI Operation Approval Template"}
+  {"fieldname": "approval_template", "fieldtype": "Link", "in_list_view": 1, "label": "Hold Point", "options": "UI Operation Approval Template"}
  ],
  "istable": 1,
  "module": "Addsol Sales Costing",

@@ -36,11 +36,14 @@ def ensure_operation_schedule_metadata():
 			and frappe.db.has_column(doctype, name))
 
 	parent = "Operation Schedule Plan"
-	if not valid(parent, "sales_order_item", "Sales Order Item") or not valid(parent, "routing", "Routing"):
+	production_item = frappe.get_meta(parent, cached=False).get_field("sales_order_item")
+	if not valid(parent, "sales_order_item", "Sales Order Item") or not production_item or production_item.label != "Production Item" or not valid(parent, "routing", "Routing"):
 		from erpnext_ui.patches.planning.sync_schedule_sales_line import execute
 		execute()
 	child = "Operation Schedule Plan Item"
-	if not valid(child, "approval_template", "UI Operation Approval Template") or frappe.get_meta(child, cached=False).get_field("chp"):
+	child_meta = frappe.get_meta(child, cached=False)
+	hold_point = child_meta.get_field("approval_template")
+	if not valid(child, "approval_template", "UI Operation Approval Template") or not hold_point or hold_point.label != "Hold Point" or child_meta.get_field("chp"):
 		from erpnext_ui.patches.planning.remove_schedule_chp_field import execute
 		execute()
 

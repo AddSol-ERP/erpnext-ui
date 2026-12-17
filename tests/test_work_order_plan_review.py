@@ -83,6 +83,20 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "confirm"):
             module.validate_plan_review(order)
 
+    def test_explicit_plan_avoids_guessing_between_multiple_plans(self):
+        order = self.order(custom_operation_schedule_plan="CHOSEN", project="P", company="C")
+        order.docstatus = 1
+        order.custom_approval_rules = [Row(operation_row="OP1", approval_template="CHP")]
+        selected = types.ModuleType("erpnext_ui.operation_planning")
+        calls = []
+        def validate(*args):
+            calls.append(args)
+            return Row(name="CHOSEN", modified="2026-01-01", schedule_items=[Row(operation_head="Weld", approval_template="CHP")])
+        selected.validate_selected_schedule = validate
+        with patch.dict(sys.modules, {"erpnext_ui.operation_planning": selected}), patch.object(frappe, "get_all", side_effect=AssertionError("must not guess a plan")):
+            module.validate_plan_review(order)
+        self.assertEqual(calls, [("CHOSEN", "P", "C", "SO", "LINE")])
+
 
 if __name__ == "__main__":
     unittest.main()

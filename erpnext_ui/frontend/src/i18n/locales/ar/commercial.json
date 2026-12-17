@@ -1,5 +1,6 @@
 {
 	"operationPlanning": {
+		"productionItem": "صنف الإنتاج",
 		"removeAssignmentsFirst": "أزل تعيينات الموارد للعملية {operation} قبل حذفها أو تغييرها.",
 		"newSchedule": "خطة جدول عمليات جديدة",
 		"detailedReport": "التقرير التفصيلي",
@@ -18,6 +19,7 @@
 		"linkPredesignHint": "اربط تقديراً موجوداً بهذه الخطة للرجوع إليه.",
 		"salesOrderRequired": "اختر أمر بيع لهذا المشروع.",
 		"operationRouting": "مسار العمليات",
+		"fetchFromRouting": "جلب العمليات من مسار التشغيل",
 		"verifyResources": "تحقق من تخصيص الموارد",
 		"assignmentCount": "التخصيصات: {count}",
 		"missingDates": "أدخل تاريخ البدء وتاريخ الانتهاء في صف الجدول {row}.",

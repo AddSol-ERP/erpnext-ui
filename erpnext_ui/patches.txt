@@ -70,3 +70,7 @@ erpnext_ui.patches.planning.sync_schedule_routing
 erpnext_ui.patches.planning.sync_schedule_sales_line
 erpnext_ui.patches.planning.sync_schedule_item_approval
 erpnext_ui.patches.planning.remove_schedule_chp_field
+erpnext_ui.patches.planning.rename_schedule_hold_point
+erpnext_ui.patches.planning.rename_schedule_production_item
+erpnext_ui.patches.v1_0.add_selected_operation_plan
+erpnext_ui.patches.v1_0.add_operation_source

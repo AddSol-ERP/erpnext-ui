@@ -271,6 +271,39 @@ def prepare_plan(project, source, source_name, qty, source_warehouse, fg_warehou
 	return plan.as_dict()
 
 
+def apply_planned_operations(order, schedule):
+	"""Use only unambiguous BOM operations, in the schedule's order.
+
+	A schedule head has no duration or workstation. Copying these from a unique
+	existing BOM operation preserves the data ERPNext needs to schedule work.
+	"""
+	by_head = {}
+	for row in order.get("operations") or []:
+		head = row.get("custom_operation_head") or frappe.db.get_value("Operation", row.operation, "custom_operation_head")
+		if head:
+			by_head.setdefault(head, []).append(row)
+	chosen = []
+	for planned in schedule.schedule_items:
+		matches = by_head.get(planned.operation_head, [])
+		if len(matches) != 1:
+			frappe.throw(f"Operation head {planned.operation_head} needs exactly one matching BOM operation; found {len(matches)}. Update the BOM or choose BOM operations.")
+		chosen.append((planned, matches[0]))
+	if not chosen:
+		frappe.throw("The selected operation plan has no operations.")
+	order.set("operations", [row for _, row in chosen])
+	order.set("custom_approval_rules", [])
+	for index, (planned, row) in enumerate(chosen, start=1):
+		row.idx = index
+		row.sequence_id = index
+		row.custom_operation_head = planned.operation_head
+		row.custom_approval_stage = None
+		row.custom_approval_role = None
+		row.custom_approval_reason = None
+		if planned.get("approval_template"):
+			order.append("custom_approval_rules", {"operation": row.operation, "operation_row": row.name,
+				"approval_template": planned.approval_template})
+
+
 def make_orders(plan_name, source_warehouse, wip_warehouse, fg_warehouse):
 	"""Create native draft orders under plan lock; never submit or ignore permissions."""
 	plan = readable("Production Plan", plan_name)
@@ -309,6 +342,22 @@ def make_orders(plan_name, source_warehouse, wip_warehouse, fg_warehouse):
 		wo.fg_warehouse = fg_warehouse
 		wo.skip_transfer = 0
 		wo.transfer_material_against = "Work Order"
+		plan_item = next((row for row in plan.po_items if row.name == wo.get("production_plan_item")), None)
+		if not plan_item and wo.get("sales_order_item") and any(
+			row.get("sales_order_item") == wo.sales_order_item and row.get("custom_operation_schedule_plan")
+			for row in plan.po_items
+		):
+			frappe.throw("Cannot identify the Production Plan item for this Work Order. No Work Orders were created.")
+		if plan_item and plan_item.get("custom_operation_schedule_plan"):
+			if not frappe.get_meta("Work Order").has_field("custom_operation_schedule_plan"):
+				frappe.throw("Update the app and run bench migrate before creating Work Orders from an operation plan.")
+			wo.custom_operation_schedule_plan = plan_item.custom_operation_schedule_plan
+			wo.custom_operation_source = plan_item.get("custom_operation_source") or "BOM"
+			if wo.custom_operation_source == "Operation Plan":
+				from erpnext_ui.operation_planning import validate_selected_schedule
+				schedule = validate_selected_schedule(wo.custom_operation_schedule_plan, wo.project, wo.company,
+					wo.sales_order, wo.sales_order_item)
+				apply_planned_operations(wo, schedule)
 		for row in wo.required_items:
 			row.source_warehouse = source_warehouse
 		# Clear the native planner's creation-only validation bypass flags before saving.

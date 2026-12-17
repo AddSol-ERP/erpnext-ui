@@ -38,7 +38,21 @@ def validate_sales_order_quantities(doc, method=None):
 	rows = [row for row in (doc.get("po_items") or []) if row.get("sales_order_item")]
 	by_line = {}
 	for row in rows:
+		if row.get("custom_operation_schedule_plan") and not row.get("custom_operation_source") and before:
+			old = next((item for item in (before.get("po_items") or []) if item.name == row.name), None)
+			if old and old.get("custom_operation_schedule_plan") == row.custom_operation_schedule_plan and not old.get("custom_operation_source"):
+				row.custom_operation_source = "BOM"
+		if row.get("custom_operation_source") and (not row.get("custom_operation_schedule_plan") or row.custom_operation_source not in ("Operation Plan", "BOM")):
+			frappe.throw("Select a valid operation source for the selected operation plan.")
+		if row.get("custom_operation_schedule_plan"):
+			if row.get("custom_operation_source") not in ("Operation Plan", "BOM"):
+				frappe.throw("Select an operation source for the selected operation plan.")
+			from erpnext_ui.operation_planning import validate_selected_schedule
+			validate_selected_schedule(row.custom_operation_schedule_plan, doc.project, doc.company,
+				row.sales_order, row.sales_order_item)
 		by_line.setdefault(row.sales_order_item, []).append(row)
+	if any(row.get("custom_operation_schedule_plan") and not row.get("sales_order_item") for row in doc.get("po_items") or []):
+		frappe.throw("An operation plan requires its exact Sales Order line.")
 	for line_name in sorted(by_line):
 		frappe.db.get_value("Sales Order Item", line_name, "name", for_update=True)
 		line = frappe.get_doc("Sales Order Item", line_name)

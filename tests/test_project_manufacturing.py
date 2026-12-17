@@ -51,6 +51,25 @@ class Doc(dict):
 
 
 class ManufacturingTests(unittest.TestCase):
+	def test_schedule_source_selects_unique_bom_operations_and_hold_points(self):
+		order = Doc(operations=[Doc(name="O1", operation="Cut", custom_operation_head="Cut", time_in_mins=20),
+			Doc(name="O2", operation="Weld", custom_operation_head="Weld", time_in_mins=30)],
+			custom_approval_rules=[Doc(operation_row="O1", approval_template="BOM-RULE")])
+		schedule = Doc(schedule_items=[Doc(operation_head="Weld", approval_template="HOLD"), Doc(operation_head="Cut")])
+		manufacturing.apply_planned_operations(order, schedule)
+		self.assertEqual([row.name for row in order.operations], ["O2", "O1"])
+		self.assertEqual([row.time_in_mins for row in order.operations], [30, 20])
+		self.assertEqual([row.sequence_id for row in order.operations], [1, 2])
+		self.assertEqual([(row.operation_row, row.approval_template) for row in order.custom_approval_rules], [("O2", "HOLD")])
+
+	def test_schedule_source_rejects_missing_or_ambiguous_head_before_changing_order(self):
+		for rows in ([], [Doc(name="A", operation="Weld", custom_operation_head="Weld"), Doc(name="B", operation="Weld2", custom_operation_head="Weld")]):
+			order = Doc(operations=rows, custom_approval_rules=[Doc(operation_row="A")])
+			with self.assertRaisesRegex(ValueError, "exactly one matching BOM operation"):
+				manufacturing.apply_planned_operations(order, Doc(schedule_items=[Doc(operation_head="Weld")]))
+			self.assertEqual(order.operations, rows)
+			self.assertEqual(len(order.custom_approval_rules), 1)
+
 	def test_request_line_copies_only_exact_authorized_sales_line(self):
 		request = types.SimpleNamespace(items=[Doc(name="MR-LINE", sales_order="SO", sales_order_item="SO-LINE")])
 		plan = Doc(po_items=[Doc(material_request_item="MR-LINE", item_code="FG")])

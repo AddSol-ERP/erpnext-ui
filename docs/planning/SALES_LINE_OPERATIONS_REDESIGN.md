@@ -23,6 +23,37 @@ Plan tentative operations against a specific Sales Order Item, independently of 
 
 Previously, an Operation Schedule Plan identified a Sales Order but not its item row and used an informational CHP checkbox. The schedule now selects a reusable approval rule per head; existing legacy CHP values are not automatically converted into approval rules.
 
+## Planned next step: start production from an operation plan
+
+Implementation status: submitted schedules can start planning with the exact sales line; the selected schedule and operation source are retained on the Production Plan item and Work Order. The combined action submits the plan and creates a draft Work Order when the user can submit without a workflow. A failure after submission leaves the plan available for the existing Work Order creation action. Choosing Operation Plan uses its order and hold points only when each scheduled head matches exactly one operation already provided by the BOM (including its duration and workstation); missing or ambiguous matches stop Work Order creation. Choosing BOM retains BOM operations and uses the schedule for comparison. Selecting or configuring an Operation outside the BOM is not yet supported. Live ERPNext and stock-accounting verification remains necessary.
+
+Status: design agreed; not yet implemented. Preserve the existing implementation and its migration requirements while adding this flow.
+
+### Entry and selection
+
+- Provide **Start Production Planning** on a submitted Operation Schedule Plan and an operation-plan picker at the start of the project production workspace. A direct link preselects the originating plan; the picker supports starting from the production workspace.
+- Show the plan number, production item code and name, Sales Order number and exact line, ordered and outstanding quantities with UOM, and planned dates. Support searching by plan, item and Sales Order. Distinguish repeated item codes by Sales Order line, not item code alone.
+- Show only plans the user may read and identify plans that are cancelled, lack a valid Sales Order line, or have no outstanding quantity. Explain why an unavailable plan cannot be selected. If a line has multiple submitted plans, let the planner select one explicitly; never silently pick the latest.
+- Prefill the project, company, exact Sales Order line and item from the selected plan. Suggest the current outstanding quantity in stock UOM and permit a smaller production quantity. Revalidate permissions, document status and remaining quantity on the server immediately before creation. Show existing Production Plans and Work Orders for the line to help avoid duplicate planning.
+
+### One planning workflow
+
+1. **Item and quantity:** select the operation plan and confirm the production quantity. Carry the source identifiers through reloads and draft resumption without relying solely on client-side state.
+2. **BOM and operations:** in BOM-based mode require an eligible submitted BOM for the selected item and company. If both the plan and BOM provide operations, explicitly choose **Operation Plan** (default) or **BOM**, with a comparison of sequence and Hold Points. If only one provides operations, identify the chosen source. If neither does, allow draft Work Order operation entry.
+3. **Schedule and warehouses:** collect the planned start and required warehouses once, using valid company defaults where available. Show tentative plan dates and resource assignments beside the operations prepared for production.
+4. **Review and create:** show the production item, source line, quantity, materials, selected operation source and Hold Points in one review. Save a draft and resume it later; preserve ERPNext workflow transitions and permissions. Create the linked Production Plan and draft Work Order as a coordinated operation with idempotent retries; report partial success and offer a safe resume path if an existing document was saved before a later failure.
+
+### Mapping and execution constraints
+
+- Operation Schedule Plan rows currently contain **Operation Heads**, not necessarily ERPNext Operations. Before offering plan-derived operations, resolve each head to a concrete Operation using an explicit, validated one-to-one mapping. Show missing or ambiguous mappings for resolution; do not silently collapse repeated operations or substitute guessed matches.
+- Define how planned sequence, Hold Points and resources map to actual Work Order operation rows. Snapshot the selected source, operation plan identity and applied rule requirements on the production documents so later plan or catalogue edits cannot change work already underway. Do not rewrite submitted Work Orders or existing Job Cards.
+- In direct mode, retain the existing configured placeholder-BOM flow and its safeguards. That mode still needs live validation of stock, accounting, cancellation and production execution before operational rollout.
+- Server-side creation must validate source relationships, permissions, quantity and BOM eligibility again, handle concurrent partial plans and retries, and never silently fall back to a different operation source. A missing plan or inaccessible line should have a clear recovery path.
+
+### Verification
+
+Exercise both entry points and planning modes; duplicate item codes on separate lines; multiple plans per line; partial quantities and simultaneous requests; cancelled or changed sources; absent or ambiguous operation mappings; both operation-source choices; permission failures; saved drafts and interrupted creation. Verify the combined screen at mobile, tablet and desktop widths and run live Frappe migration and end-to-end production checks before rollout.
+
 ## Phase 1: discovery and model decisions
 
 - Inventory plans, sales line references, operation-head mappings, approval configurations and approval history. Identify incomplete or ambiguous links.

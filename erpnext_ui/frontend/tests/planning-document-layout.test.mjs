@@ -20,9 +20,9 @@ test("schedule shows context, related documents and schedule together with two s
   assert.deepEqual(resources.map((section) => section.fields.find((field) => field.fieldtype === "Table").fieldname),
     ["plan_resource_assignments", "resource_assignments"]);
   assert.deepEqual(main[0].fields.map((field) => field.fieldname),
-    ["project", "sales_order", "sales_order_item", "customer", "routing", "naming_series"]);
-  assert.equal(main[0].fields.find((field) => field.fieldname === "routing")?.options, "Routing");
-  assert.equal(main.flatMap((section) => section.fields).filter((field) => field.fieldname === "routing").length, 1);
+    ["project", "sales_order", "customer", "sales_order_item", "naming_series"]);
+  assert.equal(main[0].fields.find((field) => field.fieldname === "sales_order_item")?.label, "Production Item");
+  assert.equal(main.flatMap((section) => section.fields).filter((field) => field.fieldname === "routing").length, 0);
 });
 
 test("PreDesign shows supported controls and previews the existing material-only calculation", () => {
@@ -124,6 +124,7 @@ test("schedule rows expose individual approval rules and routing defaults", () =
   const field = schema.fields.find((entry) => entry.fieldname === "approval_template");
   assert.equal(schema.fields.some((entry) => entry.fieldname === "chp"), false);
   assert.equal(field.fieldtype, "Link");
+  assert.equal(field.label, "Hold Point");
   assert.equal(field.options, "UI Operation Approval Template");
   assert.equal(field.in_list_view, 1);
   assert.deepEqual(scheduleRowFilters("approval_template", "schedule_items", {}), { enabled: 1 });

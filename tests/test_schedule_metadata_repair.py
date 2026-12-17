@@ -36,7 +36,8 @@ class MetadataRepairTests(unittest.TestCase):
         def get_meta(doctype, cached=False):
             def get_field(name):
                 options = self.fields.get((doctype, name))
-                return types.SimpleNamespace(fieldtype="Link", options=options, hidden=0) if options else None
+                labels = {"approval_template": "Hold Point", "sales_order_item": "Production Item"}
+                return types.SimpleNamespace(fieldtype="Link", options=options, hidden=0, label=labels.get(name, name)) if options else None
             return types.SimpleNamespace(get_field=get_field)
         frappe.get_meta.side_effect = get_meta
 
@@ -69,6 +70,36 @@ class MetadataRepairTests(unittest.TestCase):
         self.fields[("Operation Schedule Plan Item", "chp")] = "legacy"
         self.repair()
         child_patch.execute.assert_called_once_with()
+
+    def test_outdated_hold_point_label_triggers_row_metadata_repair(self):
+        original = frappe.get_meta.side_effect
+        def old_label_meta(doctype, cached=False):
+            meta = original(doctype, cached=cached)
+            get_field = meta.get_field
+            def field(name):
+                result = get_field(name)
+                if result and doctype == "Operation Schedule Plan Item" and name == "approval_template":
+                    result.label = "Approval Rule"
+                return result
+            return types.SimpleNamespace(get_field=field)
+        frappe.get_meta.side_effect = old_label_meta
+        self.repair()
+        child_patch.execute.assert_called_once_with()
+
+    def test_outdated_production_item_label_triggers_parent_metadata_repair(self):
+        original = frappe.get_meta.side_effect
+        def old_label_meta(doctype, cached=False):
+            meta = original(doctype, cached=cached)
+            get_field = meta.get_field
+            def field(name):
+                result = get_field(name)
+                if result and doctype == "Operation Schedule Plan" and name == "sales_order_item":
+                    result.label = "Sales Order Item"
+                return result
+            return types.SimpleNamespace(get_field=field)
+        frappe.get_meta.side_effect = old_label_meta
+        self.repair()
+        parent_patch.execute.assert_called_once_with()
 
 
 if __name__ == "__main__":

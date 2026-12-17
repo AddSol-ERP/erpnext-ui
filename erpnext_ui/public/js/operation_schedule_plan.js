@@ -66,9 +66,14 @@ frappe.ui.form.on("Operation Schedule Plan", {
 	},
 	sales_order(frm) {
 		clear_plan_links(frm, ["predesign_cost", "sales_order_item"]);
+		show_sales_line_quantity(frm);
+	},
+	sales_order_item(frm) {
+		show_sales_line_quantity(frm);
 	},
 	refresh(frm) {
 		frm.set_df_property("sales_order_item", "reqd", frm.is_new() ? 1 : 0);
+		show_sales_line_quantity(frm);
 		if (!frm.is_new() && frm.doc.docstatus !== 2 && !frm.doc.sales_order_item && frm.doc.sales_order && frappe.user.has_role("System Manager")) {
 			frm.add_custom_button(__("Link Sales Order line"), () => {
 				frappe.prompt([{ fieldname: "line", label: __("Sales Order Item"), fieldtype: "Link", options: "Sales Order Item", reqd: 1,
@@ -94,6 +99,25 @@ function clear_plan_links(frm, fields) {
 	fields.forEach((field) => {
 		if (frm.doc[field]) frm.set_value(field, "");
 	});
+}
+
+function show_sales_line_quantity(frm) {
+	const order = frm.doc.sales_order;
+	const line = frm.doc.sales_order_item;
+	frm.set_df_property("sales_order_item", "description", __("Select a Production Item from the Sales Order."));
+	if (!order || !line) return;
+	frappe.call({ method: "frappe.client.get", args: { doctype: "Sales Order", name: order } })
+		.then(({ message }) => {
+			if (frm.doc.sales_order !== order || frm.doc.sales_order_item !== line) return;
+			const item = (message?.items || []).find((row) => row.name === line);
+			if (!item) return;
+			frm.set_df_property("sales_order_item", "description", __("Sales Order Quantity: {0} {1}", [frappe.utils.escape_html(String(item.qty ?? "")), frappe.utils.escape_html(item.uom || "")]));
+		})
+		.catch(() => {
+			if (frm.doc.sales_order === order && frm.doc.sales_order_item === line) {
+				frm.set_df_property("sales_order_item", "description", __("Unable to load the Sales Order quantity."));
+			}
+		});
 }
 
 frappe.ui.form.on("Operation Schedule Plan Resource", {

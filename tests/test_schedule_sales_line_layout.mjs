@@ -7,7 +7,7 @@ const meta = JSON.parse(readFileSync(new URL("../erpnext_ui/addsol_sales_costing
 const layout = planningDocumentSections(buildLayoutTree(meta.fields), true, (key) => key);
 const fields = layout.main[0].fields.map((field) => field.fieldname);
 assert.ok(fields.includes("sales_order_item"), "Sales Order line must appear in the planning context");
-assert.equal(fields.indexOf("sales_order_item"), fields.indexOf("sales_order") + 1);
+assert.deepEqual(fields.slice(0, 4), ["project", "sales_order", "customer", "sales_order_item"]);
 assert.ok(!fields.includes("work_order"));
 assert.equal(layout.main.slice(1).flatMap((section) => section.fields).filter((field) => field.fieldname === "sales_order_item").length, 0);
 console.log("Operation plan sales line layout passed");

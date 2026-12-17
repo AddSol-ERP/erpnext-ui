@@ -1366,6 +1366,13 @@ export default function GenericFormPage({ embedded, planningAccess }) {
       });
     }
 
+    if (planningSchedule && !isNew && Number(doc.docstatus) === 1 && doc.project && doc.sales_order_item) {
+      actions.push({ label: t("manufacturing.startFromSchedule", { defaultValue: "Start Production Planning" }), variant: "btn-primary",
+        disabled: dirty || saving || loading,
+        onClick: () => navigate(`/projects/view/${encodeURIComponent(doc.project)}/manufacturing?operation_plan=${encodeURIComponent(doc.name)}`),
+      });
+    }
+
     if (!isNew && decodedDoctype === "Project") {
       actions.push({
         label: t("projects.overview"),
@@ -1469,7 +1476,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     const planningItemLocked = decodedDoctype === "BOM" && Boolean(location.state?.planningItem);
     const fieldDisabled = (planningSchedule && (saving || routingLoading || ["project", "company", "customer"].includes(field.fieldname))) || isReadOnly || Boolean(field.read_only) || Boolean(configuredReadOnly) || (planningItemLocked && ["project", "item"].includes(field.fieldname));
     if (decodedDoctype === "Operation Schedule Plan" && field.fieldname === "sales_order_item") {
-      return <ScheduleSalesLineSelect order={doc.sales_order} value={value} disabled={fieldDisabled} onChange={(row) => handleFieldChange(field.fieldname, row)} />;
+      return <ScheduleSalesLineSelect order={doc.sales_order} value={value} disabled={fieldDisabled} required={isNew && !isReadOnly} error={errors[field.fieldname]} onChange={(row) => handleFieldChange(field.fieldname, row)} />;
     }
     if (decodedDoctype === "BOM" && field.fieldname === "item") {
       return <ProjectSalesItemSelect project={doc.project || ""} value={doc.item} disabled={fieldDisabled} showOrderLines onSelect={(row) => {
@@ -1623,7 +1630,8 @@ export default function GenericFormPage({ embedded, planningAccess }) {
               {row.map((field) => {
                 const isBomProductRow = decodedDoctype === "BOM" && row.some((entry) => entry.fieldname === "item") && row.some((entry) => entry.fieldname === "quantity");
                 const colClass = totals ? "min-w-0" :
-                  planningSchedule && row.some((entry) => entry.fieldname === "project") ? "min-w-0 md:col-span-6" :
+                  planningSchedule && field.fieldname === "sales_order_item" ? "min-w-0 md:col-span-12" :
+                  planningSchedule && row.some((entry) => entry.fieldname === "project") ? "min-w-0 md:col-span-4" :
                   isBomProductRow && field.fieldname === "item"
                     ? "md:col-span-6 lg:col-span-8"
                     : isBomProductRow && ["quantity", "uom"].includes(field.fieldname)
@@ -1637,7 +1645,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
 
                 return (
                   <div key={field.fieldname} className={`${decodedDoctype === "BOM" && field.fieldname === "item" ? "min-w-0 " : ""}${isBomForm && decodedDoctype !== "BOM" && field.fieldname === "item" ? "md:col-span-12" : colClass}`}>
-                    {field.fieldtype === "Check" ? (
+                    {field.fieldtype === "Check" || (decodedDoctype === "Operation Schedule Plan" && field.fieldname === "sales_order_item") ? (
                       renderField(field)
                     ) : (
                       <FormField
@@ -1693,13 +1701,17 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     return (
       <FormSection
         key={secKey}
+        hoverable={!(isWorkOrderForm || (isEmbedded && isProjectPlan))}
         title={section.label}
         description={section.description}
-        action={!isReadOnly && ((planningSchedule && secKey === "schedule_section") || (predesignForm && secKey === "details"))
-          ? <div className="ms-auto" ref={setPlanningTableAction} />
-          : section.action}
+        action={planningSchedule && secKey === "schedule_section" ? <div className="flex w-full min-w-0 flex-wrap items-end gap-2 md:w-auto md:justify-end">
+          <FormField className="min-w-0 flex-1 sm:min-w-56 sm:flex-none sm:w-64" label={t("operationPlanning.fetchFromRouting")} htmlFor="routing" error={errors.routing}>
+            {renderField(meta?.find((field) => field.fieldname === "routing") || { fieldname: "routing", fieldtype: "Link", options: "Routing" })}
+          </FormField>
+          {!isReadOnly && <div className="shrink-0" ref={setPlanningTableAction} />}
+        </div> : !isReadOnly && predesignForm && secKey === "details" ? <div className="ms-auto" ref={setPlanningTableAction} /> : section.action}
         headerClassName={compactPlanningForm ? (section.headerDivider ? "border-b border-border pb-3" : undefined) : compactStockReview || isWorkOrderForm || (isEmbedded && isProjectPlan) ? "border-b border-border pb-2" : isBomForm || section.headerDivider ? "border-b border-border pb-3" : undefined}
-        actionClassName={section.headerDivider ? "w-full justify-center md:w-auto md:justify-end" : undefined}
+        actionClassName={section.headerDivider || (planningSchedule && secKey === "schedule_section") ? "w-full justify-center md:w-auto md:justify-end" : undefined}
         icon={sectionIcon(section)}
         className={`${compactPlanningForm || compactStockReview || isBomForm || isWorkOrderForm || (isEmbedded && isProjectPlan) ? "mb-0 ring-0 hover:shadow-none" : "mb-3"} ${compactStockReview || isWorkOrderForm || (isEmbedded && isProjectPlan) ? "p-2" : ""} ${sectionIndex > 0 ? "border-t border-border/70" : ""} ${fillTable ? "flex min-h-0 flex-1 flex-col" : ""}`}
         contentClassName={fillTable ? "flex min-h-0 flex-1 flex-col" : section.contentClassName}

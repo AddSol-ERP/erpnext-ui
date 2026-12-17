@@ -20,6 +20,7 @@ export default function FormSection({
   headerClassName,
   actionClassName,
   contentClassName,
+  hoverable = true,
   collapsible = false,
   defaultOpen = true,
   errorCount = 0,
@@ -49,7 +50,7 @@ export default function FormSection({
     <section
       className={cn(
         "group/section relative overflow-hidden rounded-none bg-card ring-1 ring-foreground/10",
-        "transition-shadow duration-200 hover:shadow-soft",
+        hoverable && "transition-shadow duration-200 hover:shadow-soft",
         !collapsible && "p-3",
         className,
       )}

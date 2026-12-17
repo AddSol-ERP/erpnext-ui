@@ -4,15 +4,13 @@ export function planningDocumentSections(tabs, schedule, t) {
     const byName = new Map(sections.map((section) => [section.fieldname, section]));
     const context = byName.get("planning_context");
     const fields = context?.fields || [];
-    const routing = sections.flatMap((section) => section.fields).find((field) => field.fieldname === "routing");
-    const names = ["project", "sales_order", "sales_order_item", "customer"];
+    const names = ["project", "sales_order", "customer", "sales_order_item"];
     const ordered = names.flatMap((name) => sections.flatMap((section) => section.fields).filter((field) => field.fieldname === name));
     const contextFields = [
       ...ordered,
-      ...fields.filter((field) => !["company", "work_order"].includes(field.fieldname) && !names.includes(field.fieldname)),
-      ...(routing && !fields.includes(routing) ? [routing] : []),
+      ...fields.filter((field) => !["company", "work_order", "routing"].includes(field.fieldname) && !names.includes(field.fieldname)),
       ...(byName.get("")?.fields || []),
-    ].map((field) => field.fieldname === "routing" ? { ...field, label: t("operationPlanning.operationRouting") } : field);
+    ];
     const resourceNames = ["plan_resources_section", "resources_section"];
     return {
       main: [

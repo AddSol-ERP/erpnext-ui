@@ -75,17 +75,30 @@ def validate_plan_review(order):
 	previous = order.get_doc_before_save()
 	if previous and int(previous.docstatus or 0) == 1:
 		return
+	if (not order.get("sales_order") or not order.get("sales_order_item")) and order.get("custom_operation_schedule_plan"):
+		frappe.throw("An operation plan requires its exact Sales Order line.")
 	if not order.get("sales_order") or not order.get("sales_order_item"):
 		return
-	plans = frappe.get_all("Operation Schedule Plan", filters={"sales_order": order.sales_order,
-		"sales_order_item": order.sales_order_item, "docstatus": 1}, fields=["name", "modified"], limit_page_length=2)
-	if len(plans) > 1:
-		if int(order.docstatus or 0) == 1:
-			frappe.throw("Multiple submitted operation plans exist for this Sales Order line. Resolve them before submitting the Work Order.")
-		return
-	if not plans:
-		return
-	plan = frappe.get_doc("Operation Schedule Plan", plans[0].name)
+	selected = order.get("custom_operation_schedule_plan")
+	if selected:
+		from erpnext_ui.operation_planning import validate_selected_schedule
+		plan = validate_selected_schedule(selected, order.project, order.company, order.sales_order, order.sales_order_item)
+		if order.get("production_plan"):
+			production_plan = frappe.get_doc("Production Plan", order.production_plan)
+			production_plan.check_permission("read")
+			source = next((row for row in production_plan.po_items if row.name == order.get("production_plan_item")), None)
+			if not source or source.get("custom_operation_schedule_plan") != selected or (source.get("custom_operation_source") or "BOM") != (order.get("custom_operation_source") or "BOM"):
+				frappe.throw("The Work Order operation plan must match its Production Plan item.")
+	else:
+		plans = frappe.get_all("Operation Schedule Plan", filters={"sales_order": order.sales_order,
+			"sales_order_item": order.sales_order_item, "docstatus": 1}, fields=["name", "modified"], limit_page_length=2)
+		if len(plans) > 1:
+			if int(order.docstatus or 0) == 1:
+				frappe.throw("Multiple submitted operation plans exist for this Sales Order line. Resolve them before submitting the Work Order.")
+			return
+		if not plans:
+			return
+		plan = frappe.get_doc("Operation Schedule Plan", plans[0].name)
 	planned = {row.operation_head: row.get("approval_template") or "" for row in plan.schedule_items}
 	comparison = []
 	matched_heads = []

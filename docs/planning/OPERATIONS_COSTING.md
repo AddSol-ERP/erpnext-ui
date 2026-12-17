@@ -117,7 +117,7 @@ Standalone, submittable `Operation Schedule Plan` linked to a specific Sales
 Order item and its Project, and optionally to a Quotation and PreDesign Cost.
 The former Work Order reference is retained only for historical data. Each
 `Operation Schedule Plan Item` contains an `operation_head`, `start_date`,
-`end_date`, and an optional reusable approval rule. A head appears at most once per plan.
+`end_date`, and an optional Hold Point selected from reusable approval rules. A head appears at most once per plan.
 The schedule has no Operation, planned time, budget rate, or amount fields.
 
 The plan has two separate assignment tables. `Plan-Level Resource Assignment`

@@ -29,7 +29,7 @@ export default function WorkOrderForm({ tabs, doc, errors, renderSection, render
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       {renderSection(details, "work-order-details", 0, 1, false, true)}
       {(!doc.sales_order || !doc.sales_order_item) && <p className="mx-3 my-2 text-xs text-muted-foreground">{t("operationPlanning.unresolvedSalesLine")}</p>}
-      <OperationScheduleReference project={doc.project} salesOrder={doc.sales_order} salesOrderItem={doc.sales_order_item} operations={doc.operations || []} approvalRules={doc.custom_approval_rules || []} onApplyPlannedRule={Number(doc.docstatus) === 0 && !saving ? onApplyPlannedRule : undefined} />
+      <OperationScheduleReference project={doc.project} salesOrder={doc.sales_order} salesOrderItem={doc.sales_order_item} selectedPlan={doc.custom_operation_schedule_plan} operationSource={doc.custom_operation_source} operations={doc.operations || []} approvalRules={doc.custom_approval_rules || []} onApplyPlannedRule={Number(doc.docstatus) === 0 && !saving ? onApplyPlannedRule : undefined} />
       {Number(doc.docstatus) === 0 && renderSection({ label: "", fields: fieldsFor(["custom_operation_plan_reviewed"]) }, "work-order-plan-review", 0, 1, false, true)}
       {renderSection({ label: "", fields: fieldsFor(["required_items"]) }, "work-order-materials", 0, 1, false, true)}
     </div>

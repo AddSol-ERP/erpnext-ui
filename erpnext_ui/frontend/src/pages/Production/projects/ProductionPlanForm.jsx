@@ -27,10 +27,10 @@ export default function ProductionPlanForm({ tabs, doc, errors, renderSection, r
 
   return <div className="flex min-h-0 flex-1 flex-col">
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-      <FormSection title={<span className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span>{t("productionPlanForm.products")}</span>{header && <span className="font-normal text-muted-foreground">· {header}</span>}</span>} action={detailActions} headerClassName="border-b border-border pb-2" actionClassName="w-full justify-center md:w-auto md:justify-end" className="mb-0 p-2 ring-0 hover:shadow-none">
+      <FormSection title={<span className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span>{t("productionPlanForm.products")}</span>{header && <span className="font-normal text-muted-foreground">· {header}</span>}</span>} hoverable={false} action={detailActions} headerClassName="border-b border-border pb-2" actionClassName="w-full justify-center md:w-auto md:justify-end" className="mb-0 p-2 ring-0">
         <PlanProducts rows={doc.po_items || []} error={errors.po_items} t={t} />
       </FormSection>
-      {(doc.po_items || []).filter((row) => row.sales_order && row.sales_order_item).map((row, index) => <OperationScheduleReference key={row.name || `${row.sales_order}-${row.sales_order_item}-${index}`} project={doc.project} salesOrder={row.sales_order} salesOrderItem={row.sales_order_item} />)}
+      {(doc.po_items || []).filter((row) => row.sales_order && row.sales_order_item).map((row, index) => <OperationScheduleReference key={row.name || `${row.sales_order}-${row.sales_order_item}-${index}`} project={doc.project} salesOrder={row.sales_order} salesOrderItem={row.sales_order_item} selectedPlan={row.custom_operation_schedule_plan} operationSource={row.custom_operation_source} />)}
       {renderSection({ label: "", fields: fieldsFor(["mr_items"]) }, "production-plan-materials", 0, 1, false, true)}
       {Number(doc.docstatus) === 0 && <p role="note" className="mx-3 my-2 bg-muted/60 px-3 py-2 text-sm text-muted-foreground">{t("productionPlanForm.submitRequired")}</p>}
     </div>
