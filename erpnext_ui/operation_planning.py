@@ -113,10 +113,10 @@ def get_sales_line_schedules(sales_order, sales_order_item):
 				"start_date": row.start_date, "end_date": row.end_date,
 				"approval_template": row.get("approval_template"), "before_start_template": row.get("before_start_template"), "after_work_template": row.get("after_work_template")}
 				for row in plan.schedule_items],
-			"resources": [{"operation_head": row.get("operation_head"), "resource_type": row.resource_type,
-				"resource": row.get("employee") or row.get("workstation") or row.get("outsourced_team"),
+			"resources": [{"scope": scope, "operation_head": row.get("operation_head"), "resource_type": row.resource_type,
+				"resource_source": row.get("resource_source"), "resource": row.get("employee") or row.get("workstation") or row.get("outsourced_team"),
 				"planned_capacity": row.planned_capacity, "capacity_unit": row.capacity_unit}
-				for row in (plan.get("plan_resource_assignments") or []) + (plan.get("resource_assignments") or [])],
+				for scope, rows in (("plan", plan.get("plan_resource_assignments") or []), ("operation", plan.get("resource_assignments") or [])) for row in rows],
 		})
 	return result
 

@@ -1,5 +1,8 @@
 {
 	"operationPlanning": {
+		"resources": "नियोजित संसाधन",
+		"resourcesReferenceHelp": "ऑपरेशन योजना से, केवल संदर्भ के लिए।",
+		"plannedResourcesUnavailable": "चुनी गई ऑपरेशन योजना के संसाधन लोड नहीं हो सके।",
 		"productionItem": "उत्पादन आइटम",
 		"removeAssignmentsFirst": "इस ऑपरेशन को हटाने या बदलने से पहले {operation} के संसाधन असाइनमेंट हटाएँ।",
 		"newSchedule": "नई संचालन अनुसूची योजना",

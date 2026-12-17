@@ -1,5 +1,8 @@
 {
 	"operationPlanning": {
+		"resources": "الموارد المخططة",
+		"resourcesReferenceHelp": "من خطة العمليات، للرجوع إليها فقط.",
+		"plannedResourcesUnavailable": "تعذر تحميل موارد خطة العمليات المحددة.",
 		"productionItem": "صنف الإنتاج",
 		"removeAssignmentsFirst": "أزل تعيينات الموارد للعملية {operation} قبل حذفها أو تغييرها.",
 		"newSchedule": "خطة جدول عمليات جديدة",

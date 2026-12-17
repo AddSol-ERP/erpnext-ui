@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { get } from "../../../services/api";
 import { Button } from "../../../components/ui/button";
+import PlannedResources from "./PlannedResources.jsx";
 
 export default function OperationScheduleReference({ project, salesOrder, salesOrderItem, selectedPlan, operationSource, operations, approvalRules = [], onApplyPlannedRule }) {
   const { t } = useTranslation();
@@ -58,7 +59,7 @@ export default function OperationScheduleReference({ project, salesOrder, salesO
           </div>;
         })}</div>
         {operations && headsReady && operations.filter((op) => !plan.items.some((row) => row.operation_head === headOf(op))).map((op, index) => <p key={op.name || index} className="text-xs text-muted-foreground">{t("operationPlanning.unplannedOperation", { operation: op.operation })}</p>)}
-        {!!plan.resources?.length && <div className="text-xs text-muted-foreground"><strong>{t("operationPlanning.resources")}:</strong> {plan.resources.map((row) => [row.operation_head, row.resource_type, row.resource, row.planned_capacity ? `${row.planned_capacity} ${row.capacity_unit || ""}` : ""].filter(Boolean).join(" · ")).join("; ")}</div>}
+        {!!plan.resources?.length && <div><h4 className="mb-1 text-xs font-semibold">{t("operationPlanning.resources", { defaultValue: "Planned resources" })}</h4><PlannedResources resources={plan.resources} /></div>}
       </div>)}
     </>}
   </section>;

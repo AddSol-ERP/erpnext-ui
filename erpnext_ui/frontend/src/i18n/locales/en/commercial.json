@@ -39,6 +39,8 @@
 		"unresolvedSalesLine": "This Work Order does not identify a Sales Order line, so its operation plan cannot be determined.",
 		"unresolvedRequestLine": "The Sales Order line is not identified by this Material Request selection, so an operation plan cannot be determined here.",
 		"resources": "Planned resources",
+		"resourcesReferenceHelp": "From the operation plan, for reference only.",
+		"plannedResourcesUnavailable": "The selected operation plan's resources could not be loaded.",
 		"tentative": "Tentative plan",
 		"production": "Work Order",
 		"operationRouting": "Operation Routing",
