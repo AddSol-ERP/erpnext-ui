@@ -111,6 +111,9 @@ DOCUMENT_KEY_PATTERN = re.compile(r"^\[([A-Z0-9_]+)\]")
 # as a `[KEY]` marker, so renaming one later orphans the files already uploaded
 # under the old name. The first upload is the cheapest moment to get it right.
 DOCUMENT_ATTACHMENT_CONFIG = {
+    "Operation Schedule Plan": {
+        "SUPPORTING_DOCUMENT": {"label": "Operation planning document", "extensions": ["pdf", "jpg", "jpeg", "png", "webp", "doc", "docx", "xls", "xlsx", "csv", "dwg", "dxf", "step", "stp"], "max_size_mb": 20, "sort_order": 10},
+    },
     "Cutting Plan": {
         "CUTTING_DOCUMENT": {"label": "Cutting drawing or supporting document", "extensions": ["pdf", "jpg", "jpeg", "png", "webp", "dwg", "dxf", "step", "stp"], "max_size_mb": 20, "sort_order": 10},
     },
@@ -718,7 +721,7 @@ def _safe_stem(file_name, original_name, extension):
 
 
 @frappe.whitelist(allow_guest=False)
-def upload_document(doctype, docname, type_key, file_name=None, remark=None, bom_item=None):
+def upload_document(doctype, docname, type_key, file_name=None, remark=None, bom_item=None, schedule_item=None):
     """Attach an uploaded file to a transaction, as a private `File`.
 
     The document must already be SAVED: a `File` is attached by name, and there
@@ -766,6 +769,7 @@ def upload_document(doctype, docname, type_key, file_name=None, remark=None, bom
 
     _require_write(doctype, docname)
     _validate_bom_item_scope(doctype, docname, bom_item)
+    _validate_schedule_item_scope(doctype, docname, schedule_item)
 
     uploaded = frappe.request.files.get("file")
     if not uploaded:
@@ -793,7 +797,7 @@ def upload_document(doctype, docname, type_key, file_name=None, remark=None, bom
         )
 
     stem = _safe_stem(file_name, original_name, extension)
-    sequence = _next_sequence(doctype, docname, type_key)
+    sequence = _next_sequence("Operation Schedule Plan Item" if schedule_item else doctype, schedule_item or docname, type_key)
 
     remark_value = (remark or "").strip()[:140] or None
 
@@ -803,8 +807,8 @@ def upload_document(doctype, docname, type_key, file_name=None, remark=None, bom
     file_values = {
         "doctype": "File",
         "file_name": f"[{type_key}]{sequence}-{stem}.{extension}",
-        "attached_to_doctype": doctype,
-        "attached_to_name": docname,
+        "attached_to_doctype": "Operation Schedule Plan Item" if schedule_item else doctype,
+        "attached_to_name": schedule_item or docname,
         "attached_to_field": "attachments",
         "file_url": "",
         "is_private": 1,
@@ -836,7 +840,7 @@ def upload_document(doctype, docname, type_key, file_name=None, remark=None, bom
 
 
 @frappe.whitelist(allow_guest=False)
-def attach_document_link(doctype, docname, type_key, url, file_name=None, remark=None, bom_item=None):
+def attach_document_link(doctype, docname, type_key, url, file_name=None, remark=None, bom_item=None, schedule_item=None):
     """Attach an external HTTP(S) link with the same parent permissions as a file."""
     types = _attachment_types(doctype)
     if types is None or type_key not in types:
@@ -845,6 +849,7 @@ def attach_document_link(doctype, docname, type_key, url, file_name=None, remark
         frappe.throw(_("Save the document before attaching links to it."))
     _require_write(doctype, docname)
     _validate_bom_item_scope(doctype, docname, bom_item)
+    _validate_schedule_item_scope(doctype, docname, schedule_item)
 
     url = (url or "").strip()
     try:
@@ -858,10 +863,10 @@ def attach_document_link(doctype, docname, type_key, url, file_name=None, remark
     stem = _safe_stem(file_name, parsed.hostname, "url")
     values = {
         "doctype": "File",
-        "file_name": f"[{type_key}]{_next_sequence(doctype, docname, type_key)}-{stem}.url",
+        "file_name": f"[{type_key}]{_next_sequence('Operation Schedule Plan Item' if schedule_item else doctype, schedule_item or docname, type_key)}-{stem}.url",
         "file_url": url,
-        "attached_to_doctype": doctype,
-        "attached_to_name": docname,
+        "attached_to_doctype": "Operation Schedule Plan Item" if schedule_item else doctype,
+        "attached_to_name": schedule_item or docname,
         "attached_to_field": "attachments",
         "is_private": 1,
     }
@@ -875,7 +880,7 @@ def attach_document_link(doctype, docname, type_key, url, file_name=None, remark
 
 
 @frappe.whitelist(allow_guest=False)
-def list_document_attachments(doctype, docname, bom_item=None):
+def list_document_attachments(doctype, docname, bom_item=None, schedule_item=None):
     """Every stored attachment on one document, newest first.
 
     Read through the parent document's READ permission rather than the File's,
@@ -900,9 +905,12 @@ def list_document_attachments(doctype, docname, bom_item=None):
         )
 
     _validate_bom_item_scope(doctype, docname, bom_item)
+    _validate_schedule_item_scope(doctype, docname, schedule_item)
     file_filters = {"attached_to_doctype": doctype, "attached_to_name": docname}
     if doctype == "BOM" and frappe.db.has_column("File", "ui_bom_item"):
         file_filters["ui_bom_item"] = bom_item or ["is", "not set"]
+    if schedule_item:
+        file_filters = {"attached_to_doctype": "Operation Schedule Plan Item", "attached_to_name": schedule_item}
 
     # The remark column is a Custom Field that only exists after
     # patches/v1_0/add_file_ui_remark_field.py has run; SELECTing it before
@@ -978,12 +986,20 @@ def delete_document_attachment(file_name):
     if not row:
         frappe.throw(_("Document not found."))
 
-    types = _attachment_types(row.attached_to_doctype)
+    parent_doctype = row.attached_to_doctype
+    parent_name = row.attached_to_name
+    if parent_doctype == "Operation Schedule Plan Item":
+        parent_name = frappe.db.get_value(parent_doctype, parent_name, "parent")
+        if not parent_name:
+            frappe.throw(_("The operation's parent plan is unavailable."), frappe.PermissionError)
+        _validate_schedule_item_scope("Operation Schedule Plan", parent_name, row.attached_to_name)
+        parent_doctype = "Operation Schedule Plan"
+    types = _attachment_types(parent_doctype)
     match = DOCUMENT_KEY_PATTERN.match(row.file_name or "")
     if types is None or not match or match.group(1) not in types:
         frappe.throw(_("That file is not a document attachment."))
 
-    _require_write(row.attached_to_doctype, row.attached_to_name)
+    _require_write(parent_doctype, parent_name)
 
     if row.attached_to_doctype == "Cutting Plan":
         frappe.db.get_value("Cutting Plan", row.attached_to_name, "name", for_update=True)
@@ -1004,3 +1020,12 @@ def _validate_bom_item_scope(doctype, docname, bom_item):
         frappe.throw(_("Run bench migrate before uploading BOM item files."))
     if not frappe.db.exists("BOM Item", {"name": bom_item, "parent": docname, "parenttype": "BOM", "parentfield": "items"}):
         frappe.throw(_("Save this BOM item before attaching files."), frappe.PermissionError)
+
+
+def _validate_schedule_item_scope(doctype, docname, schedule_item):
+    if not schedule_item:
+        return
+    if doctype != "Operation Schedule Plan":
+        frappe.throw(_("Operation attachments require an Operation Schedule Plan."))
+    if not frappe.db.exists("Operation Schedule Plan Item", {"name": schedule_item, "parent": docname, "parenttype": doctype, "parentfield": "schedule_items"}):
+        frappe.throw(_("Save this operation in the plan before attaching files."), frappe.PermissionError)

@@ -40,7 +40,7 @@ def get_project_production_schedules(project):
 			continue
 		plan = frappe.get_doc("Operation Schedule Plan", header.name)
 		plan.check_permission("read")
-		result.append({"name": plan.name, **line})
+		result.append({"name": plan.name, "customer": getattr(plan, "customer", None), **line})
 	return result
 
 
@@ -80,7 +80,7 @@ def get_sales_line_schedules(sales_order, sales_order_item):
 		result.append({
 			"name": plan.name,
 			"project": plan.project,
-			"items": [{"operation_head": row.operation_head, "description": row.description,
+			"items": [{"name": row.name, "operation_head": row.operation_head, "description": row.description,
 				"start_date": row.start_date, "end_date": row.end_date,
 				"approval_template": row.get("approval_template")}
 				for row in plan.schedule_items],

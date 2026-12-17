@@ -14,7 +14,7 @@ class BomAttachmentTests(unittest.TestCase):
 			node
 			for node in tree.body
 			if isinstance(node, ast.FunctionDef)
-			and node.name in ("_validate_bom_item_scope", "list_document_attachments")
+			and node.name in ("_validate_bom_item_scope", "_validate_schedule_item_scope", "list_document_attachments")
 		]
 		for node in functions:
 			node.decorator_list = []
@@ -65,3 +65,18 @@ class BomAttachmentTests(unittest.TestCase):
 		with self.assertRaises(PermissionError):
 			self.ctx["list_document_attachments"]("BOM", "BOM-1", "ROW-1")
 		self.frappe.get_all.assert_not_called()
+
+	def test_schedule_row_scope_checks_parent_and_separates_plan_files(self):
+		self.ctx["_validate_schedule_item_scope"]("Operation Schedule Plan", "OSP-1", "ROW-1")
+		self.frappe.db.exists.assert_called_with("Operation Schedule Plan Item", {"name": "ROW-1", "parent": "OSP-1", "parenttype": "Operation Schedule Plan", "parentfield": "schedule_items"})
+		self.ctx["list_document_attachments"]("Operation Schedule Plan", "OSP-1", schedule_item="ROW-1")
+		self.assertEqual(self.frappe.get_all.call_args.kwargs["filters"], {"attached_to_doctype": "Operation Schedule Plan Item", "attached_to_name": "ROW-1"})
+		self.ctx["list_document_attachments"]("Operation Schedule Plan", "OSP-1")
+		self.assertEqual(self.frappe.get_all.call_args.kwargs["filters"], {"attached_to_doctype": "Operation Schedule Plan", "attached_to_name": "OSP-1"})
+
+	def test_schedule_scope_rejects_other_parents_or_missing_rows(self):
+		with self.assertRaises(PermissionError):
+			self.ctx["_validate_schedule_item_scope"]("BOM", "BOM-1", "ROW-1")
+		self.frappe.db.exists.return_value = False
+		with self.assertRaises(PermissionError):
+			self.ctx["_validate_schedule_item_scope"]("Operation Schedule Plan", "OSP-2", "ROW-1")

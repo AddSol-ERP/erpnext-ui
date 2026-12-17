@@ -53,6 +53,13 @@ class OperationSchedulePlan(Document):
 		seen_heads = set()
 		previous = self.get_doc_before_save()
 		previous_items = {row.name: row for row in (previous.get("schedule_items") or [])} if previous else {}
+		current_names = {row.name for row in self.get("schedule_items") or []}
+		removed = set(previous_items) - current_names
+		if removed:
+			# Keep existing files accessible on the plan if their operation is removed.
+			frappe.db.sql("""UPDATE `tabFile` SET attached_to_doctype = %s, attached_to_name = %s
+				WHERE attached_to_doctype = %s AND attached_to_name IN %s""",
+				("Operation Schedule Plan", self.name, "Operation Schedule Plan Item", tuple(removed)))
 		for row in self.get("schedule_items") or []:
 			old = previous_items.get(row.name)
 			if row.get("approval_template") and (not old or old.get("approval_template") != row.approval_template):

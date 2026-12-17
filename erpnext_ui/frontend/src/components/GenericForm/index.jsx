@@ -1568,6 +1568,8 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                   approvalOperations={cf.options === "UI Operation Approval Rule" && ["BOM", "Work Order"].includes(decodedDoctype) ? doc.operations || [] : undefined}
                   bomAttachments={decodedDoctype === "BOM" && cf.fieldname === "items" && attachmentsEnabled}
                   bomName={decodedName}
+                  scheduleAttachments={planningSchedule && cf.fieldname === "schedule_items" && attachmentsEnabled}
+                  scheduleName={!isNew && !dirty ? decodedName : null}
                   totalField={decodedDoctype === "BOM" && cf.fieldname === "items" ? (bomTableColumns(cf.options, childFields)?.includes("amount") ? "amount" : "custom_purchase_amount") : undefined}
                   calculateBasePriceAmount={decodedDoctype === "PreDesign Cost" && cf.fieldname === "items"}
                   dateRangeFields={decodedDoctype === "Operation Schedule Plan" && cf.options === "Operation Schedule Plan Item"

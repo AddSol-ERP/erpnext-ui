@@ -46,6 +46,8 @@ export default function ChildTable({
   compactFields,
   bomAttachments = false,
   bomName,
+  scheduleAttachments = false,
+  scheduleName,
   totalField,
   calculateBasePriceAmount = false,
   currency,
@@ -70,6 +72,7 @@ export default function ChildTable({
 }) {
   const { t } = useTranslation();
   const title = titleProp ?? t("common.items");
+  const rowAttachments = bomAttachments || scheduleAttachments;
   const toast = useToast();
   const [data, setData] = useState(value || []);
   const [editingRow, setEditingRow] = useState(null);
@@ -414,7 +417,7 @@ export default function ChildTable({
           <dl className={`grid min-w-0 grid-cols-2 gap-x-3 gap-y-2 ${responsiveCards ? "lg:grid-cols-4" : ""}`}>
             {visibleColumns.map((col) => <div key={col.field} className={`min-w-0 ${["item_code", "item_name", "description", "operation"].includes(col.field) ? "col-span-2" : ""}`}><dt className="text-xs text-muted-foreground">{col.label}</dt><dd className="mt-0.5 min-w-0 text-sm">{renderCell(row, col, rowIndex, true)}</dd></div>)}
           </dl>
-          {bomAttachments && <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => { setEditingRow(null); setAttachmentRow(rowIndex); }}>{t("attachments.open")}</Button>}
+          {rowAttachments && <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => { setEditingRow(null); setAttachmentRow(rowIndex); }}>{t("attachments.open")}</Button>}
         </div>)}
         {totalField && totalColumnIndex >= 0 && <div className="flex justify-between gap-2 border-t border-border px-3 py-2 text-sm"><span className="text-muted-foreground">{t(totalField === "custom_purchase_amount" ? "bomForm.totalPurchaseAmount" : "bomForm.totalAmount")}</span><span className="font-semibold tabular-nums">{currency ? `${currency} ` : ""}{precisionSupported ? formatBomNumber(total, bomDisplayPrecision(totalField, "Currency", precision?.[totalField])) : total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>}
       </div>
@@ -428,7 +431,7 @@ export default function ChildTable({
                 <TableHead key={col.field} className={`${headClass} ${columnWidth(col)}`}>{col.label}</TableHead>
               ))}
 
-              {bomAttachments && <TableHead className={headClass}>{t("attachments.open")}</TableHead>}
+              {rowAttachments && <TableHead className={headClass}>{t("attachments.open")}</TableHead>}
               <TableHead className={`${headClass} w-20 text-end`}>{t("common.actions")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -436,7 +439,7 @@ export default function ChildTable({
           <TableBody>
             {data.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={visibleColumns.length + 2 + (bomAttachments ? 1 : 0)}>
+                <TableCell colSpan={visibleColumns.length + 2 + (rowAttachments ? 1 : 0)}>
                   {emptyMessage}
                 </TableCell>
               </TableRow>
@@ -455,7 +458,7 @@ export default function ChildTable({
                     </TableCell>
                   ))}
 
-                  {bomAttachments && <TableCell><Button type="button" variant="outline" size="sm" onClick={() => { setEditingRow(null); setAttachmentRow(rowIndex); }}>{t("attachments.open")}</Button></TableCell>}
+                  {rowAttachments && <TableCell><Button type="button" variant="outline" size="sm" onClick={() => { setEditingRow(null); setAttachmentRow(rowIndex); }}>{t("attachments.open")}</Button></TableCell>}
                   <TableCell>
                     {renderActions(rowIndex)}
                   </TableCell>
@@ -471,7 +474,7 @@ export default function ChildTable({
               <TableCell className="font-semibold tabular-nums">
                 {currency ? `${currency} ` : ""}{precisionSupported ? formatBomNumber(total, bomDisplayPrecision(totalField, "Currency", precision?.[totalField])) : total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </TableCell>
-              <TableCell colSpan={visibleColumns.length - totalColumnIndex + (bomAttachments ? 1 : 0)} />
+              <TableCell colSpan={visibleColumns.length - totalColumnIndex + (rowAttachments ? 1 : 0)} />
             </TableRow>
           </TableFooter>}
         </Table>
@@ -479,10 +482,10 @@ export default function ChildTable({
 
       {precisionSupported && precisionState.key === precisionKey && precisionState.error && <p role="alert" className="text-xs text-destructive">{t("bomForm.precisionUnavailable")}</p>}
 
-      {bomAttachments && attachmentRow != null && data[attachmentRow] && <AppModal show onClose={() => setAttachmentRow(null)} width="lg"
-        title={`${t("attachments.open")} · ${data[attachmentRow].item_code || attachmentRow + 1}`}>
-        <AttachmentsPanel key={`${bomName || "new"}-${data[attachmentRow].name || attachmentRow}`} doctype="BOM"
-          docname={bomName && data[attachmentRow].name ? bomName : null} bomItem={data[attachmentRow].name} readOnly={disabled} />
+      {rowAttachments && attachmentRow != null && data[attachmentRow] && <AppModal show onClose={() => setAttachmentRow(null)} width="lg"
+        title={`${t("attachments.open")} · ${data[attachmentRow].item_code || data[attachmentRow].operation_head || attachmentRow + 1}`}>
+        <AttachmentsPanel key={`${(scheduleAttachments ? scheduleName : bomName) || "new"}-${data[attachmentRow].name || attachmentRow}`} doctype={scheduleAttachments ? "Operation Schedule Plan" : "BOM"}
+          docname={(scheduleAttachments ? scheduleName : bomName) && data[attachmentRow].name ? (scheduleAttachments ? scheduleName : bomName) : null} bomItem={bomAttachments ? data[attachmentRow].name : undefined} scheduleItem={scheduleAttachments ? data[attachmentRow].name : undefined} readOnly={disabled} />
       </AppModal>}
       {editingRow != null && data[editingRow] && <AppModal show onClose={cancelRowEditor} width={onOperationRulesChange ? "xl" : "lg"}
         contentClassName={onOperationRulesChange && !compactBomOperations ? "h-[min(85vh,52rem)]" : undefined}

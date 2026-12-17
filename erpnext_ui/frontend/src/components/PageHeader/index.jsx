@@ -8,6 +8,7 @@ import {
   CircleUser,
   ChevronDown,
   LogOut,
+  MoreHorizontal,
 } from "lucide-react";
 import applyTheme from "../../utils/theme";
 import { get, post } from "../../services/api";
@@ -28,36 +29,18 @@ import FontSizeControl from "../FontSizeControl";
 import { TOP_BAR } from "../../config/topBar";
 
 /**
- * Breadcrumb row. Rendered ONCE: it used to be mounted twice (`hidden md:flex`
- * and `md:hidden`) with identical content, because the two variants were
- * believed to differ — they do not, both are `flex flex-wrap`, so the only
- * effect was two copies of every crumb in the DOM and two `key` collisions
- * waiting to happen.
+ * Keep the current page visible on mobile and put parent links in a menu.
  */
 function Breadcrumbs({ breadcrumbs, navigate, className = "" }) {
+  const { t } = useTranslation();
+  const ancestors = breadcrumbs.slice(0, -1);
+  const current = breadcrumbs[breadcrumbs.length - 1];
   return (
-    <div className={`flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground ${className}`}>
-      {breadcrumbs.map((b, i) => {
-        const isLast = i === breadcrumbs.length - 1;
-        return (
-          <div key={i} className="flex items-center gap-1">
-            <span
-              onClick={() => b.path && navigate(b.path)}
-              className={
-                b.path
-                  ? "cursor-pointer transition-colors hover:text-primary"
-                  : isLast
-                    ? "font-medium text-foreground"
-                    : ""
-              }
-            >
-              {b.label}
-            </span>
-            {!isLast && <span className="opacity-40">/</span>}
-          </div>
-        );
-      })}
-    </div>
+    <nav aria-label={t("common.breadcrumbs", { defaultValue: "Breadcrumb" })} className={`flex min-w-0 max-w-full items-center gap-1 overflow-hidden whitespace-nowrap text-[11px] text-muted-foreground ${className}`}>
+      {ancestors.length > 0 && <div className="flex shrink-0 items-center gap-1 sm:hidden"><DropdownMenu><DropdownMenuTrigger asChild><button type="button" aria-label={t("common.parentPages", { defaultValue: "Show parent pages" })} className="inline-flex h-5 min-w-7 items-center justify-center rounded hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"><MoreHorizontal className="size-4" /></button></DropdownMenuTrigger><DropdownMenuContent align="start" className="w-auto max-w-[min(20rem,85vw)]">{ancestors.map((item, index) => <DropdownMenuItem key={index} disabled={!item.path} onSelect={() => item.path && navigate(item.path)} className="whitespace-normal break-words">{item.label}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu><span aria-hidden className="opacity-40">/</span></div>}
+      {ancestors.map((item, index) => <div key={index} className="hidden min-w-0 items-center gap-1 sm:flex">{item.path ? <button type="button" onClick={() => navigate(item.path)} title={item.label} className="max-w-40 truncate text-start transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring">{item.label}</button> : <span title={item.label} className="max-w-40 truncate">{item.label}</span>}<span aria-hidden className="shrink-0 opacity-40">/</span></div>)}
+      {current && <span aria-current="page" title={current.label} className="min-w-0 shrink truncate font-medium text-foreground">{current.label}</span>}
+    </nav>
   );
 }
 

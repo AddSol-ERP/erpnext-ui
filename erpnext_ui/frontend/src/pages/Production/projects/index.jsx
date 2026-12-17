@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import PlanningContent from "./PlanningContent";
 import DirectPlanningForm from "./DirectPlanningForm";
 import PlanningReviewDialog from "./PlanningReviewDialog";
+import OperationPlanDetails from "./OperationPlanDetails";
 import { mergeWarehouseDefaults } from "./bomDraft";
 import JobCardPreviewModal from "../job-cards/JobCardPreviewModal";
 import { canSaveAndSubmitPlan, submitSavedPlan } from "./submitPlan";
@@ -78,6 +79,9 @@ function Workspace({ project }) {
   const [schedulesLoaded, setSchedulesLoaded] = useState(false);
   const [operationSource, setOperationSource] = useState("Operation Plan");
   const scheduleName = params.get("operation_plan") || "";
+  const [fromOperationPlan] = useState(Boolean(scheduleName));
+  const [showOperationPlan, setShowOperationPlan] = useState(false);
+  const [entry, setEntry] = useState(scheduleName ? "schedule" : "");
   const scheduleRefreshKey = `${step}:${params.get("plan") || ""}`;
   const schedule = schedules.find((row) => row.name === scheduleName);
   const scheduleRow = schedule?.row;
@@ -93,6 +97,7 @@ function Workspace({ project }) {
   const selectedSalesLine = pendingItems.find((row) => row.row === salesLine);
   const selectedBom = data?.boms?.find((row) => row.name === bomItems[0]?.bom);
   const validBomItems = bomItems.length === 1 && bomItems.every((row) => row.bom && Number.isFinite(Number(row.qty)) && Number(row.qty) > 0) && !!selectedSalesLine && selectedSalesLine.item_code === selectedBom?.item && Number(bomItems[0].qty) <= Number(selectedSalesLine.pending_qty);
+  const itemValid = entry === "request" ? validRequestItem : !!selectedSalesLine && Number(bomItems[0].qty) > 0 && Number(bomItems[0].qty) <= Number(selectedSalesLine.pending_qty);
   useEffect(() => {
     if (!project || data?.planning_mode !== "BOM-based") return;
     let active = true;
@@ -103,6 +108,7 @@ function Workspace({ project }) {
   }, [project, data?.planning_mode]);
   const [start, setStart] = useState("");
   const [warehouses, setWarehouses] = useState({ source: "", wip: "", fg: "" });
+  const detailsValid = !!start && !!warehouses.source && !!warehouses.fg && (!schedule || (!!warehouses.wip && warehouses.wip !== warehouses.source && warehouses.wip !== warehouses.fg));
   const [preview, setPreview] = useState(null);
   const [draftReview, setDraftReview] = useState(null);
   const [creationReview, setCreationReview] = useState(null);
@@ -158,6 +164,7 @@ function Workspace({ project }) {
     try { await fn(); } catch (e) { setError(e.message); } finally { setBusy(false); }
   }, []);
   const invalidate = () => { revision.current += 1; setPreview(null); planDraftRef.current = null; };
+  const changeOperationSource = (value) => { revision.current += 1; setOperationSource(value); };
   useEffect(() => {
     if (!scheduleRow) return;
     // Synchronize the asynchronously loaded schedule with the draft inputs.
@@ -196,10 +203,11 @@ function Workspace({ project }) {
   const reviewPlan = useCallback((detail) => run(async () => {
     const doc = planDraftRef.current || preview || await buildPlan();
     setDraftReview({ doc, detail, onDraftChange: (value) => { planDraftRef.current = value; } });
-  }), [run, preview, buildPlan]);
+  }), [run, preview, buildPlan, setDraftReview]);
   const savePlan = useCallback((detail = null, submitAfterSave = false) => run(async () => {
     if (submitAfterSave && !await canSaveAndSubmitPlan()) throw new Error(t("productionPlanForm.saveSubmitUnavailable"));
     const plan = planDraftRef.current || preview || await buildPlan();
+    if (schedule && plan.po_items?.[0]) plan.po_items[0].custom_operation_source = operationSource;
     const res = await saveDocument({ doctype: "Production Plan", doc: plan });
     if (!res.data?.name) throw new Error(t("manufacturing.planSaveMissingName"));
     setData((current) => current ? { ...current, plans: [res.data, ...current.plans.filter((plan) => plan.name !== res.data.name)] } : current);
@@ -221,7 +229,7 @@ function Workspace({ project }) {
       }
     }
     await load();
-  }), [run, preview, buildPlan, load, setParams, t, schedule, warehouses]);
+  }), [run, preview, buildPlan, load, setParams, t, schedule, warehouses, operationSource]);
   useEffect(() => {
     setHeader({ title: t("projects.planning"), subtitle: data ? `${data.project.project_name} · ${data.project.company}` : project, breadcrumbs: [
       { label: t("projects.title"), path: "/projects" },
@@ -249,13 +257,17 @@ function Workspace({ project }) {
         className="px-2 pt-2 sm:px-3 [&_button]:gap-1 [&_button]:pb-1.5 [&_button>span:first-child>span]:size-7"
         onSelect={busy || planDirty ? undefined : (index) => selectStep(STEP_KEYS[index])} />
       <div className="space-y-5 p-3 sm:p-5">
-      {step === "plans" && !selectedPlan && <div className="space-y-3 border-b border-border/60 pb-5">
-        <FormField label={t("manufacturing.pendingOperationPlans", { defaultValue: "Pending Operation Plans" })}><FormSelect value={scheduleName} disabled={busy || !schedulesLoaded} placeholder={t("manufacturing.selectOperationPlan", { defaultValue: "Select an operation plan (optional)" })} options={schedules.map((row) => ({ value: row.name, label: `${row.name} · ${row.item_code} · ${row.item_name || ""} · ${row.sales_order} · ${row.row} · ${row.pending_qty} ${row.stock_uom || ""}` }))} onChange={(value) => { invalidate(); setParams((previous) => { const next = new URLSearchParams(previous); if (value) next.set("operation_plan", value); else next.delete("operation_plan"); return next; }); }} /></FormField>
-        {schedulesLoaded && !scheduleError && !schedules.length && <p className="text-xs text-muted-foreground">{t("manufacturing.noPendingOperationPlans", { defaultValue: "No submitted operation plans have a pending production quantity." })}</p>}
-        {scheduleError && <p role="alert" className="text-sm text-destructive">{scheduleError}</p>}
-        {schedulesLoaded && scheduleName && !schedule && <p role="alert" className="text-sm text-destructive">{t("manufacturing.operationPlanUnavailable", { defaultValue: "This operation plan is unavailable, has no pending quantity, or you do not have access to it. Select another plan." })}</p>}
-        {schedule && <><FormField label={t("manufacturing.operationSource", { defaultValue: "Operations to use" })}><FormSelect value={operationSource} disabled={busy} options={[{ value: "Operation Plan", label: t("manufacturing.useOperationPlan", { defaultValue: "Operation Plan" }) }, { value: "BOM", label: t("manufacturing.useBomOperations", { defaultValue: "BOM operations" }) }]} onChange={(value) => { invalidate(); setOperationSource(value); }} /></FormField><p className="text-xs text-muted-foreground">{t("manufacturing.operationSourceHelp", { defaultValue: "Operation Plan uses its sequence and hold points. Each operation head must have exactly one matching BOM operation for duration and workstation. BOM operations keeps the BOM sequence and hold points." })}</p></>}
+      {step === "plans" && !selectedPlan && !fromOperationPlan && <div className="space-y-3 border-b border-border/60 pb-4">
+        {!fromOperationPlan && <div className="space-y-3">
+          <h2 className="text-sm font-semibold">{t("manufacturing.choosePlanningStart", { defaultValue: "How would you like to start?" })}</h2>
+          <div className="flex flex-wrap gap-2">{[["schedule", t("manufacturing.fromOperationPlan", { defaultValue: "Operation Plan" })], ["sales", t("manufacturing.fromSalesItem", { defaultValue: "Sales Order item" })], ...(data.planning_mode === "BOM-based" ? [["request", t("manufacturing.sources.Material Request")]] : [])].map(([value, label]) => <Button key={value} type="button" variant={entry === value ? "default" : "outline"} onClick={() => { if (value === entry) return; invalidate(); setEntry(value); setSource(value === "request" ? "Material Request" : "BOM"); setSourceName(""); setRequestItem(""); setSalesLine(""); setBomItems([{ bom: "", qty: 1 }]); setParams((previous) => { const next = new URLSearchParams(previous); next.delete("operation_plan"); return next; }); }}>{label}</Button>)}</div>
+          {entry === "schedule" && <FormField label={t("manufacturing.pendingOperationPlans", { defaultValue: "Pending Operation Plans" })}><FormSelect value={scheduleName} disabled={busy || !schedulesLoaded} placeholder={t("manufacturing.selectOperationPlan", { defaultValue: "Select an operation plan" })} options={schedules.map((row) => ({ value: row.name, label: `${row.name} · ${row.item_code} · ${row.item_name || ""} · ${row.sales_order} · ${row.row} · ${row.pending_qty} ${row.stock_uom || ""}` }))} onChange={(value) => { invalidate(); setParams((previous) => { const next = new URLSearchParams(previous); if (value) next.set("operation_plan", value); else next.delete("operation_plan"); return next; }); }} /></FormField>}
+          {entry === "schedule" && schedulesLoaded && !scheduleError && !schedules.length && <p className="text-xs text-muted-foreground">{t("manufacturing.noPendingOperationPlans", { defaultValue: "No submitted operation plans have a pending production quantity." })}</p>}
+          {entry === "schedule" && scheduleError && <p role="alert" className="text-sm text-destructive">{scheduleError}</p>}
+          {entry === "schedule" && schedulesLoaded && scheduleName && !schedule && <p role="alert" className="text-sm text-destructive">{t("manufacturing.operationPlanUnavailable", { defaultValue: "This operation plan is unavailable, has no pending quantity, or you do not have access to it." })}</p>}
+        </div>}
       </div>}
+      {step === "plans" && !selectedPlan && fromOperationPlan && schedulesLoaded && !schedule && <p role="alert" className="text-sm text-destructive">{scheduleError || t("manufacturing.operationPlanUnavailable", { defaultValue: "This operation plan is unavailable, has no pending quantity, or you do not have access to it." })}</p>}
       {step === "orders" && selectedWorkOrder ? canResumeWorkOrder ? <><GenericFormPage key={`order-${selectedWorkOrder}-${workOrderRevision}`} embedded={{ doctype: "Work Order", name: selectedWorkOrder, onDirtyChange: setPlanDirty, onClose: closeWorkOrder,
         header: <div className="flex min-w-0 flex-wrap items-center gap-2">{switchableOrders.length > 1 ? <div className="w-full sm:w-72"><FormSelect value={selectedWorkOrder} aria-label={t("manufacturing.switchWorkOrder")} disabled={busy || planDirty} options={switchableOrders.map((order) => ({ value: order.name, label: `${order.name} · ${order.qty ?? "—"} · ${order.status || "—"}` }))} onChange={(name) => resumeWorkOrder(name, currentWorkOrder.production_plan)} /></div> : <span className="text-xs text-muted-foreground">{selectedWorkOrder}</span>}{planDirty && switchableOrders.length > 1 && <span className="text-xs text-muted-foreground">{t("manufacturing.saveBeforeSwitch")}</span>}</div>,
         onSaved: () => run(async () => { await load(); setWorkOrderRevision((value) => value + 1); }),
@@ -269,13 +281,13 @@ function Workspace({ project }) {
         header: <span className="text-xs text-muted-foreground">{selectedPlan}</span>,
         onSaved: () => run(async () => { await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.delete("detail"); return next; }); setPlanRevision((value) => value + 1); }),
         onSubmitted: () => run(async () => { await load(); setParams((previous) => { const next = new URLSearchParams(previous); next.delete("detail"); return next; }); setPlanRevision((value) => value + 1); }),
-      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : step === "plans" && data.planning_mode === "Direct planning" ? <DirectPlanningForm project={project} data={data} schedule={schedule} operationSource={operationSource} scheduleUnavailable={Boolean(scheduleName && !schedule)} warehouses={warehouses} canSubmit={canSubmitPlan} reviewingDetails={Boolean(draftReview)} onWarehouse={(key, value) => setWarehouses((old) => ({ ...old, [key]: value }))} onReview={setDraftReview} onCreated={async (name, detail, warning, orders) => { await load(); setError(warning || ""); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", orders ? "orders" : "plans"); next.set("plan", name); if (orders?.length === 1) next.set("work_order", orders[0]); else next.delete("work_order"); if (detail) next.set("detail", detail); else next.delete("detail"); return next; }); }} /> : <PlanningContent step={step} data={data} schedule={schedule} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy}
+      }} /></> : <p role="alert" className="text-sm text-destructive">{t("manufacturing.planUnavailable")}</p> : step === "plans" && data.planning_mode === "Direct planning" ? <DirectPlanningForm key={entry} project={project} data={data} schedule={schedule} visible={!!entry && (entry !== "schedule" || !!schedule)} operationSource={operationSource} onOperationSourceChange={changeOperationSource} onViewPlan={() => setShowOperationPlan(true)} scheduleUnavailable={Boolean(scheduleName && !schedule)} warehouses={warehouses} canSubmit={canSubmitPlan} reviewingDetails={Boolean(draftReview)} onWarehouse={(key, value) => setWarehouses((old) => ({ ...old, [key]: value }))} onReview={setDraftReview} onCreated={async (name, detail, warning, orders) => { await load(); setError(warning || ""); setParams((previous) => { const next = new URLSearchParams(previous); next.set("step", orders ? "orders" : "plans"); next.set("plan", name); if (orders?.length === 1) next.set("work_order", orders[0]); else next.delete("work_order"); if (detail) next.set("detail", detail); else next.delete("detail"); return next; }); }} /> : <PlanningContent step={step} data={data} visible={!!entry && (entry !== "schedule" || !!schedule)} itemValid={itemValid} bomValid={validBomItems} detailsValid={detailsValid} entry={entry} schedule={schedule} onViewPlan={() => setShowOperationPlan(true)} operationSource={operationSource} source={source} sourceName={sourceName} qty={qty} start={start} warehouses={warehouses} preview={preview} busy={busy}
       onSource={(value) => { invalidate(); setSource(value); setSourceName(""); setRequestItem(""); setRequestItems([]); setRequestLoading(false); setQty(1); }}
       onSourceName={(value) => { invalidate(); setSourceName(value); setRequestItem(""); setRequestItems([]); setRequestLoading(!!value); }}
       requestItems={requestItems} requestItem={requestItem} requestLoading={requestLoading}
       onRequestItem={(value) => { invalidate(); setRequestItem(value); setQty(requestItems.find((row) => row.name === value)?.pending || ""); }}
-      bomItems={bomItems} onBomItems={(rows) => { invalidate(); setBomItems(rows); if (rows[0]?.bom !== bomItems[0]?.bom) setSalesLine(schedule?.row || ""); }}
-      pendingItems={pendingItems.filter((row) => row.item_code === selectedBom?.item)} salesLine={salesLine} onSalesLine={(value) => { invalidate(); setSalesLine(value); setBomItems((rows) => rows.map((row) => ({ ...row, qty: pendingItems.find((item) => item.row === value)?.pending_qty ?? "" }))); }}
+      bomItems={bomItems} onBomItems={(rows) => { invalidate(); setBomItems(rows);  }}
+      pendingItems={pendingItems} salesLine={salesLine} onSalesLine={(value) => { invalidate(); setSalesLine(value); setBomItems([{ bom: "", qty: pendingItems.find((item) => item.row === value)?.pending_qty ?? "" }]); }}
       canCreatePlan={!busy && (!scheduleName || !!schedule) && (source === "BOM" ? validBomItems : !!sourceName && validRequestItem) && !!start && !!warehouses.source && !!warehouses.fg && (!schedule || (!!warehouses.wip && warehouses.wip !== warehouses.source && warehouses.wip !== warehouses.fg))} onCreateDetails={reviewPlan}
       onQty={(value) => { invalidate(); setQty(value); }}
       onStart={(value) => { invalidate(); setStart(value); }}
@@ -286,7 +298,11 @@ function Workspace({ project }) {
       onCreateBom={() => navigate(`/projects/view/${encodeURIComponent(project)}/bom/create`)} onCreateOrders={createOrders} onOrder={openWorkOrderReview} onJob={setJob} />
       }
       </div>
-      {!selectedPlan && !selectedWorkOrder && !(step === "plans" && data.planning_mode === "Direct planning") && <div className="flex items-center justify-between gap-2 border-t border-border/60 px-3 py-2">
+      {step === "plans" && !selectedPlan && data.planning_mode === "BOM-based" && !!entry && (entry !== "schedule" || !!schedule) && itemValid && (entry === "request" || validBomItems) && detailsValid && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 px-3 py-3">
+        {canSubmitPlan && <Button size="sm" variant="outline" disabled={busy} onClick={() => setCreationReview({ submitAfterSave: false })}>{t("manufacturing.saveDraft", { defaultValue: "Save Draft" })}</Button>}
+        <Button size="sm" disabled={busy || canSubmitPlan === null} onClick={() => setCreationReview({ submitAfterSave: Boolean(canSubmitPlan) })}>{schedule && canSubmitPlan ? t("manufacturing.createPlanAndOrder", { defaultValue: "Submit Plan and Create Work Order" }) : t(canSubmitPlan ? "productionPlanForm.saveAndSubmit" : "common.save")}<Save /></Button>
+      </div>}
+      {!selectedPlan && !selectedWorkOrder && step !== "plans" && <div className="flex items-center justify-between gap-2 border-t border-border/60 px-3 py-2">
         <Button size="sm" variant="outline" disabled={busy || stepIndex === 0} onClick={() => selectStep(STEP_KEYS[stepIndex - 1])}><ArrowLeft className="rtl:rotate-180" />{t("common.back")}</Button>
         <span className="text-xs tabular-nums text-muted-foreground">{t("common.stepOf", { current: stepIndex + 1, total: STEP_KEYS.length })}</span>
         <div className="flex flex-wrap justify-end gap-2">
@@ -296,7 +312,8 @@ function Workspace({ project }) {
       </div>}
     </div>}
     {job && <JobCardPreviewModal show doc={job} onClose={() => setJob(null)} onSuccess={() => run(load)} />}
-    <PlanningReviewDialog show={Boolean(creationReview) && !draftReview} onClose={() => setCreationReview(null)} onConfirm={() => { const submit = Boolean(creationReview?.submitAfterSave); setCreationReview(null); savePlan(null, submit); }} onCheck={(detail) => reviewPlan(detail)} saving={busy} submitAfterSave={creationReview?.submitAfterSave} entries={[
+    <AppModal show={showOperationPlan} onClose={() => setShowOperationPlan(false)} title={t("manufacturing.viewOperationPlanning", { defaultValue: "View Operation Planning" })} width="xl" bodyClassName="px-4 py-4 sm:px-5">{schedule && <OperationPlanDetails schedule={schedule} projectName={data?.project?.project_name || project} scrollable />}</AppModal>
+    <PlanningReviewDialog show={Boolean(creationReview) && !draftReview} onClose={() => setCreationReview(null)} onConfirm={() => { const submit = Boolean(creationReview?.submitAfterSave); setCreationReview(null); savePlan(null, submit); }} onCheck={(detail) => reviewPlan(detail)} saving={busy} submitAfterSave={creationReview?.submitAfterSave} schedule={schedule} onViewPlan={() => setShowOperationPlan(true)} operationSource={operationSource} onOperationSourceChange={changeOperationSource} showOperationSource={data?.planning_mode === "BOM-based" && Boolean(schedule)} entries={[
       { id: "materials", label: t("productionPlanForm.materials"), populated: preview ? (preview.mr_items || []).length > 0 : undefined },
       { id: "materialOptions", label: t("productionPlanForm.materialOptions") },
       { id: "subassemblies", label: t("productionPlanForm.subassemblies"), populated: preview ? (preview.sub_assembly_items || []).length > 0 : undefined },

@@ -45,12 +45,13 @@ export async function validateRequiredAttachments({ doctype, docname, event }) {
  *
  * @returns {Promise<Array<object>>}
  */
-export async function fetchAttachments(doctype, docname, bomItem) {
+export async function fetchAttachments(doctype, docname, bomItem, scheduleItem) {
   if (!docname) return [];
   const res = await get(`method/${NS}.list_document_attachments`, {
     doctype,
     docname,
     ...(bomItem ? { bom_item: bomItem } : {}),
+    ...(scheduleItem ? { schedule_item: scheduleItem } : {}),
   });
   return res?.message?.files || [];
 }
@@ -70,7 +71,7 @@ export async function fetchAttachments(doctype, docname, bomItem) {
  *
  * @returns {Promise<object>} the created File descriptor
  */
-export function uploadAttachment({ doctype, docname, typeKey, file, fileName, remark, bomItem }) {
+export function uploadAttachment({ doctype, docname, typeKey, file, fileName, remark, bomItem, scheduleItem }) {
   const formData = new FormData();
   formData.append("doctype", doctype);
   formData.append("docname", docname);
@@ -79,6 +80,7 @@ export function uploadAttachment({ doctype, docname, typeKey, file, fileName, re
   if (fileName) formData.append("file_name", fileName);
   if (remark) formData.append("remark", remark);
   if (bomItem) formData.append("bom_item", bomItem);
+  if (scheduleItem) formData.append("schedule_item", scheduleItem);
   return uploadFile(`method/${NS}.upload_document`, formData);
 }
 
@@ -87,8 +89,8 @@ export function deleteAttachment(fileName) {
   return post(`method/${NS}.delete_document_attachment`, { file_name: fileName });
 }
 
-export function attachDocumentLink({ doctype, docname, typeKey, url, fileName, remark, bomItem }) {
-  return post(`method/${NS}.attach_document_link`, { doctype, docname, type_key: typeKey, url, file_name: fileName, remark, bom_item: bomItem });
+export function attachDocumentLink({ doctype, docname, typeKey, url, fileName, remark, bomItem, scheduleItem }) {
+  return post(`method/${NS}.attach_document_link`, { doctype, docname, type_key: typeKey, url, file_name: fileName, remark, bom_item: bomItem, schedule_item: scheduleItem });
 }
 
 /** The `accept` attribute for one type, e.g. ".pdf,.jpg,.jpeg,.png". */

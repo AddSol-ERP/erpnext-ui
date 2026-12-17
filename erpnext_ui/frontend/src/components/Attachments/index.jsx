@@ -81,6 +81,7 @@ function stemOf(file) {
 
 export function AttachmentsPanel({
   bomItem,
+  scheduleItem,
   doctype,
   docname,
   readOnly = false,
@@ -114,7 +115,7 @@ export function AttachmentsPanel({
     try {
       const [cfg, list] = await Promise.all([
         fetchAttachmentConfig(doctype),
-        fetchAttachments(doctype, docname, bomItem),
+        fetchAttachments(doctype, docname, bomItem, scheduleItem),
       ]);
       setConfig(cfg.types || []);
       setFiles(list);
@@ -123,7 +124,7 @@ export function AttachmentsPanel({
     } finally {
       setLoading(false);
     }
-  }, [doctype, docname, bomItem, t]);
+  }, [doctype, docname, bomItem, scheduleItem, t]);
 
   useEffect(() => {
     // `load` setStates only after an awaited API response; the rule
@@ -154,6 +155,7 @@ export function AttachmentsPanel({
         doctype,
         docname,
         bomItem,
+        scheduleItem,
         typeKey: current.type.type_key,
         file: current.file,
         // A cleared input means "keep the decided name" -- the field is a
@@ -194,7 +196,7 @@ export function AttachmentsPanel({
     try {
       const parsed = new URL(linkUrl.trim());
       if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error(t("attachments.invalidLink"));
-      await attachDocumentLink({ doctype, docname, bomItem, typeKey: linkType.type_key, url: parsed.href, fileName: linkName.trim() || undefined });
+      await attachDocumentLink({ doctype, docname, bomItem, scheduleItem, typeKey: linkType.type_key, url: parsed.href, fileName: linkName.trim() || undefined });
       setLinkType(null);
       setLinkUrl("");
       setLinkName("");

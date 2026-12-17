@@ -74,3 +74,4 @@ erpnext_ui.patches.planning.rename_schedule_hold_point
 erpnext_ui.patches.planning.rename_schedule_production_item
 erpnext_ui.patches.v1_0.add_selected_operation_plan
 erpnext_ui.patches.v1_0.add_operation_source
+erpnext_ui.patches.v1_0.move_schedule_attachments_to_standard_references
