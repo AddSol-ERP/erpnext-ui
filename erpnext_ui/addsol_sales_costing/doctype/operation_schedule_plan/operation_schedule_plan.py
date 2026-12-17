@@ -10,9 +10,6 @@ class OperationSchedulePlan(Document):
 		if self.is_new() and not self.sales_order:
 			frappe.throw(_("Select a Sales Order before creating an Operation Schedule Plan."))
 		self._validate_sales_order_item()
-		if int(self.docstatus or 0) != 2:
-			from erpnext_ui.schedule_uniqueness import ensure_unique_active_schedule
-			ensure_unique_active_schedule(self.sales_order, self.sales_order_item, self.name)
 		if self.sales_order:
 			order = frappe.db.get_value("Sales Order", self.sales_order, ["project", "customer", "company"], as_dict=True)
 			if not order:

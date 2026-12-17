@@ -324,6 +324,7 @@ scheduler_events = {
 
 # Generate once before naming, then reassert before insert validation completes.
 doc_events = {
+    "Operation Schedule Plan": {"before_validate": "erpnext_ui.schedule_uniqueness.validate_active_schedule"},
     "Production Plan": {"validate": "erpnext_ui.production_pending.validate_sales_order_quantities"},
     "Quotation": {
         "validate": "erpnext_ui.planning_events.predesign_cost.sync_predesign_cost_link",

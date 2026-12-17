@@ -4,6 +4,19 @@ import frappe
 from frappe import _
 
 
+def validate_active_schedule(doc, method=None):
+	"""Enforce uniqueness through a document event regardless of module ownership."""
+	if int(doc.docstatus or 0) == 2:
+		return
+	if not doc.get("sales_order") or not doc.get("sales_order_item"):
+		frappe.throw(_("Select a Sales Order and Production Item before saving the Operation Schedule Plan."))
+	line = frappe.db.get_value("Sales Order Item", doc.sales_order_item,
+		["parent", "parenttype", "parentfield"], as_dict=True)
+	if not line or line.parent != doc.sales_order or line.parenttype != "Sales Order" or line.parentfield != "items":
+		frappe.throw(_("The selected Production Item must belong to the Sales Order."))
+	ensure_unique_active_schedule(doc.sales_order, doc.sales_order_item, doc.name)
+
+
 def ensure_unique_active_schedule(sales_order, sales_order_item, current_name=None):
 	# Serialize competing inserts and legacy-link operations on the source row.
 	# A locking read below observes the latest committed plans even when the

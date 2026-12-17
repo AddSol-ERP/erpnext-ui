@@ -41,3 +41,18 @@ class ScheduleUniquenessTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no longer exists"):
             module.ensure_unique_active_schedule("SO-1", "LINE-1")
         frappe.db.sql.assert_not_called()
+
+    def test_document_event_checks_line_and_runs_duplicate_guard(self):
+        class Doc(dict):
+            __getattr__ = dict.get
+        doc = Doc(name="PLAN", docstatus=0, sales_order="SO-1", sales_order_item="LINE-1")
+        valid_line = types.SimpleNamespace(parent="SO-1", parenttype="Sales Order", parentfield="items")
+        with patch.object(frappe.db, "get_value", return_value=valid_line), patch.object(module, "ensure_unique_active_schedule") as guard:
+            module.validate_active_schedule(doc)
+        guard.assert_called_once_with("SO-1", "LINE-1", "PLAN")
+
+    def test_document_event_does_not_block_cancellation(self):
+        class Doc(dict):
+            __getattr__ = dict.get
+        module.validate_active_schedule(Doc(docstatus=2))
+        frappe.db.get_value.assert_not_called()
