@@ -106,7 +106,7 @@ def validate_plan_review(order):
 		if not plans:
 			return
 		plan = frappe.get_doc("Operation Schedule Plan", plans[0].name)
-	planned = {row.operation_head: row.get("approval_template") or "" for row in plan.schedule_items}
+	planned = {row.operation_head: sorted(filter(None, (row.get("before_start_template"), row.get("after_work_template"), row.get("approval_template")))) for row in plan.schedule_items}
 	comparison = []
 	matched_heads = []
 	execution = []
@@ -124,7 +124,7 @@ def validate_plan_review(order):
 		comparison.append((row.name, head, planned.get(head), actual))
 	missing = sorted(set(planned) - set(matched_heads))
 	ambiguous = sorted({head for head in matched_heads if matched_heads.count(head) > 1})
-	conflicts = bool(missing or ambiguous) or any(expected is None or actual != ([expected] if expected else []) for _, _, expected, actual in comparison)
+	conflicts = bool(missing or ambiguous) or any(expected is None or sorted(actual) != expected for _, _, expected, actual in comparison)
 	if not conflicts:
 		order.custom_operation_plan_reviewed = 0
 		order.custom_operation_plan_review_hash = None

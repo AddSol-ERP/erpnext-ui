@@ -44,16 +44,17 @@ export default function OperationScheduleReference({ project, salesOrder, salesO
           const matches = (operations || []).filter((op) => headOf(op) === row.operation_head);
           const conflict = matches.some((op) => {
             const actual = approvalRules.filter((rule) => rule.operation_row === op.name);
-            return !!op.custom_approval_stage || actual.length !== (row.approval_template ? 1 : 0) || (actual[0]?.approval_template || "") !== (row.approval_template || "");
+            const planned = [row.before_start_template, row.after_work_template, row.approval_template].filter(Boolean).sort();
+            return !!op.custom_approval_stage || JSON.stringify(actual.map((rule) => rule.approval_template || "").sort()) !== JSON.stringify(planned);
           });
-          return <div key={`${row.operation_head}-${index}`} className="space-y-1 py-2 text-sm"><div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><span><strong>{t("operationPlanning.tentative")}:</strong> {row.operation_head}{row.approval_template ? ` · ${row.approval_template}` : ""}</span><span className="text-muted-foreground">{row.start_date} – {row.end_date}</span></div>
+          return <div key={`${row.operation_head}-${index}`} className="space-y-1 py-2 text-sm"><div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><span><strong>{t("operationPlanning.tentative")}:</strong> {row.operation_head}{[row.before_start_template, row.after_work_template, row.approval_template].filter(Boolean).map((rule) => ` · ${rule}`)}</span><span className="text-muted-foreground">{row.start_date} – {row.end_date}</span></div>
             {operations && headsReady && <p className="text-xs text-muted-foreground">{matches.length ? matches.map((op) => {
               const rules = approvalRules.filter((rule) => rule.operation_row === op.name).map((rule) => rule.approval_template || rule.instruction_snapshot || rule.instruction).filter(Boolean);
               return `${t("operationPlanning.production")}: ${op.operation}${rules.length ? ` (${rules.join(", ")})` : ""} · ${op.planned_start_time || "—"} – ${op.planned_end_time || "—"}${op.workstation ? ` · ${op.workstation}` : ""}`;
             }).join(" · ") : t("operationPlanning.noMatchingOperation")}</p>}
             {conflict && <p role="alert" className="text-xs text-destructive">{t("operationPlanning.ruleConflict")}</p>}
             {matches.length > 1 && <p role="alert" className="text-xs text-destructive">{t("operationPlanning.ambiguousOperations")}</p>}
-            {conflict && plans.length === 1 && matches.length === 1 && matches[0].name && onApplyPlannedRule && <Button type="button" size="sm" variant="outline" onClick={() => onApplyPlannedRule(matches[0].name, row.approval_template || "", matches[0].operation)}>{t("operationPlanning.usePlannedRule")}</Button>}
+            {conflict && plans.length === 1 && matches.length === 1 && matches[0].name && onApplyPlannedRule && <Button type="button" size="sm" variant="outline" onClick={() => onApplyPlannedRule(matches[0].name, row, matches[0].operation)}>{t("operationPlanning.usePlannedRule")}</Button>}
           </div>;
         })}</div>
         {operations && headsReady && operations.filter((op) => !plan.items.some((row) => row.operation_head === headOf(op))).map((op, index) => <p key={op.name || index} className="text-xs text-muted-foreground">{t("operationPlanning.unplannedOperation", { operation: op.operation })}</p>)}

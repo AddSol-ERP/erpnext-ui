@@ -400,7 +400,14 @@ export default function GenericFormPage({ embedded, planningAccess }) {
           }
           if (request !== routingRequest.current) return;
           const current = docRef.current;
-          const { missing, conflictingRules, schedule_items, resource_assignments, hasMappedOperations } = routingSelection(current, operations, defaults);
+          const templatePoints = new Map();
+          const templateNames = [...new Set(operations.map((row) => row.custom_approval_template).filter(Boolean))];
+          for (const name of templateNames) {
+            const result = await get(`resource/UI%20Operation%20Approval%20Template/${encodeURIComponent(name)}`);
+            templatePoints.set(name, result.data?.approval_point);
+          }
+          if (request !== routingRequest.current) return;
+          const { missing, conflictingRules, schedule_items, resource_assignments, hasMappedOperations } = routingSelection(current, operations, defaults, templatePoints);
           if (missing.length) toast.warning(t("operationPlanning.missingHeads", { names: missing.join(", ") }));
           if (conflictingRules.length) toast.warning(t("operationPlanning.routingRuleConflict", { names: conflictingRules.join(", ") }));
           if (!hasMappedOperations) {
@@ -1044,7 +1051,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
             }
           }),
         );
-        if (decodedDoctype === "Operation Schedule Plan" && !(childMetaCache["Operation Schedule Plan Item"] || []).some((field) => field.fieldname === "approval_template" && field.fieldtype === "Link" && field.options === "UI Operation Approval Template" && !field.hidden)) {
+        if (decodedDoctype === "Operation Schedule Plan" && !["before_start_template", "after_work_template"].every((name) => (childMetaCache["Operation Schedule Plan Item"] || []).some((field) => field.fieldname === name && field.fieldtype === "Link" && field.options === "UI Operation Approval Template" && !field.hidden))) {
           throw new Error(t("operationPlanning.approvalRuleMetadataMissing"));
         }
         setChildMeta(childMetaCache);
@@ -1538,7 +1545,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
             if (["BOM", "Work Order"].includes(decodedDoctype) && cf.fieldname === "custom_approval_rules") return null;
             const childFields =
               cf.options && childMeta[cf.options] ? childMeta[cf.options] : [];
-            const editableChildFields = childFields.filter((field) => field.fieldname && !(decodedDoctype === "BOM" && field.fieldname === "custom_approval_template") && !(decodedDoctype === "Stock Entry" && cf.options === "Stock Entry Detail" && field.fieldname === "custom_store_job_card") && (!field.hidden || (cf.options === "UI Operation Approval Rule" && field.fieldname === "operation_row" && ["BOM", "Work Order"].includes(decodedDoctype))) && !(["BOM Operation", "Work Order Operation"].includes(cf.options) && ["custom_approval_stage", "custom_approval_role", "custom_approval_reason"].includes(field.fieldname)) && !(cf.options === "UI Operation Approval Rule" && decodedDoctype === "Operation" && ["operation", "operation_row"].includes(field.fieldname)) && !["Section Break", "Column Break", "Tab Break", "Fold", "Page Break", "HTML", "Button"].includes(field.fieldtype) && !["parent", "parenttype", "parentfield", "idx", "custom_estimated_chargeable_qty", "custom_estimated_pricing_amount"].includes(field.fieldname));
+            const editableChildFields = childFields.filter((field) => field.fieldname && !(planningSchedule && cf.options === "Operation Schedule Plan Item" && field.fieldname === "approval_template") && !(decodedDoctype === "Routing" && field.fieldname === "custom_approval_template") && !(decodedDoctype === "BOM" && ["custom_approval_template", "custom_before_start_template", "custom_after_work_template"].includes(field.fieldname)) && !(decodedDoctype === "Stock Entry" && cf.options === "Stock Entry Detail" && field.fieldname === "custom_store_job_card") && (!field.hidden || (cf.options === "UI Operation Approval Rule" && field.fieldname === "operation_row" && ["BOM", "Work Order"].includes(decodedDoctype))) && !(["BOM Operation", "Work Order Operation"].includes(cf.options) && ["custom_approval_stage", "custom_approval_role", "custom_approval_reason"].includes(field.fieldname)) && !(cf.options === "UI Operation Approval Rule" && decodedDoctype === "Operation" && ["operation", "operation_row"].includes(field.fieldname)) && !["Section Break", "Column Break", "Tab Break", "Fold", "Page Break", "HTML", "Button"].includes(field.fieldtype) && !["parent", "parenttype", "parentfield", "idx", "custom_estimated_chargeable_qty", "custom_estimated_pricing_amount"].includes(field.fieldname));
             const listChildFields = editableChildFields.filter((field) => field.in_list_view || field.reqd);
             return (
               <div key={rowIdx} className={fillTable ? "flex min-h-0 flex-1 flex-col" : compactStockReview ? "" : "mb-3"}>
@@ -1559,7 +1566,8 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                   singleScrollOperationEditor={isWorkOrderForm && cf.options === "Work Order Operation"}
                   operationSchedule={isWorkOrderForm && cf.options === "Work Order Operation" ? { salesOrder: doc.sales_order, salesOrderItem: doc.sales_order_item, name: doc.custom_operation_schedule_plan } : undefined}
                   onApplyPlannedRule={isWorkOrderForm && cf.options === "Work Order Operation" && !isReadOnly ? (operationName, template, operation) => {
-                    if (!window.confirm(t("operationPlanning.confirmPlannedRule", { operation, rule: template || t("operationPlanning.noApprovalRule") }))) return;
+                    const selectedRules = typeof template === "string" ? template : template?.point ? `${template.point}: ${template.value || t("operationPlanning.noApprovalRule")}` : [template?.before_start_template, template?.after_work_template, template?.approval_template].filter(Boolean).join(", ");
+                    if (!window.confirm(t("operationPlanning.confirmPlannedRule", { operation, rule: selectedRules || t("operationPlanning.noApprovalRule") }))) return;
                     try {
                       const changes = applyPlannedApproval(docRef.current, operationName, template);
                       markDirty();
@@ -1621,7 +1629,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                                 ? "link"
                                 : "text",
                       options: c.options,
-                      filters: planningSchedule ? scheduleRowFilters(c.fieldname, cf.fieldname, doc) : c.fieldname === "custom_approval_template" ? { enabled: 1 } : decodedDoctype === "Cutting Plan" && c.fieldname === "job_card" ? (cf.options === "Cutting Plan Piece" ? { name: ["in", (doc.job_cards || []).map((row) => row.job_card).filter(Boolean)] } : { ...(doc.company ? { company: doc.company } : {}), custom_cutting_required: 1, docstatus: ["!=", 2], status: ["not in", ["Completed", "Cancelled"]] }) : undefined,
+                      filters: planningSchedule ? scheduleRowFilters(c.fieldname, cf.fieldname, doc) : ["custom_approval_template", "custom_before_start_template", "custom_after_work_template"].includes(c.fieldname) ? { enabled: 1, ...(c.fieldname === "custom_before_start_template" ? { approval_point: "Before Start" } : c.fieldname === "custom_after_work_template" ? { approval_point: "After Work" } : {}) } : decodedDoctype === "Cutting Plan" && c.fieldname === "job_card" ? (cf.options === "Cutting Plan Piece" ? { name: ["in", (doc.job_cards || []).map((row) => row.job_card).filter(Boolean)] } : { ...(doc.company ? { company: doc.company } : {}), custom_cutting_required: 1, docstatus: ["!=", 2], status: ["not in", ["Completed", "Cancelled"]] }) : undefined,
                       required: c.reqd,
                       readOnly: !!c.read_only || (isStockReview && cf.options === "Stock Entry Detail" && c.fieldname === "project" && !!doc.project),
                       fetchFrom: decodedDoctype === "PreDesign Cost" && cf.options === "PreDesign Cost Item"

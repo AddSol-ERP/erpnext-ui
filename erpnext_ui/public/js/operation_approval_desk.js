@@ -19,17 +19,21 @@ function add_approval_row_button(frm, cdt, cdn) {
       return;
     }
     const current = (frm.doc.custom_approval_rules || []).filter((rule) => rule.operation_row === row.name && rule.approval_template);
-    if (current.length > 1) {
+    if (current.some((rule) => !rule.approval_point || current.filter((other) => other.approval_point === rule.approval_point).length > 1)) {
       frappe.msgprint(__("This operation has multiple reusable rules; review them before changing the selection."));
       return;
     }
     frappe.prompt([{
-      fieldname: "template", label: __("Approval Rule"), fieldtype: "Link", options: "UI Operation Approval Template",
-      default: current[0]?.approval_template || "", get_query: () => ({ filters: { enabled: 1 } }),
-    }], ({ template }) => {
-      if (current[0]) frappe.model.clear_doc(current[0].doctype, current[0].name);
+      fieldname: "before", label: __("Before Start Hold Point"), fieldtype: "Link", options: "UI Operation Approval Template",
+      default: current.find((rule) => rule.approval_point === "Before Start")?.approval_template || "", get_query: () => ({ filters: { enabled: 1, approval_point: "Before Start" } }),
+    }, {
+      fieldname: "after", label: __("After Work Hold Point"), fieldtype: "Link", options: "UI Operation Approval Template",
+      default: current.find((rule) => rule.approval_point === "After Work")?.approval_template || "", get_query: () => ({ filters: { enabled: 1, approval_point: "After Work" } }),
+    }], ({ before, after }) => {
+      for (const rule of current) frappe.model.clear_doc(rule.doctype, rule.name);
       if (frm.doctype === "BOM") frappe.model.set_value(cdt, cdn, "custom_approval_override", 1);
-      if (template) frm.add_child("custom_approval_rules", { operation: row.operation, operation_row: row.name, approval_template: template });
+      if (before) frm.add_child("custom_approval_rules", { operation: row.operation, operation_row: row.name, approval_template: before, approval_point: "Before Start" });
+      if (after) frm.add_child("custom_approval_rules", { operation: row.operation, operation_row: row.name, approval_template: after, approval_point: "After Work" });
       frm.refresh_field("custom_approval_rules");
       frm.dirty();
     }, __("Select approval rule"), __("Apply"));

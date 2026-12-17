@@ -27,6 +27,8 @@ frappe.ui.form.on("Operation Schedule Plan", {
 			filters: { sales_order: frm.doc.sales_order || "" },
 		}));
 		frm.set_query("approval_template", "schedule_items", () => ({ filters: { enabled: 1 } }));
+		frm.set_query("before_start_template", "schedule_items", () => ({ filters: { enabled: 1, approval_point: "Before Start" } }));
+		frm.set_query("after_work_template", "schedule_items", () => ({ filters: { enabled: 1, approval_point: "After Work" } }));
 		frm.set_query("predesign_cost", () => ({
 			filters: {
 				...(frm.doc.customer ? { customer: frm.doc.customer } : {}),
@@ -94,6 +96,7 @@ frappe.ui.form.on("Operation Schedule Plan", {
 		}
 	},
 });
+
 
 function clear_plan_links(frm, fields) {
 	fields.forEach((field) => {

@@ -37,6 +37,8 @@ export function scheduleRowFilters(field, table, doc) {
   const scope = table === "plan_resource_assignments" ? "Plan-Level" : "Operation-Level";
   return {
     approval_template: { enabled: 1 },
+    before_start_template: { enabled: 1, approval_point: "Before Start" },
+    after_work_template: { enabled: 1, approval_point: "After Work" },
     resource_type: { is_active: 1, assignment_scope: ["in", [scope, "Both"]] },
     employee: { status: "Active" },
     outsourced_team: { is_active: 1 },
@@ -78,7 +80,7 @@ export function assignmentWarnings(doc) {
 
 // Routing rows can override the master. Keep the first occurrence because
 // OperationSchedulePlan.validate permits each head only once.
-export function routedSchedule(doc, operations, defaults) {
+export function routedSchedule(doc, operations, defaults, templatePoints = new Map()) {
   const previous = new Map((doc.schedule_items || []).map((row) => [row.operation_head, row]));
   const heads = new Set();
   const missing = new Set();
@@ -87,25 +89,32 @@ export function routedSchedule(doc, operations, defaults) {
     const head = row.custom_operation_head || defaults.get(row.operation);
     if (head) {
       heads.add(head);
-      if (!templates.has(head)) templates.set(head, new Set());
-      templates.get(head).add(row.custom_approval_template || "");
+      if (!templates.has(head)) templates.set(head, { legacy: new Set(), before: new Set(), after: new Set() });
+      const legacy = row.custom_approval_template || "";
+      templates.get(head).legacy.add(legacy);
+      templates.get(head).before.add(row.custom_before_start_template || (templatePoints.get(legacy) === "Before Start" ? legacy : ""));
+      templates.get(head).after.add(row.custom_after_work_template || (templatePoints.get(legacy) === "After Work" ? legacy : ""));
     }
     else missing.add(row.operation || "#" + row.idx);
   }
   return {
     missing: [...missing],
-    conflictingRules: [...templates].filter(([, values]) => values.size > 1).map(([head]) => head),
+    conflictingRules: [...templates].filter(([, values]) => values.before.size > 1 || values.after.size > 1 || (!templatePoints.size && values.legacy.size > 1)).map(([head]) => head),
     schedule_items: [...heads].map((operation_head, index) => ({
       ...previous.get(operation_head), operation_head, idx: index + 1,
-      approval_template: previous.get(operation_head)?.approval_template || (templates.get(operation_head).size === 1 ? [...templates.get(operation_head)][0] : ""),
+      approval_template: previous.get(operation_head)?.approval_template || (!templatePoints.size && templates.get(operation_head).legacy.size === 1 ? [...templates.get(operation_head).legacy][0] : ""),
+      ...(templatePoints.size || [...templates.get(operation_head).before, ...templates.get(operation_head).after].some(Boolean) ? {
+        before_start_template: previous.get(operation_head)?.before_start_template || (templates.get(operation_head).before.size === 1 ? [...templates.get(operation_head).before][0] : ""),
+        after_work_template: previous.get(operation_head)?.after_work_template || (templates.get(operation_head).after.size === 1 ? [...templates.get(operation_head).after][0] : ""),
+      } : {}),
     })),
     resource_assignments: (doc.resource_assignments || []).filter((row) => heads.has(row.operation_head)),
   };
 }
 
 // Selecting an empty or unmapped routing must not discard a manual schedule.
-export function routingSelection(doc, operations, defaults) {
-  const result = routedSchedule(doc, operations, defaults);
+export function routingSelection(doc, operations, defaults, templatePoints) {
+  const result = routedSchedule(doc, operations, defaults, templatePoints);
   if (result.schedule_items.length) return { ...result, hasMappedOperations: true };
   return { ...result, hasMappedOperations: false, schedule_items: doc.schedule_items || [], resource_assignments: doc.resource_assignments || [] };
 }

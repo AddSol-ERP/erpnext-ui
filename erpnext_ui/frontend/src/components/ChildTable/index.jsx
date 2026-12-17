@@ -155,6 +155,8 @@ export default function ChildTable({
   const activeMaterialPage = materialView.activePage;
   const displayedRows = workOrderMaterialRows ? materialView.rows : data.map((row, rowIndex) => ({ row, rowIndex }));
   const rowActionLabel = t(disabled ? "common.view" : "common.edit");
+  const bomOperationApprovals = precisionDoctype === "BOM Operation" && Boolean(onOperationRulesChange);
+  const renderBomOperationApprovals = (row, rowIndex) => <OperationApprovals compact operation={row} operations={data} rules={operationRules || []} onChange={onOperationRulesChange} onChoiceChange={!disabled ? () => handleChange(rowIndex, "custom_approval_override", 1) : undefined} disabled={disabled} />;
   const RowActionIcon = disabled ? Eye : Pencil;
   const totalColumnIndex = visibleColumns.findIndex((column) => column.field === totalField);
   const cellValue = (row, field) => inlineBomFields && field === "custom_purchase_amount" && row.qty !== "" && row.custom_purchase_rate !== "" && row.qty != null && row.custom_purchase_rate != null
@@ -444,9 +446,14 @@ export default function ChildTable({
     const plan = planForRow(row);
     if (!plan) return <p className="mt-1 whitespace-normal text-xs text-muted-foreground">{t("operationPlanning.unplannedOperation", { operation: row.operation })}</p>;
     const actualRules = (operationRules || []).filter((rule) => rule.operation_row === row.name);
-    const conflict = !!row.custom_approval_stage || actualRules.length !== (plan.approval_template ? 1 : 0) || (actualRules[0]?.approval_template || "") !== (plan.approval_template || "");
+    const differences = [["Before Start", plan.before_start_template || ""], ["After Work", plan.after_work_template || ""]].filter(([point, value]) => {
+      const actual = actualRules.filter((rule) => rule.approval_point === point).map((rule) => rule.approval_template || "");
+      return JSON.stringify(actual.sort()) !== JSON.stringify(value ? [value] : []);
+    });
+    const plannedRules = [plan.before_start_template, plan.after_work_template, plan.approval_template].filter(Boolean).sort();
+    const conflict = !!row.custom_approval_stage || JSON.stringify(actualRules.map((rule) => rule.approval_template || "").sort()) !== JSON.stringify(plannedRules);
     if (!conflict) return null;
-    return <div className="mt-1 space-y-1 whitespace-normal text-xs text-warning"><p>{t("operationPlanning.ruleConflict")} · {t("manufacturing.holdPoint", { defaultValue: "Hold Point" })}: {plan.approval_template || "—"}</p>{includeAction && row.name && onApplyPlannedRule && !disabled && <Button type="button" variant="outline" size="sm" onClick={() => onApplyPlannedRule(row.name, plan.approval_template || "", row.operation)}>{t("operationPlanning.usePlannedRule")}</Button>}</div>;
+    return <div className="mt-1 space-y-1 whitespace-normal text-xs text-warning"><p>{t("operationPlanning.ruleConflict")} · {t("manufacturing.holdPoint", { defaultValue: "Hold Point" })}: {plannedRules.join(", ") || "—"}</p>{includeAction && row.name && onApplyPlannedRule && !disabled && differences.map(([point, value]) => <Button key={point} type="button" variant="outline" size="sm" onClick={() => onApplyPlannedRule(row.name, { point, value }, row.operation)}>{t("operationPlanning.usePlannedRule")} · {point}</Button>)}</div>;
   };
   const renderCell = (row, col, rowIndex, mobile = false) => (
     inlineBomFields && !disabled && !col.readOnly && col.type === "number" && ["qty", "stock_qty", "rate", "custom_purchase_rate", "hour_rate", "time_in_mins"].includes(col.field) && !(col.field === "rate" && row.is_stock_item != null && Number(row.is_stock_item) === 1) ? (
@@ -541,6 +548,7 @@ export default function ChildTable({
           <dl className={`grid min-w-0 grid-cols-2 gap-x-3 gap-y-2 ${responsiveCards ? "lg:grid-cols-4" : ""}`}>
             {visibleColumns.map((col) => <div key={col.field} className={`min-w-0 ${["item_code", "item_name", "description", "operation"].includes(col.field) ? "col-span-2" : ""}`}><dt className="text-xs text-muted-foreground">{col.label}</dt><dd className="mt-0.5 min-w-0 text-sm">{renderCell(row, col, rowIndex, true)}</dd></div>)}
           </dl>
+          {bomOperationApprovals && <div className="mt-2">{renderBomOperationApprovals(row, rowIndex)}</div>}
           {rowAttachments && <div className="mt-2">{renderAttachmentActions(row, rowIndex)}</div>}
         </div>)}
         {totalField && totalColumnIndex >= 0 && <div className="flex justify-between gap-2 border-t border-border px-3 py-2 text-sm"><span className="text-muted-foreground">{t(totalField === "custom_purchase_amount" ? "bomForm.totalPurchaseAmount" : "bomForm.totalAmount")}</span><span className="font-semibold tabular-nums">{currency ? `${currency} ` : ""}{precisionSupported ? formatBomNumber(total, bomDisplayPrecision(totalField, "Currency", precision?.[totalField])) : total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>}
@@ -556,6 +564,7 @@ export default function ChildTable({
                 <TableHead key={col.field} className={`${headClass} ${columnWidth(col)}`}>{col.label}</TableHead>
               ))}
 
+              {bomOperationApprovals && <TableHead className={`${headClass} min-w-[22rem]`}>{t("manufacturing.holdPoint", { defaultValue: "Hold Point" })}</TableHead>}
               {rowAttachments && <TableHead className={headClass}>{t("attachments.open")}</TableHead>}
               <TableHead className={`${headClass} w-20 text-end`}>{t("common.actions")}</TableHead>
             </TableRow>
@@ -564,7 +573,7 @@ export default function ChildTable({
           <TableBody>
             {data.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={visibleColumns.length + 2 + (rowAttachments ? 1 : 0)}>
+                <TableCell colSpan={visibleColumns.length + 2 + (rowAttachments ? 1 : 0) + (bomOperationApprovals ? 1 : 0)}>
                   {emptyMessage}
                 </TableCell>
               </TableRow>
@@ -583,6 +592,7 @@ export default function ChildTable({
                     </TableCell>
                   ))}
 
+                  {bomOperationApprovals && <TableCell className="min-w-[22rem] align-top">{renderBomOperationApprovals(row, rowIndex)}</TableCell>}
                   {rowAttachments && <TableCell>{renderAttachmentActions(row, rowIndex)}</TableCell>}
                   <TableCell>
                     {renderActions(rowIndex)}
@@ -599,7 +609,7 @@ export default function ChildTable({
               <TableCell className="font-semibold tabular-nums">
                 {currency ? `${currency} ` : ""}{precisionSupported ? formatBomNumber(total, bomDisplayPrecision(totalField, "Currency", precision?.[totalField])) : total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </TableCell>
-              <TableCell colSpan={visibleColumns.length - totalColumnIndex + (rowAttachments ? 1 : 0)} />
+              <TableCell colSpan={visibleColumns.length - totalColumnIndex + (rowAttachments ? 1 : 0) + (bomOperationApprovals ? 1 : 0)} />
             </TableRow>
           </TableFooter>}
         </Table>

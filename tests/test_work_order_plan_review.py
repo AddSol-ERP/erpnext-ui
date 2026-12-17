@@ -71,6 +71,17 @@ class ReviewTests(unittest.TestCase):
         module.validate_plan_review(order)
         self.assertEqual(order.custom_operation_plan_reviewed, 0)
 
+    def test_both_planned_stages_must_match(self):
+        plan = Row(name="PLAN", modified="2026-01-01", schedule_items=[Row(operation_head="Weld", before_start_template="START", after_work_template="END")])
+        order = self.order()
+        order.docstatus = 1
+        order.custom_approval_rules = [Row(operation_row="OP1", approval_template="START"), Row(operation_row="OP1", approval_template="END")]
+        with patch.object(frappe, "get_doc", return_value=plan):
+            module.validate_plan_review(order)
+            order.custom_approval_rules.pop()
+            with self.assertRaisesRegex(ValueError, "confirm"):
+                module.validate_plan_review(order)
+
     def test_submitted_history_is_not_revalidated(self):
         order = self.order(previous=Row(docstatus=1))
         order.docstatus = 1

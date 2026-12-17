@@ -2,13 +2,15 @@
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
- "field_order": ["operation_head", "description", "start_date", "end_date", "approval_template"],
+ "field_order": ["operation_head", "description", "start_date", "end_date", "before_start_template", "after_work_template", "approval_template"],
  "fields": [
   {"fieldname": "operation_head", "fieldtype": "Link", "in_list_view": 1, "label": "Operation Head", "options": "Operation Head", "reqd": 1, "width": "160"},
   {"fieldname": "description", "fieldtype": "Data", "label": "Description"},
   {"fieldname": "start_date", "fieldtype": "Date", "in_list_view": 1, "label": "Start Date", "reqd": 1},
   {"fieldname": "end_date", "fieldtype": "Date", "in_list_view": 1, "label": "End Date", "reqd": 1},
-  {"fieldname": "approval_template", "fieldtype": "Link", "in_list_view": 1, "label": "Hold Point", "options": "UI Operation Approval Template"}
+  {"fieldname": "before_start_template", "fieldtype": "Link", "in_list_view": 1, "label": "Before Start Hold Point", "options": "UI Operation Approval Template"},
+  {"fieldname": "after_work_template", "fieldtype": "Link", "in_list_view": 1, "label": "After Work Hold Point", "options": "UI Operation Approval Template"},
+  {"fieldname": "approval_template", "fieldtype": "Link", "label": "Hold Point", "options": "UI Operation Approval Template", "read_only": 1, "depends_on": "eval:doc.approval_template"}
  ],
  "istable": 1,
  "module": "Addsol Sales Costing",

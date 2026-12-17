@@ -6,8 +6,9 @@ test("review actions follow release and actual job progress", () => {
   const order = { docstatus: 1, status: "Not Started", operations: [{}] };
   assert.deepEqual(reviewWorkOrderActions(order, [], true, ""), ["release"]);
   assert.deepEqual(reviewWorkOrderActions(order, [{ status: "Open" }], true, ""), ["startNext"]);
-  assert.deepEqual(reviewWorkOrderActions({ ...order, status: "In Process" }, [{ status: "Material Transferred" }], true, ""), ["startNext"]);
-  assert.deepEqual(reviewWorkOrderActions({ ...order, status: "In Process" }, [{ status: "Work In Progress" }], true, ""), ["startNext", "stop"]);
+  assert.deepEqual(reviewWorkOrderActions({ ...order, status: "In Process" }, [{ status: "Material Transferred" }], true, ""), ["stop"]);
+  assert.deepEqual(reviewWorkOrderActions({ ...order, status: "In Process" }, [{ status: "Work In Progress" }], true, ""), ["stop"]);
+  assert.deepEqual(reviewWorkOrderActions(order, [{ status: "Work In Progress" }], true, ""), ["stop"]);
   assert.deepEqual(reviewWorkOrderActions({ ...order, status: "Stopped" }, [{ status: "On Hold" }], true, ""), ["reopen"]);
   assert.deepEqual(reviewWorkOrderActions(order, [], false, ""), []);
   assert.deepEqual(reviewWorkOrderActions(order, [], true, "Failed"), []);

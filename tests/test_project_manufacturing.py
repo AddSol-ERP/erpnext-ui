@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 frappe = types.ModuleType("frappe")
+frappe.whitelist = lambda **_kwargs: lambda function: function
 frappe.throw = Mock(side_effect=lambda message: (_ for _ in ()).throw(ValueError(message)))
 frappe.has_permission = Mock(return_value=True)
 frappe.get_doc = Mock()
@@ -84,6 +85,12 @@ class ManufacturingTests(unittest.TestCase):
 				manufacturing.apply_planned_operations(order, Doc(schedule_items=[Doc(operation_head="Weld")]))
 			self.assertEqual(order.operations, rows)
 			self.assertEqual(len(order.custom_approval_rules), 1)
+
+	def test_schedule_source_copies_both_hold_points_to_the_same_operation(self):
+		order = Doc(operations=[Doc(name="O1", operation="Weld", custom_operation_head="Weld")])
+		schedule = Doc(schedule_items=[Doc(operation_head="Weld", before_start_template="START", after_work_template="END")])
+		manufacturing.apply_planned_operations(order, schedule)
+		self.assertEqual([(rule.operation_row, rule.approval_template) for rule in order.custom_approval_rules], [("O1", "START"), ("O1", "END")])
 
 	def test_request_line_copies_only_exact_authorized_sales_line(self):
 		request = types.SimpleNamespace(items=[Doc(name="MR-LINE", sales_order="SO", sales_order_item="SO-LINE")])

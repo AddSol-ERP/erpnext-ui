@@ -14,4 +14,8 @@ assert.equal(doc.custom_approval_rules[0].approval_template, "Old");
 assert.deepEqual(applyPlannedApproval(doc, "OP-1", "").custom_approval_rules, [{ operation_row: "OP-2", approval_template: "Other" }]);
 assert.throws(() => applyPlannedApproval(doc, "missing", "CHP"));
 assert.throws(() => applyPlannedApproval({ operations: [{ name: "1", operation: "Weld" }, { name: "2", operation: "Weld" }], custom_approval_rules: [{ operation: "Weld" }] }, "1", "CHP"), /ambiguous/);
+const both = applyPlannedApproval(doc, "OP-1", { before_start_template: "Start", after_work_template: "End" });
+assert.deepEqual(both.custom_approval_rules.filter((rule) => rule.operation_row === "OP-1").map((rule) => [rule.approval_point, rule.approval_template]), [["Before Start", "Start"], ["After Work", "End"]]);
+const updatedOne = applyPlannedApproval({ ...doc, ...both }, "OP-1", { point: "Before Start", value: "New start" });
+assert.deepEqual(updatedOne.custom_approval_rules.filter((rule) => rule.operation_row === "OP-1").map((rule) => rule.approval_template).sort(), ["End", "New start"]);
 console.log("Planned approval replacement checks passed");

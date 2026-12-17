@@ -57,6 +57,13 @@ class OperationSchedulePlan(Document):
 				("Operation Schedule Plan", self.name, "Operation Schedule Plan Item", tuple(removed)))
 		for row in self.get("schedule_items") or []:
 			old = previous_items.get(row.name)
+			for field, point in (("before_start_template", "Before Start"), ("after_work_template", "After Work")):
+				value = row.get(field)
+				if value and (not old or old.get(field) != value):
+					template = frappe.get_doc("UI Operation Approval Template", value)
+					template.check_permission("read")
+					if not template.enabled or template.approval_point != point:
+						frappe.throw(_("Row #{0}: select an enabled {1} hold point.").format(row.idx, point))
 			if row.get("approval_template") and (not old or old.get("approval_template") != row.approval_template):
 				template = frappe.get_doc("UI Operation Approval Template", row.approval_template)
 				template.check_permission("read")

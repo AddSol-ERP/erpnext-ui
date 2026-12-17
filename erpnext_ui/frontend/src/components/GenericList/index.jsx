@@ -158,6 +158,7 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
   const decodedDoctype = planningAccess ? doctype : decodeURIComponent(doctype);
 
   const [data, setData] = useState([]);
+  const [scheduleItems, setScheduleItems] = useState({ key: "", values: {} });
   const [loadedFieldsByDoctype, setLoadedFieldsByDoctype] = useState({});
   const [metaFieldsByDoctype, setMetaFieldsByDoctype] = useState({});
   const [preferencesByDoctype, setPreferencesByDoctype] = useState({});
@@ -173,6 +174,18 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
   const [selectedQuotations, setSelectedQuotations] = useState([]);
   const [quotationOrderStatus, setQuotationOrderStatus] = useState(null);
   const [allRecords, setAllRecords] = useState(false);
+  const scheduleItemKey = JSON.stringify(decodedDoctype === "Operation Schedule Plan" ? data.filter((row) => row.name).map((row) => [row.name, row.modified || ""]).sort(([a], [b]) => a.localeCompare(b)) : []);
+  useEffect(() => {
+    const names = JSON.parse(scheduleItemKey).map(([name]) => name);
+    if (!names.length) return undefined;
+    let active = true;
+    const batches = [];
+    for (let i = 0; i < names.length; i += 100) batches.push(names.slice(i, i + 100));
+    Promise.all(batches.map((batch) => get("method/erpnext_ui.operation_planning.get_schedule_list_production_items", { names: JSON.stringify(batch) })))
+      .then((results) => { if (active) setScheduleItems({ key: scheduleItemKey, values: Object.assign({}, ...results.map((result) => result.message || {})), error: false }); })
+      .catch(() => { if (active) setScheduleItems({ key: scheduleItemKey, values: {}, error: true }); });
+    return () => { active = false; };
+  }, [scheduleItemKey]);
 
   const {
     page,
@@ -668,6 +681,8 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
     }
     const rawTitle = cfg.titleField ? row[cfg.titleField] || row.name || "—" : row.name;
     const titleText = cfg.titleFieldIsHtml ? plainText(rawTitle) : String(rawTitle);
+    const productionItem = scheduleItems.key === scheduleItemKey ? scheduleItems.values[row.name] : null;
+    const productionItemText = productionItem ? [productionItem.item_code, productionItem.item_name !== productionItem.item_code ? productionItem.item_name : ""].filter(Boolean).join(" · ") : "";
     const todoSubtitle = decodedDoctype === "ToDo"
       ? [
           t(Number(row.custom_for_information_only) === 1
@@ -684,7 +699,7 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
       titleHeader: cfg.titleHeaderKey ? t(cfg.titleHeaderKey) : t("common.name"),
       subtitle: decodedDoctype === "ToDo"
         ? todoSubtitle
-        : `${cfg.subtitleField ? row[cfg.subtitleField] || "" : ""}${hub === "purchase" && decodedDoctype === "Supplier Quotation" && quotationOrderStatus?.[row.name] ? " · Purchase order exists" : ""}`,
+        : `${[cfg.subtitleField ? row[cfg.subtitleField] || "" : "", productionItemText].filter(Boolean).join(" · ")}${hub === "purchase" && decodedDoctype === "Supplier Quotation" && quotationOrderStatus?.[row.name] ? " · Purchase order exists" : ""}`,
       meta: cfg.metaField
         ? cfg.metaFormat === "currency"
           ? formatMoney(row[cfg.metaField], row[cfg.currencyField])
@@ -763,6 +778,13 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
       hideBelow: "md",
       cell: (row) => row.raw[field] ?? "—",
     })) : []),
+    ...(decodedDoctype === "Operation Schedule Plan" ? [{
+      id: "production_item", header: t("manufacturing.productionItem"), hideBelow: "md",
+      cell: (row) => {
+        const item = scheduleItems.key === scheduleItemKey ? scheduleItems.values[row.raw.name] : null;
+        return item ? <span className="text-sm">{item.item_code}{item.item_name && item.item_name !== item.item_code && <span className="block text-xs text-muted-foreground">{item.item_name}</span>}</span> : "—";
+      },
+    }] : []),
     ...(!config.list.omitModified ? [{
       id: "meta",
       header: listData[0]?.metaHeader || (config.list.metaHeaderKey ? t(config.list.metaHeaderKey) : t("common.modified")),
@@ -815,6 +837,7 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
       onRetry={loadData}
       topActions={
         <>
+          {decodedDoctype === "Operation Schedule Plan" && scheduleItems.key === scheduleItemKey && scheduleItems.error && <p role="alert" className="px-4 py-2 text-sm text-destructive">{t("common.failedToLoad", { name: t("manufacturing.productionItem") })}</p>}
           {isQuotationList && (
             <div className="flex items-center gap-3 px-4 py-2">
               <Button

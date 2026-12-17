@@ -3,6 +3,35 @@
 import frappe
 
 
+@frappe.whitelist(allow_guest=False)
+def get_schedule_list_production_items(names):
+	"""Resolve visible plan lines only through readable Sales Orders."""
+	if isinstance(names, str):
+		import json
+		names = json.loads(names)
+	if not isinstance(names, list) or len(names) > 100 or any(not isinstance(name, str) for name in names):
+		frappe.throw("Select up to 100 operation plans.")
+	if not names:
+		return {}
+	frappe.has_permission("Operation Schedule Plan", "read", throw=True)
+	result, orders = {}, {}
+	for plan in frappe.get_list("Operation Schedule Plan", filters={"name": ["in", names]},
+		fields=["name", "sales_order", "sales_order_item"], limit_page_length=len(names)):
+		if not plan.sales_order or not plan.sales_order_item:
+			continue
+		if plan.sales_order not in orders:
+			try:
+				order = frappe.get_doc("Sales Order", plan.sales_order)
+				order.check_permission("read")
+				orders[plan.sales_order] = {row.name: row for row in order.items}
+			except (frappe.PermissionError, frappe.DoesNotExistError):
+				orders[plan.sales_order] = {}
+		line = orders[plan.sales_order].get(plan.sales_order_item)
+		if line:
+			result[plan.name] = {"item_code": line.item_code, "item_name": line.item_name}
+	return result
+
+
 def validate_selected_schedule(name, project, company, sales_order, sales_order_item):
 	"""Reject stale or cross-line schedule links on every production-plan save."""
 	ensure_selection_fields()
@@ -82,7 +111,7 @@ def get_sales_line_schedules(sales_order, sales_order_item):
 			"project": plan.project,
 			"items": [{"name": row.name, "operation_head": row.operation_head, "description": row.description,
 				"start_date": row.start_date, "end_date": row.end_date,
-				"approval_template": row.get("approval_template")}
+				"approval_template": row.get("approval_template"), "before_start_template": row.get("before_start_template"), "after_work_template": row.get("after_work_template")}
 				for row in plan.schedule_items],
 			"resources": [{"operation_head": row.get("operation_head"), "resource_type": row.resource_type,
 				"resource": row.get("employee") or row.get("workstation") or row.get("outsourced_team"),

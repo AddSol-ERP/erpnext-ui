@@ -422,6 +422,20 @@ export function JobCardDetails({ show, onClose, doc, onSuccess, focusRule, onBac
             <TabsTrigger className={JOB_TAB_CLASS} value="history">{t("production.approvalHistory")} ({history.length})</TabsTrigger>
           </TabsList>
           <TabsContent value="work" className="m-0 flex flex-col gap-4 px-4 py-4">
+          {(fullDoc.quality_inspection_template || fullDoc.quality_inspection) && <section className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 text-sm">
+            <div className="min-w-0"><p className="font-semibold">{t("quality.qualityInspection")}</p>{fullDoc.quality_inspection_template && <p className="break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{fullDoc.quality_inspection_template}</p>}</div>
+            <Button type="button" size="sm" variant="outline" onClick={() => {
+              if (beforeNavigate && !beforeNavigate()) return;
+              onDiscard?.();
+              if (fullDoc.quality_inspection) navigate(`/quality/inspection/${encodeURIComponent(fullDoc.quality_inspection)}`);
+              else {
+                const params = new URLSearchParams({ inspection_type: "In Process", reference_type: "Job Card", reference_name: fullDoc.name, item_code: fullDoc.production_item || "", quality_inspection_template: fullDoc.quality_inspection_template || "" });
+                if (fullDoc.serial_no) params.set("item_serial_no", fullDoc.serial_no);
+                if (fullDoc.batch_no) params.set("batch_no", fullDoc.batch_no);
+                navigate(`/quality/inspection/new?${params}`);
+              }
+            }}>{fullDoc.quality_inspection ? `${t("common.view")} · ${fullDoc.quality_inspection}` : `${t("common.new")} · ${t("quality.qualityInspection")}`}</Button>
+          </section>}
           {!!afterWorkRules.length && workRecorded && newRules.some((rule) => !rule.approved_by) && <p role="status" className="text-sm font-semibold text-warning">{t("production.awaitingOperationApproval")}</p>}
           {(visiblePending.length > 0 || approvalPending) && <h3 className="text-sm font-semibold">{t("production.operationApprovals")}</h3>}
           {visiblePending.map((rule) => <div id={`approval-rule-${rule.name}`} key={rule.name} className="space-y-2 border-s-2 border-warning/70 bg-warning/5 px-3 py-2 text-sm">

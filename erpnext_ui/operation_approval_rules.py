@@ -26,14 +26,25 @@ def apply_bom_defaults(doc):
 	configured = {row.get("operation_row") for row in doc.get("custom_approval_rules") or []}
 	configured_indexes = {rule_row_index(rule) for rule in doc.get("custom_approval_rules") or [] if not rule.get("operation_row")}
 	configured_codes = {row.get("operation") for row in doc.get("custom_approval_rules") or [] if not row.get("operation_row") and not row.get("operation_row_index")}
+	routing_rows = None
 	for index, row in enumerate(doc.get("operations") or [], start=1):
 		if row.name in old_names or row.name in configured or index in configured_indexes or row.get("operation") in configured_codes or not row.get("operation"):
 			continue
 		if row.get("custom_approval_override"):
 			continue
-		if row.get("custom_approval_template"):
-			doc.append("custom_approval_rules", {"approval_template": row.custom_approval_template,
-				"operation": row.operation, "operation_row": row.name})
+		templates = [row.get(field) for field in ("custom_approval_template", "custom_before_start_template", "custom_after_work_template") if row.get(field)]
+		if not templates and doc.get("routing"):
+			if routing_rows is None:
+				routing = frappe.get_doc("Routing", doc.routing)
+				routing.check_permission("read")
+				routing_rows = routing.get("operations") or []
+			matches = [source for source in routing_rows if source.get("operation") == row.get("operation") and source.get("sequence_id") == row.get("sequence_id")]
+			if len(matches) == 1:
+				templates = [matches[0].get(field) for field in ("custom_approval_template", "custom_before_start_template", "custom_after_work_template") if matches[0].get(field)]
+		if templates:
+			for template in templates:
+				doc.append("custom_approval_rules", {"approval_template": template,
+					"operation": row.operation, "operation_row": row.name})
 			continue
 		operation = frappe.get_doc("Operation", row.operation)
 		for rule in operation.get("custom_approval_rules") or []:

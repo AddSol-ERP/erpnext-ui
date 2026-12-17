@@ -43,7 +43,7 @@ def ensure_operation_schedule_metadata():
 	child = "Operation Schedule Plan Item"
 	child_meta = frappe.get_meta(child, cached=False)
 	hold_point = child_meta.get_field("approval_template")
-	if not valid(child, "approval_template", "UI Operation Approval Template") or not hold_point or hold_point.label != "Hold Point" or child_meta.get_field("chp"):
+	if not all(valid(child, field, "UI Operation Approval Template") for field in ("approval_template", "before_start_template", "after_work_template")) or not hold_point or hold_point.label != "Hold Point" or child_meta.get_field("chp"):
 		from erpnext_ui.patches.planning.remove_schedule_chp_field import execute
 		execute()
 

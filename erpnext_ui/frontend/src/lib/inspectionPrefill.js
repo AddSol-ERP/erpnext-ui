@@ -1,4 +1,4 @@
-import { INSPECTION_TYPE_VALUES, REFERENCE_TYPES } from "./inspectionTypes";
+import { INSPECTION_TYPE_VALUES, REFERENCE_TYPES } from "./inspectionTypes.js";
 
 /**
  * Read the Quality Inspection fields copied from a pending-inspection row.
@@ -28,10 +28,12 @@ export function parseInspectionPrefill(params) {
 	const inspectionType = read("inspection_type");
 	const referenceType = read("reference_type");
 	const referenceName = read("reference_name");
+	const template = read("quality_inspection_template");
 
 	if (itemCode) doc.item_code = itemCode;
 	if (batchNo) doc.batch_no = batchNo;
 	if (serialNo) doc.item_serial_no = serialNo;
+	if (template) doc.template = template;
 	if (INSPECTION_TYPE_VALUES.includes(inspectionType)) {
 		doc.inspection_type = inspectionType;
 	}

@@ -41,6 +41,13 @@ def sync_routing_operation_heads(doc, event=None):
 	for row in doc.get("operations") or []:
 		_fill(row)
 		old = old_rows.get(row.name)
+		for field, point in (("custom_before_start_template", "Before Start"), ("custom_after_work_template", "After Work")):
+			value = row.get(field)
+			if value and (not old or old.get(field) != value):
+				template = frappe.get_doc("UI Operation Approval Template", value)
+				template.check_permission("read")
+				if not template.enabled or template.approval_point != point:
+					frappe.throw(f"Select an enabled {point} hold point.")
 		if row.get("custom_approval_template") and (not old or old.get("custom_approval_template") != row.get("custom_approval_template")):
 			template = frappe.get_doc("UI Operation Approval Template", row.custom_approval_template)
 			template.check_permission("read")

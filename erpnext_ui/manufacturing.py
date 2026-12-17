@@ -325,9 +325,9 @@ def apply_planned_operations(order, schedule):
 		row.custom_approval_stage = None
 		row.custom_approval_role = None
 		row.custom_approval_reason = None
-		if planned.get("approval_template"):
+		for template in filter(None, (planned.get("before_start_template"), planned.get("after_work_template"), planned.get("approval_template"))):
 			order.append("custom_approval_rules", {"operation": row.operation, "operation_row": row.name,
-				"approval_template": planned.approval_template})
+				"approval_template": template})
 
 
 def apply_schedule_dates(order, schedule):

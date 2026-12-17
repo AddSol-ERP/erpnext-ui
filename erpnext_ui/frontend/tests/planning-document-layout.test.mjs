@@ -121,17 +121,22 @@ test("selecting an unmapped or empty routing preserves manual operations and ass
 
 test("schedule rows expose individual approval rules and routing defaults", () => {
   const schema = JSON.parse(readFileSync(new URL("../../addsol_sales_costing/doctype/operation_schedule_plan_item/operation_schedule_plan_item.json", import.meta.url)));
-  const field = schema.fields.find((entry) => entry.fieldname === "approval_template");
+  const field = schema.fields.find((entry) => entry.fieldname === "before_start_template");
   assert.equal(schema.fields.some((entry) => entry.fieldname === "chp"), false);
   assert.equal(field.fieldtype, "Link");
-  assert.equal(field.label, "Hold Point");
+  assert.equal(field.label, "Before Start Hold Point");
   assert.equal(field.options, "UI Operation Approval Template");
   assert.equal(field.in_list_view, 1);
-  assert.deepEqual(scheduleRowFilters("approval_template", "schedule_items", {}), { enabled: 1 });
+  assert.deepEqual(scheduleRowFilters("before_start_template", "schedule_items", {}), { enabled: 1, approval_point: "Before Start" });
+  assert.deepEqual(scheduleRowFilters("after_work_template", "schedule_items", {}), { enabled: 1, approval_point: "After Work" });
+  assert.equal(schema.fields.find((entry) => entry.fieldname === "after_work_template").options, "UI Operation Approval Template");
   const result = routedSchedule({}, [
     { operation: "Cut", custom_operation_head: "Cutting", custom_approval_template: "Before start" },
     { operation: "Inspect", custom_operation_head: "Inspection", custom_approval_template: "Customer hold" },
   ], new Map());
   assert.deepEqual(result.schedule_items.map(({ operation_head, approval_template }) => [operation_head, approval_template]),
     [["Cutting", "Before start"], ["Inspection", "Customer hold"]]);
+  const both = routedSchedule({}, [{ operation: "Cut", custom_operation_head: "Cutting", custom_before_start_template: "Start rule", custom_after_work_template: "End rule" }], new Map());
+  assert.equal(both.schedule_items[0].before_start_template, "Start rule");
+  assert.equal(both.schedule_items[0].after_work_template, "End rule");
 });

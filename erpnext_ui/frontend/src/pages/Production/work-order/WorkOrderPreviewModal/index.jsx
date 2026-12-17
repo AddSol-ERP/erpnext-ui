@@ -142,7 +142,7 @@ export default function WorkOrderPreviewModal({
         try {
           const response = await get("method/erpnext_ui.api.get_work_order_transfer_requirement", { work_order: order.name });
           setTransferRequirement({ order: order.name, required: response.message.required, error: "" });
-          if (!startInTransfer || !response.message.required || !loadedCards || !reviewWorkOrderActions(order, loadedCards, true, "").includes("startNext") || !(order.required_items || []).some((row) => Number(row.transferred_qty || 0) < Number(row.required_qty || 0))) return;
+          if (!startInTransfer || !response.message.required || !loadedCards?.length || !["Not Started", "In Process"].includes(order.status) || !(order.required_items || []).some((row) => Number(row.transferred_qty || 0) < Number(row.required_qty || 0))) return;
         } catch (error) {
           setTransferRequirement({ order: order.name, required: null, error: error.message || t("production.actionFailed") });
           return;
@@ -232,7 +232,7 @@ export default function WorkOrderPreviewModal({
   const projectDescription = plainText(projectDetails?.notes);
 
   const actions = reviewWorkOrderActions(fullDoc, cards, cardsLoaded, cardsError);
-  const canTransfer = transferRequirement.order === fullDoc.name && transferRequirement.required === true && actions.includes("startNext") && !Number(fullDoc.skip_transfer) && fullDoc.transfer_material_against !== "Job Card" && (fullDoc.required_items || []).some((row) => Number(row.transferred_qty || 0) < Number(row.required_qty || 0));
+  const canTransfer = transferRequirement.order === fullDoc.name && transferRequirement.required === true && cardsLoaded && !cardsError && cards.length > 0 && ["Not Started", "In Process"].includes(fullDoc.status) && !Number(fullDoc.skip_transfer) && fullDoc.transfer_material_against !== "Job Card" && (fullDoc.required_items || []).some((row) => Number(row.transferred_qty || 0) < Number(row.required_qty || 0));
   const materials = stockCheck?.qty === transferQty ? stockCheck.materials || [] : [];
   const availableMaterials = materials.filter((row) => Number(row.available) > 0);
   const unavailableMaterials = materials.filter((row) => (stockCheck.shortages || []).some((shortage) => shortage.item === row.item && shortage.warehouse === row.warehouse && shortage.uom === row.uom));
@@ -338,14 +338,15 @@ export default function WorkOrderPreviewModal({
     >
       <div className="grid min-h-full md:h-full md:min-h-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="min-w-0 space-y-2 border-b border-border p-3 md:overflow-y-auto md:border-b-0 md:border-e">
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-border pb-2 text-sm"><span className="min-w-0 break-words"><span className="font-semibold">{itemName || fullDoc.production_item}</span>{itemName && itemName !== fullDoc.production_item && <span className="text-muted-foreground"> · {fullDoc.production_item}</span>}{itemDescription && itemDescription !== itemName && itemDescription !== fullDoc.production_item && <span className="text-muted-foreground"> · {itemDescription}</span>}</span><span className="text-xs text-muted-foreground">
-        {t("production.woQty", {
-          produced: fullDoc.produced_qty || 0,
-          total: fullDoc.qty || 0,
-        })}
-      </span>
-        {fullDoc.project && <span className="min-w-0 break-words text-xs text-muted-foreground">{projectDetails?.project_name && projectDetails.project_name !== fullDoc.project ? `${projectDetails.project_name} · ${fullDoc.project}` : fullDoc.project}{projectDescription && projectDescription !== projectDetails?.project_name && ` · ${projectDescription}`}</span>}
-        <StatusBadge tone={statusUi.tone}>{t(statusUi.labelKey)}</StatusBadge>
+      <div className="space-y-2 border-b border-border pb-2 text-sm">
+        <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
+        {fullDoc.project && <span className="min-w-0 flex-1 basis-36 break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{projectDetails?.project_name && projectDetails.project_name !== fullDoc.project ? `${projectDetails.project_name} · ${fullDoc.project}` : fullDoc.project}{projectDescription && projectDescription !== projectDetails?.project_name && ` · ${projectDescription}`}</span>}
+        <div className="ms-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1"><span className="text-xs text-muted-foreground">{t("production.woQty", { produced: fullDoc.produced_qty || 0, total: fullDoc.qty || 0 })}</span><StatusBadge tone={statusUi.tone}>{t(statusUi.labelKey)}</StatusBadge></div>
+        </div>
+        <div className="min-w-0">
+          <p className="break-words font-semibold [overflow-wrap:anywhere]">{itemName || fullDoc.production_item}{itemName && itemName !== fullDoc.production_item && <span className="text-xs font-normal text-muted-foreground"> · {fullDoc.production_item}</span>}</p>
+          {itemDescription && itemDescription !== itemName && itemDescription !== fullDoc.production_item && <p className="break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{itemDescription}</p>}
+        </div>
       </div>
 
       <section>

@@ -41,6 +41,7 @@ import {
 import { questionStates } from "../../../../lib/inspectionPaper";
 import { INSPECTION_TYPES, REFERENCE_TYPES } from "../../../../lib/inspectionTypes";
 import { parseInspectionPrefill } from "../../../../lib/inspectionPrefill";
+import { getReferenceItemRows } from "./referenceItems";
 import { availableTrackingOptions, expandReferenceTrackingRows, pendingReferenceRows } from "../../../../lib/inspectionTracking";
 import {
   clearInspectionDraft,
@@ -98,20 +99,6 @@ function getConfiguredFieldErrors(doc, fields, t) {
   });
   return errors;
 }
-
-function getReferenceItemRows(reference) {
-  if (!reference || typeof reference !== "object") return [];
-  const rows = Object.values(reference)
-    .filter(Array.isArray)
-    .flat()
-    .filter((row) => row && typeof row === "object" && row.item_code);
-  if (reference.item_code && !rows.some((row) => row.item_code === reference.item_code)) {
-    rows.unshift(reference);
-  }
-  return rows;
-}
-
-
 
 export default function InspectionForm() {
   const { name } = useParams();
@@ -231,13 +218,13 @@ export default function InspectionForm() {
             return bundle ? expandReferenceTrackingRows(row, bundle.entries) : [row];
           });
         }
-        const completedPayload = await getMethod(
+        const completedPayload = doc.inspection_type === "Incoming" ? await getMethod(
           "method/erpnext_ui.quality_inspection.get_completed_incoming_inspections",
           {
             reference_type: doc.reference_type,
             reference_name: doc.reference_name,
           },
-        );
+        ) : { rows: [] };
         if (requestId === referenceRequestId.current) {
           setReferenceItemsState({
             key: `${doc.reference_type}\u0000${doc.reference_name}`,
@@ -261,7 +248,7 @@ export default function InspectionForm() {
     return () => {
       referenceRequestId.current += 1;
     };
-  }, [doc.reference_type, doc.reference_name]);
+  }, [doc.reference_type, doc.reference_name, doc.inspection_type]);
 
   const referenceItemRows = useMemo(
     () => referenceItemsState.key === referenceKey
@@ -661,7 +648,7 @@ export default function InspectionForm() {
   const loadTemplate = async (template) => {
     updateDoc({ template });
 
-    const res = await get(`resource/Quality Inspection Template/${template}`);
+    const res = await get(`resource/Quality Inspection Template/${encodeURIComponent(template)}`);
 
     const rows = res.data.item_quality_inspection_parameter || [];
 
@@ -709,6 +696,15 @@ export default function InspectionForm() {
     setConfirmTemplate(null);
     if (template) await loadTemplate(template);
   };
+
+  useEffect(() => {
+    if (isEdit || !prefill.template) return;
+    // The initial URL explicitly selects the template and starts its async load.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadTemplate(prefill.template).catch((error) => toast.error(error.message || t("quality.additionalFieldsLoadFailed")));
+    // Prefill is applied once when the new form mounts; later edits are user-owned.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name]);
 
   /* ================= SAVE ================= */
 

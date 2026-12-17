@@ -12,4 +12,6 @@ const rules = routingApprovalRules(operations, { Cut: [
 assert.deepEqual(rules.map((rule) => rule.operation_row_index), [1, 2]);
 assert.ok(rules.every((rule) => rule.instruction === "Inspect" && rule.attachment_required === 1 && !rule.name));
 assert.deepEqual(routingApprovalRules(operations, {}), []);
+const configured = routingOperations({ operations: [{ operation: "Cut", custom_before_start_template: "START", custom_after_work_template: "END" }] });
+assert.deepEqual(routingApprovalRules(configured, {}).map((rule) => [rule.approval_point, rule.approval_template]), [["Before Start", "START"], ["After Work", "END"]]);
 console.log("Routing operation approval checks passed");
