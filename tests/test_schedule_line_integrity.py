@@ -31,11 +31,12 @@ class ScheduleLineIntegrityTests(unittest.TestCase):
         return plan
 
     def test_previously_linked_line_cannot_be_cleared(self):
-        with self.assertRaisesRegex(ValueError, "required once"):
+        with self.assertRaisesRegex(ValueError, "Select a Production Item"):
             self.plan(previous=Row(sales_order_item="LINE-1"))._validate_sales_order_item()
 
-    def test_unlinked_legacy_plan_can_remain_unlinked(self):
-        self.plan(previous=Row(sales_order_item=None))._validate_sales_order_item()
+    def test_unlinked_legacy_plan_requires_a_production_item_on_save(self):
+        with self.assertRaisesRegex(ValueError, "Select a Production Item"):
+            self.plan(previous=Row(sales_order_item=None))._validate_sales_order_item()
 
     def test_row_must_belong_to_selected_order(self):
         plan = self.plan(line="LINE-1")

@@ -28,9 +28,10 @@ class TestOperationScheduleSalesLine(FrappeTestCase):
 			with self.assertRaises(frappe.ValidationError):
 				plan._validate_sales_order_item()
 
-	def test_legacy_plan_without_line_remains_valid(self):
+	def test_plan_without_line_requires_production_item(self):
 		plan = frappe.new_doc("Operation Schedule Plan")
-		plan._validate_sales_order_item()
+		with self.assertRaises(frappe.ValidationError):
+			plan._validate_sales_order_item()
 
 
 class TestOperationSchedulePlanResourceScopes(FrappeTestCase):

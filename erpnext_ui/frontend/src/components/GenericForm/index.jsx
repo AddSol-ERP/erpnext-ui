@@ -661,7 +661,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     const newErrors = validateRequired(docRef.current, meta, t);
     if (decodedDoctype === "Operation Schedule Plan") {
       if (isNew && !docRef.current.sales_order) newErrors.sales_order = t("operationPlanning.salesOrderRequired");
-      if (isNew && !docRef.current.sales_order_item) newErrors.sales_order_item = t("operationPlanning.salesLineRequired");
+      if (!docRef.current.sales_order_item) newErrors.sales_order_item = t("operationPlanning.salesLineRequired");
       if (planningSchedule && !docRef.current.schedule_items?.length) {
         newErrors.schedule_items = t("operationPlanning.scheduleRequired");
       }
@@ -1476,7 +1476,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
     const planningItemLocked = decodedDoctype === "BOM" && Boolean(location.state?.planningItem);
     const fieldDisabled = (planningSchedule && (saving || routingLoading || ["project", "company", "customer"].includes(field.fieldname))) || isReadOnly || Boolean(field.read_only) || Boolean(configuredReadOnly) || (planningItemLocked && ["project", "item"].includes(field.fieldname));
     if (decodedDoctype === "Operation Schedule Plan" && field.fieldname === "sales_order_item") {
-      return <ScheduleSalesLineSelect order={doc.sales_order} value={value} disabled={fieldDisabled} required={isNew && !isReadOnly} error={errors[field.fieldname]} onChange={(row) => handleFieldChange(field.fieldname, row)} />;
+      return <ScheduleSalesLineSelect order={doc.sales_order} value={value} disabled={fieldDisabled} required={!isReadOnly} error={errors[field.fieldname]} onChange={(row) => handleFieldChange(field.fieldname, row)} />;
     }
     if (decodedDoctype === "BOM" && field.fieldname === "item") {
       return <ProjectSalesItemSelect project={doc.project || ""} value={doc.item} disabled={fieldDisabled} showOrderLines onSelect={(row) => {

@@ -33,7 +33,7 @@ Status: design agreed; not yet implemented. Preserve the existing implementation
 
 - Provide **Start Production Planning** on a submitted Operation Schedule Plan and an operation-plan picker at the start of the project production workspace. A direct link preselects the originating plan; the picker supports starting from the production workspace.
 - Show the plan number, production item code and name, Sales Order number and exact line, ordered and outstanding quantities with UOM, and planned dates. Support searching by plan, item and Sales Order. Distinguish repeated item codes by Sales Order line, not item code alone.
-- Show only plans the user may read and identify plans that are cancelled, lack a valid Sales Order line, or have no outstanding quantity. Explain why an unavailable plan cannot be selected. If a line has multiple submitted plans, let the planner select one explicitly; never silently pick the latest.
+- Show only plans the user may read and identify plans that are cancelled, lack a valid Sales Order line, or have no outstanding quantity. Explain why an unavailable plan cannot be selected. New saves allow only one active draft or submitted plan per exact Sales Order line; cancelled plans can be replaced. Existing duplicates require review, and production planning continues to require an explicit selection until they are resolved.
 - Prefill the project, company, exact Sales Order line and item from the selected plan. Suggest the current outstanding quantity in stock UOM and permit a smaller production quantity. Revalidate permissions, document status and remaining quantity on the server immediately before creation. Show existing Production Plans and Work Orders for the line to help avoid duplicate planning.
 
 ### One planning workflow
@@ -48,7 +48,7 @@ Status: design agreed; not yet implemented. Preserve the existing implementation
 - Operation Schedule Plan rows currently contain **Operation Heads**, not necessarily ERPNext Operations. Before offering plan-derived operations, resolve each head to a concrete Operation using an explicit, validated one-to-one mapping. Show missing or ambiguous mappings for resolution; do not silently collapse repeated operations or substitute guessed matches.
 - Define how planned sequence, Hold Points and resources map to actual Work Order operation rows. Snapshot the selected source, operation plan identity and applied rule requirements on the production documents so later plan or catalogue edits cannot change work already underway. Do not rewrite submitted Work Orders or existing Job Cards.
 - In direct mode, retain the existing configured placeholder-BOM flow and its safeguards. That mode still needs live validation of stock, accounting, cancellation and production execution before operational rollout.
-- Server-side creation must validate source relationships, permissions, quantity and BOM eligibility again, handle concurrent partial plans and retries, and never silently fall back to a different operation source. A missing plan or inaccessible line should have a clear recovery path.
+- Server-side creation must validate source relationships, permissions, quantity and BOM eligibility again, handle concurrent requests and retries, and never silently fall back to a different operation source. Only one active draft or submitted Production Plan may reference a given Sales Order line, including when that plan covers a partial quantity; cancelled plans can be replaced. A missing plan or inaccessible line should have a clear recovery path.
 
 ### Verification
 
@@ -57,7 +57,7 @@ Exercise both entry points and planning modes; duplicate item codes on separate 
 ## Phase 1: discovery and model decisions
 
 - Inventory plans, sales line references, operation-head mappings, approval configurations and approval history. Identify incomplete or ambiguous links.
-- Decide whether a sales line has one current submitted plan with amendment history or multiple selectable current plans. One current plan is the initial recommendation, subject to workflow and data review.
+- A sales line has at most one active draft or submitted plan; cancellation allows replacement. Existing duplicate plans must be reviewed rather than silently changed.
 - Define matching and comparison for repeated heads, partial quantities and multiple Work Orders per line. Do not assume a head uniquely identifies a production operation until the data confirms it.
 - Define how a sales line is resolved from Production Plans and Work Orders, including direct, BOM-based, material-request and legacy paths. Never infer a line from item code alone.
 - Specify rule conflict resolution, permissions, snapshot timing and treatment of changed or cancelled source documents.

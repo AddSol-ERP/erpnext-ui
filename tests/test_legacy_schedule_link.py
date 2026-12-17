@@ -35,7 +35,11 @@ class LegacyScheduleLinkTests(unittest.TestCase):
         frappe.get_doc = lambda doctype, name: self.plan if doctype == "Operation Schedule Plan" else self.order
 
     def test_valid_exact_line_is_linked_and_audited(self):
-        module.link_legacy_schedule_line("PLAN", "LINE-1")
+        uniqueness = types.ModuleType("erpnext_ui.schedule_uniqueness")
+        uniqueness.ensure_unique_active_schedule = Mock()
+        with patch.dict(sys.modules, {"erpnext_ui.schedule_uniqueness": uniqueness}):
+            module.link_legacy_schedule_line("PLAN", "LINE-1")
+        uniqueness.ensure_unique_active_schedule.assert_called_once_with("SO", "LINE-1", "PLAN")
         frappe.db.set_value.assert_called_once_with("Operation Schedule Plan", "PLAN", "sales_order_item", "LINE-1")
         self.assertIn("LINE-1", self.plan.comment)
 

@@ -128,6 +128,8 @@ def link_legacy_schedule_line(name, sales_order_item):
 	line = next((row for row in order.items if row.name == sales_order_item), None)
 	if not line or (plan.company and order.company != plan.company) or (plan.project and order.project != plan.project):
 		frappe.throw("The Sales Order line must belong to the plan's Sales Order, project and company.")
+	from erpnext_ui.schedule_uniqueness import ensure_unique_active_schedule
+	ensure_unique_active_schedule(order.name, line.name, plan.name)
 	if plan.get("work_order"):
 		work_order = frappe.get_doc("Work Order", plan.work_order)
 		work_order.check_permission("read")

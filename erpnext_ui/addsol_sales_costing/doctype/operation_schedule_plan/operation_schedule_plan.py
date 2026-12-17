@@ -9,9 +9,10 @@ class OperationSchedulePlan(Document):
 	def before_validate(self):
 		if self.is_new() and not self.sales_order:
 			frappe.throw(_("Select a Sales Order before creating an Operation Schedule Plan."))
-		if self.is_new() and not self.sales_order_item:
-			frappe.throw(_("Select a Sales Order item before creating an Operation Schedule Plan."))
 		self._validate_sales_order_item()
+		if int(self.docstatus or 0) != 2:
+			from erpnext_ui.schedule_uniqueness import ensure_unique_active_schedule
+			ensure_unique_active_schedule(self.sales_order, self.sales_order_item, self.name)
 		if self.sales_order:
 			order = frappe.db.get_value("Sales Order", self.sales_order, ["project", "customer", "company"], as_dict=True)
 			if not order:
@@ -35,12 +36,9 @@ class OperationSchedulePlan(Document):
 				frappe.throw(_("Project {0} belongs to Company {1}.").format(self.project, project_company))
 
 	def _validate_sales_order_item(self):
-		"""Keep the row identity exact; legacy plans may not have a row yet."""
+		"""Require the exact Sales Order row for every saved plan."""
 		if not self.sales_order_item:
-			previous = self.get_doc_before_save()
-			if previous and previous.get("sales_order_item"):
-				frappe.throw(_("A Sales Order item is required once the plan is linked to a line."))
-			return
+			frappe.throw(_("Select a Production Item before saving the Operation Schedule Plan."))
 		if not self.sales_order:
 			frappe.throw(_("Select a Sales Order for the Sales Order item."))
 		row = frappe.db.get_value(

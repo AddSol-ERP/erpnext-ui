@@ -26,6 +26,29 @@ def planned_quantity(sales_order_item, exclude_plan=None):
 	return flt(rows[0][0]) if rows else 0
 
 
+def ensure_unique_production_plan(sales_order_item, current_plan=None):
+	"""Check active plans using a current read after locking the source line."""
+	duplicates = frappe.db.sql("""
+		SELECT plan.name
+		FROM `tabProduction Plan Item` item
+		INNER JOIN `tabProduction Plan` plan ON plan.name = item.parent
+		WHERE item.parenttype = 'Production Plan' AND item.sales_order_item = %s
+		  AND plan.docstatus < 2 AND plan.name != %s
+		LIMIT 1 FOR UPDATE
+	""", (sales_order_item, current_plan or ""))
+	if duplicates:
+		frappe.throw("An active Production Plan already exists for this Sales Order line. Open the existing plan instead.")
+
+
+def has_active_production_plan(sales_order_item):
+	return bool(frappe.db.sql("""
+		SELECT plan.name FROM `tabProduction Plan Item` item
+		INNER JOIN `tabProduction Plan` plan ON plan.name = item.parent
+		WHERE item.parenttype = 'Production Plan' AND item.sales_order_item = %s
+		  AND plan.docstatus < 2 LIMIT 1
+	""", (sales_order_item,)))
+
+
 def validate_sales_order_quantities(doc, method=None):
 	"""Serialize checks on each source line; ignore plans without a sales-order line."""
 	if int(doc.docstatus or 0) == 2:
@@ -62,6 +85,7 @@ def validate_sales_order_quantities(doc, method=None):
 			frappe.throw("The sales order must be submitted and match the production plan's project and company.")
 		if any(row.sales_order != order.name or row.item_code != line.item_code for row in by_line[line_name]):
 			frappe.throw("The production item must match its sales order line.")
+		ensure_unique_production_plan(line_name, doc.name)
 		quantity = sum(flt(row.planned_qty) for row in by_line[line_name])
 		if not math.isfinite(quantity) or quantity <= 0:
 			frappe.throw("Production quantity must be positive.")

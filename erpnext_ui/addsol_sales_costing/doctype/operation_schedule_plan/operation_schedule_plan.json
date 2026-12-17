@@ -15,7 +15,7 @@
   {"fieldname": "quotation", "fieldtype": "Link", "label": "Quotation", "options": "Quotation"},
   {"fieldname": "references_column_break", "fieldtype": "Column Break"},
   {"fieldname": "sales_order", "fieldtype": "Link", "label": "Sales Order", "options": "Sales Order"},
-  {"fieldname": "sales_order_item", "fieldtype": "Link", "label": "Production Item", "options": "Sales Order Item", "description": "The specific Sales Order line this plan describes."},
+  {"fieldname": "sales_order_item", "fieldtype": "Link", "label": "Production Item", "options": "Sales Order Item", "reqd": 1, "description": "The specific Sales Order line this plan describes."},
   {"fieldname": "predesign_cost", "fieldtype": "Link", "label": "PreDesign Cost", "options": "PreDesign Cost"},
   {"fieldname": "routing", "fieldtype": "Link", "label": "Routing", "options": "Routing"},
   {"collapsible": 1, "fieldname": "schedule_section", "fieldtype": "Section Break", "label": "Operation Schedule"},
