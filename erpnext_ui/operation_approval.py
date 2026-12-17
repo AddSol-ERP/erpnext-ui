@@ -162,7 +162,7 @@ def pending_approval_queue(scope="mine", project=None):
 	return result
 
 
-def approve_job_card(name, rule_name=None, upload=None, remark=None):
+def approve_job_card(name, rule_name=None, upload=None, remark=None, evidence_url=None):
 	card = frappe.get_doc("Job Card", name)
 	card.check_permission("read")
 	if remark is not None and (not isinstance(remark, str) or len(remark) > 1000):
@@ -183,7 +183,9 @@ def approve_job_card(name, rule_name=None, upload=None, remark=None):
 		if rule.get("approval_point") == "After Work":
 			if not work_recorded(card):
 				frappe.throw("Record and finish the work before approving this rule.")
-		if int(rule.get("attachment_required") or 0) and not upload:
+		if upload and evidence_url:
+			frappe.throw("Select one attachment or link for this approval.")
+		if int(rule.get("attachment_required") or 0) and not upload and not evidence_url:
 			frappe.throw("Attach a file before approving this rule.")
 		values = {"approved_by": frappe.session.user, "approved_at": now_datetime()}
 		if upload:
@@ -193,6 +195,23 @@ def approve_job_card(name, rule_name=None, upload=None, remark=None):
 				frappe.throw("Select a non-empty attachment before approving this rule.")
 			from frappe.utils.file_manager import save_file
 			file_doc = save_file(filename, content, "Job Card", card.name, is_private=1)
+			values["approval_attachment"] = file_doc.name
+		elif evidence_url:
+			from urllib.parse import urlsplit
+
+			if not isinstance(evidence_url, str):
+				frappe.throw("Enter a valid HTTP or HTTPS link.")
+			url = evidence_url.strip()
+			try:
+				parsed = urlsplit(url)
+				valid = parsed.scheme.lower() in ("http", "https") and parsed.hostname and not parsed.username and not parsed.password and not any(c.isspace() or ord(c) < 32 for c in url)
+			except ValueError:
+				valid = False
+			if not valid or len(url) > 2048:
+				frappe.throw("Enter a valid HTTP or HTTPS link.")
+			file_doc = frappe.get_doc({"doctype": "File", "file_name": parsed.hostname[:140], "file_url": url,
+				"attached_to_doctype": "Job Card", "attached_to_name": card.name, "is_private": 1})
+			file_doc.insert(ignore_permissions=True)
 			values["approval_attachment"] = file_doc.name
 		frappe.db.set_value("UI Operation Approval Rule", rule.name, values)
 		record_approval(card, rule, values, remark)

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatProject, useProjectNames } from "../../useProjectNames";
 import { useNavigate } from "react-router-dom";
 import { TriangleAlert } from "lucide-react";
 import { get, post } from "../../../../services/api";
@@ -11,12 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { plainText } from "../../../../lib/displayText";
 import { saveDocument, submitDocument, getWorkflowActions, hasConfiguredWorkflow, workflowActionLabelKey } from "../../../../lib/docTransition";
-import { JOB_CARD_STATUS_UI, WORK_ORDER_STATUS_UI, workOrderActionsFor } from "../../actions";
+import { JOB_CARD_STATUS_UI, WORK_ORDER_STATUS_UI } from "../../actions";
+import { reviewWorkOrderActions } from "../reviewActions";
 import JobCardPreviewModal from "../../job-cards/JobCardPreviewModal";
 import JobCardProgressDialog from "../../job-cards/JobCardProgressDialog";
-import FinishedGoodsDialog from "../../FinishedGoodsDialog";
 import TrackingPicker from "./TrackingPicker";
 import TransferHistory from "./TransferHistory";
 import {
@@ -44,16 +43,6 @@ function ReviewSurface({ pageMode, onClose, title, children, footer, ...modalPro
   return <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-none border border-border bg-card"><div className="min-h-0 flex-1 overflow-y-auto md:overflow-hidden">{children}</div><footer className="border-t border-border p-3">{footer}</footer></div>;
 }
 
-function ProjectDetails({ name }) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [project, setProject] = useState(null);
-  const [error, setError] = useState("");
-  return <Popover onOpenChange={(open) => {
-    if (open && !project) get(`resource/Project/${encodeURIComponent(name)}`).then((result) => { setProject(result.data); setError(""); }).catch((e) => setError(e.message || t("production.loadFailed")));
-  }}><PopoverTrigger asChild><Button type="button" size="sm" variant="outline" className="h-7 max-w-full truncate text-xs">{t("production.projectDetails")}</Button></PopoverTrigger><PopoverContent align="start" className="w-72 space-y-2 text-sm"><p className="font-semibold">{project?.project_name || name}</p><p className="text-xs text-muted-foreground">{name}</p>{error && <p role="alert" className="text-xs text-destructive">{error}</p>}{project && <><p>{t("common.status")}: {project.status || "—"}</p><p>{t("production.projectCompany")}: {project.company || "—"}</p><Button type="button" size="sm" variant="outline" onClick={() => navigate(`/projects/view/${encodeURIComponent(name)}`)}>{t("production.openProject")}</Button></>}</PopoverContent></Popover>;
-}
-
 /** Review a work order, its job cards and material transfer. */
 export default function WorkOrderPreviewModal({
   show,
@@ -68,7 +57,7 @@ export default function WorkOrderPreviewModal({
   const toast = useToast();
   const navigate = useNavigate();
   const [fullDoc, setFullDoc] = useState(null);
-  const projectNames = useProjectNames([show ? fullDoc?.project : null]);
+  const [referenceDetails, setReferenceDetails] = useState({});
   const [busy, setBusy] = useState(null);
   const [transferQty, setTransferQty] = useState(null);
   const [stockCheck, setStockCheck] = useState(null);
@@ -87,14 +76,27 @@ export default function WorkOrderPreviewModal({
   const [confirmRelease, setConfirmRelease] = useState(false);
   const [selectedCard, setSelectedCard] = useState(null);
   const [showJobProgress, setShowJobProgress] = useState(false);
-  const [showFinishedGoods, setShowFinishedGoods] = useState(false);
   const [transferRevision, setTransferRevision] = useState(0);
   const [transferRequirement, setTransferRequirement] = useState({ order: "", required: null, error: "" });
+
+  const projectId = show ? fullDoc?.project : "";
+  const itemId = show ? fullDoc?.production_item : "";
+  useEffect(() => {
+    let active = true;
+    const fetchReference = (doctype, name) => name
+      ? get(`resource/${doctype}/${encodeURIComponent(name)}`).then((response) => response.data).catch(() => null)
+      : Promise.resolve(null);
+    Promise.all([fetchReference("Project", projectId), fetchReference("Item", itemId)]).then(([project, item]) => {
+      if (active) setReferenceDetails({ projectId, itemId, project, item });
+    });
+    return () => { active = false; };
+  }, [projectId, itemId]);
 
   const loadDoc = async () => {
     const res = await get(`resource/Work Order/${encodeURIComponent(doc.name)}`);
     setFullDoc(res.data);
     setCardsLoaded(false);
+    let loadedCards = null;
     try {
       const allCards = [];
       const pageSize = 100;
@@ -111,6 +113,7 @@ export default function WorkOrderPreviewModal({
         allCards.push(...page);
       } while (page.length === pageSize);
       setCards(allCards);
+      loadedCards = allCards;
       setCardsError("");
     } catch (error) {
       setCards([]);
@@ -118,7 +121,7 @@ export default function WorkOrderPreviewModal({
     } finally {
       setCardsLoaded(true);
     }
-    return res.data;
+    return { order: res.data, cards: loadedCards };
   };
 
   useEffect(() => {
@@ -135,11 +138,11 @@ export default function WorkOrderPreviewModal({
       setTransferError("");
       setBundleEntries({});
       setBundleErrors([]);
-      loadDoc().then(async (order) => {
+      loadDoc().then(async ({ order, cards: loadedCards }) => {
         try {
           const response = await get("method/erpnext_ui.api.get_work_order_transfer_requirement", { work_order: order.name });
           setTransferRequirement({ order: order.name, required: response.message.required, error: "" });
-          if (!startInTransfer || !response.message.required) return;
+          if (!startInTransfer || !response.message.required || !loadedCards || !reviewWorkOrderActions(order, loadedCards, true, "").includes("startNext") || !(order.required_items || []).some((row) => Number(row.transferred_qty || 0) < Number(row.required_qty || 0))) return;
         } catch (error) {
           setTransferRequirement({ order: order.name, required: null, error: error.message || t("production.actionFailed") });
           return;
@@ -162,7 +165,8 @@ export default function WorkOrderPreviewModal({
     try {
       if (key === "startNext") {
         if (transferRequirement.order !== doc.name || transferRequirement.required == null) throw new Error(transferRequirement.error || t("production.loadFailed"));
-        if (!transferRequirement.required) {
+        const needsTransfer = transferRequirement.required && !Number(fullDoc.skip_transfer) && fullDoc.transfer_material_against !== "Job Card" && (fullDoc.required_items || []).some((row) => Number(row.transferred_qty || 0) < Number(row.required_qty || 0));
+        if (!needsTransfer) {
           const started = await startNextJobCard(doc.name);
           if (!started) throw new Error(t("production.nothingToStart"));
           toast.success(t("production.jobStartedToast"));
@@ -201,7 +205,6 @@ export default function WorkOrderPreviewModal({
 
   if (projectContext && fullDoc.project !== projectContext) return <div className="space-y-2 p-4"><p role="alert" className="text-sm text-destructive">{t("production.workOrderProjectMismatch")}</p><Button size="sm" variant="outline" onClick={onClose}>{t("common.back")}</Button></div>;
 
-  if (showFinishedGoods && fullDoc) return <FinishedGoodsDialog show={show} doc={fullDoc} quantity={fullDoc.qty} onClose={() => setShowFinishedGoods(false)} />;
   if (showJobProgress && fullDoc) return <JobCardProgressDialog order={fullDoc} onClose={() => setShowJobProgress(false)} onJob={(card) => { setShowJobProgress(false); setSelectedCard(card); }} />;
   if (selectedCard) return <JobCardPreviewModal show doc={selectedCard} onClose={() => { setSelectedCard(null); loadDoc(); }} onSuccess={loadDoc} />;
 
@@ -222,8 +225,14 @@ export default function WorkOrderPreviewModal({
     labelKey: "production.statusUnknown",
     tone: "open",
   };
+  const projectDetails = referenceDetails.projectId === projectId ? referenceDetails.project : null;
+  const itemDetails = referenceDetails.itemId === itemId ? referenceDetails.item : null;
+  const itemName = fullDoc.item_name || itemDetails?.item_name || "";
+  const itemDescription = plainText(fullDoc.description || itemDetails?.description);
+  const projectDescription = plainText(projectDetails?.notes);
 
-  const actions = workOrderActionsFor(fullDoc.status).filter((key) => key !== "startNext" || (Number(fullDoc.docstatus) === 1 && transferRequirement.order === fullDoc.name && transferRequirement.required != null && (transferRequirement.required ? (!Number(fullDoc.skip_transfer) && fullDoc.transfer_material_against !== "Job Card" && (fullDoc.required_items || []).some((row) => Number(row.transferred_qty || 0) < Number(row.required_qty || 0))) : true)));
+  const actions = reviewWorkOrderActions(fullDoc, cards, cardsLoaded, cardsError);
+  const canTransfer = transferRequirement.order === fullDoc.name && transferRequirement.required === true && actions.includes("startNext") && !Number(fullDoc.skip_transfer) && fullDoc.transfer_material_against !== "Job Card" && (fullDoc.required_items || []).some((row) => Number(row.transferred_qty || 0) < Number(row.required_qty || 0));
   const materials = stockCheck?.qty === transferQty ? stockCheck.materials || [] : [];
   const availableMaterials = materials.filter((row) => Number(row.available) > 0);
   const unavailableMaterials = materials.filter((row) => (stockCheck.shortages || []).some((shortage) => shortage.item === row.item && shortage.warehouse === row.warehouse && shortage.uom === row.uom));
@@ -312,13 +321,13 @@ export default function WorkOrderPreviewModal({
       contentClassName="h-[92vh]"
       bodyClassName="px-0 py-5 md:overflow-hidden"
       footer={
-        <div className="flex w-full gap-2">
-          {transferQty !== null ? <><div className="ms-auto flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={busy !== null} onClick={() => { setTransferQty(null); setStockCheck(null); setTransferDoc(null); setTransferError(""); }}>{t("common.cancel")}</Button>{materialTab === "available" && (!transferDoc ? <Button onClick={prepareTransfer} disabled={busy !== null || !(Number(transferQty) > 0) || (stockCheck?.qty === transferQty && materials.length > 0 && availableMaterials.length === 0)}>{t(stockCheck?.qty === transferQty && stockCheck.shortages?.length ? "production.continueDespiteShortage" : "production.reviewTransfer")}</Button> : Number(transferDoc.docstatus) === 0 || !transferSaved ? <><Button onClick={saveTransfer} disabled={busy !== null || (transferSaved && !transferDirty)}>{t("common.save")}</Button>{transferSaved && !transferDirty && (workflow.hasWorkflow ? workflow.actions.map((action) => <Button key={action.action} onClick={() => submitTransfer(action.action)} disabled={busy !== null}>{t(workflowActionLabelKey(action.action) || action.action)}</Button>) : <Button onClick={() => submitTransfer()} disabled={busy !== null}>{t("common.submit")}</Button>)}</> : null)}</div></> : actions.filter((key) => key !== "startNext").map((key) => (
+        <div className="flex w-full flex-wrap justify-end gap-2">
+          {transferQty !== null ? <><div className="ms-auto flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={busy !== null} onClick={() => { setTransferQty(null); setStockCheck(null); setTransferDoc(null); setTransferError(""); }}>{t("common.cancel")}</Button>{materialTab === "available" && (!transferDoc ? <Button onClick={prepareTransfer} disabled={busy !== null || !(Number(transferQty) > 0) || (stockCheck?.qty === transferQty && materials.length > 0 && availableMaterials.length === 0)}>{t(stockCheck?.qty === transferQty && stockCheck.shortages?.length ? "production.continueDespiteShortage" : "production.reviewTransfer")}</Button> : Number(transferDoc.docstatus) === 0 || !transferSaved ? <><Button onClick={saveTransfer} disabled={busy !== null || (transferSaved && !transferDirty)}>{t("common.save")}</Button>{transferSaved && !transferDirty && (workflow.hasWorkflow ? workflow.actions.map((action) => <Button key={action.action} onClick={() => submitTransfer(action.action)} disabled={busy !== null}>{t(workflowActionLabelKey(action.action) || action.action)}</Button>) : <Button onClick={() => submitTransfer()} disabled={busy !== null}>{t("common.submit")}</Button>)}</> : null)}</div></> : actions.includes("release") ? (confirmRelease ? <div className="ms-auto flex flex-wrap items-center justify-end gap-2"><span className="text-sm text-muted-foreground">{t("production.confirmReleaseWorkOrder")}</span><Button type="button" variant="outline" disabled={busy !== null} onClick={() => setConfirmRelease(false)}>{t("common.cancel")}</Button><Button type="button" disabled={busy !== null} onClick={releaseOrder}>{t("production.confirmRelease")}</Button></div> : <Button type="button" className="ms-auto" disabled={busy !== null} onClick={() => setConfirmRelease(true)}>{t("production.releaseWorkOrder")}</Button>) : actions.map((key) => (
             <Button
               key={key}
               variant={key === "startNext" ? "default" : "outline"}
-              className={`flex-1 ${ACTION_STYLE[key]}`}
-              disabled={busy !== null}
+              className={ACTION_STYLE[key]}
+              disabled={busy !== null || (key === "startNext" && (transferRequirement.order !== fullDoc.name || transferRequirement.required == null))}
               onClick={() => runAction(key)}
             >
               {busy === key ? t("production.processing") : t(ACTION_LABEL_KEY[key])}
@@ -329,21 +338,18 @@ export default function WorkOrderPreviewModal({
     >
       <div className="grid min-h-full md:h-full md:min-h-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="min-w-0 space-y-2 border-b border-border p-3 md:overflow-y-auto md:border-b-0 md:border-e">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border pb-2"><span className="text-sm font-semibold">{fullDoc.production_item}</span><span className="text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-border pb-2 text-sm"><span className="min-w-0 break-words"><span className="font-semibold">{itemName || fullDoc.production_item}</span>{itemName && itemName !== fullDoc.production_item && <span className="text-muted-foreground"> · {fullDoc.production_item}</span>}{itemDescription && itemDescription !== itemName && itemDescription !== fullDoc.production_item && <span className="text-muted-foreground"> · {itemDescription}</span>}</span><span className="text-xs text-muted-foreground">
         {t("production.woQty", {
           produced: fullDoc.produced_qty || 0,
           total: fullDoc.qty || 0,
         })}
       </span>
-        {fullDoc.project && <span className="break-words text-xs text-muted-foreground">{formatProject(fullDoc.project, projectNames[fullDoc.project])}</span>}
+        {fullDoc.project && <span className="min-w-0 break-words text-xs text-muted-foreground">{projectDetails?.project_name && projectDetails.project_name !== fullDoc.project ? `${projectDetails.project_name} · ${fullDoc.project}` : fullDoc.project}{projectDescription && projectDescription !== projectDetails?.project_name && ` · ${projectDescription}`}</span>}
         <StatusBadge tone={statusUi.tone}>{t(statusUi.labelKey)}</StatusBadge>
-        {fullDoc.production_item && <Button type="button" size="sm" variant="outline" onClick={() => setShowFinishedGoods(true)}>{t("projects.viewFinishedGoods", { count: 1 })}</Button>}
-        {fullDoc.project && <ProjectDetails name={fullDoc.project} />}
       </div>
 
       <section>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{t("production.jobCards")} <span className="text-xs font-normal text-muted-foreground">({cards.length})</span></span>{cards.length > 0 && <Button type="button" size="sm" variant="outline" onClick={() => setShowJobProgress(true)}>{t("production.viewJobProgress")}</Button>}</div>
-        {canRelease && <div className="mb-2 flex flex-wrap items-center gap-2">{confirmRelease ? <><span className="text-sm text-muted-foreground">{t("production.confirmReleaseWorkOrder")}</span><Button type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => setConfirmRelease(false)}>{t("common.cancel")}</Button><Button type="button" size="sm" disabled={busy !== null} onClick={releaseOrder}>{t("production.confirmRelease")}</Button></> : <Button type="button" size="sm" disabled={busy !== null} onClick={() => setConfirmRelease(true)}>{t("production.releaseWorkOrder")}</Button>}</div>}
         {cardsError ? <p role="alert" className="text-sm text-destructive">{cardsError}</p> : cards.length ? <div className="overflow-x-auto rounded-none border border-border"><table className="w-full text-start text-sm"><thead className="bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-2 py-1.5 text-start">{t("production.operations")}</th><th className="px-2 py-1.5 text-start">{t("common.name")}</th><th className="px-2 py-1.5 text-start">{t("common.status")}</th><th className="px-2 py-1.5 text-end">{t("production.jobProgress")}</th></tr></thead><tbody>{cards.map((card) => {
           const ui = JOB_CARD_STATUS_UI[card.status] || { labelKey: "production.statusUnknown", tone: "open" };
           return <tr key={card.name} className="border-t border-border"><td className="p-2"><button type="button" className="text-start font-medium text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.operation || card.name}</button><span className="block text-xs text-muted-foreground">{card.workstation || "—"}</span></td><td className="p-2"><button type="button" className="text-start text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.name}</button></td><td className="p-2"><StatusBadge tone={ui.tone}>{t(ui.labelKey)}</StatusBadge></td><td className="p-2 text-end tabular-nums">{card.total_completed_qty || 0} / {card.for_quantity || 0}</td></tr>;
@@ -357,8 +363,7 @@ export default function WorkOrderPreviewModal({
             <span><span className="text-muted-foreground">{t("production.wipWarehouse")}:</span> {fullDoc.wip_warehouse || "—"}</span>
           </div>
           {transferRequirement.order === doc.name && transferRequirement.error && <p role="alert" className="text-sm text-destructive">{transferRequirement.error}</p>}
-          {transferQty === null && transferRequirement.order === doc.name && transferRequirement.required === false && actions.includes("startNext") && <Button type="button" size="sm" disabled={busy !== null} onClick={() => runAction("startNext")}>{t("production.startWorkOrder")}</Button>}
-          {transferQty === null && <TransferHistory key={doc.name} workOrder={doc.name} revision={transferRevision} canTransfer={transferRequirement.required === true && actions.includes("startNext")} transferBusy={busy !== null} onStartTransfer={() => runAction("startNext")} />}
+          {transferQty === null && <TransferHistory key={doc.name} workOrder={doc.name} revision={transferRevision} canTransfer={canTransfer} transferBusy={busy !== null} onStartTransfer={() => runAction("startNext")} />}
       {transferQty !== null && <label className="flex max-w-sm items-center gap-3 text-sm font-medium">{t("production.transferQuantity")}<Input className="h-8 w-28" type="number" min="0" step="any" disabled={!!transferDoc} value={transferQty} onChange={(event) => setTransferQty(event.target.value)} /></label>}
       {transferError && <p role="alert" className="rounded-none border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{transferError}</p>}
       {transferDoc && Number(transferDoc.docstatus) === 1 && <section className="space-y-2 rounded-none border border-border p-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-semibold">{t("production.transferResult")}</h3><p className="text-xs text-muted-foreground">{transferDoc.name}</p></div><Button type="button" variant="outline" size="sm" onClick={() => navigate(`/projects/print/Stock%20Entry/${encodeURIComponent(transferDoc.name)}`)}>{t("production.printTransfer")}</Button></div>{bundleErrors.length > 0 && <p role="alert" className="text-xs text-destructive">{t("production.trackingDetailsUnavailable")}: {bundleErrors.join(", ")}</p>}<div className="max-h-80 overflow-auto"><table className="w-full min-w-[400px] text-xs"><thead className="sticky top-0 bg-muted text-muted-foreground"><tr><th className="p-2 text-start">{t("production.item")}</th><th className="p-2 text-end">{t("production.transferQuantity")}</th><th className="p-2 text-start">{t("production.assignedTracking")}</th></tr></thead><tbody>{(transferDoc.items || []).map((row, index) => {

@@ -8,6 +8,7 @@ import { getWorkflowActions, hasConfiguredWorkflow, submitDocument } from "../..
 import { useToast } from "../../../../context/ToastContext";
 import { useRole } from "../../../../context/RoleContext";
 import AppModal from "../../../../components/AppModal";
+import FilePicker from "../../../../components/Attachments/FilePicker";
 import { StatusBadge } from "../../../../components/List/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,7 @@ import { useJobMaterialRequests } from "./useJobMaterialRequests";
 import JobCardCutting from "./JobCardCutting";
 import JobCardActivities from "./JobCardActivities";
 import JobCardTimer from "../JobCardTimer.jsx";
+import { visibleApprovalRules } from "../visibleApprovalRules.js";
 import { cuttingPlanPath, jobCardPath } from "../jobCardRoutes";
 import {
   completeJobCard,
@@ -86,6 +88,8 @@ export function JobCardDetails({ show, onClose, doc, onSuccess, focusRule, onBac
   const [fullDoc, setFullDoc] = useState(null);
   const projectNames = useProjectNames([show ? fullDoc?.project : null]);
   const [approvalFiles, setApprovalFiles] = useState({});
+  const [approvalLinks, setApprovalLinks] = useState({});
+  const [linkEditors, setLinkEditors] = useState({});
   const [attachmentDetails, setAttachmentDetails] = useState({});
   const [approvalHistory, setApprovalHistory] = useState([]);
   const [historyError, setHistoryError] = useState("");
@@ -266,6 +270,7 @@ export function JobCardDetails({ show, onClose, doc, onSuccess, focusRule, onBac
   const logs = fullDoc?.time_logs || [];
   const workRecorded = logs.length > 0 && logs.every((row) => row.to_time) &&
     logs.reduce((total, row) => total + (Number(row.completed_qty) || 0), 0) + (Number(fullDoc?.process_loss_qty) || 0) >= Number(fullDoc?.for_quantity || 0);
+  const visiblePending = visibleApprovalRules(newRules, workRecorded);
   // ERPNext marks a draft as Completed only after submission; a closed, fully
   // recorded quantity on a non-paused draft is the completion signal here.
   const readyToSubmit = workRecorded && Number(fullDoc?.for_quantity) > 0 && !["On Hold", "Cancelled"].includes(fullDoc?.status);
@@ -283,9 +288,10 @@ export function JobCardDetails({ show, onClose, doc, onSuccess, focusRule, onBac
         body.append("file", selectedFile);
         await uploadFile("method/erpnext_ui.api.approve_operation_job_card", body);
       } else {
-        await post("method/erpnext_ui.api.approve_operation_job_card", { name: doc.name, rule_name: typeof ruleName === "string" ? ruleName : undefined, remark: approvalNotes[typeof ruleName === "string" ? ruleName : "legacy"] || "" });
+        await post("method/erpnext_ui.api.approve_operation_job_card", { name: doc.name, rule_name: typeof ruleName === "string" ? ruleName : undefined, remark: approvalNotes[typeof ruleName === "string" ? ruleName : "legacy"] || "", evidence_url: typeof ruleName === "string" ? approvalLinks[ruleName]?.trim() || undefined : undefined });
       }
       if (typeof ruleName === "string") setApprovalFiles((current) => { const next = { ...current }; delete next[ruleName]; return next; });
+      if (typeof ruleName === "string") setApprovalLinks((current) => { const next = { ...current }; delete next[ruleName]; return next; });
       await loadDoc();
       onSuccess?.();
     } catch (e) {
@@ -408,7 +414,7 @@ export function JobCardDetails({ show, onClose, doc, onSuccess, focusRule, onBac
         <JobCardTimer logs={fullDoc.time_logs} />
         <Tabs value={activeTab} onValueChange={(tab) => { if (tab !== activeTab && beforeNavigate && !beforeNavigate()) return; onDiscard?.(); setRequestItemFilter(""); setActiveTab(tab); }} className="w-full gap-0">
           <TabsList className="flex h-auto w-full min-w-0 shrink-0 items-stretch justify-start gap-0 rounded-none border-b border-border/60 bg-card p-0 group-data-horizontal/tabs:h-auto">
-            <TabsTrigger className={JOB_TAB_CLASS} value="work">{t("production.workTab")} {pending.length + (approvalPending ? 1 : 0) > 0 && `(${pending.length + (approvalPending ? 1 : 0)})`}</TabsTrigger>
+            <TabsTrigger className={JOB_TAB_CLASS} value="work">{t("production.workTab")} {visiblePending.length + (approvalPending ? 1 : 0) > 0 && `(${visiblePending.length + (approvalPending ? 1 : 0)})`}</TabsTrigger>
             <TabsTrigger className={JOB_TAB_CLASS} value="materials">{t("production.materialsTab")}</TabsTrigger>
             <TabsTrigger className={JOB_TAB_CLASS} value="material-requests">{t("production.materialRequestsTab")}</TabsTrigger>
             {Number(fullDoc.custom_cutting_required) === 1 && <TabsTrigger className={JOB_TAB_CLASS} value="cutting">{t("production.cuttingPiecesTab")}</TabsTrigger>}
@@ -417,18 +423,20 @@ export function JobCardDetails({ show, onClose, doc, onSuccess, focusRule, onBac
           </TabsList>
           <TabsContent value="work" className="m-0 flex flex-col gap-4 px-4 py-4">
           {!!afterWorkRules.length && workRecorded && newRules.some((rule) => !rule.approved_by) && <p role="status" className="text-sm font-semibold text-warning">{t("production.awaitingOperationApproval")}</p>}
-          {(pending.length > 0 || approvalPending) && <h3 className="text-sm font-semibold">{t("production.operationApprovals")}</h3>}
-          {pending.map((rule) => <div id={`approval-rule-${rule.name}`} key={rule.name} className="space-y-1 border-s-2 border-warning/70 bg-warning/5 px-3 py-2 text-sm">
-            <p className="font-semibold">{rule.approved_by ? t("production.approvalGranted") : t("production.approvalPending")} · {rule.approval_point} · {rule.perspective}</p>
-            <p>{rule.instruction_snapshot || rule.instruction}</p>
-            {rule.note && <p>{rule.note}</p>}
-            <p>{t("production.approvalRole")}: {rule.approval_role}</p>
-            {!rule.approved_by && Number(rule.attachment_required) === 1 && <p className="text-xs font-medium">{t("production.approvalAttachmentHelp")}</p>}
-            {rule.approved_by && rule.approval_attachment && (attachmentDetails[rule.approval_attachment]?.file_url ? <a className="inline-block text-xs text-primary underline" href={attachmentDetails[rule.approval_attachment].file_url} target="_blank" rel="noreferrer">{t("production.approvalAttachment")}: {attachmentDetails[rule.approval_attachment].file_name}</a> : <p className="text-xs">{t("production.approvalAttachment")}: {rule.approval_attachment}</p>)}
-            {!rule.approved_by && Number(rule.attachment_required) === 1 && <label className="block text-xs">{t("production.approvalAttachment")} *<Input type="file" className="mt-1" disabled={loading} onChange={(event) => setApprovalFiles((current) => ({ ...current, [rule.name]: event.target.files?.[0] || null }))} /></label>}
-            {!rule.approved_by && canApprove(rule.approval_role) && <label className="block text-xs">{t("production.approvalTransactionNote")}<Input className="mt-1" maxLength={1000} value={approvalNotes[rule.name] || ""} disabled={loading} onChange={(event) => setApprovalNotes((current) => ({ ...current, [rule.name]: event.target.value }))} /></label>}
-            {rule.approved_by ? <p>{t("production.approvedBy")}: {rule.approved_by} · {rule.approved_at}</p> :
-              canApprove(rule.approval_role) && <Button type="button" size="sm" disabled={loading || (rule.approval_point === "After Work" && !workRecorded) || (Number(rule.attachment_required) === 1 && !approvalFiles[rule.name])} onClick={() => approve(rule.name)}>{t("production.approveOperation")}</Button>}
+          {(visiblePending.length > 0 || approvalPending) && <h3 className="text-sm font-semibold">{t("production.operationApprovals")}</h3>}
+          {visiblePending.map((rule) => <div id={`approval-rule-${rule.name}`} key={rule.name} className="space-y-2 border-s-2 border-warning/70 bg-warning/5 px-3 py-2 text-sm">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"><span className="font-semibold">{rule.instruction_snapshot || rule.instruction}</span><span className="text-xs text-muted-foreground">{t("production.approvalPending")} · {rule.approval_point}{rule.perspective && ` · ${rule.perspective}`} · {t("production.approvalRole")}: {rule.approval_role}</span></div>
+            {rule.note && <p className="text-xs text-muted-foreground">{rule.note}</p>}
+            {Number(rule.attachment_required) === 1 && !approvalFiles[rule.name] && !approvalLinks[rule.name]?.trim() && <p className="text-xs text-muted-foreground">{t("production.approvalAttachmentHelp")}</p>}
+            {canApprove(rule.approval_role) && <div className="flex flex-wrap items-center gap-2">
+              <FilePicker label={t("attachments.addFiles")} disabled={loading} onSelect={(files) => { setApprovalFiles((current) => ({ ...current, [rule.name]: files[0] })); setApprovalLinks((current) => ({ ...current, [rule.name]: "" })); setLinkEditors((current) => ({ ...current, [rule.name]: false })); }} />
+              <FilePicker camera label={t("attachments.camera")} accept="image/*" capture="environment" disabled={loading} onSelect={(files) => { setApprovalFiles((current) => ({ ...current, [rule.name]: files[0] })); setApprovalLinks((current) => ({ ...current, [rule.name]: "" })); setLinkEditors((current) => ({ ...current, [rule.name]: false })); }} />
+              <Button type="button" size="sm" variant="outline" disabled={loading} onClick={() => { setApprovalFiles((current) => ({ ...current, [rule.name]: null })); setLinkEditors((current) => ({ ...current, [rule.name]: !current[rule.name] })); setApprovalLinks((current) => ({ ...current, [rule.name]: "" })); }}>{t("attachments.addLink")}</Button>
+              {approvalFiles[rule.name] && <span className="min-w-0 max-w-full break-all text-xs" title={approvalFiles[rule.name].name}>{approvalFiles[rule.name].name}</span>}
+              {linkEditors[rule.name] && <Input type="url" className="min-w-40 flex-1 basis-48" aria-label={t("attachments.linkUrl")} placeholder="https://" maxLength={2048} value={approvalLinks[rule.name] || ""} disabled={loading} onChange={(event) => setApprovalLinks((current) => ({ ...current, [rule.name]: event.target.value }))} />}
+              <Input className="min-w-36 flex-1 basis-40" aria-label={t("production.approvalTransactionNote")} placeholder={t("production.approvalTransactionNote")} maxLength={1000} value={approvalNotes[rule.name] || ""} disabled={loading} onChange={(event) => setApprovalNotes((current) => ({ ...current, [rule.name]: event.target.value }))} />
+              <Button type="button" size="sm" disabled={loading || (rule.approval_point === "After Work" && !workRecorded) || (Number(rule.attachment_required) === 1 && !approvalFiles[rule.name] && !approvalLinks[rule.name]?.trim())} onClick={() => approve(rule.name)}>{t("production.approveOperation")}</Button>
+            </div>}
           </div>)}
           {approvalPending && <div id="approval-rule-legacy" className="space-y-1 border-s-2 border-warning/70 bg-warning/5 px-3 py-2 text-sm">
             <p className="font-semibold">{fullDoc.custom_approval_by ? t("production.approvalGranted") : t("production.approvalPending")} · {fullDoc.custom_approval_stage}</p>

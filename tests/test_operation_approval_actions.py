@@ -215,6 +215,28 @@ class ApprovalTests(unittest.TestCase):
             actions.approve_job_card("JC1", "RULE1", Row(filename="empty.pdf", stream=io.BytesIO(b"")))
         frappe.db.set_value.assert_not_called()
 
+    def test_required_evidence_accepts_a_link_and_records_its_file(self):
+        rule = Row(name="RULE1", approval_point="Before Start", approval_role="Inspector", attachment_required=1)
+        card = frappe.get_doc.return_value
+        card.custom_approval_rules = [rule]
+        frappe.get_roles.return_value = ["Inspector"]
+        linked_file = Mock(name="attachment")
+        linked_file.name = "FILE-LINK"
+        with patch.object(frappe, "get_doc", side_effect=[card, linked_file]) as get_doc:
+            actions.approve_job_card("JC1", "RULE1", evidence_url="https://example.com/report")
+        self.assertEqual(get_doc.call_args.args[0]["attached_to_name"], "JC1")
+        linked_file.insert.assert_called_once_with(ignore_permissions=True)
+        self.assertEqual(frappe.db.set_value.call_args.args[2]["approval_attachment"], "FILE-LINK")
+
+    def test_invalid_evidence_link_cannot_approve(self):
+        rule = Row(name="RULE1", approval_point="Before Start", approval_role="Inspector", attachment_required=1)
+        frappe.get_doc.return_value.custom_approval_rules = [rule]
+        frappe.get_roles.return_value = ["Inspector"]
+        for url in ("javascript:alert(1)", "https://user:password@example.com", "https://example.com/a b"):
+            with self.assertRaisesRegex(ValueError, "valid HTTP"):
+                actions.approve_job_card("JC1", "RULE1", evidence_url=url)
+        frappe.db.set_value.assert_not_called()
+
     def test_unauthorized_user_cannot_store_attachment(self):
         rule = Row(name="RULE1", approval_point="Before Start", approval_role="Inspector", attachment_required=1)
         frappe.get_doc.return_value.custom_approval_rules = [rule]
