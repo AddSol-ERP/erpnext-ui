@@ -12,6 +12,7 @@ import {
   Hourglass,
   Wallet,
   CheckSquare,
+  Network,
 } from "lucide-react";
 import DashboardShell from "../../components/dashboard/DashboardShell";
 import ModuleGrid from "../../components/dashboard/ModuleGrid";
@@ -34,6 +35,7 @@ import ModuleGrid from "../../components/dashboard/ModuleGrid";
  * Order is by how often an employee reaches for it, not alphabetically.
  */
 const MODULE_DEFS = [
+  { key: "organization", icon: Network, route: "/ess/organization" },
   {
     key: "profile",
     icon: User,

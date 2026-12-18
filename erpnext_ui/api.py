@@ -1381,6 +1381,23 @@ def _get_scope(user):
     }
 
 
+@frappe.whitelist(allow_guest=False)
+def get_organization_chart():
+    """Return a minimal active-employee directory for the session user's company."""
+    employee = frappe.db.get_value(
+        "Employee", {"user_id": frappe.session.user, "status": "Active"},
+        ["name", "company"], as_dict=True,
+    )
+    if not employee or not employee.company:
+        return {"employee": None, "employees": []}
+    employees = frappe.get_all(
+        "Employee", filters={"company": employee.company, "status": "Active"},
+        fields=["name", "employee_name", "designation", "reports_to"],
+        order_by="employee_name asc", limit_page_length=0,
+    )
+    return {"employee": employee.name, "employees": employees}
+
+
 def _aggregate_leaves(employees, fy, leave_types):
     """Compute allocated/used/balance per leave type for a list of employees.
 

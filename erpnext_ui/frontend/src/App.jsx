@@ -85,6 +85,7 @@ import QuotationComparison from "./pages/Purchase/QuotationComparison";
 import SavedComparisons from "./pages/Purchase/QuotationComparison/SavedComparisons";
 import ESSDashboard from "./pages/ESS";
 import ESSProfile from "./pages/ESS/Profile";
+import OrganizationChart from "./pages/ESS/OrganizationChart";
 import ESSCalendar from "./pages/ESS/Attendance";
 import OvertimeLogs from "./pages/ESS/OvertimeLogs";
 
@@ -364,6 +365,7 @@ export default function App() {
               ---------------------------------------------------------------- */}
           <Route path="/ess" element={<ESSDashboard />} />
           <Route path="/ess/profile" element={<ESSProfile />} />
+          <Route path="/ess/organization" element={<OrganizationChart />} />
           <Route path="/ess/attendance" element={<ESSCalendar />} />
           <Route path="/ess/overtime" element={<OvertimeLogs />} />
           <Route path="/ess/leave" element={<LeaveApplicationList />} />
@@ -499,6 +501,7 @@ export default function App() {
               HR HUB
           ================================ */}
           <Route path="/hr" element={<HRDashboard />} />
+          <Route path="/hr/organization" element={<OrganizationChart context="hr" />} />
           <Route path="/hr/attendance-import" element={<RequireEsslImportAccess><Suspense fallback={null}><AttendanceImport /></Suspense></RequireEsslImportAccess>} />
           <Route path="/hr/:doctype" element={<GenericListPage />} />
           <Route path="/hr/:doctype/new" element={<GenericFormPage />} />

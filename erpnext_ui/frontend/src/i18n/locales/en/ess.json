@@ -188,6 +188,10 @@
 			"tasks": {
 				"title": "My Tasks",
 				"description": "Work that has been assigned to you"
+			},
+			"organization": {
+				"title": "Organization chart",
+				"description": "Explore reporting lines in your company"
 			}
 		},
 		"profile": {
@@ -328,6 +332,23 @@
 				"status": "Status",
 				"remarks": "Remarks"
 			}
+		},
+		"organization": {
+			"title": "My Organization",
+			"subtitle": "Explore your reporting line and company hierarchy",
+			"tileTitle": "Organization chart",
+			"tileDescription": "Explore reporting lines in your company",
+			"myTeam": "My team",
+			"full": "Full organization",
+			"findMe": "Find me",
+			"search": "Search employees",
+			"noEmployee": "No active employee record with a company is linked to your account.",
+			"error": "Unable to load the organization chart.",
+			"retry": "Try again",
+			"noResults": "No employees found.",
+			"you": "You",
+			"noManager": "No manager assigned",
+			"reports": "Direct reports"
 		}
 	}
 }

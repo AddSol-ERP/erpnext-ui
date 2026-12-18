@@ -14,6 +14,7 @@ import {
   Briefcase,
   Contact,
   Upload,
+  Network,
 } from "lucide-react";
 import DashboardShell from "../../components/dashboard/DashboardShell";
 import ModuleGrid from "../../components/dashboard/ModuleGrid";
@@ -106,6 +107,8 @@ export default function HRDashboard() {
     titleKey: `hr.tiles.${m.key}.title`,
     descriptionKey: `hr.tiles.${m.key}.description`,
   }));
+  modules.splice(1, 0, { key: "organization", icon: Network, route: "/hr/organization",
+    titleKey: "ess.organization.tileTitle", descriptionKey: "ess.organization.tileDescription" });
   if (importAccess.allowed) modules.push({ key: "esslImport", icon: Upload,
     route: "/hr/attendance-import", titleKey: "esslImport.title", descriptionKey: "esslImport.subtitle" });
 
