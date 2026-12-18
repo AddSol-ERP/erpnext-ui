@@ -6,6 +6,7 @@ import { useHeader } from "../../context/HeaderContext";
 import { getMethod } from "../../services/api";
 import DashboardShell from "../../components/dashboard/DashboardShell";
 import { Button } from "../../components/ui/button";
+import Tree from "react-d3-tree";
 import { Card, CardContent } from "../../components/ui/card";
 import "./organizationChart.css";
 
@@ -42,7 +43,8 @@ export default function OrganizationChart({ context = "ess" }) {
   const [department, setDepartment] = useState("");
   const [zoom, setZoom] = useState(1);
   const viewport = useRef(null);
-  const chart = useRef(null);
+  const [viewportWidth, setViewportWidth] = useState(800);
+  const [viewKey, setViewKey] = useState(0);
   const [expanded, setExpanded] = useState(new Set());
   const load = useCallback(async () => {
     setLoading(true); setError(false);
@@ -57,6 +59,12 @@ export default function OrganizationChart({ context = "ess" }) {
     finally { setLoading(false); }
   }, []);
   useEffect(() => { Promise.resolve().then(load); }, [load]);
+  useEffect(() => {
+    if (!viewport.current) return;
+    const observer = new ResizeObserver(([entry]) => setViewportWidth(entry.contentRect.width));
+    observer.observe(viewport.current);
+    return () => observer.disconnect();
+  }, [data, loading, error]);
   useEffect(() => {
     setHeader({ title: t("ess.organization.title"), subtitle: t("ess.organization.subtitle"), breadcrumbs: [
       { label: t("common.home"), path: "/" }, { label: t(hubTitle), path: hubPath }, { label: t("ess.organization.title") },
@@ -107,8 +115,37 @@ export default function OrganizationChart({ context = "ess" }) {
   };
   const teamRoot = me && tree.byId.has(me.reports_to) ? me.reports_to : me?.name;
   const roots = mode === "full" || filtering ? tree.roots : [teamRoot].filter(Boolean);
+  const makeDatum = (id, path = new Set()) => {
+    if (path.has(id) || (visible && !visible.has(id))) return null;
+    const person = tree.byId.get(id);
+    if (!person) return null;
+    const nextPath = new Set(path).add(id);
+    const childIds = (tree.children.get(id) || []).filter((child) => !visible || visible.has(child));
+    return { name: person.employee_name || person.name, attributes: { id, designation: person.designation || "", count: childIds.length },
+      children: (filtering || expanded.has(id)) ? childIds.map((child) => makeDatum(child, nextPath)).filter(Boolean) : [] };
+  };
+  const chartData = { name: "root", attributes: { root: true }, children: roots.map((id) => makeDatum(id)).filter(Boolean) };
   const fit = () => {
-    if (viewport.current && chart.current) setZoom(Math.min(1, Math.max(0.4, (viewport.current.clientWidth - 32) / chart.current.offsetWidth)));
+    const dimensions = (node) => {
+      if (!node.children?.length) return { leaves: 1, depth: 1 };
+      const sizes = node.children.map(dimensions);
+      return { leaves: sizes.reduce((sum, size) => sum + size.leaves, 0), depth: 1 + Math.max(...sizes.map((size) => size.depth)) };
+    };
+    const size = dimensions(chartData);
+    setZoom(Math.max(0.3, Math.min(1, (viewportWidth - 48) / (size.leaves * 260), 480 / (size.depth * 145))));
+    setViewKey((value) => value + 1);
+  };
+  const renderTreeNode = ({ nodeDatum }) => {
+    if (nodeDatum.attributes?.root) return <g />;
+    const { id, designation, count } = nodeDatum.attributes;
+    const open = filtering || expanded.has(id);
+    return <foreignObject x={-112} y={-38} width={224} height={88}>
+      <div xmlns="http://www.w3.org/1999/xhtml" className={`org-node ${id === me?.name ? "org-node-current" : ""}`}>
+        <UserRound className="shrink-0 text-muted-foreground" size={20} aria-hidden="true" />
+        <div className="min-w-0"><div className="org-node-text font-medium break-words" title={nodeDatum.name}>{nodeDatum.name} {id === me?.name && <span className="text-primary">({t("ess.organization.you")})</span>}</div><div className="org-node-text text-sm text-muted-foreground break-words" title={designation}>{designation}</div></div>
+        {count > 0 && <button type="button" className="org-expand" onClick={() => toggle(id)} disabled={filtering} aria-expanded={!!open} aria-label={`${t("ess.organization.reports")}: ${nodeDatum.name}`}>{open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}<span>{count}</span></button>}
+      </div>
+    </foreignObject>;
   };
   return <DashboardShell>
     {loading ? <p role="status">{t("common.loading")}</p> : error ? <div role="alert"><p>{t("ess.organization.error")}</p><Button onClick={load}>{t("ess.organization.retry")}</Button></div> : !data?.available ? <p>{t("ess.organization.noEmployee")}</p> : <Card><CardContent className="space-y-4">
@@ -125,9 +162,10 @@ export default function OrganizationChart({ context = "ess" }) {
       </div>
       {mode === "team" && me && !me.reports_to && <p className="text-sm text-muted-foreground">{t("ess.organization.noManager")}</p>}
       {(filtering && !matches.size) || !tree.byId.size ? <p>{t("ess.organization.noResults")}</p> : <>
-        <div className="org-viewport" ref={viewport} tabIndex={0} aria-label={t("ess.organization.tileTitle")}>
-          <div className="org-scale" ref={chart} style={{ "--org-zoom": zoom }}><ul className="org-tree">{roots.map((id) => renderNode(id))}</ul></div>
+        <div className="org-viewport hidden md:block" ref={viewport} aria-label={t("ess.organization.tileTitle")}>
+          <Tree key={viewKey} data={chartData} orientation="vertical" pathFunc="step" nodeSize={{ x: 260, y: 145 }} translate={{ x: viewportWidth / 2, y: -60 }} zoom={zoom} scaleExtent={{ min: 0.3, max: 1.5 }} collapsible={false} renderCustomNodeElement={renderTreeNode} pathClassFunc={({ source }) => source.data.attributes?.root ? "org-root-link" : "org-link"} />
         </div>
+        <div className="md:hidden"><ul className="org-tree">{roots.map((id) => renderNode(id))}</ul></div>
         <div className="hidden justify-end gap-2 md:flex">
           <Button variant="outline" size="icon" onClick={() => setZoom((value) => Math.max(0.4, value - 0.1))} aria-label={t("ess.organization.zoomOut")}><Minus size={16} /></Button>
           <Button variant="outline" size="icon" onClick={() => setZoom((value) => Math.min(1.5, value + 0.1))} aria-label={t("ess.organization.zoomIn")}><Plus size={16} /></Button>
