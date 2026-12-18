@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { ChevronRight, UserRound, UsersRound } from "lucide-react";
@@ -26,46 +26,6 @@ function buildTree(employees) {
     else children.set(parent, [...(children.get(parent) || []), person.name]);
   }
   return { byId, children, roots };
-}
-
-function ReportConnections({ children, count }) {
-  const container = useRef(null);
-  const [paths, setPaths] = useState([]);
-  useEffect(() => {
-    const element = container.current;
-    if (!element) return;
-    const update = () => {
-      const bounds = element.getBoundingClientRect();
-      const cards = [...element.querySelectorAll(".org-report-card")];
-      const rows = new Map();
-      for (const card of cards) {
-        const box = card.getBoundingClientRect();
-        const top = Math.round(box.top - bounds.top);
-        const positions = rows.get(top) || [];
-        positions.push(box.left - bounds.left + box.width / 2);
-        rows.set(top, positions);
-      }
-      const next = [];
-      const spine = 8;
-      const center = bounds.width / 2;
-      next.push(`M ${center} 0 V 10 H ${spine}`);
-      for (const [top, positions] of rows) {
-        const branchY = top - 8;
-        next.push(`M ${spine} 10 V ${branchY} H ${Math.max(...positions)}`);
-        for (const x of positions) next.push(`M ${x} ${branchY} V ${top}`);
-      }
-      setPaths(next);
-    };
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    for (const card of element.querySelectorAll(".org-report-card")) observer.observe(card);
-    update();
-    return () => observer.disconnect();
-  }, [count]);
-  return <div className="org-connected-reports" ref={container}>
-    <svg className="org-report-lines" aria-hidden="true">{paths.map((path, index) => <path key={index} d={path} />)}</svg>
-    <div className="org-grid org-report-grid">{children}</div>
-  </div>;
 }
 
 export default function OrganizationChart({ context = "ess" }) {
@@ -141,7 +101,7 @@ export default function OrganizationChart({ context = "ess" }) {
       {filtering ? <section><h2 className="mb-3 font-medium">{t("ess.organization.searchResults")}</h2>{matches.length ? <div className="org-grid">{matches.map((item) => renderPerson(item))}</div> : <p className="text-sm text-muted-foreground">{t("ess.organization.noResults")}</p>}</section> : person ? <>
         {ancestors.length > 0 && <nav aria-label={t("ess.organization.reportingLine")} className="org-ancestors">{ancestors.map((item) => <div key={item.name} className="org-ancestor">{renderPerson(item)}</div>)}</nav>}
         <div className="org-focus">{renderPerson(person, true)}</div>
-        <section className="org-reports"><h2 className="mb-3 flex items-center gap-2 font-medium">{t("ess.organization.reports")} <span className="text-sm text-muted-foreground">({reports.length})</span></h2>{reports.length ? <ReportConnections count={reports.length}>{reports.map((item) => <div key={item.name} className="org-report-card">{renderPerson(item)}</div>)}</ReportConnections> : <p className="text-sm text-muted-foreground">{t("ess.organization.noReports")}</p>}</section>
+        <section className="org-reports"><h2 className="mb-3 flex items-center gap-2 font-medium">{t("ess.organization.reports")} <span className="text-sm text-muted-foreground">({reports.length})</span></h2>{reports.length ? <div className="org-grid org-report-grid">{reports.map((item) => renderPerson(item))}</div> : <p className="text-sm text-muted-foreground">{t("ess.organization.noReports")}</p>}</section>
       </> : <section><h2 className="mb-3 font-medium">{t("ess.organization.topLevel")}</h2>{tree.roots.length ? <div className="org-grid">{tree.roots.map((id) => renderPerson(tree.byId.get(id)))}</div> : <p className="text-sm text-muted-foreground">{t("ess.organization.noResults")}</p>}</section>}
     </CardContent></Card>}
   </DashboardShell>;

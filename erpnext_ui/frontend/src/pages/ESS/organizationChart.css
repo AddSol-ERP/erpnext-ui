@@ -11,10 +11,9 @@
 .org-ancestor { position: relative; padding-bottom: 1.25rem; }
 .org-ancestor::after { content: ''; position: absolute; bottom: 0; left: 50%; height: 1.25rem; border-left: 1px solid var(--border); }
 .org-reports { position: relative; padding-top: 1.5rem; }
-.org-reports:has(.org-connected-reports)::before { content: ''; position: absolute; top: 0; left: 50%; height: 3.75rem; border-left: 1px solid var(--border); }
+.org-reports::before { content: ''; position: absolute; top: 0; left: 50%; height: 1.25rem; border-left: 1px solid var(--border); }
 
-.org-connected-reports { position: relative; padding: 1.5rem 0 0 1.5rem; }
-.org-report-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.org-report-lines path { fill: none; stroke: var(--muted-foreground); stroke-width: 1; opacity: .65; }
-.org-report-grid { position: relative; grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }
-.org-report-card { min-width: 0; }
+.org-report-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .org-report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .org-report-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .org-report-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

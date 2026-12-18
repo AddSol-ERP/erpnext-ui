@@ -1388,11 +1388,14 @@ def get_organization_chart():
         "Employee", {"user_id": frappe.session.user, "status": "Active"},
         ["name", "company"], as_dict=True,
     )
-    is_administrator = frappe.session.user == "Administrator"
-    if not is_administrator and (not employee or not employee.company):
+    can_view_all = (
+        frappe.session.user == "Administrator"
+        or "System Manager" in frappe.get_roles(frappe.session.user)
+    )
+    if not can_view_all and (not employee or not employee.company):
         return {"employee": None, "employees": [], "available": False}
     filters = {"status": "Active"}
-    if not is_administrator:
+    if not can_view_all:
         filters["company"] = employee.company
     employees = frappe.get_all(
         "Employee", filters=filters,
