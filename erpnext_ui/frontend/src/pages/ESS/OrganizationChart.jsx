@@ -43,6 +43,7 @@ export default function OrganizationChart({ context = "ess" }) {
     try {
       const result = await getMethod("method/erpnext_ui.api.get_organization_chart");
       setData(result);
+      if (result.available && !result.employee) setMode("full");
       const current = result.employees?.find((person) => person.name === result.employee);
       setExpanded(new Set([current?.name, current?.reports_to].filter(Boolean)));
     }
@@ -98,15 +99,15 @@ export default function OrganizationChart({ context = "ess" }) {
   const teamRoot = me && tree.byId.has(me.reports_to) ? me.reports_to : me?.name;
   const roots = mode === "full" || search ? tree.roots : [teamRoot].filter(Boolean);
   return <DashboardShell>
-    {loading ? <p role="status">{t("common.loading")}</p> : error ? <div role="alert"><p>{t("ess.organization.error")}</p><Button onClick={load}>{t("ess.organization.retry")}</Button></div> : !me ? <p>{t("ess.organization.noEmployee")}</p> : <>
+    {loading ? <p role="status">{t("common.loading")}</p> : error ? <div role="alert"><p>{t("ess.organization.error")}</p><Button onClick={load}>{t("ess.organization.retry")}</Button></div> : !data?.available ? <p>{t("ess.organization.noEmployee")}</p> : <>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant={mode === "team" ? "default" : "outline"} onClick={showMe}>{t("ess.organization.myTeam")}</Button>
+        {me && <Button variant={mode === "team" ? "default" : "outline"} onClick={showMe}>{t("ess.organization.myTeam")}</Button>}
         <Button variant={mode === "full" ? "default" : "outline"} onClick={() => { setMode("full"); setQuery(""); setExpanded(new Set()); }}>{t("ess.organization.full")}</Button>
-        <Button variant="outline" onClick={showMe}>{t("ess.organization.findMe")}</Button>
+        {me && <Button variant="outline" onClick={showMe}>{t("ess.organization.findMe")}</Button>}
         <input className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm sm:ms-auto sm:w-64" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("ess.organization.search")} aria-label={t("ess.organization.search")} />
       </div>
-      {mode === "team" && !me.reports_to && <p className="text-sm text-muted-foreground">{t("ess.organization.noManager")}</p>}
-      {search && !matches.size ? <p>{t("ess.organization.noResults")}</p> : <ul>{roots.map((id) => renderNode(id))}</ul>}
+      {mode === "team" && me && !me.reports_to && <p className="text-sm text-muted-foreground">{t("ess.organization.noManager")}</p>}
+      {(search && !matches.size) || !tree.byId.size ? <p>{t("ess.organization.noResults")}</p> : <ul>{roots.map((id) => renderNode(id))}</ul>}
     </>}
   </DashboardShell>;
 }
