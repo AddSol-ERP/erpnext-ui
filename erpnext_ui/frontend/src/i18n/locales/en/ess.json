@@ -348,7 +348,12 @@
 			"noResults": "No employees found.",
 			"you": "You",
 			"noManager": "No manager assigned",
-			"reports": "Direct reports"
+			"reports": "Direct reports",
+			"allDepartments": "All departments",
+			"unassigned": "Unassigned",
+			"zoomIn": "Zoom in",
+			"zoomOut": "Zoom out",
+			"fit": "Fit to screen"
 		}
 	}
 }

@@ -1396,7 +1396,7 @@ def get_organization_chart():
         filters["company"] = employee.company
     employees = frappe.get_all(
         "Employee", filters=filters,
-        fields=["name", "employee_name", "designation", "reports_to"],
+        fields=["name", "employee_name", "designation", "department", "reports_to"],
         order_by="employee_name asc", limit_page_length=0,
     )
     return {"employee": employee.name if employee else None, "employees": employees, "available": True}
