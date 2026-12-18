@@ -248,11 +248,11 @@ export default function WorkOrderPreviewModal({
       const result = await post("method/erpnext_ui.api.prepare_work_order_manufacture", { work_order: fullDoc.name, qty: finishQty });
       if (result.message.needs_material) {
         toast.info(result.message.materials_prefilled ? t("production.finishReviewMaterials", { defaultValue: "Review the transferred materials and quantities consumed before saving." }) : t("production.finishNeedsMaterial", { defaultValue: "Add the actual raw materials consumed before saving the Manufacture entry." }));
-        navigate("/projects/Stock%20Entry/new", { state: { manufacturingTransfer: result.message.draft } });
+        navigate("/projects/Stock%20Entry/new?store_review=1", { state: { manufacturingTransfer: result.message.draft } });
         return;
       }
       if (result.message.existing) toast.info(t("production.finishExistingDraft", { defaultValue: "An existing Manufacture draft was opened. Check its quantity before submitting." }));
-      navigate(`/projects/Stock%20Entry/${encodeURIComponent(result.message.name)}`);
+      navigate(`/projects/Stock%20Entry/${encodeURIComponent(result.message.name)}?store_review=1`);
     } catch (error) { setFinishError(error?.message || t("production.actionFailed")); }
     finally { setBusy(null); }
   };

@@ -795,7 +795,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
         if (saved.data) setDoc(saved.data);
         if (isNew && saved.data?.name) {
           navigate(
-            `${listPath}/${encodeURIComponent(saved.data.name)}${projectContextQuery}`,
+            `${listPath}/${encodeURIComponent(saved.data.name)}${projectContextQuery}${isStockReview ? `${projectContextQuery ? "&" : "?"}store_review=1` : ""}`,
             { replace: true },
           );
         }
@@ -809,7 +809,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
       } else toast.error(e.message || t("common.saveFailed"));
       if (e.savedDocName) {
         navigate(
-          `${listPath}/${encodeURIComponent(e.savedDocName)}${projectContextQuery}`,
+          `${listPath}/${encodeURIComponent(e.savedDocName)}${projectContextQuery}${isStockReview ? `${projectContextQuery ? "&" : "?"}store_review=1` : ""}`,
         );
       }
     } finally {
@@ -1919,7 +1919,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
   let body = null;
   if (compactStockReview) {
     const allFields = tabsTree.flatMap((tab) => tab.sections.flatMap((section) => section.fields));
-    const names = ["naming_series", "stock_entry_type", "company", "posting_date", "posting_time", "set_posting_time", "from_warehouse", "to_warehouse", "project"];
+    const names = ["naming_series", "stock_entry_type", "company", "posting_date", "posting_time", "set_posting_time", "from_warehouse", "to_warehouse", "project", ...(doc.purpose === "Manufacture" || doc.stock_entry_type === "Manufacture" ? ["work_order", "bom_no", "fg_completed_qty"] : [])];
     const basics = names.flatMap((name) => allFields.filter((field) => field.fieldname === name && !field.hidden));
     const additionalRequired = allFields.filter((field) => field.reqd && !field.hidden && field.fieldname !== "items" && !names.includes(field.fieldname));
     const itemFields = allFields.filter((field) => field.fieldname === "items");
