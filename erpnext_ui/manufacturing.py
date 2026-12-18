@@ -510,8 +510,46 @@ def prepare_manufacture(work_order, qty):
 		return {"name": entry.name, "existing": True}
 	mapped = make_stock_entry(wo.name, "Manufacture", qty=qty)
 	entry = frappe.get_doc(mapped) if isinstance(mapped, dict) else mapped
+	if not any(row.get("s_warehouse") and not row.get("is_finished_item") and not row.get("is_scrap_item") for row in entry.get("items") or []):
+		# Only suggest transfers when the whole order is being produced for the
+		# first time. Returns and prior consumption need manual reconciliation.
+		prefilled = qty == remaining and not flt(wo.produced_qty) and prefill_transferred_consumption(wo, entry)
+		return {"draft": entry.as_dict(), "needs_material": True, "materials_prefilled": bool(prefilled)}
 	entry.insert()
 	return {"name": entry.name, "existing": False}
+
+
+def prefill_transferred_consumption(wo, entry):
+	"""Suggest unambiguous submitted Work Order transfers for user review."""
+	if not wo.get("wip_warehouse"):
+		return
+	stock_rows = frappe.get_all("Stock Entry", filters={"work_order": wo.name, "docstatus": 1}, fields=["name", "purpose", "is_return"], limit_page_length=0)
+	if any(row.get("is_return") or row.get("purpose") in ("Manufacture", "Material Consumption for Manufacture") for row in stock_rows):
+		return
+	transfers = [row for row in stock_rows if row.get("purpose") == "Material Transfer for Manufacture"]
+	if len(transfers) != 1:
+		return
+	transfer = readable("Stock Entry", transfers[0].name)
+	rows = []
+	for item in transfer.get("items") or []:
+		if item.get("t_warehouse") != wo.wip_warehouse or not item.get("item_code") or flt(item.get("transfer_qty")) <= 0:
+			continue
+		serials = [s.strip() for s in (item.get("serial_no") or "").replace(",", "\n").splitlines() if s.strip()]
+		batch = item.get("batch_no")
+		if item.get("serial_and_batch_bundle"):
+			bundle = readable("Serial and Batch Bundle", item.serial_and_batch_bundle)
+			bundle_batches = {row.get("batch_no") for row in bundle.get("entries") or [] if row.get("batch_no")}
+			if len(bundle_batches) > 1:
+				return
+			batch = batch or next(iter(bundle_batches), None)
+			serials = list(dict.fromkeys(serials + [row.get("serial_no") for row in bundle.get("entries") or [] if row.get("serial_no")]))
+		rows.append({"item_code": item.item_code, "item_name": item.get("item_name"), "qty": item.get("qty"),
+			"uom": item.get("uom"), "stock_uom": item.get("stock_uom"), "conversion_factor": item.get("conversion_factor"),
+			"s_warehouse": wo.wip_warehouse, "serial_no": "\n".join(serials), "batch_no": batch,
+			"use_serial_batch_fields": 1 if serials or batch else 0})
+	for row in rows:
+		entry.append("items", row)
+	return bool(rows)
 
 
 def transfer_shortages(work_order, qty=None):

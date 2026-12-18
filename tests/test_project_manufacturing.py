@@ -291,12 +291,39 @@ class ManufacturingTests(unittest.TestCase):
 		mapper.make_stock_entry.assert_called_once_with("WO1", "Material Transfer for Manufacture", qty=6)
 
 	def test_manufacture_creates_native_draft_for_selected_quantity(self):
-		entry = types.SimpleNamespace(name="STE-1", insert=Mock())
+		entry = types.SimpleNamespace(name="STE-1", insert=Mock(), get=lambda key: [Doc(s_warehouse="WIP")] if key == "items" else None)
 		mapper.make_stock_entry.return_value = entry
 		self.assertEqual(manufacturing.prepare_manufacture("WO1", "2.5"), {"name": "STE-1", "existing": False})
 		mapper.make_stock_entry.assert_called_once_with("WO1", "Manufacture", qty=2.5)
 		entry.insert.assert_called_once()
 		mapper.make_stock_entry.return_value = {"doctype": "Stock Entry"}
+
+	def test_manufacture_without_raw_material_opens_unsaved_review(self):
+		entry = types.SimpleNamespace(get=lambda key: [Doc(is_finished_item=1)] if key == "items" else None,
+			as_dict=lambda: {"doctype": "Stock Entry", "items": [{"is_finished_item": 1}]}, insert=Mock())
+		mapper.make_stock_entry.return_value = entry
+		result = manufacturing.prepare_manufacture("WO1", 2)
+		self.assertTrue(result["needs_material"])
+		self.assertEqual(result["draft"]["doctype"], "Stock Entry")
+		entry.insert.assert_not_called()
+		mapper.make_stock_entry.return_value = {"doctype": "Stock Entry"}
+
+	def test_consumption_prefill_uses_wip_and_copies_tracking_not_bundle(self):
+		order = Doc(name="WO1", wip_warehouse="WIP")
+		entry = Doc(items=[])
+		transfer = Doc(items=[Doc(item_code="PLATE", qty=1, transfer_qty=1, uom="Nos", stock_uom="Nos", conversion_factor=1, t_warehouse="WIP", serial_and_batch_bundle="BUNDLE")])
+		bundle = Doc(entries=[Doc(serial_no="PL-1", batch_no="B-1")])
+		frappe.get_all.return_value = [Doc(name="STE-1", purpose="Material Transfer for Manufacture", is_return=0)]
+		with patch.object(manufacturing, "readable", side_effect=lambda dt, name: transfer if dt == "Stock Entry" else bundle):
+			self.assertTrue(manufacturing.prefill_transferred_consumption(order, entry))
+		self.assertEqual((entry["items"][0].s_warehouse, entry["items"][0].serial_no, entry["items"][0].batch_no), ("WIP", "PL-1", "B-1"))
+		self.assertNotIn("serial_and_batch_bundle", entry["items"][0])
+
+	def test_consumption_prefill_refuses_prior_production(self):
+		frappe.get_all.return_value = [Doc(name="STE-1", purpose="Manufacture")]
+		entry = Doc(items=[])
+		self.assertFalse(manufacturing.prefill_transferred_consumption(Doc(name="WO1", wip_warehouse="WIP"), entry))
+		self.assertEqual(entry["items"], [])
 
 	def test_manufacture_resumes_existing_draft_and_rejects_invalid_quantity(self):
 		for qty in ("0", "11", "nan", "bad"):
