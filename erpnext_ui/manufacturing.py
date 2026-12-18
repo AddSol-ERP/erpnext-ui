@@ -484,6 +484,36 @@ def prepare_transfer(work_order, qty=None):
 	return make_stock_entry(wo.name, "Material Transfer for Manufacture", qty=qty)
 
 
+def prepare_manufacture(work_order, qty):
+	"""Create or resume a native Manufacture draft under a Work Order lock."""
+	from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry
+
+	readable("Work Order", work_order)
+	frappe.has_permission("Stock Entry", "create", throw=True)
+	frappe.db.get_value("Work Order", work_order, "name", for_update=True)
+	wo = readable("Work Order", work_order)
+	if wo.docstatus != 1 or wo.status in ("Stopped", "Closed", "Completed", "Cancelled"):
+		frappe.throw("Select a submitted active work order.")
+	remaining = flt(wo.qty) - flt(wo.produced_qty)
+	if remaining <= 0:
+		frappe.throw("All planned quantity has already been produced.")
+	try:
+		qty = float(qty)
+	except (TypeError, ValueError):
+		frappe.throw("Enter a valid production quantity.")
+	if not (0 < qty <= remaining):
+		frappe.throw("Production quantity must be greater than zero and no more than the remaining quantity.")
+	# Include drafts the user cannot list, to prevent silently creating another.
+	existing = frappe.get_all("Stock Entry", filters={"work_order": wo.name, "docstatus": 0, "purpose": "Manufacture"}, pluck="name", limit_page_length=1)
+	if existing:
+		entry = readable("Stock Entry", existing[0])
+		return {"name": entry.name, "existing": True}
+	mapped = make_stock_entry(wo.name, "Manufacture", qty=qty)
+	entry = frappe.get_doc(mapped) if isinstance(mapped, dict) else mapped
+	entry.insert()
+	return {"name": entry.name, "existing": False}
+
+
 def transfer_shortages(work_order, qty=None):
 	"""Estimate shortages for the mapped transfer; submission remains authoritative."""
 	from erpnext.stock.utils import get_stock_balance

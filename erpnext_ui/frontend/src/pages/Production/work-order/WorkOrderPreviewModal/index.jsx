@@ -82,6 +82,8 @@ export default function WorkOrderPreviewModal({
   const [showJobProgress, setShowJobProgress] = useState(false);
   const [transferRevision, setTransferRevision] = useState(0);
   const [transferRequirement, setTransferRequirement] = useState({ order: "", required: null, error: "" });
+  const [finishQty, setFinishQty] = useState(null);
+  const [finishError, setFinishError] = useState("");
 
   const projectId = show ? fullDoc?.project : "";
   const itemId = show ? fullDoc?.production_item : "";
@@ -133,6 +135,8 @@ export default function WorkOrderPreviewModal({
       // Reset the previous order's transfer before loading the selected order.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setTransferQty(null);
+      setFinishQty(null);
+      setFinishError("");
       setConfirmRelease(false);
       setCardsLoaded(false);
       setTransferDoc(null);
@@ -236,6 +240,17 @@ export default function WorkOrderPreviewModal({
   const projectDescription = plainText(projectDetails?.notes);
 
   const actions = reviewWorkOrderActions(fullDoc, cards, cardsLoaded, cardsError);
+  const canFinish = Number(fullDoc.docstatus) === 1 && ["Not Started", "In Process"].includes(fullDoc.status) && Number(fullDoc.qty || 0) > Number(fullDoc.produced_qty || 0);
+  const finishOrder = async () => {
+    setBusy("finish");
+    setFinishError("");
+    try {
+      const result = await post("method/erpnext_ui.api.prepare_work_order_manufacture", { work_order: fullDoc.name, qty: finishQty });
+      if (result.message.existing) toast.info(t("production.finishExistingDraft", { defaultValue: "An existing Manufacture draft was opened. Check its quantity before submitting." }));
+      navigate(`/projects/Stock%20Entry/${encodeURIComponent(result.message.name)}`);
+    } catch (error) { setFinishError(error?.message || t("production.actionFailed")); }
+    finally { setBusy(null); }
+  };
   const canTransfer = transferRequirement.order === fullDoc.name && transferRequirement.required === true && cardsLoaded && !cardsError && cards.length > 0 && ["Not Started", "In Process"].includes(fullDoc.status) && !Number(fullDoc.skip_transfer) && fullDoc.transfer_material_against !== "Job Card" && (fullDoc.required_items || []).some((row) => Number(row.transferred_qty || 0) < Number(row.required_qty || 0));
   const materials = stockCheck?.qty === transferQty ? stockCheck.materials || [] : [];
   const availableMaterials = materials.filter((row) => Number(row.available) > 0);
@@ -326,7 +341,8 @@ export default function WorkOrderPreviewModal({
       bodyClassName="px-0 py-5 md:overflow-hidden"
       footer={
         <div className="flex w-full flex-wrap justify-end gap-2">
-          {transferQty !== null ? <><div className="ms-auto flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={busy !== null} onClick={() => { setTransferQty(null); setStockCheck(null); setTransferDoc(null); setTransferError(""); }}>{t("common.cancel")}</Button>{materialTab === "available" && (!transferDoc ? <Button onClick={prepareTransfer} disabled={busy !== null || !(Number(transferQty) > 0) || (stockCheck?.qty === transferQty && materials.length > 0 && availableMaterials.length === 0)}>{t(stockCheck?.qty === transferQty && stockCheck.shortages?.length ? "production.continueDespiteShortage" : "production.reviewTransfer")}</Button> : Number(transferDoc.docstatus) === 0 || !transferSaved ? <><Button onClick={saveTransfer} disabled={busy !== null || (transferSaved && !transferDirty)}>{t("common.save")}</Button>{transferSaved && !transferDirty && (workflow.hasWorkflow ? workflow.actions.map((action) => <Button key={action.action} onClick={() => submitTransfer(action.action)} disabled={busy !== null}>{t(workflowActionLabelKey(action.action) || action.action)}</Button>) : <Button onClick={() => submitTransfer()} disabled={busy !== null}>{t("common.submit")}</Button>)}</> : null)}</div></> : actions.includes("release") ? (confirmRelease ? <div className="ms-auto flex flex-wrap items-center justify-end gap-2"><span className="text-sm text-muted-foreground">{t("production.confirmReleaseWorkOrder")}</span><Button type="button" variant="outline" disabled={busy !== null} onClick={() => setConfirmRelease(false)}>{t("common.cancel")}</Button><Button type="button" disabled={busy !== null} onClick={releaseOrder}>{t("production.confirmRelease")}</Button></div> : <Button type="button" className="ms-auto" disabled={busy !== null} onClick={() => setConfirmRelease(true)}>{t("production.releaseWorkOrder")}</Button>) : actions.map((key) => (
+          {finishQty !== null ? <div className="flex flex-wrap items-center justify-end gap-2"><label htmlFor="finish-work-order-qty" className="text-sm">{t("production.finishQuantity", { defaultValue: "Quantity to manufacture" })}</label><Input id="finish-work-order-qty" className="w-28" type="number" min="0" step="any" value={finishQty} onChange={(event) => setFinishQty(event.target.value)} /><Button variant="outline" disabled={busy !== null} onClick={() => { setFinishQty(null); setFinishError(""); }}>{t("common.cancel")}</Button><Button disabled={busy !== null || !(Number(finishQty) > 0)} onClick={finishOrder}>{t("production.reviewFinishedGoods", { defaultValue: "Review finished goods" })}</Button>{finishError && <p role="alert" className="w-full text-sm text-destructive">{finishError}</p>}</div> : canFinish && transferQty === null && <Button variant="outline" disabled={busy !== null} onClick={() => setFinishQty(String(Math.max(0, Number(fullDoc.qty) - Number(fullDoc.produced_qty || 0))))}>{t("production.finishWorkOrder", { defaultValue: "Finish Work Order" })}</Button>}
+          {finishQty !== null ? null : transferQty !== null ? <><div className="ms-auto flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={busy !== null} onClick={() => { setTransferQty(null); setStockCheck(null); setTransferDoc(null); setTransferError(""); }}>{t("common.cancel")}</Button>{materialTab === "available" && (!transferDoc ? <Button onClick={prepareTransfer} disabled={busy !== null || !(Number(transferQty) > 0) || (stockCheck?.qty === transferQty && materials.length > 0 && availableMaterials.length === 0)}>{t(stockCheck?.qty === transferQty && stockCheck.shortages?.length ? "production.continueDespiteShortage" : "production.reviewTransfer")}</Button> : Number(transferDoc.docstatus) === 0 || !transferSaved ? <><Button onClick={saveTransfer} disabled={busy !== null || (transferSaved && !transferDirty)}>{t("common.save")}</Button>{transferSaved && !transferDirty && (workflow.hasWorkflow ? workflow.actions.map((action) => <Button key={action.action} onClick={() => submitTransfer(action.action)} disabled={busy !== null}>{t(workflowActionLabelKey(action.action) || action.action)}</Button>) : <Button onClick={() => submitTransfer()} disabled={busy !== null}>{t("common.submit")}</Button>)}</> : null)}</div></> : actions.includes("release") ? (confirmRelease ? <div className="ms-auto flex flex-wrap items-center justify-end gap-2"><span className="text-sm text-muted-foreground">{t("production.confirmReleaseWorkOrder")}</span><Button type="button" variant="outline" disabled={busy !== null} onClick={() => setConfirmRelease(false)}>{t("common.cancel")}</Button><Button type="button" disabled={busy !== null} onClick={releaseOrder}>{t("production.confirmRelease")}</Button></div> : <Button type="button" className="ms-auto" disabled={busy !== null} onClick={() => setConfirmRelease(true)}>{t("production.releaseWorkOrder")}</Button>) : actions.map((key) => (
             <Button
               key={key}
               variant={key === "startNext" ? "default" : "outline"}

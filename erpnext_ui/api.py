@@ -4633,6 +4633,13 @@ def get_project_material_transfer(work_order, qty=None):
 
 
 @frappe.whitelist(allow_guest=False, methods=["POST"])
+def prepare_work_order_manufacture(work_order, qty):
+    from erpnext_ui.manufacturing import prepare_manufacture
+
+    return prepare_manufacture(work_order, qty)
+
+
+@frappe.whitelist(allow_guest=False, methods=["POST"])
 def create_job_card_material_request(job_card, item_code, qty, source_warehouse, schedule_date):
     from erpnext_ui.manufacturing import request_job_material
 

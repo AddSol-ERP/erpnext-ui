@@ -17,10 +17,13 @@ export default function TransferHistory({ workOrder, revision, onStartTransfer, 
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
+  const [historyBundles, setHistoryBundles] = useState({});
 
   useEffect(() => {
     let active = true;
     const load = async () => {
+      setLoading(true);
+      setHistoryBundles({});
       try {
         const all = [];
         let page;
@@ -40,7 +43,12 @@ export default function TransferHistory({ workOrder, revision, onStartTransfer, 
           return doc;
         }));
         const related = await get("method/erpnext_ui.transfer_history.job_card_transfers", { work_order: workOrder }).then((response) => response.message).catch(() => null);
-        if (active) { setEntries(documents); setRelatedEntries(related?.entries || []); setRelatedUnavailable(!related?.available); setError(""); }
+        const bundleNames = [...new Set([...documents, ...(related?.entries || [])].flatMap((entry) => (entry.items || []).map((item) => item.serial_and_batch_bundle)).filter(Boolean))];
+        const bundles = await Promise.all(bundleNames.map(async (name) => {
+          try { return [name, (await get(`resource/Serial%20and%20Batch%20Bundle/${encodeURIComponent(name)}`)).data.entries || []]; }
+          catch { return [name, null]; }
+        }));
+        if (active) { setEntries(documents); setRelatedEntries(related?.entries || []); setHistoryBundles(Object.fromEntries(bundles)); setRelatedUnavailable(!related?.available); setError(""); }
       } catch (e) { if (active) { setEntries([]); setError(e.message || t("production.loadFailed")); } }
       finally { if (active) setLoading(false); }
     };
@@ -111,7 +119,18 @@ export default function TransferHistory({ workOrder, revision, onStartTransfer, 
     {relatedUnavailable && <p role="status" className="text-xs text-muted-foreground">{t("production.relatedTransferUnavailable")}</p>}
     <Input value={search} onChange={(event) => { setSearch(event.target.value); setPageNumber(1); }} placeholder={t("production.searchTransferredMaterials")} aria-label={t("production.searchTransferredMaterials")} />
     {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
-    {loading ? <p className="text-sm text-muted-foreground">{t("common.loading")}</p> : !filtered.length && !error ? <p className="text-sm text-muted-foreground">{search ? t("production.noMatchingTransferredMaterials") : t("production.noTransferHistory")}</p> : filtered.length > 0 && <div className="overflow-x-auto"><table className="w-full min-w-[600px] text-xs"><thead className="bg-muted/40 text-muted-foreground"><tr><th className="p-2 text-start">{t("production.item")}</th><th className="p-2 text-end">{t("production.transferQuantity")}</th><th className="p-2 text-start">{t("production.transferWarehouses")}</th><th className="p-2 text-start">{t("production.stockEntry")}</th><th className="p-2 text-start">{t("common.status")}</th></tr></thead><tbody>{visible.map(({ entry, item, key }) => <tr key={key} className="border-b border-border/50 align-top"><td className="p-2"><span className="font-medium">{item.item_code || "—"}</span>{item.item_name && item.item_name !== item.item_code && <span className="block text-muted-foreground">{item.item_name}</span>}</td><td className="whitespace-nowrap p-2 text-end tabular-nums">{Number(entry.is_return) ? "−" : ""}{Math.abs(Number(item.transfer_qty ?? item.qty ?? 0))} {item.stock_uom || item.uom || ""}</td><td className="p-2">{item.s_warehouse || "—"} → {item.t_warehouse || "—"}</td><td className="p-2"><button type="button" className="text-primary hover:underline" disabled={busy} onClick={() => openEntry(entry.name)}>{entry.name}</button><span className="block text-muted-foreground">{entry.posting_date || "—"}</span><span className="block text-muted-foreground">{entry.sourceType === "job_card" ? `${t("production.jobCardTransfer")} · ${item.job_card}` : t("production.manufactureTransfer")}</span></td><td className="p-2">{t(Number(entry.docstatus) === 1 ? "production.historySubmitted" : "production.historyDraft")}{Number(entry.is_return) === 1 && <> · {t("production.transferReturn")}</>}</td></tr>)}</tbody></table></div>}
+    {loading ? <p className="text-sm text-muted-foreground">{t("common.loading")}</p> : !filtered.length && !error ? <p className="text-sm text-muted-foreground">{search ? t("production.noMatchingTransferredMaterials") : t("production.noTransferHistory")}</p> : filtered.length > 0 && <div className="divide-y divide-border border-y border-border">{visible.map(({ entry, item, key }) => {
+      const details = historyBundles[item.serial_and_batch_bundle];
+      const batches = [...new Set([item.batch_no, ...(details || []).map((row) => row.batch_no)].filter(Boolean))];
+      const serials = [...new Set([...String(item.serial_no || "").split(/[\n,]/).map((value) => value.trim()), ...(details || []).map((row) => row.serial_no)].filter(Boolean))];
+      return <article key={key} className="space-y-1.5 py-3 text-xs">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><div className="min-w-0 break-words font-medium [overflow-wrap:anywhere]">{item.item_code || "—"}{item.item_name && item.item_name !== item.item_code && <span className="ms-1 font-normal text-muted-foreground">· {item.item_name}</span>}</div><span className="shrink-0 tabular-nums">{Number(entry.is_return) ? "−" : ""}{Math.abs(Number(item.transfer_qty ?? item.qty ?? 0))} {item.stock_uom || item.uom || ""}</span></div>
+      <p className="break-words text-muted-foreground [overflow-wrap:anywhere]">{item.s_warehouse || "—"} → {item.t_warehouse || "—"}</p>
+      {batches.length > 0 && <p className="break-words [overflow-wrap:anywhere]"><span className="text-muted-foreground">{t("production.transferBatch")}: </span>{batches.join(", ")}</p>}
+      {serials.length > 0 && <p className="break-words [overflow-wrap:anywhere]"><span className="text-muted-foreground">{t("production.serialNumber")}: </span>{serials.join(", ")}</p>}
+      {item.serial_and_batch_bundle && details === null && <p role="status" className="break-words text-muted-foreground [overflow-wrap:anywhere]">{t("production.trackingDetailsUnavailable")}: {item.serial_and_batch_bundle}</p>}
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 break-words [overflow-wrap:anywhere]"><button type="button" className="text-primary hover:underline" disabled={busy} onClick={() => openEntry(entry.name)}>{entry.name}</button><span className="text-muted-foreground">{entry.posting_date || "—"}</span><span className="text-muted-foreground">{entry.sourceType === "job_card" ? `${t("production.jobCardTransfer")} · ${item.job_card}` : t("production.manufactureTransfer")}</span><span>{t(Number(entry.docstatus) === 1 ? "production.historySubmitted" : "production.historyDraft")}{Number(entry.is_return) === 1 && <> · {t("production.transferReturn")}</>}</span></div>
+    </article>; })}</div>}
     {filtered.length > pageSize && <Pagination currentPage={currentPage} totalPages={Math.ceil(filtered.length / pageSize)} onPageChange={setPageNumber} totalItems={filtered.length} pageSize={pageSize} />}
     {preview && <AppModal show onClose={() => setPreview(null)} title={preview.entry.name} width="xl" footer={<Button type="button" variant="outline" onClick={() => window.open(`/printview?doctype=Stock%20Entry&name=${encodeURIComponent(preview.entry.name)}`, "_blank")}>{t("production.printTransfer")}</Button>}><div className="overflow-auto"><table className="w-full min-w-[450px] text-sm"><thead><tr><th className="p-2 text-start">{t("production.item")}</th><th className="p-2 text-end">{t("production.transferQuantity")}</th><th className="p-2 text-start">{t("production.assignedTracking")}</th></tr></thead><tbody>{(preview.entry.items || []).map((row, index) => {
       const details = preview.bundles[row.serial_and_batch_bundle];

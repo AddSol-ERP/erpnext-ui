@@ -51,6 +51,8 @@ def job_card_transfers(work_order):
 			items.append({"name": item.name, "item_code": item.item_code, "item_name": item.item_name,
 				"qty": item.qty, "uom": item.uom, "transfer_qty": item.transfer_qty, "stock_uom": item.stock_uom,
 				"s_warehouse": item.s_warehouse, "t_warehouse": item.t_warehouse,
+				"serial_no": item.get("serial_no"), "batch_no": item.get("batch_no"),
+				"serial_and_batch_bundle": item.get("serial_and_batch_bundle"),
 				"material_request": item.material_request, "job_card": request["job_card"]})
 		if items:
 			result.append({"name": entry.name, "posting_date": entry.posting_date, "docstatus": entry.docstatus,

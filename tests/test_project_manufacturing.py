@@ -128,6 +128,7 @@ class ManufacturingTests(unittest.TestCase):
 		}[dt]
 		frappe.new_doc.return_value = self.plan
 		frappe.get_list.return_value = []
+		frappe.get_all.return_value = []
 		frappe.db.exists.return_value = False
 		frappe.db.get_value.return_value = None
 		mapper.make_stock_entry.reset_mock()
@@ -288,6 +289,23 @@ class ManufacturingTests(unittest.TestCase):
 	def test_transfer_only_maps_remaining_production_quantity(self):
 		manufacturing.prepare_transfer("WO1")
 		mapper.make_stock_entry.assert_called_once_with("WO1", "Material Transfer for Manufacture", qty=6)
+
+	def test_manufacture_creates_native_draft_for_selected_quantity(self):
+		entry = types.SimpleNamespace(name="STE-1", insert=Mock())
+		mapper.make_stock_entry.return_value = entry
+		self.assertEqual(manufacturing.prepare_manufacture("WO1", "2.5"), {"name": "STE-1", "existing": False})
+		mapper.make_stock_entry.assert_called_once_with("WO1", "Manufacture", qty=2.5)
+		entry.insert.assert_called_once()
+		mapper.make_stock_entry.return_value = {"doctype": "Stock Entry"}
+
+	def test_manufacture_resumes_existing_draft_and_rejects_invalid_quantity(self):
+		for qty in ("0", "11", "nan", "bad"):
+			with self.subTest(qty=qty), self.assertRaises(ValueError):
+				manufacturing.prepare_manufacture("WO1", qty)
+		frappe.get_all.return_value = ["STE-DRAFT"]
+		with patch.object(manufacturing, "readable", side_effect=lambda dt, name: self.wo if dt == "Work Order" else Doc(name=name)):
+			self.assertEqual(manufacturing.prepare_manufacture("WO1", 2), {"name": "STE-DRAFT", "existing": True})
+		mapper.make_stock_entry.assert_not_called()
 
 	def test_transfer_maps_selected_quantity(self):
 		manufacturing.prepare_transfer("WO1", "2.5")
