@@ -353,7 +353,11 @@
 			"unassigned": "Unassigned",
 			"zoomIn": "Zoom in",
 			"zoomOut": "Zoom out",
-			"fit": "Fit to screen"
+			"fit": "Fit to screen",
+			"searchResults": "Employees",
+			"reportingLine": "Reporting line",
+			"noReports": "No direct reports",
+			"topLevel": "Top-level employees"
 		}
 	}
 }

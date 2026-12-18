@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, UserRound, Minus, Plus, Maximize2 } from "lucide-react";
+import { ChevronRight, UserRound, UsersRound } from "lucide-react";
 import { useHeader } from "../../context/HeaderContext";
 import { getMethod } from "../../services/api";
 import DashboardShell from "../../components/dashboard/DashboardShell";
 import { Button } from "../../components/ui/button";
-import Tree from "react-d3-tree";
 import { Card, CardContent } from "../../components/ui/card";
 import "./organizationChart.css";
 
@@ -29,6 +28,46 @@ function buildTree(employees) {
   return { byId, children, roots };
 }
 
+function ReportConnections({ children, count }) {
+  const container = useRef(null);
+  const [paths, setPaths] = useState([]);
+  useEffect(() => {
+    const element = container.current;
+    if (!element) return;
+    const update = () => {
+      const bounds = element.getBoundingClientRect();
+      const cards = [...element.querySelectorAll(".org-report-card")];
+      const rows = new Map();
+      for (const card of cards) {
+        const box = card.getBoundingClientRect();
+        const top = Math.round(box.top - bounds.top);
+        const positions = rows.get(top) || [];
+        positions.push(box.left - bounds.left + box.width / 2);
+        rows.set(top, positions);
+      }
+      const next = [];
+      const spine = 8;
+      const center = bounds.width / 2;
+      next.push(`M ${center} 0 V 10 H ${spine}`);
+      for (const [top, positions] of rows) {
+        const branchY = top - 8;
+        next.push(`M ${spine} 10 V ${branchY} H ${Math.max(...positions)}`);
+        for (const x of positions) next.push(`M ${x} ${branchY} V ${top}`);
+      }
+      setPaths(next);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    for (const card of element.querySelectorAll(".org-report-card")) observer.observe(card);
+    update();
+    return () => observer.disconnect();
+  }, [count]);
+  return <div className="org-connected-reports" ref={container}>
+    <svg className="org-report-lines" aria-hidden="true">{paths.map((path, index) => <path key={index} d={path} />)}</svg>
+    <div className="org-grid org-report-grid">{children}</div>
+  </div>;
+}
+
 export default function OrganizationChart({ context = "ess" }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -38,33 +77,19 @@ export default function OrganizationChart({ context = "ess" }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [mode, setMode] = useState("team");
+  const [selected, setSelected] = useState(null);
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState("");
-  const [zoom, setZoom] = useState(1);
-  const viewport = useRef(null);
-  const [viewportWidth, setViewportWidth] = useState(800);
-  const [viewKey, setViewKey] = useState(0);
-  const [expanded, setExpanded] = useState(new Set());
   const load = useCallback(async () => {
     setLoading(true); setError(false);
     try {
       const result = await getMethod("method/erpnext_ui.api.get_organization_chart");
       setData(result);
-      if (result.available && !result.employee) setMode("full");
-      const current = result.employees?.find((person) => person.name === result.employee);
-      setExpanded(new Set([current?.name, current?.reports_to].filter(Boolean)));
-    }
-    catch { setError(true); }
+      setSelected(result.employee || null);
+    } catch { setError(true); }
     finally { setLoading(false); }
   }, []);
   useEffect(() => { Promise.resolve().then(load); }, [load]);
-  useEffect(() => {
-    if (!viewport.current) return;
-    const observer = new ResizeObserver(([entry]) => setViewportWidth(entry.contentRect.width));
-    observer.observe(viewport.current);
-    return () => observer.disconnect();
-  }, [data, loading, error]);
   useEffect(() => {
     setHeader({ title: t("ess.organization.title"), subtitle: t("ess.organization.subtitle"), breadcrumbs: [
       { label: t("common.home"), path: "/" }, { label: t(hubTitle), path: hubPath }, { label: t("ess.organization.title") },
@@ -73,86 +98,39 @@ export default function OrganizationChart({ context = "ess" }) {
   }, [navigate, setHeader, t, hubPath, hubTitle]);
   const tree = useMemo(() => buildTree(data?.employees || []), [data]);
   const me = tree.byId.get(data?.employee);
+  const person = tree.byId.get(selected);
   const search = query.trim().toLocaleLowerCase();
   const departments = useMemo(() => [...new Set([...tree.byId.values()].map((p) => p.department).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [tree]);
   const filtering = !!search || !!department;
-  const matches = useMemo(() => new Set([...tree.byId.values()].filter((p) =>
+  const matches = useMemo(() => [...tree.byId.values()].filter((p) =>
     (!department || (department === "__unassigned__" ? !p.department : p.department === department)) &&
     (!search || [p.employee_name, p.designation].some((v) => v?.toLocaleLowerCase().includes(search))),
-  ).map((p) => p.name)), [tree, search, department]);
-  const visible = useMemo(() => {
-    if (!filtering) return null;
-    const ids = new Set(matches);
-    for (const id of matches) {
-      let person = tree.byId.get(id);
-      const seen = new Set();
-      while (person?.reports_to && tree.byId.has(person.reports_to) && !seen.has(person.reports_to)) {
-        seen.add(person.reports_to); ids.add(person.reports_to); person = tree.byId.get(person.reports_to);
-      }
-    }
-    return ids;
-  }, [matches, filtering, tree]);
-  const toggle = (id) => setExpanded((old) => { const next = new Set(old); next.has(id) ? next.delete(id) : next.add(id); return next; });
-  const showMe = () => { setQuery(""); setDepartment(""); setMode("team"); setExpanded(new Set(me ? [me.name, me.reports_to].filter(Boolean) : [])); };
-  const renderNode = (id, path = new Set()) => {
-    if (path.has(id) || (visible && !visible.has(id))) return null;
-    const person = tree.byId.get(id);
-    if (!person) return null;
-    const children = (tree.children.get(id) || []).filter((child) => !visible || visible.has(child));
-    const open = filtering || expanded.has(id);
-    const nextPath = new Set(path).add(id);
-    return <li key={id}>
-      <div className={`org-node ${id === me?.name ? "org-node-current" : ""}`}>
-        <UserRound className="shrink-0 text-muted-foreground" size={20} aria-hidden="true" />
-        <div className="min-w-0"><div className="font-medium break-words">{person.employee_name} {id === me?.name && <span className="text-primary">({t("ess.organization.you")})</span>}</div>
-          <div className="text-sm text-muted-foreground break-words">{person.designation}</div></div>
-        {children.length > 0 && <button type="button" className="org-expand" onClick={() => toggle(id)} disabled={filtering} aria-expanded={!!open} aria-label={`${t("ess.organization.reports")}: ${person.employee_name}`}>
-          {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}<span>{children.length}</span>
-        </button>}
-      </div>
-      {!!open && children.length > 0 && <ul>{children.map((child) => renderNode(child, nextPath))}</ul>}
-    </li>;
-  };
-  const teamRoot = me && tree.byId.has(me.reports_to) ? me.reports_to : me?.name;
-  const roots = mode === "full" || filtering ? tree.roots : [teamRoot].filter(Boolean);
-  const makeDatum = (id, path = new Set()) => {
-    if (path.has(id) || (visible && !visible.has(id))) return null;
-    const person = tree.byId.get(id);
-    if (!person) return null;
-    const nextPath = new Set(path).add(id);
-    const childIds = (tree.children.get(id) || []).filter((child) => !visible || visible.has(child));
-    return { name: person.employee_name || person.name, attributes: { id, designation: person.designation || "", count: childIds.length },
-      children: (filtering || expanded.has(id)) ? childIds.map((child) => makeDatum(child, nextPath)).filter(Boolean) : [] };
-  };
-  const chartData = { name: "root", attributes: { root: true }, children: roots.map((id) => makeDatum(id)).filter(Boolean) };
-  const fit = () => {
-    const dimensions = (node) => {
-      if (!node.children?.length) return { leaves: 1, depth: 1 };
-      const sizes = node.children.map(dimensions);
-      return { leaves: sizes.reduce((sum, size) => sum + size.leaves, 0), depth: 1 + Math.max(...sizes.map((size) => size.depth)) };
-    };
-    const size = dimensions(chartData);
-    setZoom(Math.max(0.3, Math.min(1, (viewportWidth - 48) / (size.leaves * 260), 480 / (size.depth * 145))));
-    setViewKey((value) => value + 1);
-  };
-  const renderTreeNode = ({ nodeDatum }) => {
-    if (nodeDatum.attributes?.root) return <g />;
-    const { id, designation, count } = nodeDatum.attributes;
-    const open = filtering || expanded.has(id);
-    return <foreignObject x={-112} y={-38} width={224} height={88}>
-      <div xmlns="http://www.w3.org/1999/xhtml" className={`org-node ${id === me?.name ? "org-node-current" : ""}`}>
-        <UserRound className="shrink-0 text-muted-foreground" size={20} aria-hidden="true" />
-        <div className="min-w-0"><div className="org-node-text font-medium break-words" title={nodeDatum.name}>{nodeDatum.name} {id === me?.name && <span className="text-primary">({t("ess.organization.you")})</span>}</div><div className="org-node-text text-sm text-muted-foreground break-words" title={designation}>{designation}</div></div>
-        {count > 0 && <button type="button" className="org-expand" onClick={() => toggle(id)} disabled={filtering} aria-expanded={!!open} aria-label={`${t("ess.organization.reports")}: ${nodeDatum.name}`}>{open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}<span>{count}</span></button>}
-      </div>
-    </foreignObject>;
+  ), [tree, search, department]);
+  const ancestors = [];
+  const visited = new Set(person ? [person.name] : []);
+  let manager = person?.reports_to;
+  while (manager && tree.byId.has(manager) && !visited.has(manager)) {
+    visited.add(manager);
+    const next = tree.byId.get(manager);
+    ancestors.unshift(next);
+    manager = next.reports_to;
+  }
+  const reports = person ? (tree.children.get(person.name) || []).map((id) => tree.byId.get(id)) : [];
+  const selectPerson = (id) => { setSelected(id); setQuery(""); setDepartment(""); };
+  const renderPerson = (item, featured = false) => {
+    const count = (tree.children.get(item.name) || []).length;
+    return <button type="button" key={item.name} onClick={() => selectPerson(item.name)} aria-current={featured ? "true" : undefined} className={`org-person ${featured ? "org-person-featured" : ""} ${item.name === me?.name ? "org-person-current" : ""}`}>
+      <span className="org-avatar"><UserRound size={20} aria-hidden="true" /></span>
+      <span className="min-w-0 flex-1"><span className="block font-medium break-words">{item.employee_name || item.name} {item.name === me?.name && <span className="text-primary">({t("ess.organization.you")})</span>}</span><span className="block text-sm text-muted-foreground break-words">{item.designation}</span></span>
+      {!featured && count > 0 && <span className="org-count"><UsersRound size={15} aria-hidden="true" />{count}</span>}
+      {!featured && <ChevronRight size={16} className="shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden="true" />}
+    </button>;
   };
   return <DashboardShell>
-    {loading ? <p role="status">{t("common.loading")}</p> : error ? <div role="alert"><p>{t("ess.organization.error")}</p><Button onClick={load}>{t("ess.organization.retry")}</Button></div> : !data?.available ? <p>{t("ess.organization.noEmployee")}</p> : <Card><CardContent className="space-y-4">
+    {loading ? <p role="status">{t("common.loading")}</p> : error ? <div role="alert"><p>{t("ess.organization.error")}</p><Button onClick={load}>{t("ess.organization.retry")}</Button></div> : !data?.available ? <p>{t("ess.organization.noEmployee")}</p> : <Card><CardContent className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
-        {me && <Button variant={mode === "team" ? "default" : "outline"} onClick={showMe}>{t("ess.organization.myTeam")}</Button>}
-        <Button variant={mode === "full" ? "default" : "outline"} onClick={() => { setMode("full"); setQuery(""); setDepartment(""); setExpanded(new Set()); }}>{t("ess.organization.full")}</Button>
-        {me && <Button variant="outline" onClick={showMe}>{t("ess.organization.findMe")}</Button>}
+        {me && <Button variant="outline" onClick={() => selectPerson(me.name)}>{t("ess.organization.findMe")}</Button>}
+        <Button variant="outline" onClick={() => { setSelected(null); setQuery(""); setDepartment(""); }}>{t("ess.organization.full")}</Button>
         <select className="h-9 max-w-full rounded-md border border-input bg-background px-3 text-sm" value={department} onChange={(e) => setDepartment(e.target.value)} aria-label={t("ess.organization.allDepartments")}>
           <option value="">{t("ess.organization.allDepartments")}</option>
           {departments.map((name) => <option key={name} value={name}>{name}</option>)}
@@ -160,18 +138,11 @@ export default function OrganizationChart({ context = "ess" }) {
         </select>
         <input className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm sm:ms-auto sm:w-64" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("ess.organization.search")} aria-label={t("ess.organization.search")} />
       </div>
-      {mode === "team" && me && !me.reports_to && <p className="text-sm text-muted-foreground">{t("ess.organization.noManager")}</p>}
-      {(filtering && !matches.size) || !tree.byId.size ? <p>{t("ess.organization.noResults")}</p> : <>
-        <div className="org-viewport hidden md:block" ref={viewport} aria-label={t("ess.organization.tileTitle")}>
-          <Tree key={viewKey} data={chartData} orientation="vertical" pathFunc="step" nodeSize={{ x: 260, y: 145 }} translate={{ x: viewportWidth / 2, y: -60 }} zoom={zoom} scaleExtent={{ min: 0.3, max: 1.5 }} collapsible={false} renderCustomNodeElement={renderTreeNode} pathClassFunc={({ source }) => source.data.attributes?.root ? "org-root-link" : "org-link"} />
-        </div>
-        <div className="md:hidden"><ul className="org-tree">{roots.map((id) => renderNode(id))}</ul></div>
-        <div className="hidden justify-end gap-2 md:flex">
-          <Button variant="outline" size="icon" onClick={() => setZoom((value) => Math.max(0.4, value - 0.1))} aria-label={t("ess.organization.zoomOut")}><Minus size={16} /></Button>
-          <Button variant="outline" size="icon" onClick={() => setZoom((value) => Math.min(1.5, value + 0.1))} aria-label={t("ess.organization.zoomIn")}><Plus size={16} /></Button>
-          <Button variant="outline" onClick={fit}><Maximize2 size={16} /> {t("ess.organization.fit")}</Button>
-        </div>
-      </>}
+      {filtering ? <section><h2 className="mb-3 font-medium">{t("ess.organization.searchResults")}</h2>{matches.length ? <div className="org-grid">{matches.map((item) => renderPerson(item))}</div> : <p className="text-sm text-muted-foreground">{t("ess.organization.noResults")}</p>}</section> : person ? <>
+        {ancestors.length > 0 && <nav aria-label={t("ess.organization.reportingLine")} className="org-ancestors">{ancestors.map((item) => <div key={item.name} className="org-ancestor">{renderPerson(item)}</div>)}</nav>}
+        <div className="org-focus">{renderPerson(person, true)}</div>
+        <section className="org-reports"><h2 className="mb-3 flex items-center gap-2 font-medium">{t("ess.organization.reports")} <span className="text-sm text-muted-foreground">({reports.length})</span></h2>{reports.length ? <ReportConnections count={reports.length}>{reports.map((item) => <div key={item.name} className="org-report-card">{renderPerson(item)}</div>)}</ReportConnections> : <p className="text-sm text-muted-foreground">{t("ess.organization.noReports")}</p>}</section>
+      </> : <section><h2 className="mb-3 font-medium">{t("ess.organization.topLevel")}</h2>{tree.roots.length ? <div className="org-grid">{tree.roots.map((id) => renderPerson(tree.byId.get(id)))}</div> : <p className="text-sm text-muted-foreground">{t("ess.organization.noResults")}</p>}</section>}
     </CardContent></Card>}
   </DashboardShell>;
 }

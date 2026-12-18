@@ -1,13 +1,20 @@
-.org-viewport { height: 32rem; border: 1px solid var(--border); border-radius: .5rem; overflow: hidden; }
-.org-root-link { stroke: transparent !important; }
-.org-link { stroke: var(--muted-foreground) !important; stroke-width: 1px !important; }
-.org-node { display: flex; align-items: center; gap: .75rem; width: 14rem; min-height: 4.5rem; padding: .75rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--card); color: var(--card-foreground); }
-.org-viewport .org-node { height: 76px; }
-.org-node-text { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
-.org-node-current { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
-.org-expand { display: flex; align-items: center; gap: .15rem; flex-shrink: 0; margin-inline-start: auto; padding: .35rem; border-radius: .3rem; background: var(--muted); font-size: .75rem; }
-.org-expand:disabled { opacity: .7; }
-.org-tree, .org-tree ul { list-style: none; padding: 0; margin: 0; }
-.org-tree li { padding-top: .75rem; }
-.org-tree li > ul { padding-inline-start: 1rem; margin-inline-start: .75rem; border-inline-start: 1px solid var(--border); }
-.org-tree .org-node { width: 100%; }
+.org-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+.org-person { display: flex; align-items: center; gap: .75rem; width: 100%; min-width: 0; padding: .875rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--card); color: var(--card-foreground); text-align: start; }
+.org-person:hover { background: var(--muted); }
+.org-person:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.org-person-current { border-color: var(--primary); }
+.org-person-featured { background: var(--muted); }
+.org-avatar { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 50%; background: var(--muted); color: var(--muted-foreground); }
+.org-person-featured .org-avatar { background: var(--card); }
+.org-count { display: inline-flex; align-items: center; gap: .25rem; color: var(--muted-foreground); font-size: .75rem; }
+.org-ancestors, .org-focus { max-width: 24rem; margin-inline: auto; }
+.org-ancestor { position: relative; padding-bottom: 1.25rem; }
+.org-ancestor::after { content: ''; position: absolute; bottom: 0; left: 50%; height: 1.25rem; border-left: 1px solid var(--border); }
+.org-reports { position: relative; padding-top: 1.5rem; }
+.org-reports:has(.org-connected-reports)::before { content: ''; position: absolute; top: 0; left: 50%; height: 3.75rem; border-left: 1px solid var(--border); }
+
+.org-connected-reports { position: relative; padding: 1.5rem 0 0 1.5rem; }
+.org-report-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.org-report-lines path { fill: none; stroke: var(--muted-foreground); stroke-width: 1; opacity: .65; }
+.org-report-grid { position: relative; grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }
+.org-report-card { min-width: 0; }
