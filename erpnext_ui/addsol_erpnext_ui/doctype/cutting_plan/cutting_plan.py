@@ -106,6 +106,17 @@ class CuttingPlan(Document):
 		snapshot = details.get("pricing_snapshot")
 		if not snapshot:
 			return
+		# A historical serial may carry a pricing rule that does not describe
+		# dimensions. It cannot price pieces, but should not block the plan.
+		rule = snapshot.get("rule") or {}
+		if rule.get("formula_mode") != "Direct Entry" and not cutting.dimension_symbols(rule):
+			for row in self.pieces:
+				length = row.diameter_mm if row.shape == "Circle" else row.length_mm
+				width = row.diameter_mm if row.shape == "Circle" else row.width_mm
+				if not cutting.fits(float(length), float(width), details["length_mm"], details["width_mm"]):
+					frappe.throw("A planned piece does not fit within the source dimensions.")
+			self.estimate_note = " ".join(filter(None, [self.estimate_note, "Piece estimates are unavailable: the pricing rule must identify length and width parameters in millimetres."]))
+			return
 		quantities, weight = [], 0.0
 		for row in self.pieces:
 			length = row.diameter_mm if row.shape == "Circle" else row.length_mm

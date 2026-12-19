@@ -114,7 +114,8 @@ class CuttingPlanTests(unittest.TestCase):
 		self.plan.source_serial_no = "SERIAL1"
 		self.plan.pieces = [Row(shape="Rectangle", length_mm=100, width_mm=50, quantity="2")]
 		cutting = Mock(OVERAGE_TOLERANCE=0.001)
-		cutting.source_details.return_value = {"pricing_snapshot": {"quantity": 10}, "length_mm": 200, "width_mm": 100, "weight": 20}
+		cutting.dimension_symbols.return_value = {"length": "L", "width": "W"}
+		cutting.source_details.return_value = {"pricing_snapshot": {"quantity": 10, "rule": {"params": [{"data_source": "custom_length_mm"}]}}, "length_mm": 200, "width_mm": 100, "weight": 20}
 		cutting.fits.return_value = True
 		cutting.compute_piece.return_value = {"pricing_qty": 2.5, "weight_kg": 3.25, "value": 5}
 		cutting.pricing_totals.return_value = {"pricing_uom": "Kg", "source_pricing_qty": 10, "planned": 4, "remaining": 6, "overage": 0}
@@ -127,6 +128,24 @@ class CuttingPlanTests(unittest.TestCase):
 			self.assertEqual(cutting.pricing_totals.call_args.args[1], [5.0])
 			cutting.pricing_totals.return_value["overage"] = 1
 			with self.assertRaisesRegex(ValueError, "exceed"):
+				self.plan.estimate_pieces()
+
+	def test_unmapped_pricing_rule_leaves_estimates_unavailable_but_checks_fit(self):
+		self.plan.source_serial_no = "SERIAL1"
+		self.plan.pieces = [Row(shape="Rectangle", length_mm=100, width_mm=50, quantity=1, estimated_value=42)]
+		cutting = Mock()
+		cutting.dimension_symbols.return_value = {}
+		cutting.source_details.return_value = {"pricing_snapshot": {"rule": {"formula_mode": "Formula", "params": []}}, "length_mm": 200, "width_mm": 100}
+		cutting.fits.return_value = True
+		package = types.ModuleType("erpnext_ui")
+		package.cutting_estimation = cutting
+		with patch.dict(sys.modules, {package.__name__: package}):
+			self.plan.estimate_pieces()
+			self.assertIn("estimates are unavailable", self.plan.estimate_note)
+			self.assertIsNone(self.plan.pieces[0].estimated_value)
+			cutting.compute_piece.assert_not_called()
+			cutting.fits.return_value = False
+			with self.assertRaisesRegex(ValueError, "does not fit"):
 				self.plan.estimate_pieces()
 
 

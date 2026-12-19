@@ -59,6 +59,21 @@ class CuttingEstimationTests(unittest.TestCase):
 		self.assertEqual(estimate["weight_kg"], 2.5)
 		self.assertEqual(estimate["value"], 50)
 
+	def test_dynamic_rule_dimensions_without_item_field_mappings(self):
+		rule = {"formula_mode": "Formula", "params": [{"symbol": "l", "label": "Length", "uom": "mm"}, {"symbol": "w", "label": "Width", "uom": "mm"}, {"symbol": "t", "label": "Thickness"}]}
+		pricing.get_item_pricing.return_value = {"enabled": True, "rule": rule, "params_by_symbol": {"l": 6000, "w": 2500, "t": 40}, "pricing_uom": "Kg"}
+		self.plan.source_length_mm = 6000
+		self.plan.source_width_mm = 2500
+		with patch.object(module, "calculate_chargeable_quantity", side_effect=lambda rule, p: p["l"] * p["w"] * p["t"] * 0.785 / 100000):
+			details = module.source_details(self.plan)
+			self.assertEqual(details["pricing_snapshot"]["quantity"], 4710)
+			piece = module.compute_piece(Row(shape="Rectangle", length_mm=3000, width_mm=2500), details)
+			self.assertEqual(piece["pricing_qty"], 2355)
+
+	def test_ambiguous_dimensions_and_other_units_are_not_guessed(self):
+		self.assertEqual(module.dimension_symbols({"params": [{"symbol": "x", "is_dimension": 1}, {"symbol": "y", "is_dimension": 1}]}), {})
+		self.assertEqual(module.dimension_symbols({"params": [{"symbol": "l", "uom": "m"}, {"symbol": "w", "uom": "m"}]}), {})
+
 	def test_missing_rule_leaves_explicit_unavailable_note(self):
 		pricing.get_item_pricing.return_value = {"enabled": False}
 		self.assertIn("No enabled", module.source_details(self.plan)["note"])
