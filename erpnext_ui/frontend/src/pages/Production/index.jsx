@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, ClipboardList, Cog, Factory, Play } from "lucide-react";
+import { ArrowRight, ClipboardList, Cog, Factory, PackageCheck, Play } from "lucide-react";
 import { useRole } from "../../context/RoleContext";
 import { useHeader } from "../../context/HeaderContext";
 import DashboardShell from "../../components/dashboard/DashboardShell";
@@ -134,6 +134,13 @@ export default function ProductionDashboard() {
           </div>
         </section>;
       })}
+      <section className="border border-border bg-card p-3">
+        <button type="button" className="flex w-full items-center gap-2.5 text-start" onClick={() => navigate("/production/finished-goods")}>
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><PackageCheck className="size-5" /></span>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{t("finishedGoods.title")}</span><span className="block text-xs text-muted-foreground">{t("finishedGoods.subtitle")}</span></span>
+          <ArrowRight className="size-4 text-primary rtl:rotate-180" />
+        </button>
+      </section>
       <section className="border border-border bg-card p-3">
         <button type="button" className="flex w-full items-center gap-2.5 text-start" onClick={() => navigate("/production/workstations")}>
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Factory className="size-5" /></span>

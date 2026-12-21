@@ -29,6 +29,9 @@ import arOps from "./locales/ar/ops.json";
 import arCommercial from "./locales/ar/commercial.json";
 import arReports from "./locales/ar/reports.json";
 import arEsslImport from "./locales/ar/esslImport.json";
+import enFinishedGoods from "./locales/en/finishedGoods.json";
+import hiFinishedGoods from "./locales/hi/finishedGoods.json";
+import arFinishedGoods from "./locales/ar/finishedGoods.json";
 
 /** Shallow-merge module bundles over the core translation bundle. */
 function withModules(core, ...modules) {
@@ -67,7 +70,8 @@ i18n
 					enOps,
 					enCommercial,
 					enReports,
-					enEsslImport
+					enEsslImport,
+					enFinishedGoods
 				),
 			},
 			hi: {
@@ -79,7 +83,8 @@ i18n
 					hiOps,
 					hiCommercial,
 					hiReports,
-					hiEsslImport
+					hiEsslImport,
+					hiFinishedGoods
 				),
 			},
 			ar: {
@@ -91,7 +96,8 @@ i18n
 					arOps,
 					arCommercial,
 					arReports,
-					arEsslImport
+					arEsslImport,
+					arFinishedGoods
 				),
 			},
 		},

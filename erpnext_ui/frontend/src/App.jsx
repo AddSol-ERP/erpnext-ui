@@ -23,6 +23,7 @@ import ProjectDocumentList from "./pages/Projects/ProjectDocumentList";
 import BomCreation from "./pages/Projects/bom/BomCreation";
 import ManufacturingGuard from "./pages/Production/projects/DocumentGuard";
 import ProductionDashboard from "./pages/Production";
+import FinishedGoodsBoard from "./pages/Production/finished-goods";
 import OperationApprovals from "./pages/Production/operation-approvals";
 import QualityDashboard from "./pages/Quality";
 import JobCardsList from "./pages/Production/job-cards";
@@ -116,6 +117,7 @@ export default function App() {
             }
           />
           <Route path="/production" element={<ProductionDashboard />} />
+          <Route path="/production/finished-goods" element={<FinishedGoodsBoard />} />
           <Route path="/production/operation-approvals" element={<OperationApprovals />} />
           <Route path="/projects" element={<ManufacturingGuard><Projects /></ManufacturingGuard>} />
           <Route path="/projects/health-settings" element={<RequireSystemManager><ProjectHealthSettings /></RequireSystemManager>} />
