@@ -23,6 +23,7 @@ def get_board():
 	orders = _documents("Work Order", {"docstatus": ["!=", 2]})
 	order_names = [order.name for order in orders]
 	jobs = _documents("Job Card", {"docstatus": ["!=", 2], "work_order": ["in", order_names]}) if order_names else []
+	plans = _documents("Production Plan", {"docstatus": ["!=", 2]})
 	boms = _documents("BOM", {"docstatus": 1, "is_active": 1})
 	manufactured = {(bom.item, bom.company) for bom in boms}
 	sales_orders = _documents("Sales Order", {"docstatus": 1})
@@ -35,7 +36,8 @@ def get_board():
 				"id": item.name, "sales_order": order.name, "customer": order.customer,
 				"project": item.project or order.project, "item": item.item_code,
 				"item_name": item.item_name, "required_qty": item.stock_qty,
-				"uom": item.stock_uom, "due_date": item.delivery_date,
+				"uom": item.stock_uom, "due_date": item.delivery_date, "modified": order.modified,
+				"ordered_qty": item.qty, "delivered_qty": item.delivered_qty, "sales_uom": item.uom,
 			})
 	return {
 		"requirements": requirements,
@@ -44,13 +46,41 @@ def get_board():
 			"sales_order_item": order.get("sales_order_item"), "project": order.project,
 			"item": order.production_item, "qty": order.qty, "produced_qty": order.produced_qty,
 			"uom": order.stock_uom, "status": order.status, "docstatus": order.docstatus,
-			"due_date": order.planned_end_date,
+			"due_date": order.planned_end_date, "modified": order.modified,
 		} for order in orders],
 		"job_cards": [{
 			"name": job.name, "work_order": job.work_order, "operation": job.operation,
 			"workstation": job.workstation, "status": job.status, "docstatus": job.docstatus,
-			"for_quantity": job.for_quantity, "total_completed_qty": job.total_completed_qty,
+			"for_quantity": job.for_quantity, "total_completed_qty": job.total_completed_qty, "modified": job.modified,
 		} for job in jobs],
+		"plans": [{"name": plan.name, "docstatus": plan.docstatus, "modified": plan.modified,
+			"items": [{"sales_order": row.sales_order, "sales_order_item": row.sales_order_item,
+				"item": row.item_code} for row in (plan.get("po_items") or [])]}
+			for plan in plans],
 		"sales_available": frappe.has_permission("Sales Order", "read") and frappe.has_permission("BOM", "read"),
 		"jobs_available": frappe.has_permission("Job Card", "read"),
+		"plans_available": frappe.has_permission("Production Plan", "read"),
 	}
+
+
+@frappe.whitelist()
+def get_item_stock(items):
+	"""Current item-level stock, filtered by Item, Bin and Warehouse permissions."""
+	frappe.has_permission("Bin", "read", throw=True)
+	item_codes = frappe.parse_json(items)
+	if not isinstance(item_codes, list) or len(item_codes) > 50 or any(not isinstance(item, str) for item in item_codes):
+		frappe.throw("Select up to 50 items.")
+	item_codes = list(dict.fromkeys(item_codes))
+	for item in item_codes:
+		frappe.has_permission("Item", "read", item, throw=True)
+	result = {item: [] for item in item_codes}
+	if not item_codes:
+		return result
+	rows = frappe.get_list("Bin", filters={"item_code": ["in", item_codes], "actual_qty": [">", 0]},
+		fields=["name", "item_code", "warehouse", "actual_qty", "reserved_qty"], limit_page_length=0)
+	for row in rows:
+		if not frappe.has_permission("Bin", "read", row.name) or not frappe.has_permission("Warehouse", "read", row.warehouse):
+			continue
+		result[row.item_code].append({"warehouse": row.warehouse, "actual_qty": row.actual_qty,
+			"reserved_qty": row.reserved_qty})
+	return result

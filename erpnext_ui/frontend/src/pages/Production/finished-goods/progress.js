@@ -42,9 +42,15 @@ export function finishedGoodsProgress({ requiredQty, workOrders = [], jobCards =
   };
 }
 
-export function makeFinishedGoodsCards({ requirements = [], work_orders = [], job_cards = [] }) {
-  const groups = requirements.map((requirement) => ({ ...requirement, workOrders: [] }));
+export function makeFinishedGoodsCards({ requirements = [], work_orders = [], job_cards = [], plans = [], plans_available = true }) {
+  const groups = requirements.map((requirement) => ({ ...requirement, workOrders: [], plans: [] }));
   const byLine = new Map(groups.map((group) => [group.id, group]));
+  for (const plan of plans.filter((entry) => Number(entry.docstatus) !== 2)) {
+    for (const line of plan.items || []) {
+      const group = byLine.get(line.sales_order_item);
+      if (group && group.sales_order === line.sales_order && group.item === line.item && !group.plans.includes(plan)) group.plans.push(plan);
+    }
+  }
   for (const order of work_orders) {
     const group = byLine.get(order.sales_order_item);
     // Do not combine unrelated items or incompatible units under a sales line.
@@ -52,11 +58,18 @@ export function makeFinishedGoodsCards({ requirements = [], work_orders = [], jo
       group.workOrders.push(order);
     } else {
       groups.push({ id: `work-order:${order.name}`, item: order.item, project: order.project, sales_order: order.sales_order,
-        required_qty: order.qty, uom: order.uom, due_date: order.due_date, workOrders: [order] });
+        required_qty: order.qty, uom: order.uom, due_date: order.due_date, modified: order.modified, plans: [], workOrders: [order] });
     }
   }
-  return groups.map((group) => ({ ...group, progress: finishedGoodsProgress({
-    requiredQty: group.required_qty, workOrders: group.workOrders, jobCards: job_cards,
-    ordersComplete: group.id.startsWith("work-order:"),
-  }) }));
+  return groups.map((group) => {
+    const progress = finishedGoodsProgress({ requiredQty: group.required_qty, workOrders: group.workOrders, jobCards: job_cards,
+      ordersComplete: group.id.startsWith("work-order:") });
+    const orderNames = new Set(group.workOrders.map((order) => order.name));
+    const jobs = job_cards.filter((job) => orderNames.has(job.work_order) && Number(job.docstatus) !== 2);
+    const planningStage = group.workOrders.length || group.plans.some((plan) => Number(plan.docstatus) === 1) ? "ready"
+      : group.plans.length ? "draft" : plans_available ? "unplanned" : "unknownPlanning";
+    const timestamps = progress.stage === "pending" ? [group.modified, ...group.plans.map((plan) => plan.modified), ...group.workOrders.map((order) => order.modified)]
+      : [...group.workOrders.map((order) => order.modified), ...jobs.map((job) => job.modified)];
+    return { ...group, progress, planningStage, recent: timestamps.filter(Boolean).sort().at(-1) || "" };
+  }).sort((a, b) => b.recent.localeCompare(a.recent) || String(a.id).localeCompare(String(b.id)));
 }

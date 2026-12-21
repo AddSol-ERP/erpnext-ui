@@ -27,4 +27,16 @@ const cards = makeFinishedGoodsCards({ requirements: [{ id: "line", sales_order:
 assert.equal(cards.length, 2);
 assert.equal(cards[0].progress.produced, 20);
 assert.equal(cards[1].id, "work-order:WO-2");
+const plannedLine = { id: "line", sales_order: "SO", item: "FG", uom: "Nos", required_qty: 10, modified: "2026-01-01" };
+const plan = { name: "PP", docstatus: 0, modified: "2026-02-01", items: [{ sales_order: "SO", sales_order_item: "line", item: "FG" }] };
+assert.equal(makeFinishedGoodsCards({ requirements: [plannedLine] })[0].planningStage, "unplanned");
+assert.equal(makeFinishedGoodsCards({ requirements: [plannedLine], plans_available: false })[0].planningStage, "unknownPlanning");
+assert.equal(makeFinishedGoodsCards({ requirements: [plannedLine], plans: [plan] })[0].planningStage, "draft");
+assert.equal(makeFinishedGoodsCards({ requirements: [plannedLine], plans: [{ ...plan, docstatus: 1 }] })[0].planningStage, "ready");
+assert.equal(makeFinishedGoodsCards({ requirements: [plannedLine], plans: [{ ...plan, docstatus: 2 }] })[0].planningStage, "unplanned");
+assert.equal(makeFinishedGoodsCards({ requirements: [plannedLine], plans: [{ ...plan, items: [{ ...plan.items[0], sales_order: "OTHER" }] }] })[0].planningStage, "unplanned");
+assert.equal(makeFinishedGoodsCards({ requirements: [plannedLine], plans: [plan] })[0].recent, "2026-02-01");
+assert.equal(makeFinishedGoodsCards({ requirements: [plannedLine], work_orders: [{ name: "WO", sales_order: "SO", sales_order_item: "line", item: "FG", uom: "Nos" }] })[0].planningStage, "ready");
+const sorted = makeFinishedGoodsCards({ requirements: [plannedLine, { ...plannedLine, id: "new", modified: "2026-03-01" }] });
+assert.deepEqual(sorted.map((card) => card.id), ["new", "line"]);
 console.log("Finished goods progress checks passed");

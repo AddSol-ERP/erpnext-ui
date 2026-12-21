@@ -3698,6 +3698,18 @@ units may pass through multiple operations. The board currently loads all
 visible source records on refresh; validate performance with production-sized
 data before relying on it for large installations.
 
+Planning is divided into pending planning, draft plan and ready for production
+using visible non-cancelled Production Plans and Work Orders. An unknown state
+is shown when Production Plan read permission is absent. Cards are sorted by
+the most recent visible related document modification, not a certified
+completion date. Completed cards show item-level Bin on-hand stock in readable
+warehouses, not inventory allocated to the sales line, and sales-line delivery
+quantities in the sales UOM. The board shows ten completed cards initially;
+the history dialog paginates the already-loaded results in the browser. This
+does not yet bound server reads for sites with a large completed history.
+On desktop the board fills the available list area; planning subsections share
+that height and scroll independently when expanded.
+
 Validation: 20 new backend unit tests and timeline assertions, targeted ESLint,
 Ruff and frontend production build. Full Python discovery has a missing-Frappe
 import error in existing `test_essl_import`; broader rules smoke reports 591

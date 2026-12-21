@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { CalendarDays, ChevronDown, Package } from "lucide-react";
 import ActionBar from "../../../components/ActionBar";
 import AppModal from "../../../components/AppModal";
 import ListLayout from "../../../components/ListLayout";
-import { StatusBadge } from "../../../components/List/StatusBadge";
+import Pagination from "../../../components/Pagination";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Progress } from "@/components/ui/progress";
+import { statusDotClass } from "../../../components/List/statusTones";
+import { EYEBROW_CLASS } from "../../../config/typography";
 import { useHeader } from "../../../context/HeaderContext";
 import { listFilterHandlers } from "../../../lib/filterChips";
 import { get } from "../../../services/api";
@@ -15,7 +19,11 @@ import { jobCardPath } from "../job-cards/jobCardRoutes";
 import { makeFinishedGoodsCards } from "./progress";
 
 const stages = ["pending", "inProgress", "completed"];
-const stagesTone = { pending: "open", inProgress: "pending", completed: "complete" };
+const stageAppearance = {
+  pending: "info",
+  inProgress: "pending",
+  completed: "complete",
+};
 
 export default function FinishedGoodsBoard() {
   const { t } = useTranslation();
@@ -27,6 +35,11 @@ export default function FinishedGoodsBoard() {
   const [filters, setFilters] = useState({});
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
+  const [showHistory, setShowHistory] = useState(false);
+  const [historyPage, setHistoryPage] = useState(1);
+  const [stock, setStock] = useState({});
+  const [stockFailed, setStockFailed] = useState(false);
+  const [mobileStage, setMobileStage] = useState("pending");
   const label = useCallback((key) => t(`finishedGoods.${key}`), [t]);
   const load = useCallback(async () => {
     setLoading(true);
@@ -41,7 +54,7 @@ export default function FinishedGoodsBoard() {
     load();
   }, [load]);
   useEffect(() => {
-    setHeader({ title: label("title"), subtitle: label("subtitle"), breadcrumbs: [
+    setHeader({ contentVerticalPadding: false, title: label("title"), subtitle: label("subtitle"), breadcrumbs: [
       { label: t("common.home"), path: "/" }, { label: t("nav.production"), path: "/production" }, { label: label("title") },
     ], actions: [{ label: t("common.refresh"), variant: "btn-outline-secondary", onClick: load }] });
     return () => setHeader({});
@@ -79,27 +92,90 @@ export default function FinishedGoodsBoard() {
       && (!term || [card.item, card.item_name, card.sales_order, card.project, ...card.workOrders.map((order) => order.name), ...card.progress.operations.map((job) => job.name)].some((value) => String(value || "").toLowerCase().includes(term)));
   }), [cards, filters, search]);
   const chosen = cards.find((card) => card.id === selected);
+  const completed = filtered.filter((card) => card.progress.stage === "completed");
+  const historyPages = Math.max(1, Math.ceil(completed.length / 10));
+  const currentHistoryPage = Math.min(historyPage, historyPages);
+  const visibleCompleted = showHistory ? completed.slice((currentHistoryPage - 1) * 10, currentHistoryPage * 10) : completed.slice(0, 10);
+  const stockItems = JSON.stringify([...new Set([...visibleCompleted.map((card) => card.item), chosen?.progress.stage === "completed" ? chosen.item : null].filter(Boolean))].sort());
+  useEffect(() => {
+    const items = JSON.parse(stockItems);
+    if (!items.length) return undefined;
+    let active = true;
+    get("method/erpnext_ui.finished_goods_board.get_item_stock", { items: stockItems })
+      .then((response) => { if (active) { setStock(response.message || {}); setStockFailed(false); } })
+      .catch(() => { if (active) { setStock({}); setStockFailed(true); } });
+    return () => { active = false; };
+  }, [stockItems, data]);
+  const stockSummary = (card) => {
+    if (stockFailed) return label("stockUnavailable");
+    if (!Object.hasOwn(stock, card.item)) return label("stockLoading");
+    const rows = stock[card.item];
+    return rows.length ? rows.map((row) => `${row.warehouse}: ${row.actual_qty} ${card.uom}`).join(" · ") : label("noVisibleStock");
+  };
+  const deliverySummary = (card) => {
+    if (!card.sales_order || card.ordered_qty == null || card.delivered_qty == null) return "";
+    const delivered = Number(card.delivered_qty) || 0;
+    const ordered = Number(card.ordered_qty) || 0;
+    const status = delivered <= 0 ? "notDelivered" : ordered > 0 && delivered >= ordered ? "delivered" : "partDelivered";
+    return `${label(status)} · ${delivered} / ${ordered} ${card.sales_uom || ""}`;
+  };
+  const renderCard = (card) => <Card key={card.id} size="sm" className="gap-0 rounded-lg py-0 shadow-soft ring-0"><CardContent className="space-y-1.5 p-2">
+    <div className="flex min-w-0 items-start gap-2">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Package aria-hidden="true" className="size-4" /></span>
+      <div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold leading-tight tracking-tight">{card.item_name || card.item}</p>
+        {card.item_name && card.item_name !== card.item && <p className="mt-0.5 break-all text-xs text-muted-foreground">{card.item}</p>}
+        <p className="mt-0.5 break-words text-xs text-muted-foreground">{[card.sales_order, card.project].filter(Boolean).join(" · ") || label("standalone")}</p>
+      </div>
+    </div>
+    <div className="space-y-1"><div className="flex flex-wrap items-baseline justify-between gap-x-2 text-xs"><span className="text-muted-foreground">{label("visibleProduced")}</span><span className="font-semibold tabular-nums">{card.progress.produced} / {card.progress.required ?? "—"} {card.uom}</span></div>
+      {card.progress.required && <Progress value={Math.min(100, 100 * card.progress.produced / card.progress.required)} aria-label={label("visibleProduced")} />}</div>
+    {card.progress.stage === "completed" && <p className="break-words text-xs text-muted-foreground">{label("itemStock")}: {stockSummary(card)}</p>}
+    {card.progress.stage === "completed" && deliverySummary(card) && <p className="text-xs text-muted-foreground">{deliverySummary(card)}</p>}
+    <div className="flex flex-wrap items-center justify-between gap-1">{card.due_date ? <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><CalendarDays aria-hidden="true" className="size-3.5" />{label("due")}: {String(card.due_date).slice(0, 10)}</span> : <span />}
+      <Button variant="link" size="sm" className="h-8 px-1" onClick={() => { setShowHistory(false); setSelected(card.id); }}>{label("details")}</Button></div>
+  </CardContent></Card>;
   return <>
-    <ListLayout contentMode="kanban" loading={loading} error={error} onRetry={load} isEmpty={!filtered.length}
-      emptyTitle={label("empty")} emptyDescription={data && (!data.sales_available || !data.jobs_available) ? label("permissionNote") : label("emptyHelp")}
-      actionBar={<ActionBar onSearch={setSearch} resultCount={filtered.length} filterConfig={filterConfig} selectedFilters={filters} {...filterHandlers} />}
-      cards={<div className="space-y-4 p-3">
-        <p className="text-xs text-muted-foreground">{label("quantityNote")}</p>
-        {data && (!data.sales_available || !data.jobs_available) && <p role="status" className="text-sm text-muted-foreground">{label("permissionNote")}</p>}
-        <div className="grid items-start gap-3 lg:grid-cols-3">
+    <h1 className="sr-only">{label("title")}</h1>
+    <ListLayout bodyClassName="pt-3" contentMode="kanban" fillContent topBorder={false} loading={loading} error={error} onRetry={load} isEmpty={!filtered.length}
+      emptyTitle={label("empty")} emptyDescription={label("emptyHelp")}
+      topActions={<div className="w-full"><ActionBar hideActionRow onSearch={setSearch} resultCount={filtered.length} filterConfig={filterConfig} selectedFilters={filters} {...filterHandlers}
+        onApplyFilters={(next) => { filterHandlers.onApplyFilters(next); if (stages.includes(next.stage)) setMobileStage(next.stage); }} /></div>}
+      cards={<div className="space-y-2 px-2 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:space-y-0">
+        <div role="group" aria-label={label("status")} className="grid grid-cols-3 gap-1 lg:hidden">
+          {stages.map((stage) => <Button key={stage} type="button" variant={mobileStage === stage ? "secondary" : "ghost"} aria-pressed={mobileStage === stage}
+            className="h-auto min-h-11 min-w-0 flex-wrap gap-1 whitespace-normal px-1.5 py-1 text-xs" onClick={() => setMobileStage(stage)}>
+            <span className="break-words">{label(stage)}</span><span className="text-muted-foreground tabular-nums">{filtered.filter((card) => card.progress.stage === stage).length}</span>
+          </Button>)}
+        </div>
+        <div className="grid items-start gap-2 lg:min-h-0 lg:flex-1 lg:grid-cols-3 lg:items-stretch">
           {stages.map((stage) => {
             const items = filtered.filter((card) => card.progress.stage === stage);
-            return <section key={stage} aria-label={label(stage)} className="min-w-0 space-y-2 bg-muted/30 p-2">
-              <h2 className="flex items-center justify-between gap-2 px-1 text-sm font-semibold">{label(stage)} <span className="text-muted-foreground">{items.length}</span></h2>
-              {items.length === 0 && <p className="px-1 py-2 text-xs text-muted-foreground">{label("noItems")}</p>}
-              {items.map((card) => <Card key={card.id} size="sm"><CardContent className="space-y-2">
-                <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="break-words font-semibold">{card.item_name || card.item}</p><p className="break-all text-xs text-muted-foreground">{card.item}</p></div><StatusBadge tone={stagesTone[stage]}>{label(stage)}</StatusBadge></div>
-                <p className="text-xs text-muted-foreground">{[card.sales_order, card.project].filter(Boolean).join(" · ") || label("standalone")}</p>
-                <div className="flex justify-between gap-2 text-xs"><span>{label("visibleProduced")}</span><span className="tabular-nums">{card.progress.produced} / {card.progress.required ?? "—"} {card.uom}</span></div>
-                {card.progress.required && <Progress value={Math.min(100, 100 * card.progress.produced / card.progress.required)} aria-label={label("visibleProduced")} />}
-                {card.due_date && <p className="text-xs text-muted-foreground">{label("due")}: {String(card.due_date).slice(0, 10)}</p>}
-                <Button variant="outline" size="sm" onClick={() => setSelected(card.id)}>{label("details")}</Button>
-              </CardContent></Card>)}
+            const shown = stage === "completed" ? items.slice(0, 10) : items;
+            const tone = stageAppearance[stage];
+            return <section key={stage} aria-label={label(stage)} className={`${mobileStage === stage ? "flex" : "hidden"} min-w-0 flex-col rounded-t-lg bg-[#EAECEF] px-2 dark:bg-muted/60 lg:flex lg:min-h-0`}>
+              <div className="flex min-h-8 shrink-0 items-center gap-2 px-1">
+                <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${statusDotClass(tone)}`} />
+                <h2 className={`min-w-0 flex-1 truncate ${EYEBROW_CLASS}`} title={label(stage)}>{label(stage)}</h2>
+                <span className="min-w-5 rounded-full bg-card/70 px-1.5 text-center text-xs font-medium tabular-nums text-muted-foreground">{items.length}</span>
+              </div>
+              {stage === "pending" ? <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
+                {items.length === 0 && <p className="px-1 py-2 text-xs text-muted-foreground">{label("noItems")}</p>}
+                {["unplanned", "draft", "ready", "unknownPlanning"].map((substage) => {
+                  const subset = shown.filter((card) => card.planningStage === substage);
+                  if (!subset.length) return null;
+                  return <Collapsible key={substage} defaultOpen className="flex flex-col lg:min-h-0 data-[state=open]:lg:flex-1">
+                    <h3><CollapsibleTrigger asChild><Button variant="ghost" className="group h-8 w-full justify-start gap-2 rounded-none bg-transparent px-1 text-start text-xs font-semibold text-muted-foreground no-underline hover:bg-transparent aria-expanded:bg-transparent dark:hover:bg-transparent">
+                      <ChevronDown className="size-3.5 shrink-0 motion-safe:transition-transform group-data-[state=closed]:-rotate-90 rtl:group-data-[state=closed]:rotate-90" />
+                      <span className="min-w-0 truncate underline underline-offset-2" title={label(substage)}>{label(substage)}</span><span className="text-xs font-normal tabular-nums">{subset.length}</span>
+                    </Button></CollapsibleTrigger></h3>
+                    <CollapsibleContent role="region" aria-label={label(substage)} tabIndex={0} className="max-h-48 space-y-2 overflow-y-auto focus-visible:outline-2 focus-visible:outline-ring lg:max-h-none lg:min-h-0 lg:flex-1">
+                      {subset.map(renderCard)}
+                    </CollapsibleContent>
+                  </Collapsible>;
+                })}</div> : <div role="region" aria-label={label(stage)} tabIndex={0} className="max-h-[65vh] space-y-2 overflow-y-auto focus-visible:outline-2 focus-visible:outline-ring lg:max-h-none lg:min-h-0 lg:flex-1">
+                  {items.length === 0 && <p className="px-1 py-2 text-xs text-muted-foreground">{label("noItems")}</p>}{shown.map(renderCard)}
+                </div>}
+              {stage === "completed" && items.length > 10 && <Button variant="outline" size="sm" onClick={() => { setHistoryPage(1); setShowHistory(true); }}>{label("viewAll")} ({items.length})</Button>}
             </section>;
           })}
         </div>
@@ -109,6 +185,9 @@ export default function FinishedGoodsBoard() {
         <p className="text-muted-foreground">{label("quantityNote")}</p>
         <p>{label("visibleProduced")}: {chosen.progress.produced} / {chosen.progress.required ?? "—"} {chosen.uom}</p>
         <p>{label("salesOrder")}: {chosen.sales_order || "—"} · {label("project")}: {chosen.project || "—"}</p>
+        {chosen.progress.stage === "completed" && <p>{label("itemStock")}: {stockSummary(chosen)}</p>}
+        {deliverySummary(chosen) && <p>{deliverySummary(chosen)}</p>}
+        {chosen.plans.length > 0 && <p>{label("plans")}: {chosen.plans.map((plan) => plan.name).join(", ")}</p>}
         <h3 className="font-semibold">{label("workOrders")}</h3>
         {chosen.workOrders.length === 0 && <p className="text-muted-foreground">{label("noWorkOrders")}</p>}
         {chosen.workOrders.map((order) => <div key={order.name} className="border-b border-border pb-2">
@@ -118,6 +197,9 @@ export default function FinishedGoodsBoard() {
         </div>)}
         <p className="text-xs text-muted-foreground">{label("operationNote")}</p>
       </div>}
+    </AppModal>
+    <AppModal show={showHistory} onClose={() => setShowHistory(false)} title={label("completedHistory")}>
+      <div className="space-y-2">{visibleCompleted.map(renderCard)}<Pagination currentPage={currentHistoryPage} totalPages={historyPages} onPageChange={setHistoryPage} totalItems={completed.length} pageSize={10} showRange /></div>
     </AppModal>
   </>;
 }

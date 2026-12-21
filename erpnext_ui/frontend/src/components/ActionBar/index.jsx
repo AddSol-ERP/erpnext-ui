@@ -103,6 +103,7 @@ export default function ActionBar({
   resultCountClassName,
   headerActionsClassName,
   topBarSearch = true,
+  hideActionRow = false,
   value,
   defaultValue = "",
   debounce = 400,
@@ -241,6 +242,7 @@ export default function ActionBar({
 
   const panelBody = (
     <>
+      {hideActionRow && <div className="px-4 pt-3"><Input type="search" value={searchValue} onChange={(event) => emit(event.target.value)} aria-label={t("common.search")} placeholder={t("common.searchPlaceholder")} /></div>}
       <FilterFields
         config={filterConfig}
         values={draftFilters}
@@ -251,6 +253,7 @@ export default function ActionBar({
 
   const panelFooter = (
     <>
+      {hideActionRow && refreshAction && <Button variant="outline" disabled={refreshAction.disabled} onClick={() => { refreshAction.onClick(); setFilterOpen(false); }}>{refreshAction.label}</Button>}
       <Button variant="outline" onClick={() => setDraftFilters({})}>
         {t("common.clear")}
       </Button>
@@ -288,7 +291,7 @@ export default function ActionBar({
         {filterControl}
       </>, floatingTarget)}
       {/* ROW 1: search + inline filters + actions (flush inside list card) */}
-      <div ref={rowRef} data-slot="list-action-row" className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 p-2 sm:flex sm:flex-wrap sm:gap-2 sm:p-3", compact && "py-1 sm:gap-3 sm:px-3 sm:py-1", rowClassName)}>
+      {!hideActionRow && <div ref={rowRef} data-slot="list-action-row" className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 p-2 sm:flex sm:flex-wrap sm:gap-2 sm:p-3", compact && "py-1 sm:gap-3 sm:px-3 sm:py-1", rowClassName)}>
         {leading}
         {/* SEARCH — full width on mobile. With inline filters it takes a fixed
             slot instead of `sm:w-1/2`: five filters plus a half-width search
@@ -353,7 +356,7 @@ export default function ActionBar({
             {!floatingTarget && filterControl}
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* ROW 2: applied filter chips */}
       {chips.length > 0 || filterRowContent || filterRowAction ? (

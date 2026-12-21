@@ -29,10 +29,12 @@ import { ListFloatingActionsContext } from "./List/floatingActions";
  *
  * tabs: optional node rendered as a top strip inside the card (status segments).
  * footer: optional node under content (pagination); defaults to `pagination`.
+ * fillContent: let a viewport-sized board manage its own desktop scrolling.
  */
 export default function ListLayout({
   actionBar,
   topActions,
+  topBorder = true,
   children,
   cards,
   table,
@@ -52,6 +54,8 @@ export default function ListLayout({
   error,
   onRetry,
   className,
+  bodyClassName,
+  fillContent = false,
 }) {
   const { t } = useTranslation();
   const { setShellMode, header } = useHeader();
@@ -88,7 +92,7 @@ export default function ListLayout({
     >
       {/* Single card: toolbar + content + footer */}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-none bg-card">
-        {(tabs || tabsActions || topActions) && <div className="shrink-0 border-b border-border/60">
+        {topActions && !tabs && !tabsActions && !topBorder ? topActions : (tabs || tabsActions || topActions) && <div className={cn("shrink-0", topBorder && "border-b border-border/60")}>
           {(tabs || tabsActions) && <nav className="flex min-h-10 flex-nowrap items-stretch justify-between gap-2 pe-3">
             {tabs && <div className="flex min-w-0 flex-1 overflow-x-auto [&>div]:!flex-nowrap [&>div]:!gap-0 [&>div]:!pb-0 [&_button]:!min-h-full [&_button]:!shrink-0 [&_button]:!rounded-none [&_button]:!border-0 [&_button]:!bg-transparent [&_button]:!px-3 [&_button]:!py-0 [&_button]:!text-xs [&_button]:!shadow-none [&_button]:!ring-0 [&_button:focus-visible]:!ring-2 [&_button:focus-visible]:!ring-ring [&_button[aria-pressed=true]]:!bg-primary/10 [&_button[aria-pressed=true]]:!text-primary [&_button[aria-current=page]]:!bg-primary/10 [&_button[aria-current=page]]:!text-primary">{tabs}</div>}
             {tabsActions && <div className="ms-auto flex shrink-0 items-center gap-1.5 py-1.5 [&_button]:text-xs">{tabsActions}</div>}
@@ -97,8 +101,8 @@ export default function ListLayout({
         </div>}
         <div className="flex min-h-0 flex-1 flex-col">
         {/* Body — single scroll container (tables stick here, no nested scrollers) */}
-        <div className="list-body relative flex min-h-0 flex-1">
-        <div className="list-scroll min-w-0 flex-1 overflow-auto overscroll-contain [&_table_th]:h-8 [&_table_th]:px-2.5 [&_table_td]:px-2.5 [&_table_td]:py-1">
+        <div className={cn("list-body relative flex min-h-0 flex-1", bodyClassName)}>
+        <div className={cn("list-scroll min-w-0 flex-1 overflow-auto overscroll-contain [&_table_th]:h-8 [&_table_th]:px-2.5 [&_table_td]:px-2.5 [&_table_td]:py-1", fillContent && !loading && !error && !showEmpty && "lg:overflow-hidden")}>
           {loading ? (
             <div className="flex flex-col">
               {[
