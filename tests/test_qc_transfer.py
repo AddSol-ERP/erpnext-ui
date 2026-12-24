@@ -229,6 +229,36 @@ class QcTransferTests(unittest.TestCase):
 		with self.assertRaisesRegex(ValueError, "warehouses"):
 			self.module.validate_stock_entry(doc)
 
+	def test_bulk_request_preserves_each_serial_and_result(self):
+		self.item.has_serial_no = 1
+		self.item.stock_uom = "Nos"
+		first = Record(name="QI-1", docstatus=1, inspection_type="Incoming", item_code="ITEM", item_serial_no="S1", batch_no="", status="Accepted", reference_type="Purchase Receipt", reference_name="PR-1")
+		second = Record(name="QI-2", docstatus=1, inspection_type="Incoming", item_code="ITEM", item_serial_no="S2", batch_no="", status="Rejected", reference_type="Purchase Receipt", reference_name="PR-1")
+		self.frappe.db.sql.return_value = [(None,)]
+		def get_doc(doctype, name):
+			if doctype == "Quality Inspection":
+				return {"QI-1": first, "QI-2": second}[name]
+			if doctype == "Item":
+				return self.item
+			if doctype == "Serial No":
+				return Record(name=name, item_code="ITEM", warehouse="QC")
+			if doctype == "Warehouse":
+				return Record(name=name, company="Company", is_group=0, disabled=0)
+			raise AssertionError((doctype, name))
+		self.frappe.get_doc.side_effect = get_doc
+		self.frappe.get_all = Mock(return_value=[])
+		with patch.dict(sys.modules, self.modules):
+			result = self.module.create_bulk_transfer_request(["QI-2", "QI-1"], "QC", "Accepted", "Rejected")
+		self.assertEqual(result, {"name": "MR-1"})
+		self.assertEqual([(row["custom_qc_serial"], row["warehouse"], row["qty"]) for row in self.request["items"]], [("S1", "Accepted", 1), ("S2", "Rejected", 1)])
+		self.assertEqual(self.frappe.db.set_value.call_count, 2)
+
+	def test_request_status_is_specific_to_the_serial(self):
+		self.request.docstatus = 1
+		self.request["items"] = [Record(custom_qc_serial="S1", stock_qty=1, ordered_qty=1), Record(custom_qc_serial="S2", stock_qty=1, ordered_qty=0)]
+		self.assertEqual(self.module._request_status("MR-1", "S1"), "transferred")
+		self.assertEqual(self.module._request_status("MR-1", "S2"), "pending")
+
 	def test_inspection_must_be_submitted(self):
 		self.qi.docstatus = 0
 		with self.assertRaisesRegex(ValueError, "Submit"):

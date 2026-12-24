@@ -6,6 +6,7 @@ import { FormField } from "../../../../components/FormField";
 import { get, post } from "../../../../services/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { qcTransferDefaults } from "./qcTransferDefaults";
 
 export default function QcTransferDialog({ show, inspection, inspectionName, onClose, onCreated }) {
@@ -17,8 +18,20 @@ export default function QcTransferDialog({ show, inspection, inspectionName, onC
   const [rejectedQty, setRejectedQty] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [related, setRelated] = useState([]);
+  const [selected, setSelected] = useState([]);
+  const [relatedError, setRelatedError] = useState("");
   const serial = inspection?.item_serial_no;
   const result = inspection?.status;
+
+  useEffect(() => {
+    if (!show || !inspection?.name || !inspection?.item_serial_no) return;
+    let cancelled = false;
+    get("method/erpnext_ui.qc_transfer.get_related_serial_inspections", { inspection: inspection.name })
+      .then(({ message }) => { if (!cancelled) { setRelated(message?.rows || []); setSelected([inspection.name]); setRelatedError(""); } })
+      .catch(() => { if (!cancelled) { setRelated([]); setRelatedError(t("quality.qcTransfer.relatedFailed", { defaultValue: "Could not load related inspections. You can still request a transfer for this serial." })); } });
+    return () => { cancelled = true; };
+  }, [show, inspection?.name, inspection?.item_serial_no, t]);
 
   useEffect(() => {
     if (!show) return;
@@ -61,7 +74,10 @@ export default function QcTransferDialog({ show, inspection, inspectionName, onC
     setBusy(true);
     setError("");
     try {
-      const result = await post("method/erpnext_ui.qc_transfer.create_transfer_request", {
+      const bulk = selected.length > 1;
+      const result = await post(bulk ? "method/erpnext_ui.qc_transfer.create_bulk_transfer_request" : "method/erpnext_ui.qc_transfer.create_transfer_request", bulk ? {
+        inspections: selected, source_warehouse: source, accepted_warehouse: acceptedWarehouse, rejected_warehouse: rejectedWarehouse,
+      } : {
         inspection: selectedInspection, source_warehouse: source,
         accepted_warehouse: acceptedWarehouse, rejected_warehouse: rejectedWarehouse,
         accepted_qty: acceptedQty, rejected_qty: rejectedQty,
@@ -79,12 +95,26 @@ export default function QcTransferDialog({ show, inspection, inspectionName, onC
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">{t("quality.qcTransfer.hint")}</p>
       <p className="text-sm font-medium">{inspection.item_code}{inspection.item_serial_no ? ` · ${inspection.item_serial_no}` : ""}{inspection.batch_no ? ` · ${inspection.batch_no}` : ""}</p>
+      {related.length > 1 ? <FormField label={t("quality.qcTransfer.selectInspections", { defaultValue: "Serial numbers to transfer" })}>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 text-xs text-muted-foreground">
+          <span>{t("quality.qcTransfer.selectedCount", { count: selected.length, defaultValue: "{count} selected" })}</span>
+          <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setSelected(related.map((row) => row.name))}>{t("quality.qcTransfer.selectAll", { defaultValue: "Select all" })}</Button>
+        </div>
+        <div className="max-h-48 overflow-y-auto rounded-md border" tabIndex={0}>
+          {related.map((row) => <label key={row.name} className="flex min-h-10 items-center gap-3 px-3 py-2 text-sm hover:bg-muted">
+            <Checkbox checked={selected.includes(row.name)} disabled={busy || row.name === inspection.name} onCheckedChange={(checked) => setSelected((current) => checked ? [...current, row.name] : current.filter((name) => name !== row.name))} />
+            <span className="min-w-0 flex-1 break-all">{row.item_serial_no}</span><span className="text-xs text-muted-foreground">{row.status}</span>
+          </label>)}
+        </div>
+      </FormField> : null}
+      {relatedError ? <p role="status" className="text-sm text-muted-foreground">{relatedError}</p> : null}
       <FormField label={t("quality.qcTransfer.source")} required><LinkField doctype="Warehouse" value={source} disabled={busy} filters={{ is_group: 0, disabled: 0 }} onChange={(value) => { setSource(value || ""); setAcceptedWarehouse(""); setRejectedWarehouse(""); }} /></FormField>
+      {selected.length > 1 ? <p className="text-sm text-muted-foreground">{t("quality.qcTransfer.bulkHint", { defaultValue: "Each serial will be sent to the warehouse for its inspection result." })}</p> : null}
       <div className="grid gap-3 sm:grid-cols-2">
-        <FormField label={t("quality.qcTransfer.acceptedQty")}><Input type="number" min="0" step="any" value={acceptedQty} disabled={busy} onChange={(e) => setAcceptedQty(e.target.value)} /></FormField>
-        <FormField label={t("quality.qcTransfer.acceptedWarehouse")} required={Number(acceptedQty) > 0}><LinkField doctype="Warehouse" value={acceptedWarehouse} disabled={busy} filters={{ is_group: 0, disabled: 0 }} onChange={(value) => setAcceptedWarehouse(value || "")} /></FormField>
-        <FormField label={t("quality.qcTransfer.rejectedQty")}><Input type="number" min="0" step="any" value={rejectedQty} disabled={busy} onChange={(e) => setRejectedQty(e.target.value)} /></FormField>
-        <FormField label={t("quality.qcTransfer.rejectedWarehouse")} required={Number(rejectedQty) > 0}><LinkField doctype="Warehouse" value={rejectedWarehouse} disabled={busy} filters={{ is_group: 0, disabled: 0 }} onChange={(value) => setRejectedWarehouse(value || "")} /></FormField>
+        {selected.length <= 1 ? <FormField label={t("quality.qcTransfer.acceptedQty")}><Input type="number" min="0" step="any" value={acceptedQty} disabled={busy} onChange={(e) => setAcceptedQty(e.target.value)} /></FormField> : null}
+        <FormField label={t("quality.qcTransfer.acceptedWarehouse")} required={selected.length > 1 ? related.some((row) => selected.includes(row.name) && row.status === "Accepted") : Number(acceptedQty) > 0}><LinkField doctype="Warehouse" value={acceptedWarehouse} disabled={busy} filters={{ is_group: 0, disabled: 0 }} onChange={(value) => setAcceptedWarehouse(value || "")} /></FormField>
+        {selected.length <= 1 ? <FormField label={t("quality.qcTransfer.rejectedQty")}><Input type="number" min="0" step="any" value={rejectedQty} disabled={busy} onChange={(e) => setRejectedQty(e.target.value)} /></FormField> : null}
+        <FormField label={t("quality.qcTransfer.rejectedWarehouse")} required={selected.length > 1 ? related.some((row) => selected.includes(row.name) && row.status === "Rejected") : Number(rejectedQty) > 0}><LinkField doctype="Warehouse" value={rejectedWarehouse} disabled={busy} filters={{ is_group: 0, disabled: 0 }} onChange={(value) => setRejectedWarehouse(value || "")} /></FormField>
       </div>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     </div>

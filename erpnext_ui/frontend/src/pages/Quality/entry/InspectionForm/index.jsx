@@ -973,11 +973,12 @@ export default function InspectionForm() {
       }
       setSaving(true);
       try {
-        await post("method/erpnext_ui.quality_inspection.submit_serial_inspections", { payload: payloadFrom(current), serials: bulkSerials });
+        const result = await post("method/erpnext_ui.quality_inspection.submit_serial_inspections", { payload: payloadFrom(current), serials: bulkSerials });
         setDirty(false);
         clearInspectionDraft();
         toast.success(t("quality.bulkSubmitted", { count: bulkSerials.length, defaultValue: "Submitted {count} individual quality inspections." }));
-        navigate("/quality/inspection");
+        const firstInspection = result.message?.names?.[0];
+        navigate(firstInspection ? `/quality/inspection/${encodeURIComponent(firstInspection)}` : "/quality/inspection", firstInspection ? { state: { askQcTransfer: true } } : undefined);
       } catch (e) {
         toast.error(e.message || t("common.submitFailed"));
       } finally {
