@@ -213,7 +213,7 @@ def submit_serial_inspections(payload, serials):
 	if any(not isinstance(s, str) or not s.strip() for s in serials):
 		frappe.throw(_("Invalid serial number."))
 	allowed_fields = {"item_code", "batch_no", "quality_inspection_template", "inspection_type", "reference_type", "reference_name", "sample_size", "remarks", "status", "readings"}
-	allowed_fields.update(field.fieldname for field in frappe.get_meta("Quality Inspection").fields if field.is_custom_field)
+	allowed_fields.update(field["fieldname"] for field in get_field_catalog())
 	payload = {key: value for key, value in payload.items() if key in allowed_fields}
 	serials = [s.strip() for s in serials]
 	if len(set(serials)) != len(serials):
