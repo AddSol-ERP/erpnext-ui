@@ -1,3 +1,4 @@
+import { useProjectNames } from "@/pages/Production/useProjectNames";
 import { useTranslation } from "react-i18next";
 import LinkField from "../LinkField";
 import { Input } from "@/components/ui/input";
@@ -40,6 +41,7 @@ export default function FilterFields({
   };
 
   const filters = config?.filters || [];
+  const projectNames = useProjectNames(filters.some((f) => f.showProjectName) ? [values.project] : []);
 
   if (!filters.length) {
     return (
@@ -93,7 +95,7 @@ export default function FilterFields({
 
             {f.type === "link" && (
               <LinkField
-                doctype={f.doctype}
+                doctype={f.doctype} displayName={f.showProjectName ? projectNames[values.project] : undefined}
                 value={values?.[f.field] || ""}
                 onChange={(val) => update(f.field, val)}
                 placeholder={`${t("common.selectOption", { field: f.label })}`}

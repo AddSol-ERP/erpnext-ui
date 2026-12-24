@@ -10,6 +10,7 @@ import { linkSearchTerm } from "./searchTerm";
 const SEARCH_DEBOUNCE_MS = 300;
 export default function LinkField({
   doctype,
+  displayName,
   value,
   onChange,
   placeholder,
@@ -329,7 +330,7 @@ export default function LinkField({
           id={id}
           ref={inputRef}
           type="text"
-          value={query}
+          value={!show && displayName && query === value ? displayName : query}
           title={doctype === "Item" ? query : undefined}
           onChange={(e) => handleSearch(e.target.value)}
           onFocus={handleFocus}
