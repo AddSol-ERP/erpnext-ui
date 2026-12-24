@@ -105,7 +105,7 @@ function SerialPicker({ options, selected, onChange, t }) {
   const [search, setSearch] = useState("");
   const visible = options.filter((serial) => serial.toLowerCase().includes(search.trim().toLowerCase()));
   const allVisible = visible.length > 0 && visible.every((serial) => selected.includes(serial));
-  const label = selected.length === 0 ? t("quality.selectSerial") : selected.length === 1 ? selected[0] : t("quality.serialsSelected", { count: selected.length, defaultValue: "{{count}} serial numbers selected" });
+  const label = selected.length === 0 ? t("quality.selectSerial") : selected.length === 1 ? selected[0] : t("quality.serialsSelected", { count: selected.length, defaultValue: "{count} serial numbers selected" });
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -116,7 +116,7 @@ function SerialPicker({ options, selected, onChange, t }) {
       <PopoverContent align="start" className="w-[min(24rem,calc(100vw-2rem))]" onCloseAutoFocus={() => setSearch("")}>
         <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("quality.searchSerials", { defaultValue: "Search serial numbers" })} aria-label={t("quality.searchSerials", { defaultValue: "Search serial numbers" })} />
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>{t("quality.serialsSelected", { count: selected.length, defaultValue: "{{count}} serial numbers selected" })}</span>
+          <span>{t("quality.serialsSelected", { count: selected.length, defaultValue: "{count} serial numbers selected" })}</span>
           <Button type="button" variant="ghost" size="sm" disabled={!visible.length} onClick={() => onChange(allVisible ? selected.filter((serial) => !visible.includes(serial)) : [...new Set([...selected, ...visible])])}>
             {allVisible ? t("quality.clearMatchingSerials", { defaultValue: "Clear matching" }) : t("quality.selectMatchingSerials", { defaultValue: "Select matching" })}
           </Button>
@@ -976,7 +976,7 @@ export default function InspectionForm() {
         await post("method/erpnext_ui.quality_inspection.submit_serial_inspections", { payload: payloadFrom(current), serials: bulkSerials });
         setDirty(false);
         clearInspectionDraft();
-        toast.success(t("quality.bulkSubmitted", { count: bulkSerials.length, defaultValue: "Submitted {{count}} individual quality inspections." }));
+        toast.success(t("quality.bulkSubmitted", { count: bulkSerials.length, defaultValue: "Submitted {count} individual quality inspections." }));
         navigate("/quality/inspection");
       } catch (e) {
         toast.error(e.message || t("common.submitFailed"));
