@@ -9,7 +9,8 @@ import { get, getMethod, post } from "../../../../services/api";
 import { saveDocument, submitDocument } from "../../../../lib/docTransition";
 import { FormField } from "../../../../components/FormField";
 import FormSection from "../../../../components/FormSection";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, ChevronsUpDown } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import LinkField from "../../../../components/LinkField";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -98,6 +99,39 @@ function getConfiguredFieldErrors(doc, fields, t) {
     }
   });
   return errors;
+}
+
+function SerialPicker({ options, selected, onChange, t }) {
+  const [search, setSearch] = useState("");
+  const visible = options.filter((serial) => serial.toLowerCase().includes(search.trim().toLowerCase()));
+  const allVisible = visible.length > 0 && visible.every((serial) => selected.includes(serial));
+  const label = selected.length === 0 ? t("quality.selectSerial") : selected.length === 1 ? selected[0] : t("quality.serialsSelected", { count: selected.length, defaultValue: "{{count}} serial numbers selected" });
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button type="button" variant="outline" className="w-full justify-between font-normal" aria-label={t("quality.serialNo")}>
+          <span className="truncate">{label}</span><ChevronsUpDown className="opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-[min(24rem,calc(100vw-2rem))]" onCloseAutoFocus={() => setSearch("")}>
+        <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("quality.searchSerials", { defaultValue: "Search serial numbers" })} aria-label={t("quality.searchSerials", { defaultValue: "Search serial numbers" })} />
+        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>{t("quality.serialsSelected", { count: selected.length, defaultValue: "{{count}} serial numbers selected" })}</span>
+          <Button type="button" variant="ghost" size="sm" disabled={!visible.length} onClick={() => onChange(allVisible ? selected.filter((serial) => !visible.includes(serial)) : [...new Set([...selected, ...visible])])}>
+            {allVisible ? t("quality.clearMatchingSerials", { defaultValue: "Clear matching" }) : t("quality.selectMatchingSerials", { defaultValue: "Select matching" })}
+          </Button>
+        </div>
+        <div className="max-h-60 overflow-y-auto overscroll-contain" tabIndex={0} role="group" aria-label={t("quality.serialNo")}>
+          {visible.length ? visible.map((serial) => (
+            <label key={serial} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-muted">
+              <Checkbox checked={selected.includes(serial)} onCheckedChange={(checked) => onChange(checked ? [...selected, serial] : selected.filter((value) => value !== serial))} />
+              <span className="break-all">{serial}</span>
+            </label>
+          )) : <p className="px-2 py-3 text-muted-foreground">{t("quality.noMatchingSerials", { defaultValue: "No matching serial numbers." })}</p>}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 export default function InspectionForm() {
@@ -1328,31 +1362,29 @@ export default function InspectionForm() {
 
           {availableSerials.length || doc.item_serial_no ? (
             <FormField label={t("quality.serialNo")} error={fieldErrors.item_serial_no}>
-              <FormSelect
-                value={doc.item_serial_no}
-                onChange={(item_serial_no) => { setBulkSerials([]); updateDoc({ item_serial_no }); setFieldErrors((errors) => ({ ...errors, item_serial_no: "" })); }}
-                disabled={Boolean(doc.docstatus)}
-                placeholder={t("quality.selectSerial")}
-                options={availableSerials.map((serial) => [serial, serial])}
-              />
-            </FormField>
-          ) : null}
-
-          {!isEdit && doc.inspection_type === "Incoming" && availableSerials.length > 1 ? (
-            <FormField label={t("quality.bulkSerials", { defaultValue: "Apply the same inspection to multiple serial numbers" })}>
-              <p className="mb-2 text-xs text-muted-foreground">{t("quality.bulkSerialsHint", { defaultValue: "Select serial numbers from this item and batch. Submitting creates one inspection per serial with the same readings and result." })}</p>
-              <div className="space-y-2">
-                {availableSerials.map((serial) => (
-                  <label key={serial} className="flex items-center gap-2 text-sm">
-                    <Checkbox checked={bulkSerials.includes(serial)} onCheckedChange={(checked) => {
-                      const next = checked ? [...bulkSerials, serial] : bulkSerials.filter((value) => value !== serial);
-                      setBulkSerials(next);
-                      updateDoc({ item_serial_no: next[0] || "" });
-                    }} />
-                    <span>{serial}</span>
-                  </label>
-                ))}
-              </div>
+              {!isEdit && doc.inspection_type === "Incoming" && availableSerials.length > 1 ? (
+                <>
+                  <SerialPicker
+                    options={availableSerials}
+                    selected={bulkSerials.length ? bulkSerials : doc.item_serial_no ? [doc.item_serial_no] : []}
+                    t={t}
+                    onChange={(serials) => {
+                      setBulkSerials(serials);
+                      updateDoc({ item_serial_no: serials[0] || "" });
+                      setFieldErrors((errors) => ({ ...errors, item_serial_no: "" }));
+                    }}
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">{t("quality.bulkSerialsHint", { defaultValue: "Select one or more serial numbers. The same readings and result apply to each." })}</p>
+                </>
+              ) : (
+                <FormSelect
+                  value={doc.item_serial_no}
+                  onChange={(item_serial_no) => { setBulkSerials([]); updateDoc({ item_serial_no }); setFieldErrors((errors) => ({ ...errors, item_serial_no: "" })); }}
+                  disabled={Boolean(doc.docstatus)}
+                  placeholder={t("quality.selectSerial")}
+                  options={availableSerials.map((serial) => [serial, serial])}
+                />
+              )}
             </FormField>
           ) : null}
 
