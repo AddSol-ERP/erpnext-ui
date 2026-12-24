@@ -5,7 +5,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 import { useTranslation } from "react-i18next";
 import { useHeader } from "../../../../context/HeaderContext";
 import { useToast } from "../../../../context/ToastContext";
-import { get, getMethod } from "../../../../services/api";
+import { get, getMethod, post } from "../../../../services/api";
 import { saveDocument, submitDocument } from "../../../../lib/docTransition";
 import { FormField } from "../../../../components/FormField";
 import FormSection from "../../../../components/FormSection";
@@ -179,8 +179,9 @@ export default function InspectionForm() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAskQcTransfer(true);
     navigate(location.pathname + location.search, { replace: true, state: null });
-  }, [location, navigate, name, qcTransferStatus.inspection, qcTransferStatus.status]);
+  }, [location, navigate, name, qcTransferStatus.inspection, qcTransferStatus.status, bulkSerials, availableBatches]);
   const [initialAttachment, setInitialAttachment] = useState(null);
+  const [bulkSerials, setBulkSerials] = useState([]);
   const [fieldErrors, setFieldErrors] = useState({});
   const [additionalFields, setAdditionalFields] = useState([]);
   const [referenceItemsState, setReferenceItemsState] = useState({
@@ -795,6 +796,10 @@ export default function InspectionForm() {
 
   const handleSave = async () => {
     const current = docRef.current;
+    if (bulkSerials.length > 1) {
+      toast.error(t("quality.bulkSubmitOnly", { defaultValue: "Submit multiple serial numbers together, or select one serial to save a draft." }));
+      return;
+    }
     const payload = payloadFrom(current);
 
     // A failed save has to be LOUD. This used to call saveDocument bare, so the
@@ -919,6 +924,33 @@ export default function InspectionForm() {
       return;
     }
 
+    if (bulkSerials.length > 1) {
+      if (availableBatches.length && !current.batch_no) {
+        toast.error(t("quality.selectBatch"));
+        return;
+      }
+      if (initialAttachment) {
+        toast.error(t("quality.bulkAttachment", { defaultValue: "Remove the pending attachment before submitting multiple serial numbers. Attach files to the individual inspections afterward." }));
+        return;
+      }
+      if (referenceItemsLoading || referenceItemsError || bulkSerials.some((serial) => !availableSerials.includes(serial))) {
+        toast.error(t("quality.serialNoNoLongerPending"));
+        return;
+      }
+      setSaving(true);
+      try {
+        await post("method/erpnext_ui.quality_inspection.submit_serial_inspections", { payload: payloadFrom(current), serials: bulkSerials });
+        setDirty(false);
+        clearInspectionDraft();
+        toast.success(t("quality.bulkSubmitted", { count: bulkSerials.length, defaultValue: "Submitted {{count}} individual quality inspections." }));
+        navigate("/quality/inspection");
+      } catch (e) {
+        toast.error(e.message || t("common.submitFailed"));
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
     setSaving(true);
     try {
       // Save first: on a NEW form there is nothing stored to submit yet, and on
@@ -1064,7 +1096,7 @@ export default function InspectionForm() {
 
     return () => setHeader({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEdit, name, doc, dirty, saving, initialAttachment, overallStatus, parameters.length, availableSerials, referenceItemsLoading, referenceItemsError, additionalFields, qcTransferStatus.inspection, qcTransferStatus.status]);
+  }, [isEdit, name, doc, dirty, saving, initialAttachment, overallStatus, parameters.length, availableSerials, referenceItemsLoading, referenceItemsError, additionalFields, qcTransferStatus.inspection, qcTransferStatus.status, bulkSerials, availableBatches]);
 
   /* ================= LOAD EFFECT ================= */
   useEffect(() => {
@@ -1265,7 +1297,7 @@ export default function InspectionForm() {
             <LinkField
               doctype="Item"
               value={doc.item_code}
-              onChange={(v) => updateDoc({ item_code: v, item_serial_no: "", batch_no: "" })}
+              onChange={(v) => { setBulkSerials([]); updateDoc({ item_code: v, item_serial_no: "", batch_no: "" }); }}
               disabled={Boolean(doc.docstatus) || !doc.reference_name || referenceItemsLoading || !referenceItemCodes.length}
               filters={doc.reference_name ? { name: ["in", referenceItemCodes] } : undefined}
             />
@@ -1286,7 +1318,7 @@ export default function InspectionForm() {
             <FormField label={t("quality.batchNo")}>
               <FormSelect
                 value={doc.batch_no}
-                onChange={(batch_no) => updateDoc({ batch_no, item_serial_no: "" })}
+                onChange={(batch_no) => { setBulkSerials([]); updateDoc({ batch_no, item_serial_no: "" }); }}
                 disabled={Boolean(doc.docstatus)}
                 placeholder={t("quality.selectBatch")}
                 options={availableBatches.map((batch) => [batch, batch])}
@@ -1298,11 +1330,29 @@ export default function InspectionForm() {
             <FormField label={t("quality.serialNo")} error={fieldErrors.item_serial_no}>
               <FormSelect
                 value={doc.item_serial_no}
-                onChange={(item_serial_no) => { updateDoc({ item_serial_no }); setFieldErrors((errors) => ({ ...errors, item_serial_no: "" })); }}
+                onChange={(item_serial_no) => { setBulkSerials([]); updateDoc({ item_serial_no }); setFieldErrors((errors) => ({ ...errors, item_serial_no: "" })); }}
                 disabled={Boolean(doc.docstatus)}
                 placeholder={t("quality.selectSerial")}
                 options={availableSerials.map((serial) => [serial, serial])}
               />
+            </FormField>
+          ) : null}
+
+          {!isEdit && doc.inspection_type === "Incoming" && availableSerials.length > 1 ? (
+            <FormField label={t("quality.bulkSerials", { defaultValue: "Apply the same inspection to multiple serial numbers" })}>
+              <p className="mb-2 text-xs text-muted-foreground">{t("quality.bulkSerialsHint", { defaultValue: "Select serial numbers from this item and batch. Submitting creates one inspection per serial with the same readings and result." })}</p>
+              <div className="space-y-2">
+                {availableSerials.map((serial) => (
+                  <label key={serial} className="flex items-center gap-2 text-sm">
+                    <Checkbox checked={bulkSerials.includes(serial)} onCheckedChange={(checked) => {
+                      const next = checked ? [...bulkSerials, serial] : bulkSerials.filter((value) => value !== serial);
+                      setBulkSerials(next);
+                      updateDoc({ item_serial_no: next[0] || "" });
+                    }} />
+                    <span>{serial}</span>
+                  </label>
+                ))}
+              </div>
             </FormField>
           ) : null}
 

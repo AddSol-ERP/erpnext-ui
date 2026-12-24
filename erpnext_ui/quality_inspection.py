@@ -202,6 +202,57 @@ def validate_incoming_duplicate(doc, method=None):
 		frappe.throw(_("A submitted incoming Quality Inspection already exists for this item and tracking on the reference."))
 
 
+
+@frappe.whitelist(allow_guest=False)
+def submit_serial_inspections(payload, serials):
+	"""Submit identical readings as individual inspections in one transaction."""
+	payload = frappe.parse_json(payload) if isinstance(payload, str) else payload
+	serials = frappe.parse_json(serials) if isinstance(serials, str) else serials
+	if not isinstance(payload, dict) or not isinstance(serials, list) or len(serials) < 2 or len(serials) > 200:
+		frappe.throw(_("Select between 2 and 200 serial numbers."))
+	if any(not isinstance(s, str) or not s.strip() for s in serials):
+		frappe.throw(_("Invalid serial number."))
+	allowed_fields = {"item_code", "batch_no", "quality_inspection_template", "inspection_type", "reference_type", "reference_name", "sample_size", "remarks", "status", "readings"}
+	allowed_fields.update(field.fieldname for field in frappe.get_meta("Quality Inspection").fields if field.is_custom_field)
+	payload = {key: value for key, value in payload.items() if key in allowed_fields}
+	serials = [s.strip() for s in serials]
+	if len(set(serials)) != len(serials):
+		frappe.throw(_("Serial numbers must be unique."))
+	ref_type, ref_name = payload.get("reference_type"), payload.get("reference_name")
+	if payload.get("inspection_type") != "Incoming" or ref_type not in INCOMING_REFERENCE_TYPES or not ref_name or not payload.get("item_code"):
+		frappe.throw(_("A valid incoming reference and item are required."))
+	frappe.has_permission("Quality Inspection", "create", throw=True)
+	frappe.has_permission("Quality Inspection", "submit", throw=True)
+	reference = frappe.get_doc(ref_type, ref_name)
+	reference.check_permission("read")
+	# Lock the source before validating, matching the duplicate-check hook.
+	frappe.db.get_value(ref_type, ref_name, "name", for_update=True)
+	allowed = set()
+	for row in reference.get("items") or []:
+		if row.get("item_code") != payload["item_code"]:
+			continue
+		batch = row.get("batch_no") or ""
+		if not payload.get("batch_no") or not batch or batch == payload["batch_no"]:
+			allowed.update(s.strip() for s in (row.get("serial_no") or "").replace(",", "\n").splitlines() if s.strip())
+		if row.get("serial_and_batch_bundle"):
+			bundle = frappe.get_doc("Serial and Batch Bundle", row.serial_and_batch_bundle)
+			bundle.check_permission("read")
+			for entry in bundle.get("entries") or []:
+				entry_batch = entry.get("batch_no") or batch
+				if entry.get("serial_no") and (not entry.get("item_code") or entry.item_code == payload["item_code"]) and (not payload.get("batch_no") or entry_batch == payload["batch_no"]):
+					allowed.add(entry.serial_no)
+	if not set(serials).issubset(allowed):
+		frappe.throw(_("One or more serial numbers do not belong to the selected item and batch on the reference."))
+	names = []
+	for serial in serials:
+		data = dict(payload, doctype="Quality Inspection", item_serial_no=serial)
+		doc = frappe.get_doc(data)
+		doc.insert()
+		doc.submit()
+		names.append(doc.name)
+	return {"names": names}
+
+
 @frappe.whitelist(allow_guest=False)
 def save_quality_inspection_field_config(payload=None, pending_inspection_warehouse=None):
 	"""Save field visibility, requiredness and the pending-inspection warehouse.
