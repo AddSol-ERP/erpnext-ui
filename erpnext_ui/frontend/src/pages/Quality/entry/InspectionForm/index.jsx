@@ -179,7 +179,7 @@ export default function InspectionForm() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAskQcTransfer(true);
     navigate(location.pathname + location.search, { replace: true, state: null });
-  }, [location, navigate, name, qcTransferStatus.inspection, qcTransferStatus.status, bulkSerials, availableBatches]);
+  }, [location, navigate, name, qcTransferStatus.inspection, qcTransferStatus.status]);
   const [initialAttachment, setInitialAttachment] = useState(null);
   const [bulkSerials, setBulkSerials] = useState([]);
   const [fieldErrors, setFieldErrors] = useState({});
