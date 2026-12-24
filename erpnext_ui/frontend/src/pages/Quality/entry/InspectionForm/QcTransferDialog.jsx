@@ -21,15 +21,23 @@ export default function QcTransferDialog({ show, inspection, inspectionName, onC
   const [related, setRelated] = useState([]);
   const [selected, setSelected] = useState([]);
   const [relatedError, setRelatedError] = useState("");
+  const [relatedLoading, setRelatedLoading] = useState(false);
   const serial = inspection?.item_serial_no;
   const result = inspection?.status;
 
   useEffect(() => {
     if (!show || !inspection?.name || !inspection?.item_serial_no) return;
     let cancelled = false;
+    // Reset the picker when its external inspection or dialog state changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRelatedLoading(true);
+    setRelated([]);
+    setSelected([]);
+    setRelatedError("");
     get("method/erpnext_ui.qc_transfer.get_related_serial_inspections", { inspection: inspection.name })
-      .then(({ message }) => { if (!cancelled) { setRelated(message?.rows || []); setSelected([inspection.name]); setRelatedError(""); } })
-      .catch(() => { if (!cancelled) { setRelated([]); setRelatedError(t("quality.qcTransfer.relatedFailed", { defaultValue: "Could not load related inspections. You can still request a transfer for this serial." })); } });
+      .then(({ message }) => { if (!cancelled) { const rows = message?.rows || []; setRelated(rows); setSelected(rows.some((row) => row.name === inspection.name) ? [inspection.name] : []); } })
+      .catch(() => { if (!cancelled) setRelatedError(t("quality.qcTransfer.relatedFailed", { defaultValue: "Could not load eligible serial inspections. Close and try again." })); })
+      .finally(() => { if (!cancelled) setRelatedLoading(false); });
     return () => { cancelled = true; };
   }, [show, inspection?.name, inspection?.item_serial_no, t]);
 
@@ -66,11 +74,15 @@ export default function QcTransferDialog({ show, inspection, inspectionName, onC
   }, [show, source]);
 
   const create = async () => {
-    const selectedInspection = inspection?.name || inspectionName;
+    const selectedInspection = serial ? selected[0] : inspection?.name || inspectionName;
     if (!selectedInspection) {
       setError(t("quality.qcTransfer.missingInspection"));
       return;
     }
+    const selectedRow = related.find((row) => row.name === selectedInspection);
+    const singleDefaults = selectedInspection !== inspection?.name && selectedRow
+      ? qcTransferDefaults({ item_serial_no: selectedRow.item_serial_no, status: selectedRow.status })
+      : { accepted: acceptedQty, rejected: rejectedQty };
     setBusy(true);
     setError("");
     try {
@@ -80,7 +92,7 @@ export default function QcTransferDialog({ show, inspection, inspectionName, onC
       } : {
         inspection: selectedInspection, source_warehouse: source,
         accepted_warehouse: acceptedWarehouse, rejected_warehouse: rejectedWarehouse,
-        accepted_qty: acceptedQty, rejected_qty: rejectedQty,
+        accepted_qty: singleDefaults.accepted, rejected_qty: singleDefaults.rejected,
       });
       if (!result.message?.name) throw new Error(t("quality.qcTransfer.failed"));
       onCreated(result.message.name);
@@ -91,18 +103,19 @@ export default function QcTransferDialog({ show, inspection, inspectionName, onC
     }
   };
 
-  return <AppModal show={show} onClose={() => { if (!busy) onClose(); }} title={t("quality.qcTransfer.title")} width="lg" bodyClassName="py-6" footer={<><Button type="button" variant="outline" disabled={busy} onClick={onClose}>{t("common.cancel")}</Button><Button type="button" disabled={busy} onClick={create}>{t("quality.qcTransfer.create")}</Button></>}>
+  return <AppModal show={show} onClose={() => { if (!busy) onClose(); }} title={t("quality.qcTransfer.title")} width="lg" bodyClassName="py-6" footer={<><Button type="button" variant="outline" disabled={busy} onClick={onClose}>{t("common.cancel")}</Button><Button type="button" disabled={busy || (serial && (relatedLoading || Boolean(relatedError) || !selected.length))} onClick={create}>{t("quality.qcTransfer.create")}</Button></>}>
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">{t("quality.qcTransfer.hint")}</p>
       <p className="text-sm font-medium">{inspection.item_code}{inspection.item_serial_no ? ` · ${inspection.item_serial_no}` : ""}{inspection.batch_no ? ` · ${inspection.batch_no}` : ""}</p>
-      {related.length > 1 ? <FormField label={t("quality.qcTransfer.selectInspections", { defaultValue: "Serial numbers to transfer" })}>
+      {serial ? <FormField label={t("quality.qcTransfer.selectInspections", { defaultValue: "Serial numbers to transfer" })}>
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 text-xs text-muted-foreground">
           <span>{t("quality.qcTransfer.selectedCount", { count: selected.length, defaultValue: "{count} selected" })}</span>
-          <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setSelected(related.map((row) => row.name))}>{t("quality.qcTransfer.selectAll", { defaultValue: "Select all" })}</Button>
+          <Button type="button" variant="ghost" size="sm" disabled={busy || relatedLoading || !related.length} onClick={() => setSelected(related.map((row) => row.name))}>{t("quality.qcTransfer.selectAll", { defaultValue: "Select all" })}</Button>
         </div>
         <div className="max-h-48 overflow-y-auto rounded-md border" tabIndex={0}>
+          {relatedLoading ? <p className="p-3 text-sm text-muted-foreground">{t("common.loading")}</p> : !related.length && !relatedError ? <p className="p-3 text-sm text-muted-foreground">{t("quality.qcTransfer.noEligibleSerials", { defaultValue: "No eligible serial inspections remain for this item and reference." })}</p> : null}
           {related.map((row) => <label key={row.name} className="flex min-h-10 items-center gap-3 px-3 py-2 text-sm hover:bg-muted">
-            <Checkbox checked={selected.includes(row.name)} disabled={busy || row.name === inspection.name} onCheckedChange={(checked) => setSelected((current) => checked ? [...current, row.name] : current.filter((name) => name !== row.name))} />
+            <Checkbox checked={selected.includes(row.name)} disabled={busy} onCheckedChange={(checked) => setSelected((current) => checked ? [...current, row.name] : current.filter((name) => name !== row.name))} />
             <span className="min-w-0 flex-1 break-all">{row.item_serial_no}</span><span className="text-xs text-muted-foreground">{row.status}</span>
           </label>)}
         </div>
@@ -111,10 +124,10 @@ export default function QcTransferDialog({ show, inspection, inspectionName, onC
       <FormField label={t("quality.qcTransfer.source")} required><LinkField doctype="Warehouse" value={source} disabled={busy} filters={{ is_group: 0, disabled: 0 }} onChange={(value) => { setSource(value || ""); setAcceptedWarehouse(""); setRejectedWarehouse(""); }} /></FormField>
       {selected.length > 1 ? <p className="text-sm text-muted-foreground">{t("quality.qcTransfer.bulkHint", { defaultValue: "Each serial will be sent to the warehouse for its inspection result." })}</p> : null}
       <div className="grid gap-3 sm:grid-cols-2">
-        {selected.length <= 1 ? <FormField label={t("quality.qcTransfer.acceptedQty")}><Input type="number" min="0" step="any" value={acceptedQty} disabled={busy} onChange={(e) => setAcceptedQty(e.target.value)} /></FormField> : null}
-        <FormField label={t("quality.qcTransfer.acceptedWarehouse")} required={selected.length > 1 ? related.some((row) => selected.includes(row.name) && row.status === "Accepted") : Number(acceptedQty) > 0}><LinkField doctype="Warehouse" value={acceptedWarehouse} disabled={busy} filters={{ is_group: 0, disabled: 0 }} onChange={(value) => setAcceptedWarehouse(value || "")} /></FormField>
-        {selected.length <= 1 ? <FormField label={t("quality.qcTransfer.rejectedQty")}><Input type="number" min="0" step="any" value={rejectedQty} disabled={busy} onChange={(e) => setRejectedQty(e.target.value)} /></FormField> : null}
-        <FormField label={t("quality.qcTransfer.rejectedWarehouse")} required={selected.length > 1 ? related.some((row) => selected.includes(row.name) && row.status === "Rejected") : Number(rejectedQty) > 0}><LinkField doctype="Warehouse" value={rejectedWarehouse} disabled={busy} filters={{ is_group: 0, disabled: 0 }} onChange={(value) => setRejectedWarehouse(value || "")} /></FormField>
+        {selected.length <= 1 && (!serial || selected[0] === inspection.name) ? <FormField label={t("quality.qcTransfer.acceptedQty")}><Input type="number" min="0" step="any" value={acceptedQty} disabled={busy} onChange={(e) => setAcceptedQty(e.target.value)} /></FormField> : null}
+        <FormField label={t("quality.qcTransfer.acceptedWarehouse")} required={serial ? related.some((row) => selected.includes(row.name) && row.status === "Accepted") : Number(acceptedQty) > 0}><LinkField doctype="Warehouse" value={acceptedWarehouse} disabled={busy} filters={{ is_group: 0, disabled: 0 }} onChange={(value) => setAcceptedWarehouse(value || "")} /></FormField>
+        {selected.length <= 1 && (!serial || selected[0] === inspection.name) ? <FormField label={t("quality.qcTransfer.rejectedQty")}><Input type="number" min="0" step="any" value={rejectedQty} disabled={busy} onChange={(e) => setRejectedQty(e.target.value)} /></FormField> : null}
+        <FormField label={t("quality.qcTransfer.rejectedWarehouse")} required={serial ? related.some((row) => selected.includes(row.name) && row.status === "Rejected") : Number(rejectedQty) > 0}><LinkField doctype="Warehouse" value={rejectedWarehouse} disabled={busy} filters={{ is_group: 0, disabled: 0 }} onChange={(value) => setRejectedWarehouse(value || "")} /></FormField>
       </div>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     </div>

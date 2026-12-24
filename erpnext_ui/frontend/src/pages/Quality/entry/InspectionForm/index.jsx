@@ -1208,7 +1208,6 @@ export default function InspectionForm() {
   /* ================= UI ================= */
   return (
     <div className={`mx-auto w-full ${CONTAINER_TIER.form}`}>
-      {isEdit && qcTransferStatus.inspection === name && <div role={qcTransferStatus.status === "error" || qcTransferStatus.status === "unavailable" ? "alert" : "status"} className="mb-3 text-sm">{t(`quality.qcTransfer.status.${qcTransferStatus.status}`)} {qcTransferStatus.request && <button type="button" className="text-primary underline" onClick={() => navigate(`/store/material-request/${encodeURIComponent(qcTransferStatus.request)}`)}>{qcTransferStatus.request}</button>}</div>}
       <div className="mb-3">
         <ItemQrScanner disabled={Boolean(doc.docstatus)} onScan={async scan => {
           const patch = { item_code: scan.item_code, item_serial_no: scan.serial_no || "", batch_no: scan.batch_no || "" };
@@ -1388,6 +1387,16 @@ export default function InspectionForm() {
               )}
             </FormField>
           ) : null}
+
+          {isEdit && Number(doc.docstatus) === 1 && doc.inspection_type === "Incoming" && qcTransferStatus.inspection === name && (
+            <FormField label={t("quality.qcTransfer.label", { defaultValue: "Stock transfer" })}>
+              <div role={qcTransferStatus.status === "error" || qcTransferStatus.status === "unavailable" ? "alert" : "status"} className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <span>{t(`quality.qcTransfer.status.${qcTransferStatus.status}`)}</span>
+                {qcTransferStatus.request && <button type="button" className="break-all text-left text-primary underline" onClick={() => navigate(`/store/material-request/${encodeURIComponent(qcTransferStatus.request)}`)}>{qcTransferStatus.request}</button>}
+                {doc.item_serial_no && <button type="button" className="text-left font-medium text-primary underline" onClick={() => setShowQcTransfer(true)}>{t("quality.qcTransfer.bulkAction", { defaultValue: "Select serials for transfer" })}</button>}
+              </div>
+            </FormField>
+          )}
 
           <FormField
             label={t("quality.sampleSize")}
