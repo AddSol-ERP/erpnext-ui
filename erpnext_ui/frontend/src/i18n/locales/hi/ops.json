@@ -555,6 +555,8 @@
   "selectSerial": "सीरियल नंबर चुनें…",
   "chooseReferenceTypeFirst": "पहले संदर्भ प्रकार चुनें",
   "selectReference": "दस्तावेज़ चुनें…",
+  "mtcNo": "एमटीसी नं.",
+  "heatNo": "हीट नं.",
   "sampleSize": "नमूना आकार"
  },
  "reports": {

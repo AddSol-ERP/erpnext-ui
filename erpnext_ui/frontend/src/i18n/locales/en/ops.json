@@ -559,6 +559,8 @@
   "selectSerial": "Select a serial number…",
   "chooseReferenceTypeFirst": "Choose a reference type first",
   "selectReference": "Select a document…",
+  "mtcNo": "MTC No.",
+  "heatNo": "Heat No.",
   "sampleSize": "Sample Size"
  },
  "reports": {

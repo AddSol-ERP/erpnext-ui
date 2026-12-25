@@ -284,6 +284,7 @@
       "submittedReceiptReadOnly": "Submitted receipt {name} · read only.",
       "totalEstimatedWeight": "Total estimated weight (Kg)",
       "totalAcceptedWeight": "Total accepted weight (Kg)",
+      "projectName": "Project Name",
       "receiveQueueTab": "To Receive",
       "draftsTab": "Drafts",
       "submittedTab": "Submitted",

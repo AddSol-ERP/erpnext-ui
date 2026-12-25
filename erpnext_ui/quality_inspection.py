@@ -50,18 +50,30 @@ def update_quality_inspection_parameter(
 	return doc.as_dict()
 
 
+TRACE_FIELDS = {
+	"mtcNo": ("custom_mtc_no", "MTC No."),
+	"heatNo": ("custom_heat_no", "Heat No."),
+}
+
+
+def trace_key(field):
+	if field.fieldtype not in ("Data", "Small Text", "Text"):
+		return None
+	for key in TRACE_FIELDS:
+		for value in (field.fieldname, field.label):
+			token = (value or "").lower().removeprefix("custom_").replace("_", "").replace(" ", "").rstrip(".")
+			if token in (key.lower(), key.lower().removesuffix("no") + "number"):
+				return key
+	return None
+
+
 def get_field_catalog():
 	"""Return editable custom fields available on this site's Quality Inspection."""
 	if not frappe.db.exists("DocType", SETTINGS_DOCTYPE):
 		return []
 
-	fields = frappe.get_all(
-		"Custom Field",
-		filters={"dt": "Quality Inspection", "hidden": 0},
-		fields=["fieldname", "label", "fieldtype", "options", "reqd", "read_only", "idx"],
-		order_by="idx asc",
-		limit_page_length=0,
-	)
+	# Meta includes both site customizations and any equivalent native fields.
+	fields = frappe.get_meta("Quality Inspection").fields
 	return [
 		{
 			"fieldname": row.fieldname,
@@ -69,9 +81,11 @@ def get_field_catalog():
 			"fieldtype": row.fieldtype,
 			"options": row.options or "",
 			"required_by_doctype": bool(row.reqd),
+			"trace_key": trace_key(row),
 		}
 		for row in fields
-		if row.fieldtype in ALLOWED_FIELD_TYPES and not row.read_only
+		if row.fieldtype in ALLOWED_FIELD_TYPES and not row.read_only and not row.hidden
+		and (row.get("is_custom_field") or trace_key(row))
 	]
 
 
@@ -95,7 +109,7 @@ def sync_field_catalog(settings=None):
 					"label": field["label"],
 					"fieldtype": field["fieldtype"],
 					"options": field["options"],
-					"enabled": 0,
+					"enabled": int(bool(field["trace_key"])),
 					"mandatory": 0,
 					"display_order": len(existing) + 1,
 				},

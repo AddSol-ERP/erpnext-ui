@@ -196,6 +196,13 @@ function escapeHtml(value) {
 export default function PurchaseReceiptForm() {
   const { name } = useParams();
   const [searchParams] = useSearchParams();
+  // HashRouter reuses this route between receipts. The mount-only loader
+  // must never leave the previous receipt's lines under a new document ID.
+  const identity = name ? `receipt:${name}` : `new:${searchParams.get("po") || ""}`;
+  return <ReceiptDocument key={identity} name={name} searchParams={searchParams} />;
+}
+
+function ReceiptDocument({ name, searchParams }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { setHeader } = useHeader();
@@ -303,8 +310,8 @@ export default function PurchaseReceiptForm() {
 
   const rows = useMemo(() => doc.items, [doc.items]);
   // Resolve exact child links, never item codes or a receipt-wide project.
-  const links = JSON.stringify(rows.map(({ project, purchase_order_item, material_request_item }) =>
-    ({ project, purchase_order_item, material_request_item })));
+  const links = JSON.stringify([...rows, ...available].map(({ project, purchase_order, purchase_order_item, material_request_item }) =>
+    ({ project, purchase_order, purchase_order_item, material_request_item })));
   const [titles, setTitles] = useState({});
   useEffect(() => {
     if (links === "[]") return;
@@ -2005,6 +2012,7 @@ export default function PurchaseReceiptForm() {
           show={pickerOpen}
           onClose={() => setPickerOpen(false)}
           lines={available}
+          projectNames={titles.links === links ? titles.names?.slice(rows.length) : []}
           purchaseOrders={selectedPurchaseOrders}
           selectedPurchaseOrder={activePurchaseOrder}
           onPurchaseOrderChange={setActivePurchaseOrder}

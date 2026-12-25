@@ -79,6 +79,12 @@ const DEFAULT_SAMPLE_SIZE = 1;
 const EMPTY_REFERENCE_ITEMS = [];
 const ADDITIONAL_FIELDS_METHOD = "method/erpnext_ui.quality_inspection.get_quality_inspection_field_config";
 
+const inspectionFields = (catalog = []) => {
+  const priority = ({ trace_key }) => ({ mtcNo: 0, heatNo: 1 })[trace_key] ?? 2;
+  return catalog.filter((field) => field.enabled)
+    .sort((a, b) => priority(a) - priority(b) || a.display_order - b.display_order || a.label.localeCompare(b.label));
+};
+
 function configuredFieldDefault(field) {
   return field.fieldtype === "Check" ? 0 : "";
 }
@@ -589,9 +595,7 @@ export default function InspectionForm() {
       }),
     ]);
     const d = res.data;
-    const configured = (fieldConfig.catalog || [])
-      .filter((field) => field.enabled)
-      .sort((a, b) => a.display_order - b.display_order || a.label.localeCompare(b.label));
+    const configured = inspectionFields(fieldConfig.catalog);
     setAdditionalFields(configured);
 
     // Every editable field is mapped back, or a re-save silently blanks it.
@@ -1142,9 +1146,7 @@ export default function InspectionForm() {
     } else {
       getMethod(ADDITIONAL_FIELDS_METHOD)
         .then((result) => {
-          const configured = (result.catalog || [])
-            .filter((field) => field.enabled)
-            .sort((a, b) => a.display_order - b.display_order || a.label.localeCompare(b.label));
+          const configured = inspectionFields(result.catalog);
           setAdditionalFields(configured);
           setDoc((current) => ({
             ...current,
@@ -1482,7 +1484,8 @@ export default function InspectionForm() {
               <FormField
                 key={field.fieldname}
                 name={field.fieldname}
-                label={field.label}
+                className={field.trace_key === "mtcNo" ? "md:col-start-1" : undefined}
+                label={field.trace_key ? t(`quality.${field.trace_key}`) : field.label}
                 required={field.required_by_doctype || field.mandatory}
                 error={fieldErrors[field.fieldname]}
               >
