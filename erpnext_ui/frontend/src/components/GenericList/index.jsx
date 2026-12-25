@@ -1,3 +1,4 @@
+import { useProjectHeading } from "@/pages/Production/useProjectNames";
 import { operationPlanningBreadcrumbs, operationPlanningPath } from "../../pages/Projects/operationPlanningContext";
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
@@ -148,6 +149,7 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
   const projectContext = requestedProject && ["PreDesign Cost", "Operation Schedule Plan"].includes(decodeURIComponent(doctype || ""))
     ? requestedProject
     : "";
+  const heading = useProjectHeading(projectContext);
   const { setHeader } = useHeader();
   const { currentUser = "" } = useRole();
   const { t } = useTranslation();
@@ -608,8 +610,8 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
     });
 
     setHeader({
-      title: decodedDoctype,
-      subtitle: projectContext || planningAccess ? (projectContext || t("operationPlanning.sharedMaster")) : t("common.module", { name: hubName }),
+      title: heading ? `${decodedDoctype} · ${heading}` : decodedDoctype,
+      subtitle: heading ? "" : planningAccess ? t("operationPlanning.sharedMaster") : t("common.module", { name: hubName }),
       breadcrumbs: [
         ...(projectContext ? operationPlanningBreadcrumbs(t, projectContext) : [
           { label: t("common.home"), path: "/" },
@@ -621,7 +623,7 @@ export default function GenericListPage({ doctypeOverride, planningAccess }) {
     });
     return () => setHeader({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doctype, hub, page, config.readOnly, config.nativeForm, planningAccess, params.project, listPath, contextQuery, projectContext, loadData, t]);
+  }, [doctype, hub, page, config.readOnly, config.nativeForm, planningAccess, params.project, listPath, contextQuery, projectContext, heading, loadData, t]);
 
   useEffect(() => {
     const loadFilters = async () => {

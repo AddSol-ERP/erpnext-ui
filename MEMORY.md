@@ -123,6 +123,8 @@ no workflows; the first `bench migrate` does.
 
 ### 3.2 `api.py` — the complete endpoint surface
 
+Related authenticated endpoints in `visibility.py` include `receipt_projects(lines)` for ordered item-level project titles and `inspections(filters, or_filters, limit_start, limit_page_length)` for reference-aware Quality Inspection paging. Both restrict linked lookups to readable parents.
+
 **5 functions decorated `@frappe.whitelist`; 3 use the bare decorator, which
 defaults to `allow_guest=True`.** That is deliberate for the read-only report
 endpoints but means they are reachable pre-login; `_get_scope()` collapses to

@@ -1,3 +1,4 @@
+import { useProjectNames } from "@/pages/Production/useProjectNames";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -75,12 +76,13 @@ export default function FinishedGoodsBoard() {
   ] };
   const filterHandlers = useMemo(() => listFilterHandlers(setFilters, () => {}), []);
   const cards = useMemo(() => makeFinishedGoodsCards(data || {}), [data]);
+  const names = useProjectNames(cards.map((card) => card.project));
   const filtered = useMemo(() => cards.filter((card) => {
     const matches = ["sales_order", "item", "customer"].every((key) => !filters[key] || card[key] === filters[key])
       && (!filters.project || card.project === filters.project || card.workOrders.some((order) => order.project === filters.project));
     const orders = card.workOrders.filter((order) => !filters.work_order || order.name === filters.work_order);
-    const names = new Set(orders.map((order) => order.name));
-    const jobMatch = !filters.job_card && !filters.workstation && !filters.operation || card.progress.operations.some((job) => names.has(job.workOrder) && (!filters.job_card || job.name === filters.job_card) && (!filters.workstation || job.workstation === filters.workstation) && (!filters.operation || job.operation === filters.operation));
+    const orderNames = new Set(orders.map((order) => order.name));
+    const jobMatch = !filters.job_card && !filters.workstation && !filters.operation || card.progress.operations.some((job) => orderNames.has(job.workOrder) && (!filters.job_card || job.name === filters.job_card) && (!filters.workstation || job.workstation === filters.workstation) && (!filters.operation || job.operation === filters.operation));
     const term = search.trim().toLowerCase();
     const due = String(card.due_date || "").slice(0, 10);
     const now = new Date();
@@ -89,8 +91,8 @@ export default function FinishedGoodsBoard() {
       || (filters.attention === "stopped" && (card.workOrders.some((order) => order.status === "Stopped") || card.progress.operations.some((job) => job.status === "On Hold")));
     return matches && (!filters.work_order || orders.length > 0) && jobMatch && (!filters.stage || card.progress.stage === filters.stage)
       && (!filters.due_from || due >= filters.due_from) && (!filters.due_to || (due && due <= filters.due_to)) && attention
-      && (!term || [card.item, card.item_name, card.sales_order, card.project, ...card.workOrders.map((order) => order.name), ...card.progress.operations.map((job) => job.name)].some((value) => String(value || "").toLowerCase().includes(term)));
-  }), [cards, filters, search]);
+      && (!term || [card.item, card.item_name, card.sales_order, names[card.project], card.project, ...card.workOrders.map((order) => order.name), ...card.progress.operations.map((job) => job.name)].some((value) => String(value || "").toLowerCase().includes(term)));
+  }), [cards, filters, search, names]);
   const chosen = cards.find((card) => card.id === selected);
   const completed = filtered.filter((card) => card.progress.stage === "completed");
   const historyPages = Math.max(1, Math.ceil(completed.length / 10));
@@ -124,7 +126,7 @@ export default function FinishedGoodsBoard() {
       <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Package aria-hidden="true" className="size-4" /></span>
       <div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold leading-tight tracking-tight">{card.item_name || card.item}</p>
         {card.item_name && card.item_name !== card.item && <p className="mt-0.5 break-all text-xs text-muted-foreground">{card.item}</p>}
-        <p className="mt-0.5 break-words text-xs text-muted-foreground">{[card.sales_order, card.project].filter(Boolean).join(" · ") || label("standalone")}</p>
+        <p className="mt-0.5 break-words text-xs text-muted-foreground">{[card.sales_order, names[card.project] || card.project].filter(Boolean).join(" · ") || label("standalone")}</p>
       </div>
     </div>
     <div className="space-y-1"><div className="flex flex-wrap items-baseline justify-between gap-x-2 text-xs"><span className="text-muted-foreground">{label("visibleProduced")}</span><span className="font-semibold tabular-nums">{card.progress.produced} / {card.progress.required ?? "—"} {card.uom}</span></div>
@@ -184,7 +186,7 @@ export default function FinishedGoodsBoard() {
       {chosen && <div className="space-y-4 text-sm">
         <p className="text-muted-foreground">{label("quantityNote")}</p>
         <p>{label("visibleProduced")}: {chosen.progress.produced} / {chosen.progress.required ?? "—"} {chosen.uom}</p>
-        <p>{label("salesOrder")}: {chosen.sales_order || "—"} · {label("project")}: {chosen.project || "—"}</p>
+        <p>{label("salesOrder")}: {chosen.sales_order || "—"} · {label("project")}: {names[chosen.project] || chosen.project || "—"}</p>
         {chosen.progress.stage === "completed" && <p>{label("itemStock")}: {stockSummary(chosen)}</p>}
         {deliverySummary(chosen) && <p>{deliverySummary(chosen)}</p>}
         {chosen.plans.length > 0 && <p>{label("plans")}: {chosen.plans.map((plan) => plan.name).join(", ")}</p>}

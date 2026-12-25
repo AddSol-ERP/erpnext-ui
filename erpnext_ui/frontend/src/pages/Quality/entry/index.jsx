@@ -178,6 +178,9 @@ export default function InspectionList() {
         type: "link",
         doctype: "Quality Inspection Template",
       },
+      { field: "project", type: "link", doctype: "Project", showProjectName: true, label: t("store.labels.project") },
+      { field: "serial_no", type: "link", doctype: "Serial No", label: t("store.receipt.serialNumberLabel") },
+      { field: "batch_no", type: "link", doctype: "Batch", label: t("store.receipt.batchNumberLabel") },
     ],
   };
 
@@ -219,6 +222,15 @@ export default function InspectionList() {
           ]
         : [];
       if (orFilters.length) params.or_filters = JSON.stringify(orFilters);
+
+      if (selectedFilters.project || selectedFilters.serial_no || selectedFilters.batch_no) {
+        const { message } = await get("method/erpnext_ui.visibility.inspections", {
+          filters: params.filters, or_filters: params.or_filters, limit_start, limit_page_length,
+        });
+        setData(message.rows);
+        setTotal(message.total);
+        return;
+      }
 
       const [listRes, countRes] = await Promise.all([
         get("resource/Quality Inspection", params),

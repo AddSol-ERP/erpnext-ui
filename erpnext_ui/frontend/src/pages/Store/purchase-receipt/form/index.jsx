@@ -302,6 +302,19 @@ export default function PurchaseReceiptForm() {
   }, [doc]);
 
   const rows = useMemo(() => doc.items, [doc.items]);
+  // Resolve exact child links, never item codes or a receipt-wide project.
+  const links = JSON.stringify(rows.map(({ project, purchase_order_item, material_request_item }) =>
+    ({ project, purchase_order_item, material_request_item })));
+  const [titles, setTitles] = useState({});
+  useEffect(() => {
+    if (links === "[]") return;
+    let active = true;
+    post("method/erpnext_ui.visibility.receipt_projects", { lines: links })
+      .then(({ message }) => { if (active) setTitles({ links, names: message }); })
+      .catch(() => { if (active) setTitles({}); });
+    return () => { active = false; };
+  }, [links]);
+  const unitLabel = t("store.form.ratePerUom", { uom: "UOM" });
   const trackingItemRow = searchParams.get("item");
 
   useEffect(() => {
@@ -1908,21 +1921,25 @@ export default function PurchaseReceiptForm() {
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("store.receipt.items")}>
           <table className={`w-full text-sm ${RECEIPT_TABLE_REFLOW}`}>
             <thead className="border-b border-border text-xs text-muted-foreground">
-              <tr><th scope="col" className="py-2 text-start font-medium">{t("store.receipt.taxes.itemOrCharge")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.taxes.quantity")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.taxes.chargeableColumn")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.rate")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.taxes.amount")}</th><th scope="col" className="w-24"><span className="sr-only">{t("store.receipt.taxes.actions")}</span></th></tr>
+              <tr><th scope="col" className="py-2 text-start font-medium">{t("store.receipt.taxes.itemOrCharge")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.taxes.quantity")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.taxes.chargeableColumn")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{unitLabel}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.rate")}</th><th scope="col" className="px-3 py-2 text-end font-medium">{t("store.receipt.taxes.amount")}</th><th scope="col" className="w-24"><span className="sr-only">{t("store.receipt.taxes.actions")}</span></th></tr>
             </thead>
             <tbody className="divide-y divide-border/60">
-              {!rows.length ? <tr><td colSpan={6} className="py-3 text-muted-foreground"><span className="flex items-center gap-2"><Info className="size-3.5" />{t("store.receipt.noLinesYet")}</span></td></tr> : null}
+              {!rows.length ? <tr><td colSpan={7} className="py-3 text-muted-foreground"><span className="flex items-center gap-2"><Info className="size-3.5" />{t("store.receipt.noLinesYet")}</span></td></tr> : null}
               {rows.map((row, index) => {
                 const serials = row.tracking_serials?.length ? row.tracking_serials : String(row.serial_no || "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean);
                 const batches = row.tracking_batches?.length ? row.tracking_batches : row.batch_no ? [row.batch_no] : [];
                 const calculated = financialPreview?.items?.[index];
                 const chargeable = financialPreview ? receiptChargeable(row, calculated) : null;
+                const pricingUnit = row.custom_pricing_uom || chargeable?.unit;
+                // Standard rate is per received unit and cannot stand in for a weight rate.
+                const unit = pricingUnit || (row.custom_rate_per_kg ? "Kg" : row.uom);
+                const unitRate = pricingUnit ? row.custom_rate_per_pricing_uom : row.custom_rate_per_kg || row.rate;
                 const variance = chargeable ? receiptChargeableVariance(row, calculated) : null;
                 const itemError = uomErrors[row._rid];
                 return (
                   <tr key={row._rid} data-receipt-item={row.name || undefined} className={trackingItemRow === row.name ? "bg-primary/5" : ""}>
                     <td className="py-2 pe-2 align-top">
-                      <div className="font-medium">{row.item_code || t("store.receipt.validation.pickItem")} {row.item_name ? <span className="font-normal text-muted-foreground">{row.item_name}</span> : null}</div>
+                      <div className="font-medium">{row.item_name || row.item_code || t("store.receipt.validation.pickItem")} <span className="block break-words font-normal text-muted-foreground">{titles.links === links ? titles.names?.[index] || "—" : "—"}</span></div>
                       <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                         {row.purchase_order ? <span>{row.purchase_order}</span> : null}
                         {batches.length ? <span>{t("store.receipt.batchNumberLabel")}: {batches.join(", ")}</span> : null}
@@ -1944,6 +1961,9 @@ export default function PurchaseReceiptForm() {
                       {chargeable ? `${chargeable.quantity} ${chargeable.unit}` : "—"}
                       {variance ? <div className="text-xs font-normal text-muted-foreground">{t("store.receipt.taxes.chargeableVariance")}: {variance.difference > 0 ? "+" : ""}{variance.difference.toLocaleString(undefined, { maximumFractionDigits: 6 })} {chargeable.unit}{variance.percent != null ? ` (${variance.percent > 0 ? "+" : ""}${variance.percent.toFixed(2)}%)` : ""}</div> : null}
                     </td>
+                    <td data-label={unitLabel} className="px-3 py-2 text-end align-top tabular-nums">
+                      {unit && unitRate != null && unitRate !== "" ? `${formatMoney(unitRate)} / ${unit}` : "—"}
+                    </td>
                     <td data-label={t("store.receipt.rate")} className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">{formatMoney(calculated?.rate)}</td>
                     <td data-label={t("store.receipt.taxes.amount")} className="px-3 py-2 text-end align-top tabular-nums whitespace-nowrap">{formatMoney(calculated?.amount)}</td>
                     <td className="py-1 text-end align-top"><div className="flex justify-end">
@@ -1959,15 +1979,15 @@ export default function PurchaseReceiptForm() {
                 const amount = calculated?.tax_amount_after_discount_amount ?? calculated?.tax_amount;
                 return <tr key={tax.name || index}>
                   <td className="py-2 pe-2"><span>{tax.description || tax.account_head || t("store.receipt.taxes.title")}</span>{tax.category === "Valuation" ? <span className="ms-2 text-xs text-muted-foreground">{t("store.receipt.taxes.categories.Valuation")}</span> : null}{Number(tax.included_in_print_rate) ? <span className="ms-2 text-xs text-muted-foreground">{t("store.receipt.taxes.included")}</span> : null}</td>
-                  <td /><td /><td data-label={t("store.receipt.rate")} className="px-3 py-2 text-end tabular-nums">{rate}</td><td data-label={t("store.receipt.taxes.amount")} className="px-3 py-2 text-end tabular-nums whitespace-nowrap">{formatMoney(tax.add_deduct_tax === "Deduct" && amount != null ? -Math.abs(Number(amount)) : amount)}</td><td />
+                  <td /><td /><td /><td data-label={t("store.receipt.rate")} className="px-3 py-2 text-end tabular-nums">{rate}</td><td data-label={t("store.receipt.taxes.amount")} className="px-3 py-2 text-end tabular-nums whitespace-nowrap">{formatMoney(tax.add_deduct_tax === "Deduct" && amount != null ? -Math.abs(Number(amount)) : amount)}</td><td />
                 </tr>;
               })}
-              {Number(financialPreview?.discount_amount) > 0 ? <tr><td className="py-2">{t("store.receipt.taxes.discountAmount")}</td><td /><td /><td /><td className="px-3 py-2 text-end tabular-nums">−{formatMoney(financialPreview.discount_amount)}</td><td /></tr> : null}
+              {Number(financialPreview?.discount_amount) > 0 ? <tr><td className="py-2">{t("store.receipt.taxes.discountAmount")}</td><td /><td /><td /><td /><td className="px-3 py-2 text-end tabular-nums">−{formatMoney(financialPreview.discount_amount)}</td><td /></tr> : null}
             </tbody>
             <tfoot className="border-t border-border font-semibold">
-              <tr><th scope="row" colSpan={4} className="py-3 text-end">{t("store.receipt.taxes.grandTotal")}</th><td className="px-3 py-3 text-end tabular-nums whitespace-nowrap" aria-live="polite">{totalsPending ? "…" : formatMoney(financialPreview?.grand_total)}</td><td /></tr>
-              {!Number(doc.disable_rounded_total) && financialPreview?.rounded_total != null && Number(financialPreview.rounded_total) !== Number(financialPreview.grand_total) ? <tr><th scope="row" colSpan={4} className="pb-2 text-end">{t("store.receipt.taxes.roundedTotal")}</th><td className="px-3 pb-2 text-end tabular-nums">{formatMoney(financialPreview.rounded_total)}</td><td /></tr> : null}
-              {foreignCurrency ? <tr><th scope="row" colSpan={4} className="pb-2 text-end text-xs text-muted-foreground">{t("store.receipt.taxes.companyTotal", { currency: companyCurrency })}</th><td className="px-3 pb-2 text-end tabular-nums">{formatMoney(financialPreview?.base_grand_total, companyCurrency)}</td><td /></tr> : null}
+              <tr><th scope="row" colSpan={5} className="py-3 text-end">{t("store.receipt.taxes.grandTotal")}</th><td className="px-3 py-3 text-end tabular-nums whitespace-nowrap" aria-live="polite">{totalsPending ? "…" : formatMoney(financialPreview?.grand_total)}</td><td /></tr>
+              {!Number(doc.disable_rounded_total) && financialPreview?.rounded_total != null && Number(financialPreview.rounded_total) !== Number(financialPreview.grand_total) ? <tr><th scope="row" colSpan={5} className="pb-2 text-end">{t("store.receipt.taxes.roundedTotal")}</th><td className="px-3 pb-2 text-end tabular-nums">{formatMoney(financialPreview.rounded_total)}</td><td /></tr> : null}
+              {foreignCurrency ? <tr><th scope="row" colSpan={5} className="pb-2 text-end text-xs text-muted-foreground">{t("store.receipt.taxes.companyTotal", { currency: companyCurrency })}</th><td className="px-3 pb-2 text-end tabular-nums">{formatMoney(financialPreview?.base_grand_total, companyCurrency)}</td><td /></tr> : null}
             </tfoot>
           </table>
         </div>

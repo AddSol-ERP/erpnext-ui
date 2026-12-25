@@ -113,7 +113,7 @@ export function TitleBlock({
   return (
     <div className="min-w-0 flex-1">
       <div className="flex min-w-0 items-baseline gap-2">
-        <div className="min-w-0 truncate text-base font-semibold leading-tight md:text-lg">{title}</div>
+        <div title={typeof title === "string" ? title : undefined} className={`min-w-0 text-base font-semibold leading-tight md:text-lg ${breadcrumbs.some((item) => item.path?.startsWith("/projects/view/")) ? "break-words [overflow-wrap:anywhere]" : "truncate"}`}>{title}</div>
 
         {/* Read-only lifecycle badge, supplied by the form via setHeader. */}
         {status?.label && (

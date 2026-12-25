@@ -1,3 +1,4 @@
+import { useProjectHeading } from "@/pages/Production/useProjectNames";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -33,6 +34,7 @@ export default function ProjectDocumentList() {
   const [itemSearch, setItemSearch] = useState("");
   const [itemPage, setItemPage] = useState(1);
   const requestId = useRef(0);
+  const heading = useProjectHeading(project);
   const config = projectDocumentKinds[kind];
   const filterConfig = useMemo(() => ({ filters: [
     { field: "status", label: t("common.status"), type: "select", options: [...new Set(["Draft", "Submitted", "Pending", "Partially Ordered", "Ordered", "Transferred", "Completed", "Closed", "Stopped", "To Receive and Bill", "To Receive", "To Bill", filters.status].filter(Boolean))] },
@@ -53,9 +55,9 @@ export default function ProjectDocumentList() {
   }, [load]);
   useEffect(() => {
     const root = `/projects/view/${encodeURIComponent(project)}`;
-    setHeader({ title: config ? t(config.label) : t("common.noData"), subtitle: project, breadcrumbs: [{ label: t("projects.title"), path: "/projects" }, { label: project, path: root }, { label: config ? t(config.label) : kind }] });
+    setHeader({ title: config ? `${t(config.label)} · ${heading}` : t("common.noData"), breadcrumbs: [{ label: t("projects.title"), path: "/projects" }, { label: project, path: root }, { label: config ? t(config.label) : kind }] });
     return () => setHeader({});
-  }, [project, kind, config, setHeader, t]);
+  }, [heading, project, kind, config, setHeader, t]);
   const modalKinds = ["plans", "requests", "purchase_orders", "receipts", "stock"];
   const itemRows = (itemDocument?.items || []).filter((item) => [item.item_code, item.item_name, item.description].filter(Boolean).join(" ").toLowerCase().includes(itemSearch.trim().toLowerCase()));
   const itemPageSize = 10;

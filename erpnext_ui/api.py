@@ -2366,6 +2366,9 @@ def get_indent_queue(company=None):
 		if row.project and row.project not in request["projects"]:
 			request["projects"].append(row.project)
 
+	from erpnext_ui.visibility import queue_labels
+	queue_labels(list(by_name.values()))
+
 	# Stock is an optional snapshot: never prevent the queue from loading for a
 	# user without Bin, Item or Warehouse access, and never expose hidden bins.
 	stock_pairs = set()

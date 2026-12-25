@@ -211,7 +211,7 @@ export default function IndentQueue() {
         if (scope === "project" && !request.projects?.length) return false;
         if (scope === "general" && request.projects?.length) return false;
         if (!matchesRequestReferences(request, filters)) return false;
-        const text = [request.name, request.company, request.owner, request.job_card, request.custom_store_job_card, request.work_order, request.custom_store_work_order, request.custom_cutting_plan, ...(request.projects || []), ...request.items.flatMap((item) => [item.item_code, item.item_name, item.warehouse, item.target_warehouse])].filter(Boolean).join(" ").toLowerCase();
+        const text = [request.name, request.display_projects, request.company, request.owner, request.job_card, request.custom_store_job_card, request.work_order, request.custom_store_work_order, request.custom_cutting_plan, ...(request.projects || []), ...request.items.flatMap((item) => [item.item_code, item.item_name, item.warehouse, item.target_warehouse])].filter(Boolean).join(" ").toLowerCase();
         return text.includes(search.trim().toLowerCase());
       }).map((request) => {
         const status = statusOf(request);
@@ -255,7 +255,7 @@ export default function IndentQueue() {
         {rows.map((request) => <div key={request.name} className="px-4 py-3">
           <div className="flex flex-wrap items-center gap-3"><button type="button" className="min-w-0 flex-1 text-start" onClick={() => { setSelectedRequest(request); setItemSearch(""); setItemPage(1); }}>
             <span className="block text-sm font-medium text-primary">{request.name}</span>
-            <span className="block text-xs text-muted-foreground">{[request.company, request.schedule_date, request.material_request_type, request.job_card || request.custom_store_job_card, request.work_order || request.custom_store_work_order, request.custom_cutting_plan, request.projects?.join(", ") || t("store.scopes.general")].filter(Boolean).join(" • ")}</span>
+            <span className="block text-xs text-muted-foreground">{[request.company, request.schedule_date, request.material_request_type, request.job_card || request.custom_store_job_card, request.work_order || request.custom_store_work_order, request.custom_cutting_plan, [!request.projects?.length && t("store.scopes.general"), request.display_projects || request.projects?.join(", ")].filter(Boolean).join(" · ")].filter(Boolean).join(" • ")}</span>
           </button>
           <span className="text-xs text-muted-foreground">{t("store.giveItems.itemCount", { count: request.items.length })}</span>
           <StatusBadge tone={request.statusTone}>{request.statusLabel}</StatusBadge>
