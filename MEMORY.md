@@ -3686,8 +3686,9 @@ BOM creation from the workspace prefills project/company.
 Production → Finished goods progress (`/production/finished-goods`) is a
 read-only view backed by `finished_goods_board.get_board`. The endpoint lists
 parents through Frappe permissions and checks each document before reading its
-children. Submitted sales-order lines enter when a readable, active submitted
-BOM exists for the item and company; visible work orders without a compatible
+children. Submitted sales-order lines enter when the line belongs to the
+`Finished Goods` item group or a readable descendant, even before a BOM exists, or when a readable,
+active submitted BOM exists for the item and company. Visible work orders without a compatible
 sales line appear individually. A sales line and its work orders are combined
 only when the item and stock UOM match. Sales-order quantities use `stock_qty`,
 and completed quantities use work-order `produced_qty` in stock UOM.

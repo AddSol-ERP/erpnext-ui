@@ -29,6 +29,7 @@ class BoardTests(unittest.TestCase):
 	def setUp(self):
 		frappe.has_permission.reset_mock(return_value=True, side_effect=True)
 		frappe.get_list.reset_mock(side_effect=True)
+		frappe.get_list.return_value = []
 		frappe.get_doc.reset_mock(side_effect=True)
 		frappe.parse_json.reset_mock(side_effect=True)
 
@@ -55,6 +56,51 @@ class BoardTests(unittest.TestCase):
 	def test_missing_read_permission_never_lists_documents(self):
 		frappe.has_permission.return_value = False
 		self.assertEqual(board._documents("Sales Order", {}), [])
+		frappe.get_list.assert_not_called()
+
+	def test_finished_goods_are_visible_before_bom_creation(self):
+		docs = {
+			"Work Order": [], "Job Card": [], "Production Plan": [], "BOM": [],
+			"Sales Order": [Doc(name="SAL-ORD-2026-00066", customer="C", company="A", project="PROJ-0013", items=[
+				Doc(name="FG-LINE", item_code="PROJ-0013-00001", item_group="Finished Goods", stock_qty=49481, stock_uom="Kg"),
+				Doc(name="RAW-LINE", item_code="RAW", item_group="Raw Material", stock_qty=20, stock_uom="Kg"),
+			])],
+		}
+		with patch.object(board, "_documents", side_effect=lambda dt, _filters: docs[dt]):
+			result = board.get_board()
+		self.assertEqual([row["id"] for row in result["requirements"]], ["FG-LINE"])
+		self.assertEqual(result["requirements"][0]["required_qty"], 49481)
+
+	def test_finished_goods_do_not_require_bom_read_access(self):
+		docs = {
+			"Work Order": [], "Job Card": [], "Production Plan": [], "BOM": [],
+			"Sales Order": [Doc(name="SO", customer="C", company="A", items=[
+				Doc(name="FG-LINE", item_code="FG", item_group="Finished Goods", stock_qty=1, stock_uom="Nos"),
+			])],
+		}
+		frappe.has_permission.side_effect = lambda doctype, *_args, **_kwargs: doctype != "BOM"
+		with patch.object(board, "_documents", side_effect=lambda dt, _filters: docs[dt]):
+			result = board.get_board()
+		self.assertTrue(result["sales_available"])
+		self.assertEqual([row["id"] for row in result["requirements"]], ["FG-LINE"])
+
+	def test_finished_goods_child_groups_are_included_without_a_bom(self):
+		frappe.get_list.side_effect = [[Doc(lft=10, rgt=20)], ["Fabricated Products", "Assemblies"]]
+		docs = {
+			"Work Order": [], "Job Card": [], "Production Plan": [], "BOM": [],
+			"Sales Order": [Doc(name="SO", customer="C", company="A", items=[
+				Doc(name="CHILD", item_code="FG-1", item_group="Fabricated Products", stock_qty=1, stock_uom="Nos"),
+				Doc(name="OTHER", item_code="RAW", item_group="Raw Material", stock_qty=2, stock_uom="Nos"),
+			])],
+		}
+		with patch.object(board, "_documents", side_effect=lambda dt, _filters: docs[dt]):
+			result = board.get_board()
+		self.assertEqual([row["id"] for row in result["requirements"]], ["CHILD"])
+		self.assertEqual(frappe.get_list.call_args.kwargs["filters"], {"lft": [">", 10], "rgt": ["<", 20]})
+
+	def test_group_lookup_respects_item_group_permissions(self):
+		frappe.has_permission.return_value = False
+		self.assertEqual(board._finished_goods_groups(), {"Finished Goods"})
 		frappe.get_list.assert_not_called()
 
 	def test_stock_omits_unreadable_warehouses_and_bins(self):

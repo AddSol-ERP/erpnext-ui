@@ -16,6 +16,21 @@ def _documents(doctype, filters):
 	return docs
 
 
+def _finished_goods_groups():
+	"""Include readable descendants in the ERPNext Item Group nested set."""
+	groups = {"Finished Goods"}
+	if not frappe.has_permission("Item Group", "read"):
+		return groups
+	roots = frappe.get_list("Item Group", filters={"name": "Finished Goods"},
+		fields=["lft", "rgt"], limit_page_length=1)
+	if not roots or roots[0].lft is None or roots[0].rgt is None:
+		return groups
+	children = frappe.get_list("Item Group", filters={"lft": [">", roots[0].lft], "rgt": ["<", roots[0].rgt]},
+		pluck="name", limit_page_length=0)
+	groups.update(children)
+	return groups
+
+
 @frappe.whitelist()
 def get_board():
 	"""Return visible manufacturing requirements, orders and operations in stock UOM."""
@@ -27,10 +42,14 @@ def get_board():
 	boms = _documents("BOM", {"docstatus": 1, "is_active": 1})
 	manufactured = {(bom.item, bom.company) for bom in boms}
 	sales_orders = _documents("Sales Order", {"docstatus": 1})
+	finished_goods_groups = _finished_goods_groups()
 	requirements = []
 	for order in sales_orders:
 		for item in order.get("items") or []:
-			if (item.item_code, order.company) not in manufactured:
+			# Finished goods need to be visible before BOM creation, when the
+			# user is still deciding how to plan production. Other item groups
+			# remain eligible when they have an active BOM in this company.
+			if item.get("item_group") not in finished_goods_groups and (item.item_code, order.company) not in manufactured:
 				continue
 			requirements.append({
 				"id": item.name, "sales_order": order.name, "customer": order.customer,
@@ -57,7 +76,7 @@ def get_board():
 			"items": [{"sales_order": row.sales_order, "sales_order_item": row.sales_order_item,
 				"item": row.item_code} for row in (plan.get("po_items") or [])]}
 			for plan in plans],
-		"sales_available": frappe.has_permission("Sales Order", "read") and frappe.has_permission("BOM", "read"),
+		"sales_available": frappe.has_permission("Sales Order", "read"),
 		"jobs_available": frappe.has_permission("Job Card", "read"),
 		"plans_available": frappe.has_permission("Production Plan", "read"),
 	}
