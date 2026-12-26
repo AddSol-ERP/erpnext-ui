@@ -125,6 +125,10 @@ no workflows; the first `bench migrate` does.
 
 Related authenticated endpoints in `visibility.py` include `receipt_projects(lines)` for ordered item-level project titles and `inspections(filters, or_filters, limit_start, limit_page_length)` for reference-aware Quality Inspection paging. Both restrict linked lookups to readable parents.
 
+The receipt tray, picker and To Receive queue share the same display lookup. A missing receipt line project falls back to its own PO header, then an unambiguous project among that order’s lines and readable Material Requests. Exact child links remain available for mixed historical orders. Never write these display values back to receipt rows.
+
+Quality Inspection setup reuses existing certificate and heat number fields or adds optional Data fields `custom_mtc_no` and `custom_heat_no` during migration. Their catalog `trace_key` controls localized labels and ordering immediately after Sample Size. Submitted inspections use the same read-only field rendering as other configured fields.
+
 **5 functions decorated `@frappe.whitelist`; 3 use the bare decorator, which
 defaults to `allow_guest=True`.** That is deliberate for the read-only report
 endpoints but means they are reachable pre-login; `_get_scope()` collapses to

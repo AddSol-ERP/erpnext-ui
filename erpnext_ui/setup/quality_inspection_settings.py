@@ -42,7 +42,18 @@ def _seed_pending_inspection_warehouse(settings):
 def setup_quality_inspection_settings():
 	if not frappe.db.exists("DocType", "UI Quality Inspection Settings"):
 		return
-	from erpnext_ui.quality_inspection import sync_field_catalog
+	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+	from erpnext_ui.quality_inspection import TRACE_FIELDS, get_field_catalog, sync_field_catalog
+
+	# Sites may already have these Data fields under different custom names.
+	existing = {field["trace_key"]: field["fieldname"] for field in get_field_catalog()}
+	after = "sample_size"
+	for key, (name, label) in TRACE_FIELDS.items():
+		if key not in existing:
+			field = {"fieldname": name, "label": label, "fieldtype": "Data", "insert_after": after}
+			create_custom_fields({"Quality Inspection": [field]}, update=False)
+		after = existing.get(key, name)
 
 	settings, changed = sync_field_catalog()
 	changed = _seed_pending_inspection_warehouse(settings) or changed

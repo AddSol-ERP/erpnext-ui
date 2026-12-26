@@ -50,6 +50,7 @@ export default function ReceiptItemWorkbench({
   show,
   onClose,
   lines,
+  projectNames = [],
   purchaseOrders = [],
   selectedPurchaseOrder,
   onPurchaseOrderChange,
@@ -99,6 +100,8 @@ export default function ReceiptItemWorkbench({
     onClose();
   };
 
+  // Keep display metadata separate from the mapped rows passed to onPick.
+  const projects = new Map(lines.map((line, index) => [line, projectNames[index]]));
   const key = (l) => l.purchase_order_item || l.item_code;
 
   const choose = (line) => {
@@ -194,6 +197,9 @@ export default function ReceiptItemWorkbench({
                             {line.item_name}
                           </span>
                         ) : null}
+                      </div>
+                      <div className="break-words text-xs text-muted-foreground">
+                        {t("store.receipt.projectName")} · {projects.get(line) || "—"}
                       </div>
                       <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                         {line.warehouse ? (

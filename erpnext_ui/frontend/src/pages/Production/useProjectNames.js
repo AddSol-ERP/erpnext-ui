@@ -23,7 +23,7 @@ export const useProjectNames = (ids) => useMasterNames(ids, "Project", "project_
 
 export function useProjectHeading(id) {
   const name = useProjectNames([id])[id];
-  return name && name !== id ? `${name} (${id})` : id;
+  return name || "";
 }
 
 export function formatProject(project, name) {

@@ -284,6 +284,7 @@
       "submittedReceiptReadOnly": "الإيصال {name} مقدم · للقراءة فقط.",
       "totalEstimatedWeight": "إجمالي الوزن التقديري (Kg)",
       "totalAcceptedWeight": "إجمالي الوزن المقبول (Kg)",
+      "projectName": "اسم المشروع",
       "receiveQueueTab": "بانتظار الاستلام",
       "draftsTab": "مسودات",
       "submittedTab": "مقدمة",

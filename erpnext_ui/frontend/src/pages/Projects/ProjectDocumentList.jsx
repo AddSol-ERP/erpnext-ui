@@ -55,7 +55,7 @@ export default function ProjectDocumentList() {
   }, [load]);
   useEffect(() => {
     const root = `/projects/view/${encodeURIComponent(project)}`;
-    setHeader({ title: config ? `${t(config.label)} · ${heading}` : t("common.noData"), breadcrumbs: [{ label: t("projects.title"), path: "/projects" }, { label: project, path: root }, { label: config ? t(config.label) : kind }] });
+    setHeader({ title: config ? [t(config.label), heading].filter(Boolean).join(" · ") : t("common.noData"), breadcrumbs: [{ label: t("projects.title"), path: "/projects" }, { label: project, path: root }, { label: config ? t(config.label) : kind }] });
     return () => setHeader({});
   }, [heading, project, kind, config, setHeader, t]);
   const modalKinds = ["plans", "requests", "purchase_orders", "receipts", "stock"];

@@ -32,13 +32,38 @@ def _projects(rows):
 		[r.get("purchase_order_item") or r.get("po_detail") for r in rows],
 		["project", "material_request_item"],
 	)
-	requests = _children(
-		"Material Request", [r.get("material_request_item") for r in [*rows, *orders.values()]], ["project"]
+	# Added PO lines can lack both project and MR. Only infer from siblings
+	# when a readable PO has a single unambiguous project.
+	parents = _records(
+		"Purchase Order",
+		[r.get("purchase_order") for r in rows] + [o.parent for o in orders.values()],
+		["project"],
 	)
+	missing = [name for name, parent in parents.items() if not parent.project]
+	siblings = {}
+	if missing:
+		for item in frappe.get_all(
+			"Purchase Order Item", filters={"parent": ["in", missing], "parenttype": "Purchase Order"},
+			fields=["parent", "project", "material_request_item"],
+		):
+			siblings.setdefault(item.parent, []).append(item)
+	items = [item for group in siblings.values() for item in group]
+	requests = _children(
+		"Material Request",
+		[r.get("material_request_item") for r in [*rows, *orders.values(), *items]],
+		["project"],
+	)
+	for name, group in siblings.items():
+		ids = {item.project or requests.get(item.material_request_item, {}).get("project") for item in group}
+		ids.discard(None)
+		ids.discard("")
+		if len(ids) == 1:
+			parents[name].project = ids.pop()
 	for row in rows:
 		order = orders.get(row.get("purchase_order_item") or row.get("po_detail"), {})
 		request = requests.get(row.get("material_request_item") or order.get("material_request_item"), {})
-		yield row.get("project") or order.get("project") or request.get("project")
+		parent = parents.get(row.get("purchase_order") or order.get("parent"), {})
+		yield row.get("project") or parent.get("project") or order.get("project") or request.get("project")
 
 
 @frappe.whitelist(allow_guest=False)
@@ -130,6 +155,7 @@ def _reference_lines(inspections):
 				"serial_no",
 				"batch_no",
 				"serial_and_batch_bundle",
+				"purchase_order",
 				"purchase_order_item",
 				"material_request_item",
 				"po_detail",

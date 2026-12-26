@@ -9,7 +9,7 @@ import DataTable from "../../../components/List/DataTable";
 import Pagination from "../../../components/Pagination";
 import { StatusBadge } from "../../../components/List/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { get } from "../../../services/api";
+import { get, post } from "../../../services/api";
 import ConfirmDialog from "../../../components/ConfirmDialog";
 import { deleteDocument } from "../../../lib/docTransition";
 import LinkField from "../../../components/LinkField";
@@ -142,7 +142,14 @@ export default function PurchaseReceiptPicker() {
         get("method/frappe.client.get_count", countParams),
       ]);
 
-      setRows(listRes.data || []);
+      const orders = listRes.data || [];
+      // Use the same permission-filtered PO and child lookup as the receipt tray.
+      const { message: names } = orders.length
+        ? await post("method/erpnext_ui.visibility.receipt_projects", {
+            lines: JSON.stringify(orders.map(({ name }) => ({ purchase_order: name }))),
+          })
+        : { message: [] };
+      setRows(orders.map((order, index) => ({ ...order, projectName: names[index] })));
       setTotal(countRes.message || 0);
     } catch (e) {
       setError(e);
@@ -334,18 +341,32 @@ export default function PurchaseReceiptPicker() {
             <div className="truncate text-xs text-muted-foreground">
               {row.transaction_date}
             </div>
+            <div className="whitespace-normal [overflow-wrap:anywhere] text-muted-foreground lg:hidden">
+              {t("store.receipt.projectName")} · {row.projectName || "—"}
+              <div>{row.supplier_name || row.supplier}</div>
+              <StatusBadge tone={STATUS_TONE[row.status] || "open"}>{row.status}</StatusBadge>
+              {" "}{Math.round(Number(row.per_received) || 0)}%
+            </div>
           </div>
         ),
       },
       {
+        id: "projectName",
+        hideBelow: "lg",
+        header: t("store.receipt.projectName"),
+        cell: (row) => <span className="whitespace-normal [overflow-wrap:anywhere]">{row.projectName || "—"}</span>,
+      },
+      {
         id: "supplier",
+        hideBelow: "lg",
         header: t("store.receipt.supplier"),
         cell: (row) => (
-          <span className="truncate text-xs">{row.supplier_name || row.supplier}</span>
+          <span className="whitespace-normal text-xs [overflow-wrap:anywhere]">{row.supplier_name || row.supplier}</span>
         ),
       },
       {
         id: "status",
+        hideBelow: "lg",
         header: t("common.status"),
         cell: (row) => (
           <StatusBadge tone={STATUS_TONE[row.status] || "open"}>{row.status}</StatusBadge>

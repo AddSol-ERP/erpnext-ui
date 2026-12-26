@@ -555,6 +555,8 @@
   "selectSerial": "اختر رقمًا تسلسليًا…",
   "chooseReferenceTypeFirst": "اختر نوع المرجع أولاً",
   "selectReference": "اختر مستندًا…",
+  "mtcNo": "رقم شهادة المواد",
+  "heatNo": "رقم الصهرة",
   "sampleSize": "حجم العينة"
  },
  "reports": {
