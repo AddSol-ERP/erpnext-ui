@@ -76,6 +76,7 @@ export default function WorkOrderPreviewModal({
   const [bundleErrors, setBundleErrors] = useState([]);
   const [cards, setCards] = useState([]);
   const [operationProgress, setOperationProgress] = useState(null);
+  const [operationProgressError, setOperationProgressError] = useState("");
   const [cardsError, setCardsError] = useState("");
   const [cardsLoaded, setCardsLoaded] = useState(false);
   const [confirmRelease, setConfirmRelease] = useState(false);
@@ -103,11 +104,13 @@ export default function WorkOrderPreviewModal({
     const res = await get(`resource/Work Order/${encodeURIComponent(doc.name)}`);
     setFullDoc(res.data);
     setOperationProgress(null);
+    setOperationProgressError("");
     try {
       const response = await get("method/erpnext_ui.project_health.get_work_order_operation_progress", { work_order: doc.name });
       setOperationProgress(response.message || null);
-    } catch {
+    } catch (error) {
       setOperationProgress(null);
+      setOperationProgressError(error.message || t("production.operationProgressUnavailable"));
     }
     setCardsLoaded(false);
     let loadedCards = null;
@@ -369,7 +372,7 @@ export default function WorkOrderPreviewModal({
         </div>
       }
     >
-      <div className="grid min-h-full md:h-full md:min-h-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid min-h-full md:h-full md:min-h-0 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="min-w-0 space-y-2 border-b border-border p-3 md:overflow-y-auto md:border-b-0 md:border-e">
       <div className="space-y-2 border-b border-border pb-2 text-sm">
         <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
@@ -389,10 +392,11 @@ export default function WorkOrderPreviewModal({
           <span className="text-success">{t("production.completedOperationalProgress", { percent: operationProgress.completed_operational_percent })}</span>
           <span className="text-info">{t("production.completedFinancialProgress", { percent: operationProgress.completed_financial_percent })}</span>
         </div>}
+        {operationProgressError && <p role="alert" className="mb-2 text-xs text-destructive">{t("production.operationProgressUnavailable")}: {operationProgressError}</p>}
         {cardsError ? <p role="alert" className="text-sm text-destructive">{cardsError}</p> : cards.length ? <div className="overflow-x-auto rounded-none border border-border"><table className="w-full text-start text-sm"><thead className="bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-2 py-1.5 text-start">{t("production.operations")}</th><th className="px-2 py-1.5 text-start">{t("common.name")}</th><th className="px-2 py-1.5 text-start">{t("common.status")}</th><th className="px-2 py-1.5 text-end">{t("production.jobProgress")}</th><th className="px-2 py-1.5 text-end">{t("production.operationalProgress")}</th><th className="px-2 py-1.5 text-end">{t("production.financialProgress")}</th></tr></thead><tbody>{cards.map((card) => {
           const ui = JOB_CARD_STATUS_UI[card.status] || { labelKey: "production.statusUnknown", tone: "open" };
           const contribution = operationProgress?.rows?.find((row) => row.name === card.name);
-          return <tr key={card.name} className="border-t border-border"><td className="p-2"><button type="button" className="text-start font-medium text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.operation || card.name}</button><span className="block text-xs text-muted-foreground">{card.workstation || "—"}</span></td><td className="p-2"><button type="button" className="text-start text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.name}</button></td><td className="p-2"><StatusBadge tone={ui.tone}>{t(ui.labelKey)}</StatusBadge></td><td className="p-2 text-end tabular-nums">{card.total_completed_qty || 0} / {card.for_quantity || 0}</td><td className="p-2 text-end tabular-nums"><span className="text-muted-foreground">{contribution?.planned_operational_percent ?? 0}%</span><span className={contribution?.completed_operational_percent ? "ms-1 font-semibold text-success" : "ms-1 text-muted-foreground"}>/ {contribution?.completed_operational_percent ?? 0}%</span></td><td className="p-2 text-end tabular-nums"><span className="text-muted-foreground">{contribution?.planned_financial_percent ?? 0}%</span><span className={contribution?.completed_financial_percent ? "ms-1 font-semibold text-info" : "ms-1 text-muted-foreground"}>/ {contribution?.completed_financial_percent ?? 0}%</span></td></tr>;
+          return <tr key={card.name} className="border-t border-border"><td className="p-2"><button type="button" className="text-start font-medium text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.operation || card.name}</button><span className="block text-xs text-muted-foreground">{card.workstation || "—"}</span></td><td className="p-2"><button type="button" className="text-start text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.name}</button></td><td className="p-2"><StatusBadge tone={ui.tone}>{t(ui.labelKey)}</StatusBadge></td><td className="p-2 text-end tabular-nums">{card.total_completed_qty || 0} / {card.for_quantity || 0}</td><td className="p-2 text-end tabular-nums"><span className="text-muted-foreground">{contribution ? `${contribution.planned_operational_percent}%` : "—"}</span><span className={contribution?.completed_operational_percent ? "ms-1 font-semibold text-success" : "ms-1 text-muted-foreground"}>/ {contribution ? `${contribution.completed_operational_percent}%` : "—"}</span></td><td className="p-2 text-end tabular-nums"><span className="text-muted-foreground">{contribution ? `${contribution.planned_financial_percent}%` : "—"}</span><span className={contribution?.completed_financial_percent ? "ms-1 font-semibold text-info" : "ms-1 text-muted-foreground"}>/ {contribution ? `${contribution.completed_financial_percent}%` : "—"}</span></td></tr>;
         })}</tbody></table></div> : <p className="text-sm text-muted-foreground">{!cardsLoaded ? t("common.loading") : (Number(fullDoc.docstatus) === 0 || canRelease) ? t("production.jobCardsAfterRelease") : t("production.noWorkOrderJobCards")}</p>}
       </section>
       <AppModal show={showPlannedResources} onClose={() => setShowPlannedResources(false)} title={t("operationPlanning.resources", { defaultValue: "Planned resources" })} width="lg"><PlannedResources resources={plannedResources.resources} /></AppModal>

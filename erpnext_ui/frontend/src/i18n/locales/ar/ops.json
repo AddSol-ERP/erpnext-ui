@@ -274,6 +274,7 @@
   "financialProgress": "مالي مخطط / مكتمل",
   "completedOperationalProgress": "التقدم التشغيلي المكتمل: {percent}%",
   "completedFinancialProgress": "التقدم المالي المكتمل: {percent}%",
+  "operationProgressUnavailable": "بيانات نسبة العملية غير متاحة",
   "jobCardsAfterSubmit": "تُنشأ بطاقات العمل عند اعتماد أمر العمل.",
   "noWorkOrderJobCards": "لا توجد بطاقات عمل لأمر العمل هذا.",
   "noJobCardReady": "لا توجد بطاقة مهام جاهزة للبدء في أمر العمل هذا",

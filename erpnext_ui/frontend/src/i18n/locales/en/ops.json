@@ -278,6 +278,7 @@
   "financialProgress": "Financial planned / completed",
   "completedOperationalProgress": "Operational completed: {percent}%",
   "completedFinancialProgress": "Financial completed: {percent}%",
+  "operationProgressUnavailable": "Operation percentage data is unavailable",
   "jobCardsAfterSubmit": "Job cards are created when the work order is submitted.",
   "noWorkOrderJobCards": "No job cards found for this work order.",
   "noJobCardReady": "No job card is ready to start on this Work Order",

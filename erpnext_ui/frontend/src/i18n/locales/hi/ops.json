@@ -274,6 +274,7 @@
   "financialProgress": "वित्तीय नियोजित / पूर्ण",
   "completedOperationalProgress": "परिचालन पूर्ण: {percent}%",
   "completedFinancialProgress": "वित्तीय पूर्ण: {percent}%",
+  "operationProgressUnavailable": "ऑपरेशन प्रतिशत डेटा उपलब्ध नहीं है",
   "jobCardsAfterSubmit": "वर्क ऑर्डर सबमिट करने पर जॉब कार्ड बनाए जाते हैं।",
   "noWorkOrderJobCards": "इस वर्क ऑर्डर के लिए कोई जॉब कार्ड नहीं मिला।",
   "noJobCardReady": "इस कार्य आदेश पर शुरू करने योग्य कोई जॉब कार्ड नहीं है",
