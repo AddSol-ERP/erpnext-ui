@@ -22,6 +22,11 @@ import RecordImage from "../../components/List/RecordImage";
 
 const DEFAULT_PAGE_SIZE = "20";
 const PROJECT_PREFERENCE_KEY = "erpnext-ui:generic-list-preferences:v1";
+const PROJECT_STATUS_TABS = [
+  { id: "active", status: "Open", label: "projects.active" },
+  { id: "on-hold", status: "On hold", label: "projects.onHold" },
+  { id: "completed", status: "Completed", label: "projects.completed" },
+];
 export default function Projects() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -56,7 +61,7 @@ export default function Projects() {
     setPreferenceOverrides((current) => ({ ...current, [preferenceScope]: next }));
   };
   const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") === "inactive" ? "inactive" : "active";
+  const tab = PROJECT_STATUS_TABS.some((item) => item.id === params.get("tab")) ? params.get("tab") : "active";
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [selectedFilters, setSelectedFilters] = useState({});
@@ -103,16 +108,16 @@ export default function Projects() {
       setLoading(true); setError(""); setProjectHealth({});
       const orFilters = search.trim() ? [["name", "like", `%${search.trim()}%`], ["project_name", "like", `%${search.trim()}%`]] : [];
       const filters = (value) => JSON.stringify([
-        ["is_active", "=", value === "active" ? "Yes" : "No"],
+        ["status", "=", PROJECT_STATUS_TABS.find((item) => item.id === value)?.status || "Open"],
         ...Object.entries(selectedFilters)
-          .filter(([, filterValue]) => filterValue)
+          .filter(([field, filterValue]) => field !== "status" && filterValue)
           .map(([field, filterValue]) => [field, "=", filterValue]),
       ]);
       try {
-        const countsPromise = Promise.all(["active", "inactive"].map((value) =>
+        const countsPromise = Promise.all(PROJECT_STATUS_TABS.map(({ id }) =>
           get("method/frappe.client.get_count", {
             doctype: "Project",
-            filters: filters(value),
+            filters: filters(id),
             or_filters: JSON.stringify(orFilters),
           }),
         ));
@@ -132,10 +137,7 @@ export default function Projects() {
           })
           : null;
         const counts = await countsPromise;
-        const countsByTab = {
-          active: Number(counts[0].message) || 0,
-          inactive: Number(counts[1].message) || 0,
-        };
+        const countsByTab = Object.fromEntries(PROJECT_STATUS_TABS.map(({ id }, index) => [id, Number(counts[index].message) || 0]));
         // Frappe's list endpoint applies a default page length when the limit is
         // omitted, so "All" uses the matching server count as its explicit limit.
         const list = listPromise
@@ -192,10 +194,10 @@ export default function Projects() {
     label: field === "project_name" ? t("projects.title") : field === "status" ? t("common.status") : field === "name" ? t("common.id") : field === "creation" ? t("common.created") : t("common.modified"),
   }));
   const tabs = <div role="group" aria-label={t("projects.activity")} className="inline-flex shrink-0 items-center self-stretch">
-    {["active", "inactive"].map((value) => <button key={value} type="button" aria-pressed={tab === value}
-      className={`min-h-9 border-b-2 px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === value ? "border-primary bg-primary/10 text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-      onClick={() => { if (tab !== value) { setLoading(true); setParams({ tab: value }); } }}>
-      {t(`projects.${value}`)}{result.counts[value] != null && !loading ? ` (${result.counts[value]})` : ""}
+    {PROJECT_STATUS_TABS.map(({ id, label }) => <button key={id} type="button" aria-pressed={tab === id}
+      className={`min-h-9 border-b-2 px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === id ? "border-primary bg-primary/10 text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+      onClick={() => { if (tab !== id) { setLoading(true); setParams({ tab: id }); } }}>
+      {t(label)}{result.counts[id] != null && !loading ? ` (${result.counts[id]})` : ""}
     </button>)}
   </div>;
   return <>
@@ -222,7 +224,6 @@ export default function Projects() {
           topBarSearch={false}
           filterConfig={{ filters: [
             { field: "customer", label: t("store.filters.customer"), type: "link", doctype: "Customer" },
-            { field: "status", label: t("common.status"), type: "select", options: ["Open", "Completed", "Cancelled"] },
             { field: "expected_end_date", label: t("projects.due"), type: "date" },
           ] }}
           selectedFilters={selectedFilters}
@@ -251,6 +252,6 @@ export default function Projects() {
       onPageSizeChange={(value) => { setPageSizeSelection(value); setPage(0); setLoading(true); }}
       disabled={loading} onPageChange={(value) => { setPage(value - 1); setLoading(true); }} />}
     isEmpty={!loading && !listData.length}
-    emptyTitle={t(tab === "active" ? "projects.emptyActive" : "projects.emptyInactive")}
+    emptyTitle={t(tab === "active" ? "projects.emptyActive" : tab === "on-hold" ? "projects.emptyOnHold" : "projects.emptyCompleted")}
   /></>;
 }
