@@ -78,8 +78,28 @@ class DirectPlanningTest(unittest.TestCase):
 			with self.assertRaises(ValueError):
 				self.module.confirmed_operations(defaults, invalid)
 		self.frappe.get_list.return_value.append(Doc(name="Saw", custom_operation_head="C"))
-		with self.assertRaisesRegex(ValueError, "exactly one"):
-			self.module.operation_defaults(schedule, "R")
+		ambiguous = self.module.operation_defaults(schedule, "R")
+		self.assertEqual([op["operation"] for op in ambiguous[1]["choices"]], ["Cut", "Saw"])
+		self.assertIsNone(ambiguous[1]["operation"])
+
+	def test_missing_mapping_allows_only_accessible_unassigned_operations(self):
+		self.frappe.get_list = Mock(side_effect=[[], ["UT"]])
+		self.documents["Routing", "R"] = Doc(operations=[Doc(operation="UT", workstation="A", time_in_mins=15)])
+		self.documents["Workstation", "A"] = Doc(hour_rate=50)
+		head = "Inspection-UT Of butt joints (Cover & Bottom Up)"
+		schedule = Doc(schedule_items=[Doc(operation_head=head)])
+		defaults = self.module.operation_defaults(schedule, "R")
+		self.assertTrue(defaults[0]["unmapped"])
+		choice = defaults[0]["choices"][0]
+		self.assertEqual(choice["time_in_mins"], 15)
+		row = dict(choice, custom_operation_head=head, sequence_id=1)
+		result = self.module.confirmed_operations(defaults, [row])
+		self.assertEqual(result[0]["custom_operation_head"], head)
+		self.assertNotIn("choices", result[0])
+		with self.assertRaisesRegex(ValueError, "mapping changed"):
+			self.module.confirmed_operations(defaults, [dict(row, operation="Other")])
+		self.frappe.get_list = Mock(return_value=[])
+		self.assertEqual(self.module.operation_defaults(schedule, None)[0]["choices"], [])
 
 	def test_stock_placeholder_is_rejected(self):
 		self.placeholder.is_stock_item = 1

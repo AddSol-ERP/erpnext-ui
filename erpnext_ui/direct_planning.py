@@ -73,17 +73,26 @@ def operation_defaults(schedule, routing):
 		doc.check_permission("read")
 		for row in doc.operations:
 			sources.setdefault(row.operation, []).append(row)
+	def defaults(name):
+		matches = sources.get(name, [])
+		source = matches[0] if len(matches) == 1 else {}
+		return {"operation": name, "workstation": source.get("workstation"),
+			"time_in_mins": source.get("time_in_mins"), "batch_size": source.get("batch_size") or 1,
+			"description": source.get("description"), "hour_rate": source.get("hour_rate")}
+
+	unassigned = []
+	if any(head not in mapped for head in heads):
+		unassigned = frappe.get_list("Operation", filters={"custom_operation_head": ["is", "not set"]},
+			pluck="name", order_by="name asc", limit_page_length=0)
 	result = []
 	for index, head in enumerate(heads, 1):
 		names = mapped.get(head, [])
+		row = dict(defaults(names[0] if len(names) == 1 else None),
+			sequence_id=index, custom_operation_head=head)
 		if len(names) != 1:
-			frappe.throw(f"Operation Head {head} needs exactly one accessible Operation. Found {len(names)}.")
-		matches = sources.get(names[0], [])
-		source = matches[0] if len(matches) == 1 else {}
-		result.append({"operation": names[0], "sequence_id": index, "custom_operation_head": head,
-			"workstation": source.get("workstation"), "time_in_mins": source.get("time_in_mins"),
-			"batch_size": source.get("batch_size") or 1, "description": source.get("description"),
-			"hour_rate": source.get("hour_rate")})
+			row["choices"] = [defaults(name) for name in names or unassigned]
+			row["unmapped"] = not names
+		result.append(row)
 	return result
 
 
@@ -104,15 +113,23 @@ def preview_direct_operations(project, sales_order, sales_order_item, operation_
 def confirmed_operations(defaults, rows):
 	if not isinstance(rows, list) or len(rows) != len(defaults):
 		frappe.throw("Review all planned operations before creating the BOM.")
-	expected = {row["operation"]: row for row in defaults}
+	expected = {row["custom_operation_head"]: row for row in defaults}
+	used = set()
 	result = []
 	previous = 0
 	for row in rows:
 		if not isinstance(row, dict) or not isinstance(row.get("operation"), str):
 			frappe.throw("Invalid planned operation.")
-		op = expected.pop(row["operation"], None)
-		if not op or row.get("custom_operation_head") != op["custom_operation_head"]:
+		head = row.get("custom_operation_head")
+		op = expected.pop(head, None) if isinstance(head, str) else None
+		if op and "choices" in op:
+			choice = next((item for item in op["choices"] if item["operation"] == row["operation"]), None)
+			op = dict(choice, custom_operation_head=head) if choice else None
+		if not op or op["operation"] != row["operation"]:
 			frappe.throw("Operation mapping changed. Refresh the operation plan.")
+		if row["operation"] in used:
+			frappe.throw(f"Select a different Operation for {head}. Each Operation can only be used once.")
+		used.add(row["operation"])
 		sequence = row.get("sequence_id")
 		if type(sequence) is not int or sequence < 1 or sequence not in (previous, previous + 1):
 			frappe.throw("Use consecutive sequence numbers starting at 1. Parallel operations may share a number.")

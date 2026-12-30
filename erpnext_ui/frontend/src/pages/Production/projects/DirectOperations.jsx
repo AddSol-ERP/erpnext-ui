@@ -25,7 +25,7 @@ export default function DirectOperations({ rows, error, onChange }) {
     onDrop: event => {
       event.preventDefault();
       const name = event.dataTransfer.getData("application/x-planned-operation");
-      if (rows.some(row => row.operation === name)) onChange(moveOperation(rows, name, target));
+      if (rows.some(row => row.custom_operation_head === name)) onChange(moveOperation(rows, name, target));
     },
   });
   const gap = n => <div {...drop(n - 0.5)} className="my-1 rounded-md border border-dashed py-1 text-center text-xs text-muted-foreground">{insert(n)}</div>;
@@ -35,20 +35,28 @@ export default function DirectOperations({ rows, error, onChange }) {
       {gap(n)}
       <div {...drop(n)} className="space-y-3 rounded-lg border bg-muted/30 p-3">
         <h4 className="text-sm font-semibold">{t("manufacturing.stepNumber", { defaultValue: "Step {n}", n })}</h4>
-        {rows.filter(row => row.sequence_id === n).map(row => <div key={row.operation} className="space-y-2 border-t pt-2">
+        {rows.filter(row => row.sequence_id === n).map(row => <div key={row.custom_operation_head} className="space-y-2 border-t pt-2">
           <div className="flex items-center gap-2 break-all text-sm font-medium">
-            <span draggable className="cursor-grab p-2" onDragStart={event => event.dataTransfer.setData("application/x-planned-operation", row.operation)}><GripVertical size={18} /></span>
-            {row.operation}
+            <span draggable className="cursor-grab p-2" onDragStart={event => event.dataTransfer.setData("application/x-planned-operation", row.custom_operation_head)}><GripVertical size={18} /></span>
+            {row.choices ? row.custom_operation_head : row.operation}
           </div>
+          {row.choices && <FormField required label={t("manufacturing.chooseOperation")}>
+            <FormSelect value={row.operation || ""} placeholder={t("manufacturing.chooseOperation")}
+              options={row.choices.filter(choice => !rows.some(other => other !== row && other.operation === choice.operation)).map(choice => choice.operation)}
+              onChange={value => update(row, row.choices.find(choice => choice.operation === value) ||
+                { operation: null, workstation: null, time_in_mins: null })} />
+            <p className="mt-1 text-xs text-muted-foreground">{t(!row.choices.length ? "manufacturing.noOperationChoice" :
+              row.unmapped ? "manufacturing.unmappedHead" : "manufacturing.multipleMappings")}</p>
+          </FormField>}
           <div className="grid gap-2 sm:grid-cols-3">
             <FormField label={t("manufacturing.sequence", { defaultValue: "Sequence" })}>
-              <FormSelect value={String(n)} options={options} onChange={value => value && onChange(moveOperation(rows, row.operation, Number(value)))} />
+              <FormSelect value={String(n)} options={options} onChange={value => value && onChange(moveOperation(rows, row.custom_operation_head, Number(value)))} />
             </FormField>
             <FormField required label={t("manufacturing.workstation", { defaultValue: "Workstation" })}>
-              <LinkField doctype="Workstation" value={row.workstation || ""} onChange={workstation => update(row, { workstation })} />
+              <LinkField disabled={!row.operation} doctype="Workstation" value={row.workstation || ""} onChange={workstation => update(row, { workstation })} />
             </FormField>
             <FormField required label={t("manufacturing.durationMinutes", { defaultValue: "Time (minutes)" })}>
-              <Input type="number" min="0" step="any" value={row.time_in_mins ?? ""} onChange={event => update(row, { time_in_mins: event.target.value })} />
+              <Input disabled={!row.operation} type="number" min="0" step="any" value={row.time_in_mins ?? ""} onChange={event => update(row, { time_in_mins: event.target.value })} />
             </FormField>
           </div>
         </div>)}

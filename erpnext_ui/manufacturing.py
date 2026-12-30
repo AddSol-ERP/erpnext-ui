@@ -410,8 +410,13 @@ def make_orders(plan_name, source_warehouse, wip_warehouse, fg_warehouse):
 			if wo.custom_operation_source == "Operation Plan":
 				sequences = None
 				if frappe.db.exists("UI Direct Planning Request", {"production_plan": plan.name, "bom": wo.bom_no}):
-					sequences = {op.operation: op.sequence_id for op in frappe.get_all("BOM Operation",
-						filters={"parent": wo.bom_no, "parenttype": "BOM"}, fields=["operation", "sequence_id"])}
+					bom_ops = {op.operation: op for op in frappe.get_all("BOM Operation",
+						filters={"parent": wo.bom_no, "parenttype": "BOM"}, fields=["operation", "sequence_id", "custom_operation_head"])}
+					sequences = {name: op.sequence_id for name, op in bom_ops.items()}
+					for row in wo.operations:
+						source = bom_ops.get(row.operation)
+						if source and source.custom_operation_head:
+							row.custom_operation_head = source.custom_operation_head
 				apply_planned_operations(wo, schedule, sequences)
 			apply_schedule_dates(wo, schedule)
 		for row in wo.required_items:

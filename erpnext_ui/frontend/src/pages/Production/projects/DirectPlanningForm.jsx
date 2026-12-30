@@ -62,7 +62,7 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
     return () => { active = false; };
   }, [project, order, line, scheduleName]);
   const rows = preview?.name === scheduleName ? preview?.rows || [] : [];
-  const incomplete = !!schedule && (!rows.length || rows.some(row => !row.workstation || !(Number(row.time_in_mins) > 0)));
+  const incomplete = !!schedule && (!rows.length || rows.some(row => !row.operation || !row.workstation || !(Number(row.time_in_mins) > 0)));
   const [showOperations, setShowOperations] = useState(false);
   const onViewPlan = () => setShowOperations(true);
   const closeOperations = () => setShowOperations(false);

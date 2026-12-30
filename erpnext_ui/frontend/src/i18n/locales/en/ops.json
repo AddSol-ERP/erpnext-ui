@@ -667,6 +667,10 @@
   "goBack": "Go back"
  },
  "manufacturing": {
+  "chooseOperation": "Select Operation",
+  "unmappedHead": "No accessible mapping. Choose an unassigned Operation for this BOM only.",
+  "multipleMappings": "Multiple Operations match this head. Select one.",
+  "noOperationChoice": "No accessible Operation is available. Check the Operation Head mapping and read permissions.",
   "newLast": "New last step",
   "insertStep": "Insert before {n}",
   "sequenceHint": "Drag the handle or choose a sequence. Drop into a step to run in parallel. Drop between steps to create a separate step.",
