@@ -75,6 +75,7 @@ export default function WorkOrderPreviewModal({
   const [bundleEntries, setBundleEntries] = useState({});
   const [bundleErrors, setBundleErrors] = useState([]);
   const [cards, setCards] = useState([]);
+  const [operationProgress, setOperationProgress] = useState(null);
   const [cardsError, setCardsError] = useState("");
   const [cardsLoaded, setCardsLoaded] = useState(false);
   const [confirmRelease, setConfirmRelease] = useState(false);
@@ -101,6 +102,13 @@ export default function WorkOrderPreviewModal({
   const loadDoc = async () => {
     const res = await get(`resource/Work Order/${encodeURIComponent(doc.name)}`);
     setFullDoc(res.data);
+    setOperationProgress(null);
+    try {
+      const response = await get("method/erpnext_ui.project_health.get_work_order_operation_progress", { work_order: doc.name });
+      setOperationProgress(response.message || null);
+    } catch {
+      setOperationProgress(null);
+    }
     setCardsLoaded(false);
     let loadedCards = null;
     try {
@@ -377,9 +385,14 @@ export default function WorkOrderPreviewModal({
       <section>
         {plannedResources.error && <p role="alert" className="mb-2 text-xs text-muted-foreground">{t("operationPlanning.plannedResourcesUnavailable", { defaultValue: "The selected operation plan's resources could not be loaded." })}</p>}
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{t("production.jobCards")} <span className="text-xs font-normal text-muted-foreground">({cards.length})</span></span><div className="flex flex-wrap gap-2">{plannedResources.resources.length > 0 && <Button type="button" size="sm" variant="outline" onClick={() => setShowPlannedResources(true)}>{t("operationPlanning.resources", { defaultValue: "Planned resources" })} ({plannedResources.resources.length})</Button>}{cards.length > 0 && <Button type="button" size="sm" variant="outline" onClick={() => setShowJobProgress(true)}>{t("production.viewJobProgress")}</Button>}</div></div>
-        {cardsError ? <p role="alert" className="text-sm text-destructive">{cardsError}</p> : cards.length ? <div className="overflow-x-auto rounded-none border border-border"><table className="w-full text-start text-sm"><thead className="bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-2 py-1.5 text-start">{t("production.operations")}</th><th className="px-2 py-1.5 text-start">{t("common.name")}</th><th className="px-2 py-1.5 text-start">{t("common.status")}</th><th className="px-2 py-1.5 text-end">{t("production.jobProgress")}</th></tr></thead><tbody>{cards.map((card) => {
+        {operationProgress && <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium">
+          <span className="text-success">{t("production.completedOperationalProgress", { percent: operationProgress.completed_operational_percent })}</span>
+          <span className="text-info">{t("production.completedFinancialProgress", { percent: operationProgress.completed_financial_percent })}</span>
+        </div>}
+        {cardsError ? <p role="alert" className="text-sm text-destructive">{cardsError}</p> : cards.length ? <div className="overflow-x-auto rounded-none border border-border"><table className="w-full text-start text-sm"><thead className="bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-2 py-1.5 text-start">{t("production.operations")}</th><th className="px-2 py-1.5 text-start">{t("common.name")}</th><th className="px-2 py-1.5 text-start">{t("common.status")}</th><th className="px-2 py-1.5 text-end">{t("production.jobProgress")}</th><th className="px-2 py-1.5 text-end">{t("production.operationalProgress")}</th><th className="px-2 py-1.5 text-end">{t("production.financialProgress")}</th></tr></thead><tbody>{cards.map((card) => {
           const ui = JOB_CARD_STATUS_UI[card.status] || { labelKey: "production.statusUnknown", tone: "open" };
-          return <tr key={card.name} className="border-t border-border"><td className="p-2"><button type="button" className="text-start font-medium text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.operation || card.name}</button><span className="block text-xs text-muted-foreground">{card.workstation || "—"}</span></td><td className="p-2"><button type="button" className="text-start text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.name}</button></td><td className="p-2"><StatusBadge tone={ui.tone}>{t(ui.labelKey)}</StatusBadge></td><td className="p-2 text-end tabular-nums">{card.total_completed_qty || 0} / {card.for_quantity || 0}</td></tr>;
+          const contribution = operationProgress?.rows?.find((row) => row.name === card.name);
+          return <tr key={card.name} className="border-t border-border"><td className="p-2"><button type="button" className="text-start font-medium text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.operation || card.name}</button><span className="block text-xs text-muted-foreground">{card.workstation || "—"}</span></td><td className="p-2"><button type="button" className="text-start text-primary hover:underline" onClick={() => setSelectedCard(card)}>{card.name}</button></td><td className="p-2"><StatusBadge tone={ui.tone}>{t(ui.labelKey)}</StatusBadge></td><td className="p-2 text-end tabular-nums">{card.total_completed_qty || 0} / {card.for_quantity || 0}</td><td className="p-2 text-end tabular-nums"><span className="text-muted-foreground">{contribution?.planned_operational_percent ?? 0}%</span><span className={contribution?.completed_operational_percent ? "ms-1 font-semibold text-success" : "ms-1 text-muted-foreground"}>/ {contribution?.completed_operational_percent ?? 0}%</span></td><td className="p-2 text-end tabular-nums"><span className="text-muted-foreground">{contribution?.planned_financial_percent ?? 0}%</span><span className={contribution?.completed_financial_percent ? "ms-1 font-semibold text-info" : "ms-1 text-muted-foreground"}>/ {contribution?.completed_financial_percent ?? 0}%</span></td></tr>;
         })}</tbody></table></div> : <p className="text-sm text-muted-foreground">{!cardsLoaded ? t("common.loading") : (Number(fullDoc.docstatus) === 0 || canRelease) ? t("production.jobCardsAfterRelease") : t("production.noWorkOrderJobCards")}</p>}
       </section>
       <AppModal show={showPlannedResources} onClose={() => setShowPlannedResources(false)} title={t("operationPlanning.resources", { defaultValue: "Planned resources" })} width="lg"><PlannedResources resources={plannedResources.resources} /></AppModal>

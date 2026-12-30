@@ -309,6 +309,61 @@ def _source_operation_weights(operations):
 
 
 @frappe.whitelist(allow_guest=False)
+def get_work_order_operation_progress(work_order):
+	"""Return planned and finished contributions for one readable Work Order."""
+	order = frappe.get_doc("Work Order", work_order)
+	order.check_permission("read")
+	if not frappe.has_permission("Job Card", "read"):
+		frappe.throw(_("You do not have permission to read Job Cards."), frappe.PermissionError)
+	operations = frappe.get_all(
+		"Work Order Operation",
+		filters={"parent": order.name, "parenttype": "Work Order"},
+		fields=["name", "operation", "sequence_id", "bom", "custom_operation_percent", "custom_finance_percent"],
+	)
+	weights_by_bom = _source_operation_weights(operations)
+	cards = frappe.get_list(
+		"Job Card",
+		filters={"work_order": order.name, "docstatus": ["!=", 2], "is_corrective_job_card": 0},
+		fields=["name", "work_order", "operation", "operation_id", "status"],
+		limit_page_length=0,
+	)
+	finished_ids = {card.operation_id for card in cards if card.operation_id and card.status == "Completed"}
+	finished_keys = {(card.work_order, card.operation) for card in cards if not card.operation_id and card.status == "Completed"}
+	rows = []
+	for operation in operations:
+		fallback = weights_by_bom.get((operation.bom, operation.operation, operation.sequence_id), (0, 0))
+		planned_operation = flt(operation.custom_operation_percent) or fallback[0]
+		planned_finance = flt(operation.custom_finance_percent) or fallback[1]
+		finished = operation.name in finished_ids or (order.name, operation.operation) in finished_keys
+		matching_cards = [
+			card for card in cards
+			if (card.operation_id and card.operation_id == operation.name)
+			or (not card.operation_id and card.operation == operation.operation)
+		]
+		for card in matching_cards:
+			rows.append({
+				"name": card.name,
+				"operation": operation.operation,
+				"status": card.status,
+				"planned_operational_percent": planned_operation,
+				"completed_operational_percent": planned_operation if card.status == "Completed" else 0,
+				"planned_financial_percent": planned_finance,
+				"completed_financial_percent": planned_finance if card.status == "Completed" else 0,
+			})
+	return {
+		"rows": rows,
+		"completed_operational_percent": round(sum(
+			(flt(operation.custom_operation_percent) or weights_by_bom.get((operation.bom, operation.operation, operation.sequence_id), (0, 0))[0])
+			for operation in operations if operation.name in finished_ids or (order.name, operation.operation) in finished_keys
+		), 1),
+		"completed_financial_percent": round(sum(
+			(flt(operation.custom_finance_percent) or weights_by_bom.get((operation.bom, operation.operation, operation.sequence_id), (0, 0))[1])
+			for operation in operations if operation.name in finished_ids or (order.name, operation.operation) in finished_keys
+		), 1),
+	}
+
+
+@frappe.whitelist(allow_guest=False)
 def get_project_health(projects=None):
 	"""Return bounded traffic-light summaries for Project records the caller may read."""
 	names = frappe.parse_json(projects) if isinstance(projects, str) else projects
