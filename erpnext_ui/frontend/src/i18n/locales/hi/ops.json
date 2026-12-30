@@ -663,6 +663,14 @@
   "goBack": "वापस जाएँ"
  },
  "manufacturing": {
+  "newLast": "नया अंतिम चरण",
+  "insertStep": "{n} से पहले जोड़ें",
+  "sequenceHint": "हैंडल खींचें या क्रम चुनें। एक साथ काम करने के लिए एक ही चरण में छोड़ें। अलग चरण के लिए दो चरणों के बीच छोड़ें।",
+  "stepNumber": "चरण {n}",
+  "sequence": "क्रम",
+  "workstation": "कार्य केंद्र",
+  "durationMinutes": "समय (मिनट)",
+  "completeOperations": "योजना की समीक्षा में हर ऑपरेशन का कार्य केंद्र और समय भरें।",
   "requiredItems": "आवश्यक आइटम",
   "reviewRequiredItems": "समीक्षा करें",
   "reviewRequiredItemsHelp": "आगे बढ़ने से पहले आवश्यक आइटम की समीक्षा करें।",

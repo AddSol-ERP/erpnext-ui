@@ -78,6 +78,17 @@ class ManufacturingTests(unittest.TestCase):
 		self.assertEqual([row.sequence_id for row in order.operations], [1, 2])
 		self.assertEqual([(row.operation_row, row.approval_template) for row in order.custom_approval_rules], [("O2", "HOLD")])
 
+	def test_direct_order_preserves_groups_and_dates_by_head(self):
+		order = Doc(operations=[Doc(name=head, operation=head, custom_operation_head=head)
+			for head in ("Cut", "Weld", "Drill")])
+		schedule = Doc(schedule_items=[Doc(operation_head="Weld", start_date="2026-12-31"),
+			Doc(operation_head="Cut"), Doc(operation_head="Drill")])
+		manufacturing.apply_planned_operations(order, schedule, {"Cut": 1, "Drill": 1, "Weld": 2})
+		manufacturing.apply_schedule_dates(order, schedule)
+		self.assertEqual([(row.operation, row.sequence_id) for row in order.operations],
+			[("Cut", 1), ("Drill", 1), ("Weld", 2)])
+		self.assertEqual(order.operations[-1].custom_preferred_start, "2026-12-31 00:00:00")
+
 	def test_schedule_source_rejects_missing_or_ambiguous_head_before_changing_order(self):
 		for rows in ([], [Doc(name="A", operation="Weld", custom_operation_head="Weld"), Doc(name="B", operation="Weld2", custom_operation_head="Weld")]):
 			order = Doc(operations=rows, custom_approval_rules=[Doc(operation_row="A")])

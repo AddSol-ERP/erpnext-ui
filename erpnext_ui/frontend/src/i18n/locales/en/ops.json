@@ -667,6 +667,14 @@
   "goBack": "Go back"
  },
  "manufacturing": {
+  "newLast": "New last step",
+  "insertStep": "Insert before {n}",
+  "sequenceHint": "Drag the handle or choose a sequence. Drop into a step to run in parallel. Drop between steps to create a separate step.",
+  "stepNumber": "Step {n}",
+  "sequence": "Sequence",
+  "workstation": "Workstation",
+  "durationMinutes": "Time (minutes)",
+  "completeOperations": "Complete workstation and time for each operation in the plan review.",
   "requiredItems": "Required Items",
   "reviewRequiredItems": "Review",
   "reviewRequiredItemsHelp": "Review the required items before continuing.",

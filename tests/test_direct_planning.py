@@ -56,6 +56,31 @@ class DirectPlanningTest(unittest.TestCase):
 		self.assertEqual((bom["items"][0]["item_code"], bom["items"][0]["rate"]), ("SERVICE", 0))
 		self.assertEqual(bom["items"][0]["include_item_in_manufacturing"], 0)
 
+	def test_operation_plan_controls_membership_and_parallel_groups(self):
+		self.frappe.get_list = Mock(return_value=[Doc(name="Cut", custom_operation_head="C"),
+			Doc(name="Drill", custom_operation_head="D")])
+		schedule = Doc(schedule_items=[Doc(operation_head="D"), Doc(operation_head="C")])
+		self.documents["Routing", "R"] = Doc(operations=[Doc(operation="Paint"),
+			Doc(operation="Cut", workstation="A", time_in_mins=12, batch_size=3, hour_rate=100)])
+		self.documents["Workstation", "A"] = Doc(hour_rate=90)
+		self.documents["Workstation", "B"] = Doc(hour_rate=80)
+		defaults = self.module.operation_defaults(schedule, "R")
+		self.assertEqual([row["operation"] for row in defaults], ["Drill", "Cut"])
+		drill, cut = defaults
+		self.assertIsNone(drill["workstation"])
+		with self.assertRaisesRegex(ValueError, "workstation"):
+			self.module.confirmed_operations(defaults, defaults)
+		rows = [dict(cut, sequence_id=1), dict(drill, workstation="B", time_in_mins=25, hour_rate=1)]
+		result = self.module.confirmed_operations(defaults, rows)
+		self.assertEqual([(r["operation"], r["sequence_id"], r["hour_rate"], r["batch_size"]) for r in result],
+			[("Cut", 1, 100, 3), ("Drill", 1, 80, 1)])
+		for invalid in ([cut, cut], [drill], [rows[0], rows[0]], [rows[0], dict(rows[1], sequence_id=3)]):
+			with self.assertRaises(ValueError):
+				self.module.confirmed_operations(defaults, invalid)
+		self.frappe.get_list.return_value.append(Doc(name="Saw", custom_operation_head="C"))
+		with self.assertRaisesRegex(ValueError, "exactly one"):
+			self.module.operation_defaults(schedule, "R")
+
 	def test_stock_placeholder_is_rejected(self):
 		self.placeholder.is_stock_item = 1
 		with self.assertRaisesRegex(ValueError, "non-stock"):
@@ -141,6 +166,25 @@ class DirectPlanningTest(unittest.TestCase):
 		self.assertEqual(validate.call_count, 2)
 		prepare.assert_called_once_with("P1", "B1", 5, "RAW", "FINISHED", "2026-12-12")
 		plan.insert.assert_called_once()
+
+	def test_direct_bom_uses_only_confirmed_operations(self):
+		bom = self.module.prepare_bom("P1", "FG")
+		bom.update(name="B1", routing="R", insert=Mock(), submit=Mock())
+		plan = Doc(insert=Mock(), po_items=[Doc()])
+		self.documents["Workstation", "A"] = Doc(hour_rate=50)
+		self.documents["Routing", "R"] = Doc(operations=[Doc(operation="Unplanned")])
+		self.frappe.get_list = Mock(return_value=[Doc(name="Cut", custom_operation_head="C")])
+		planning = types.ModuleType("erpnext_ui.operation_planning")
+		planning.validate_selected_schedule = Mock(return_value=Doc(schedule_items=[Doc(operation_head="C")]))
+		rows = [dict(operation="Cut", custom_operation_head="C", workstation="A", time_in_mins=8, sequence_id=1)]
+		with patch.dict(sys.modules, {"erpnext_ui.operation_planning": planning}), patch.object(
+			self.module, "prepare_bom", return_value=bom), patch.object(self.module, "prepare_plan", return_value=plan):
+			self.module.create_documents("P1", "FG", 5, "RAW", "FINISHED", "2026-12-12", "SO", "LINE",
+				operation_plan="SCH", operation_source="Operation Plan", operation_rows=rows)
+		self.assertIsNone(bom.routing)
+		self.assertEqual([row["operation"] for row in bom.operations], ["Cut"])
+		self.assertEqual(plan.po_items[0].custom_operation_schedule_plan, "SCH")
+		bom.submit.assert_called_once()
 
 	def test_create_documents_handles_item_fetch_on_insert_and_submit(self):
 		bom = self.module.prepare_bom("P1", "FG")
