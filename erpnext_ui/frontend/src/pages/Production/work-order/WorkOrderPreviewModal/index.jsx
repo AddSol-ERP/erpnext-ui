@@ -16,6 +16,7 @@ import { JOB_CARD_STATUS_UI, WORK_ORDER_STATUS_UI } from "../../actions";
 import { reviewWorkOrderActions } from "../reviewActions";
 import JobCardPreviewModal from "../../job-cards/JobCardPreviewModal";
 import JobCardProgressDialog from "../../job-cards/JobCardProgressDialog";
+import OperationsPreview from "./OperationsPreview";
 import TrackingPicker from "./TrackingPicker";
 import TransferHistory from "./TransferHistory";
 import PlannedResources from "../../projects/PlannedResources.jsx";
@@ -79,6 +80,7 @@ export default function WorkOrderPreviewModal({
   const [cardsLoaded, setCardsLoaded] = useState(false);
   const [confirmRelease, setConfirmRelease] = useState(false);
   const [selectedCard, setSelectedCard] = useState(null);
+  const [showOperations, setShowOperations] = useState(false);
   const [showJobProgress, setShowJobProgress] = useState(false);
   const [transferRevision, setTransferRevision] = useState(0);
   const [transferRequirement, setTransferRequirement] = useState({ order: "", required: null, error: "" });
@@ -137,6 +139,7 @@ export default function WorkOrderPreviewModal({
       setTransferQty(null);
       setFinishQty(null);
       setFinishError("");
+      setShowOperations(false);
       setConfirmRelease(false);
       setCardsLoaded(false);
       setTransferDoc(null);
@@ -369,11 +372,20 @@ export default function WorkOrderPreviewModal({
         <div className="ms-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1"><span className="text-xs text-muted-foreground">{t("production.woQty", { produced: fullDoc.produced_qty || 0, total: fullDoc.qty || 0 })}</span><StatusBadge tone={statusUi.tone}>{t(statusUi.labelKey)}</StatusBadge></div>
         </div>
         <div className="min-w-0">
-          <p className="break-words font-semibold [overflow-wrap:anywhere]">{itemName || fullDoc.production_item}{itemName && itemName !== fullDoc.production_item && <span className="text-xs font-normal text-muted-foreground"> · {fullDoc.production_item}</span>}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="min-w-0 flex-1 basis-40 break-words font-semibold [overflow-wrap:anywhere]">{itemName || fullDoc.production_item}{itemName && itemName !== fullDoc.production_item && <span className="text-xs font-normal text-muted-foreground"> · {fullDoc.production_item}</span>}</p>
+            {!!fullDoc.operations?.length && fullDoc.name === doc?.name && (
+              <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => setShowOperations(true)}>
+                {t("manufacturing.viewOperations")} ({fullDoc.operations.length})
+              </Button>
+            )}
+          </div>
           {itemDescription && itemDescription !== itemName && itemDescription !== fullDoc.production_item && <p className="break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{itemDescription}</p>}
         </div>
       </div>
 
+      {showOperations && fullDoc.name === doc?.name && !!fullDoc.operations?.length &&
+        <OperationsPreview order={fullDoc} resources={plannedResources.resources} onClose={() => setShowOperations(false)} />}
       <section>
         {plannedResources.error && <p role="alert" className="mb-2 text-xs text-muted-foreground">{t("operationPlanning.plannedResourcesUnavailable", { defaultValue: "The selected operation plan's resources could not be loaded." })}</p>}
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{t("production.jobCards")} <span className="text-xs font-normal text-muted-foreground">({cards.length})</span></span><div className="flex flex-wrap gap-2">{plannedResources.resources.length > 0 && <Button type="button" size="sm" variant="outline" onClick={() => setShowPlannedResources(true)}>{t("operationPlanning.resources", { defaultValue: "Planned resources" })} ({plannedResources.resources.length})</Button>}{cards.length > 0 && <Button type="button" size="sm" variant="outline" onClick={() => setShowJobProgress(true)}>{t("production.viewJobProgress")}</Button>}</div></div>

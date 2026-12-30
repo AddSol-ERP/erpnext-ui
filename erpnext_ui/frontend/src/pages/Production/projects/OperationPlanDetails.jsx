@@ -46,13 +46,13 @@ export default function OperationPlanDetails({ schedule, projectName, scrollable
       item.after_work_template && t("manufacturing.afterWork") + ": " + item.after_work_template,
       item.approval_template,
     ].filter(Boolean);
-    return <div className="space-y-1 break-words text-xs text-muted-foreground">
+    return <div className="space-y-0.5 break-words text-xs leading-4 text-muted-foreground">
       {item.description && <p>{plainText(item.description)}</p>}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
         <span>{t("manufacturing.start")}: {item.start_date || "—"}</span>
         <span>{t("manufacturing.plannedEnd")}: {item.end_date || "—"}</span>
         {!!approvals.length && <span>{t("manufacturing.holdPoint")}: {approvals.join(" · ")}</span>}
-        {attachmentsEnabled && <Button type="button" variant="outline" size="sm" disabled={!item.name}
+        {attachmentsEnabled && <Button type="button" variant="link" size="sm" className="h-auto px-0 py-0.5 text-xs" disabled={!item.name}
           onClick={() => setAttachmentScope({ row: item.name, label: head })}>{t("attachments.open")}</Button>}
       </div>
       <OperationResourceSummary resources={plan.resources} head={head} />

@@ -663,6 +663,11 @@
   "goBack": "वापस जाएँ"
  },
  "manufacturing": {
+  "viewOperations": "ऑपरेशन देखें",
+  "preferredStart": "पसंदीदा शुरुआत",
+  "targetEnd": "लक्षित समाप्ति",
+  "invalidPreview": "नियोजित ऑपरेशन लोड नहीं हुए। पेज रीफ़्रेश करके फिर से प्रयास करें।",
+  "previewUpgrade": "ऑपरेशन जोड़ने और हटाने के लिए प्लानिंग बैकएंड अपडेट करें।",
   "addOperation": "ऑपरेशन जोड़ें",
   "removeOperation": "हटाएँ",
   "requireOperation": "सहेजने से पहले कम से कम एक ऑपरेशन जोड़ें।",

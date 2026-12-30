@@ -1,4 +1,5 @@
 import { useState } from "react";
+import OperationPlanningModal from "../projects/OperationPlanningModal";
 import AppModal from "../../../components/AppModal";
 import { Button } from "../../../components/ui/button";
 import PlanningReviewDialog from "../projects/PlanningReviewDialog";
@@ -41,10 +42,13 @@ export default function WorkOrderForm({ tabs, doc, errors, renderSection, render
       {Number(doc.docstatus) === 0 && renderSection({ label: "", fields: fieldsFor(["custom_operation_plan_reviewed"]) }, "work-order-plan-review", 0, 1, false, true)}
     </div>
     {embedded && <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-border px-3 py-2">{actions.map((action, index) => <Button key={`${action.label}-${index}`} type="button" size="sm" variant={action.kind === "forward" ? "default" : "outline"} disabled={action.disabled} onClick={action.onClick}>{action.label}</Button>)}</div>}
-    <AppModal show={Boolean(selected)} onClose={() => setDialog(null)} title={selected?.label || ""} width="xl" bodyClassName="px-3 py-6" footer={<Button type="button" onClick={() => setDialog(null)}>{t("common.close")}</Button>}>
-      {selected?.id === "operations" && childMeta["Work Order Operation"]?.some((field) => field.fieldname === "custom_preferred_start") && <p className="px-3 py-2 text-xs text-muted-foreground">{t("manufacturing.operationScheduleHelp")}</p>}
-      {selected?.id === "operations" && late.map((row, index) => <p key={row.name || index} role="status" className="mx-3 my-2 bg-warning/10 px-3 py-2 text-sm">{t("manufacturing.operationEndLate", { operation: row.operation, actual: row.planned_end_time, preferred: row.custom_preferred_end })}</p>)}
-      {selected && renderSection({ label: "", fields: selected.fields }, `work-order-dialog-${selected.id}`, 0, 1, false, true)}
+    {selected?.id === "operations" && <OperationPlanningModal onClose={() => setDialog(null)}>
+      {childMeta["Work Order Operation"]?.some((field) => field.fieldname === "custom_preferred_start") && <p className="px-3 py-2 text-xs text-muted-foreground">{t("manufacturing.operationScheduleHelp")}</p>}
+      {late.map((row, index) => <p key={row.name || index} role="status" className="mx-3 my-2 bg-warning/10 px-3 py-2 text-sm">{t("manufacturing.operationEndLate", { operation: row.operation, actual: row.planned_end_time, preferred: row.custom_preferred_end })}</p>)}
+      {renderSection({ label: "", fields: selected.fields }, "work-order-dialog-operations", 0, 1, false, true)}
+    </OperationPlanningModal>}
+    <AppModal show={Boolean(selected && selected.id !== "operations")} onClose={() => setDialog(null)} title={selected?.label || ""} width="xl" bodyClassName="px-3 py-6" footer={<Button type="button" onClick={() => setDialog(null)}>{t("common.close")}</Button>}>
+      {selected && selected.id !== "operations" && renderSection({ label: "", fields: selected.fields }, `work-order-dialog-${selected.id}`, 0, 1, false, true)}
       {selected?.id === "additional" && renderMetadata()}
     </AppModal>
     <AppModal show={dialog === "plannedResources"} onClose={() => setDialog(null)} title={t("operationPlanning.resources", { defaultValue: "Planned resources" })} width="lg"><PlannedResources resources={plannedResources.resources} /></AppModal>

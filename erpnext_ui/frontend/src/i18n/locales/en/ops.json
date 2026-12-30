@@ -667,6 +667,11 @@
   "goBack": "Go back"
  },
  "manufacturing": {
+  "viewOperations": "View operations",
+  "preferredStart": "Preferred start",
+  "targetEnd": "Target end",
+  "invalidPreview": "Could not load planned operations. Refresh the page and try again.",
+  "previewUpgrade": "Adding and removing operations requires the updated planning backend.",
   "addOperation": "Add operation",
   "removeOperation": "Remove",
   "requireOperation": "Add at least one operation before saving.",

@@ -1,4 +1,5 @@
-import AppModal from "../../../components/AppModal";
+import { normalizeOperationPreview } from "./operationSequence";
+import OperationPlanningModal from "./OperationPlanningModal";
 import OperationPlanDetails from "./OperationPlanDetails";
 import DirectOperations from "./DirectOperations";
 import { useEffect, useRef, useState } from "react";
@@ -58,8 +59,8 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
       project, sales_order: order, sales_order_item: line, operation_plan: scheduleName, include_catalog: 1,
     }).then(response => {
       if (!active) return;
-      const { rows, catalog } = response.message;
-      setPreview({ name: scheduleName, rows, catalog: [...rows, ...catalog] });
+      const data = normalizeOperationPreview(response?.message);
+      setPreview({ name: scheduleName, ...(data || { invalid: true }) });
     }).catch(e => { if (active) setPreview({ name: scheduleName, error: e.message }); });
     return () => { active = false; };
   }, [project, order, line, scheduleName]);
@@ -69,9 +70,9 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
   const onViewPlan = () => setShowOperations(true);
   const closeOperations = () => setShowOperations(false);
   const operationEditor = schedule && <OperationPlanDetails schedule={schedule} projectName={data.project.project_name || project}
-    renderOperations={renderDetails => <DirectOperations renderDetails={renderDetails} catalog={preview?.name === scheduleName ? preview.catalog || [] : []}
+    renderOperations={renderDetails => <DirectOperations renderDetails={renderDetails} catalog={preview?.name === scheduleName ? preview.catalog || [] : []} canEditList={preview?.canEditList}
     rows={rows}
-    error={preview?.name === scheduleName && preview.error}
+    error={preview?.name === scheduleName && (preview.invalid ? t("manufacturing.invalidPreview") : preview.error)}
     onChange={next => {
       requestKey.current = null;
       setPreview(previous => ({ ...previous, rows: next }));
@@ -139,11 +140,9 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
     </div></div>}
     {!loading && !items.length && <p className="mt-3 text-sm text-muted-foreground">{t("bomCreation.noSalesItems")}</p>}
     {canCreate && <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-border/60 pt-3">{canSubmit && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setReviewAction({ submitAfterSave: false })}>{t("manufacturing.saveDraft", { defaultValue: "Save Draft" })}</Button>}<Button type="button" size="sm" disabled={canSubmit === null || busy} onClick={() => setReviewAction({ submitAfterSave: Boolean(canSubmit) })}>{schedule && canSubmit ? t("manufacturing.createPlanAndOrder", { defaultValue: "Submit Plan and Create Work Order" }) : t(canSubmit ? "productionPlanForm.saveAndSubmit" : "common.save")}</Button></div>}
-    {schedule && showOperations && <AppModal show onClose={closeOperations} width="xl"
-      title={t("manufacturing.viewOperationPlanning", { defaultValue: "View Operation Planning" })}
-      footer={<Button type="button" onClick={closeOperations}>{t("common.done")}</Button>}>
+    {schedule && showOperations && <OperationPlanningModal onClose={closeOperations}>
       {operationEditor}
-    </AppModal>}
+    </OperationPlanningModal>}
     <PlanningReviewDialog incomplete={incomplete} show={Boolean(reviewAction) && !reviewingDetails && !showOperations} onClose={() => setReviewAction(null)} onConfirm={() => { const submitAfterSave = Boolean(reviewAction?.submitAfterSave); setReviewAction(null); submit(submitAfterSave); }} onCheck={review} saving={busy} submitAfterSave={reviewAction?.submitAfterSave} schedule={schedule} onViewPlan={onViewPlan} operationSource={operationSource} onOperationSourceChange={onOperationSourceChange} entries={[
       { id: "materials", label: t("productionPlanForm.materials") },
       { id: "materialOptions", label: t("productionPlanForm.materialOptions") },

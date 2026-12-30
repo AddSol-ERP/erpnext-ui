@@ -663,6 +663,11 @@
   "goBack": "ارجع"
  },
  "manufacturing": {
+  "viewOperations": "عرض العمليات",
+  "preferredStart": "البدء المفضل",
+  "targetEnd": "النهاية المستهدفة",
+  "invalidPreview": "تعذر تحميل العمليات المخططة. حدّث الصفحة وحاول مجددًا.",
+  "previewUpgrade": "تتطلب إضافة العمليات وإزالتها تحديث خادم التخطيط.",
   "addOperation": "إضافة عملية",
   "removeOperation": "إزالة",
   "requireOperation": "أضف عملية واحدة على الأقل قبل الحفظ.",

@@ -1,3 +1,5 @@
+import DirectOperations from "../../pages/Production/projects/DirectOperations";
+import { reorderWorkOrder, workOrderSteps } from "../../pages/Production/projects/operationSequence";
 import { useMasterNames } from "@/pages/Production/useProjectNames";
 import { createPortal } from "react-dom";
 import { AttachmentsPanel } from "../Attachments";
@@ -346,6 +348,9 @@ export default function ChildTable({
     columns.forEach((col) => {
       newRow[col.field] = col.default || "";
     });
+    if (singleScrollOperationEditor && columns.some(col => col.field === "sequence_id" && !col.readOnly)) {
+      newRow.sequence_id = Math.max(0, ...data.map((row, index) => Number(row.sequence_id) || index + 1)) + 1;
+    }
     update([...data, newRow]);
     if (workOrderMaterialRows) { setMaterialQuery(""); setMaterialPage(Math.ceil((data.length + 1) / materialPageSize)); }
     rowEditVersion.current += 1;
@@ -516,7 +521,7 @@ export default function ChildTable({
   const addButton = !disabled && (
     <Button type="button" size="sm" onClick={addRow}>
       <Plus />
-      {t("common.addRow")}
+      {t(singleScrollOperationEditor ? "manufacturing.addOperation" : "common.addRow")}
     </Button>
   );
 
@@ -536,6 +541,34 @@ export default function ChildTable({
 
       {workOrderMaterialRows && data.length > 0 && <div className="px-3 py-2"><Input type="search" value={materialQuery} onChange={(event) => { setMaterialQuery(event.target.value); setMaterialPage(1); }} aria-label={t("manufacturing.searchMaterials")} placeholder={t("manufacturing.searchMaterials")} className="w-full sm:max-w-sm" /></div>}
 
+      {singleScrollOperationEditor ? (data.length ? <div className="p-2">
+        <DirectOperations rows={workOrderSteps(data, operationHead)} catalog={[]}
+          onChange={steps => {
+            if (disabled) return;
+            const next = reorderWorkOrder(data, steps, operationRules || []);
+            rowStructureVersion.current += 1;
+            if (next.rules.some((rule, index) => rule !== operationRules[index])) onOperationRulesChange?.(next.rules);
+            update(next.rows);
+          }}
+          renderDetails={(_, { orderIndex }) => <>
+            {renderOperationComparison(data[orderIndex])}
+            <dl className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+              {visibleColumns.filter(col => !["operation", "workstation", "time_in_mins"].includes(col.field) && data[orderIndex][col.field])
+                .map(col => <div key={col.field}><dt>{col.label}</dt><dd>{renderCell(data[orderIndex], col, orderIndex, true)}</dd></div>)}
+            </dl>
+          </>}
+          orderView={{
+            movable: !disabled && columns.some(col => col.field === "sequence_id" && !col.readOnly),
+            actions: ({ orderIndex }) => <div className="col-span-full row-start-3 flex min-w-0 flex-wrap items-center justify-end gap-1 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:mt-4 lg:max-w-40">
+              {rowAttachments && renderAttachmentActions(data[orderIndex], orderIndex)}
+              {renderActions(orderIndex)}
+            </div>,
+            fields: ({ orderIndex }) => visibleColumns.filter(col => ["workstation", "time_in_mins"].includes(col.field))
+              .map(col => <FormField key={col.field} label={col.label} className={col.field === "workstation" ? "col-span-2 row-start-1 min-w-0 sm:col-span-1 sm:col-start-2" : "min-w-0 sm:col-start-3 sm:row-start-1"}>
+                <div className="flex min-h-8 items-center text-sm">{renderCell(data[orderIndex], col, orderIndex, true)}</div>
+              </FormField>),
+          }} />
+      </div> : emptyMessage) : <>
       <div className={`${responsiveCards ? "" : "md:hidden "}${fillHeight ? "min-h-0 flex-1 overflow-y-auto overscroll-contain" : parentScroll || responsiveCards ? "" : "max-h-[min(28rem,55dvh)] overflow-y-auto overscroll-contain"}`} role="region" aria-label={title} tabIndex={0}>
         {data.length === 0 ? emptyMessage : displayedRows.length === 0 ? <p className="px-3 py-4 text-sm text-muted-foreground">{t("bomCreation.noMatchingProducts")}</p> : displayedRows.map(({ row, rowIndex }) => workOrderMaterialRows ? <div key={row.name || rowIndex} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-border/60 px-3 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]">
           <div className="order-1 min-w-0 text-sm"><p className="break-words font-medium [overflow-wrap:anywhere]">{row.item_code || "—"}</p>{row.item_name && row.item_name !== row.item_code && <p className="break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{row.item_name}</p>}</div>
@@ -619,6 +652,8 @@ export default function ChildTable({
           </TableFooter>}
         </Table>
       </div>}
+
+      </>}
 
       {precisionSupported && precisionState.key === precisionKey && precisionState.error && <p role="alert" className="text-xs text-destructive">{t("bomForm.precisionUnavailable")}</p>}
 
