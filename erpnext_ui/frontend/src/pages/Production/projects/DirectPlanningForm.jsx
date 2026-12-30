@@ -1,3 +1,5 @@
+import AppModal from "../../../components/AppModal";
+import OperationPlanDetails from "./OperationPlanDetails";
 import DirectOperations from "./DirectOperations";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,7 +15,7 @@ import PlanningReviewDialog from "./PlanningReviewDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export default function DirectPlanningForm({ project, data, schedule, visible, operationSource, onOperationSourceChange, onViewPlan, onChangeStart, onItemSelected, schedulesLoading, scheduleError, scheduleUnavailable, warehouses, onWarehouse, onCreated, onReview, canSubmit, reviewingDetails }) {
+export default function DirectPlanningForm({ project, data, schedule, visible, operationSource, onOperationSourceChange, onChangeStart, onItemSelected, schedulesLoading, scheduleError, scheduleUnavailable, warehouses, onWarehouse, onCreated, onReview, canSubmit, reviewingDetails }) {
   const { t } = useTranslation();
   const [items, setItems] = useState([]);
   const [item, setItem] = useState("");
@@ -61,6 +63,17 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
   }, [project, order, line, scheduleName]);
   const rows = preview?.name === scheduleName ? preview?.rows || [] : [];
   const incomplete = !!schedule && (!rows.length || rows.some(row => !row.workstation || !(Number(row.time_in_mins) > 0)));
+  const [showOperations, setShowOperations] = useState(false);
+  const onViewPlan = () => setShowOperations(true);
+  const closeOperations = () => setShowOperations(false);
+  const operationEditor = schedule && <DirectOperations
+    rows={rows}
+    error={preview?.name === scheduleName && preview.error}
+    onChange={next => {
+      requestKey.current = null;
+      setPreview({ name: scheduleName, rows: next });
+    }}
+  />;
   const createPlan = async (planOptions) => {
     if (incomplete) throw new Error(t("manufacturing.completeOperations", { defaultValue: "Complete workstation and time for each operation in the plan review." }));
     if (!requestKey.current) requestKey.current = crypto.randomUUID();
@@ -123,14 +136,22 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
     </div></div>}
     {!loading && !items.length && <p className="mt-3 text-sm text-muted-foreground">{t("bomCreation.noSalesItems")}</p>}
     {canCreate && <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-border/60 pt-3">{canSubmit && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setReviewAction({ submitAfterSave: false })}>{t("manufacturing.saveDraft", { defaultValue: "Save Draft" })}</Button>}<Button type="button" size="sm" disabled={canSubmit === null || busy} onClick={() => setReviewAction({ submitAfterSave: Boolean(canSubmit) })}>{schedule && canSubmit ? t("manufacturing.createPlanAndOrder", { defaultValue: "Submit Plan and Create Work Order" }) : t(canSubmit ? "productionPlanForm.saveAndSubmit" : "common.save")}</Button></div>}
-    <PlanningReviewDialog incomplete={incomplete} show={Boolean(reviewAction) && !reviewingDetails} onClose={() => setReviewAction(null)} onConfirm={() => { const submitAfterSave = Boolean(reviewAction?.submitAfterSave); setReviewAction(null); submit(submitAfterSave); }} onCheck={review} saving={busy} submitAfterSave={reviewAction?.submitAfterSave} schedule={schedule} onViewPlan={onViewPlan} operationSource={operationSource} onOperationSourceChange={onOperationSourceChange} entries={[
+    {schedule && showOperations && <AppModal show onClose={closeOperations} width="xl"
+      title={t("manufacturing.viewOperationPlanning", { defaultValue: "View Operation Planning" })}
+      footer={<Button type="button" onClick={closeOperations}>{t("common.done")}</Button>}>
+      <details className="mb-4 rounded-lg border p-3">
+        <summary className="cursor-pointer break-words text-sm font-medium">{t("operationPlanning.title")} · {schedule.name}</summary>
+        <OperationPlanDetails schedule={schedule} projectName={data.project.project_name || project} />
+      </details>
+      {operationEditor}
+    </AppModal>}
+    <PlanningReviewDialog incomplete={incomplete} show={Boolean(reviewAction) && !reviewingDetails && !showOperations} onClose={() => setReviewAction(null)} onConfirm={() => { const submitAfterSave = Boolean(reviewAction?.submitAfterSave); setReviewAction(null); submit(submitAfterSave); }} onCheck={review} saving={busy} submitAfterSave={reviewAction?.submitAfterSave} schedule={schedule} onViewPlan={onViewPlan} operationSource={operationSource} onOperationSourceChange={onOperationSourceChange} entries={[
       { id: "materials", label: t("productionPlanForm.materials") },
       { id: "materialOptions", label: t("productionPlanForm.materialOptions") },
       { id: "subassemblies", label: t("productionPlanForm.subassemblies") },
       { id: "additional", label: t("productionPlanForm.additional") },
     ]}>
-      {schedule && <DirectOperations rows={rows} error={preview?.name === scheduleName && preview.error}
-        onChange={next => { requestKey.current = null; setPreview({ name: scheduleName, rows: next }); }} />}
+      {operationEditor}
     </PlanningReviewDialog>
   </FormSection></div>;
 }
