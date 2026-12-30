@@ -55,9 +55,11 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
     if (!scheduleName) return;
     let active = true;
     get("method/erpnext_ui.direct_planning.preview_direct_operations", {
-      project, sales_order: order, sales_order_item: line, operation_plan: scheduleName,
+      project, sales_order: order, sales_order_item: line, operation_plan: scheduleName, include_catalog: 1,
     }).then(response => {
-      if (active) setPreview({ name: scheduleName, rows: response.message });
+      if (!active) return;
+      const { rows, catalog } = response.message;
+      setPreview({ name: scheduleName, rows, catalog: [...rows, ...catalog] });
     }).catch(e => { if (active) setPreview({ name: scheduleName, error: e.message }); });
     return () => { active = false; };
   }, [project, order, line, scheduleName]);
@@ -66,14 +68,15 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
   const [showOperations, setShowOperations] = useState(false);
   const onViewPlan = () => setShowOperations(true);
   const closeOperations = () => setShowOperations(false);
-  const operationEditor = schedule && <DirectOperations
+  const operationEditor = schedule && <OperationPlanDetails schedule={schedule} projectName={data.project.project_name || project}
+    renderOperations={renderDetails => <DirectOperations renderDetails={renderDetails} catalog={preview?.name === scheduleName ? preview.catalog || [] : []}
     rows={rows}
     error={preview?.name === scheduleName && preview.error}
     onChange={next => {
       requestKey.current = null;
-      setPreview({ name: scheduleName, rows: next });
+      setPreview(previous => ({ ...previous, rows: next }));
     }}
-  />;
+  />} />;
   const createPlan = async (planOptions) => {
     if (incomplete) throw new Error(t("manufacturing.completeOperations", { defaultValue: "Complete workstation and time for each operation in the plan review." }));
     if (!requestKey.current) requestKey.current = crypto.randomUUID();
@@ -139,10 +142,6 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
     {schedule && showOperations && <AppModal show onClose={closeOperations} width="xl"
       title={t("manufacturing.viewOperationPlanning", { defaultValue: "View Operation Planning" })}
       footer={<Button type="button" onClick={closeOperations}>{t("common.done")}</Button>}>
-      <details className="mb-4 rounded-lg border p-3">
-        <summary className="cursor-pointer break-words text-sm font-medium">{t("operationPlanning.title")} · {schedule.name}</summary>
-        <OperationPlanDetails schedule={schedule} projectName={data.project.project_name || project} />
-      </details>
       {operationEditor}
     </AppModal>}
     <PlanningReviewDialog incomplete={incomplete} show={Boolean(reviewAction) && !reviewingDetails && !showOperations} onClose={() => setReviewAction(null)} onConfirm={() => { const submitAfterSave = Boolean(reviewAction?.submitAfterSave); setReviewAction(null); submit(submitAfterSave); }} onCheck={review} saving={busy} submitAfterSave={reviewAction?.submitAfterSave} schedule={schedule} onViewPlan={onViewPlan} operationSource={operationSource} onOperationSourceChange={onOperationSourceChange} entries={[

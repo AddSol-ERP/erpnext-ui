@@ -663,6 +663,12 @@
   "goBack": "वापस जाएँ"
  },
  "manufacturing": {
+  "addOperation": "ऑपरेशन जोड़ें",
+  "removeOperation": "हटाएँ",
+  "requireOperation": "सहेजने से पहले कम से कम एक ऑपरेशन जोड़ें।",
+  "holdPoint": "होल्ड पॉइंट",
+  "beforeStart": "शुरू करने से पहले",
+  "afterWork": "काम के बाद",
   "chooseOperation": "ऑपरेशन चुनें",
   "unmappedHead": "मैपिंग उपलब्ध नहीं है। केवल इस BOM के लिए बिना मैपिंग वाला ऑपरेशन चुनें।",
   "multipleMappings": "इस हेड के लिए एक से अधिक ऑपरेशन हैं। एक चुनें।",

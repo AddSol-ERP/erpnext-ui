@@ -663,6 +663,12 @@
   "goBack": "ارجع"
  },
  "manufacturing": {
+  "addOperation": "إضافة عملية",
+  "removeOperation": "إزالة",
+  "requireOperation": "أضف عملية واحدة على الأقل قبل الحفظ.",
+  "holdPoint": "نقطة توقف",
+  "beforeStart": "قبل البدء",
+  "afterWork": "بعد العمل",
   "chooseOperation": "اختر العملية",
   "unmappedHead": "لا يوجد ربط متاح. اختر عملية غير مرتبطة لقائمة المواد هذه فقط.",
   "multipleMappings": "توجد عدة عمليات لهذا البند. اختر واحدة.",

@@ -101,6 +101,21 @@ class DirectPlanningTest(unittest.TestCase):
 		self.frappe.get_list = Mock(return_value=[])
 		self.assertEqual(self.module.operation_defaults(schedule, None)[0]["choices"], [])
 
+	def test_edit_membership_revalidates_added_operation_and_allows_omissions(self):
+		cut = Doc(name="Cut", custom_operation_head="C")
+		weld = Doc(name="Weld", custom_operation_head="W")
+		self.frappe.get_list = Mock(side_effect=[[cut], [cut, weld]])
+		self.documents["Workstation", "A"] = Doc(hour_rate=50)
+		self.documents["Routing", "R"] = Doc(operations=[Doc(operation="Weld", workstation="A", time_in_mins=20)])
+		catalog = []
+		defaults = self.module.operation_defaults(Doc(schedule_items=[Doc(operation_head="C")]), "R", catalog)
+		self.assertEqual([row["operation"] for row in catalog], ["Weld"])
+		row = dict(catalog[0], sequence_id=1)
+		self.assertEqual(self.module.confirmed_operations(defaults, [row], catalog)[0]["operation"], "Weld")
+		for invalid in ([], [dict(row, operation="Hidden")], [dict(row, custom_operation_head="C")], [row, row]):
+			with self.assertRaises(ValueError):
+				self.module.confirmed_operations(defaults, invalid, catalog)
+
 	def test_stock_placeholder_is_rejected(self):
 		self.placeholder.is_stock_item = 1
 		with self.assertRaisesRegex(ValueError, "non-stock"):

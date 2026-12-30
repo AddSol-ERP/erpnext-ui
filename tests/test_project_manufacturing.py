@@ -78,6 +78,14 @@ class ManufacturingTests(unittest.TestCase):
 		self.assertEqual([row.sequence_id for row in order.operations], [1, 2])
 		self.assertEqual([(row.operation_row, row.approval_template) for row in order.custom_approval_rules], [("O2", "HOLD")])
 
+	def test_direct_order_keeps_added_rows_and_omits_removed_hold_points(self):
+		order = Doc(operations=[Doc(name=head, operation=head, custom_operation_head=head) for head in ("Cut", "Weld")])
+		schedule = Doc(schedule_items=[Doc(operation_head="Drill", approval_template="Removed"),
+			Doc(operation_head="Cut", approval_template="Keep")])
+		manufacturing.apply_planned_operations(order, schedule, {"Cut": 2, "Weld": 1})
+		self.assertEqual([row.operation for row in order.operations], ["Weld", "Cut"])
+		self.assertEqual([rule.approval_template for rule in order.custom_approval_rules], ["Keep"])
+
 	def test_direct_order_preserves_groups_and_dates_by_head(self):
 		order = Doc(operations=[Doc(name=head, operation=head, custom_operation_head=head)
 			for head in ("Cut", "Weld", "Drill")])

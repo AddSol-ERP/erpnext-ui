@@ -10,7 +10,7 @@ import { fetchAttachmentConfig } from "../../../lib/attachments";
 import { OperationResourceSummary } from "./PlannedResources.jsx";
 import { planLevelResources, resourceText } from "./plannedResourceData";
 
-export default function OperationPlanDetails({ schedule, projectName, scrollable = false }) {
+export default function OperationPlanDetails({ schedule, projectName, scrollable = false, renderOperations }) {
   const { t } = useTranslation();
   const [state, setState] = useState({ key: "", plan: null, error: "" });
   const [attachmentsEnabled, setAttachmentsEnabled] = useState(false);
@@ -38,6 +38,26 @@ export default function OperationPlanDetails({ schedule, projectName, scrollable
   ];
   const plan = state.key === key ? state.plan : null;
   const rows = plan?.items || [];
+  const renderDetails = head => {
+    const item = rows.find(row => row.operation_head === head);
+    if (!item) return null;
+    const approvals = [
+      item.before_start_template && t("manufacturing.beforeStart") + ": " + item.before_start_template,
+      item.after_work_template && t("manufacturing.afterWork") + ": " + item.after_work_template,
+      item.approval_template,
+    ].filter(Boolean);
+    return <div className="space-y-1 break-words text-xs text-muted-foreground">
+      {item.description && <p>{plainText(item.description)}</p>}
+      <div className="flex flex-wrap items-center gap-3">
+        <span>{t("manufacturing.start")}: {item.start_date || "—"}</span>
+        <span>{t("manufacturing.plannedEnd")}: {item.end_date || "—"}</span>
+        {!!approvals.length && <span>{t("manufacturing.holdPoint")}: {approvals.join(" · ")}</span>}
+        {attachmentsEnabled && <Button type="button" variant="outline" size="sm" disabled={!item.name}
+          onClick={() => setAttachmentScope({ row: item.name, label: head })}>{t("attachments.open")}</Button>}
+      </div>
+      <OperationResourceSummary resources={plan.resources} head={head} />
+    </div>;
+  };
   const description = plainText(schedule.description);
   const headLabel = t("operationPlanning.title");
   return <div className="space-y-2">
@@ -45,7 +65,7 @@ export default function OperationPlanDetails({ schedule, projectName, scrollable
     {!!plan?.resources?.length && <p className="text-xs text-muted-foreground">{t("operationPlanning.resourcesReferenceHelp")}</p>}
     {planLevelResources(plan?.resources).length > 0 && <p className="break-words text-xs text-muted-foreground [overflow-wrap:anywhere]"><span className="font-medium">{t("operationPlanning.planResources")}:</span> {planLevelResources(plan?.resources).map(resourceText).join("; ")}</p>}
     <section>
-      {state.key !== key ? <p className="py-2 text-sm text-muted-foreground">{t("common.loading")}</p> : state.error ? <p role="alert" className="py-2 text-sm text-destructive">{state.error}</p> : !state.plan ? <p role="alert" className="py-2 text-sm text-destructive">{t("operationPlanning.noLinePlan")}</p> : !rows.length ? <p className="py-2 text-sm text-muted-foreground">{t("manufacturing.noOperations")}</p> : <div className={scrollable ? "mt-2 max-h-[50vh] overflow-y-auto overscroll-contain" : "mt-2"} role="region" aria-label={headLabel} tabIndex={scrollable ? 0 : undefined}>
+      {renderOperations ? <>{state.key === key && state.error && <p role="alert">{state.error}</p>}{renderOperations(renderDetails)}</> : state.key !== key ? <p className="py-2 text-sm text-muted-foreground">{t("common.loading")}</p> : state.error ? <p role="alert" className="py-2 text-sm text-destructive">{state.error}</p> : !state.plan ? <p role="alert" className="py-2 text-sm text-destructive">{t("operationPlanning.noLinePlan")}</p> : !rows.length ? <p className="py-2 text-sm text-muted-foreground">{t("manufacturing.noOperations")}</p> : <div className={scrollable ? "mt-2 max-h-[50vh] overflow-y-auto overscroll-contain" : "mt-2"} role="region" aria-label={headLabel} tabIndex={scrollable ? 0 : undefined}>
         <div className="hidden sm:block"><Table><TableHeader className="sticky top-0 z-10 bg-card"><TableRow className="hover:bg-transparent"><TableHead className="w-12">#</TableHead><TableHead>{t("operationPlanning.title")}</TableHead><TableHead>{t("manufacturing.holdPoint", { defaultValue: "Hold Point" })}</TableHead><TableHead>{t("manufacturing.start", { defaultValue: "Start" })}</TableHead><TableHead>{t("manufacturing.plannedEnd", { defaultValue: "End" })}</TableHead>{attachmentsEnabled && <TableHead>{t("attachments.open")}</TableHead>}</TableRow></TableHeader><TableBody>{rows.map((row, index) => <TableRow key={`${row.operation_head}-${index}`} className="hover:bg-transparent"><TableCell className="align-top tabular-nums text-muted-foreground">{index + 1}</TableCell><TableCell className="align-top"><span className="font-medium">{row.operation_head}</span>{row.description && <p className="whitespace-normal break-words text-xs text-muted-foreground">{plainText(row.description)}</p>}<OperationResourceSummary resources={plan?.resources} head={row.operation_head} /></TableCell><TableCell className="align-top">{[row.before_start_template && `Before Start: ${row.before_start_template}`, row.after_work_template && `After Work: ${row.after_work_template}`, row.approval_template].filter(Boolean).join(" · ") || "—"}</TableCell><TableCell className="align-top tabular-nums">{row.start_date || "—"}</TableCell><TableCell className="align-top tabular-nums">{row.end_date || "—"}</TableCell>{attachmentsEnabled && <TableCell><Button type="button" variant="outline" size="sm" disabled={!row.name} onClick={() => setAttachmentScope({ row: row.name, label: row.operation_head })}>{t("attachments.open")}</Button></TableCell>}</TableRow>)}</TableBody></Table></div>
         <ol className="divide-y divide-border/60 sm:hidden">{rows.map((row, index) => <li key={`${row.operation_head}-${index}`} className="space-y-1 py-2 text-sm"><p className="break-words"><span className="me-2 tabular-nums text-muted-foreground">{index + 1}.</span><span className="font-medium">{row.operation_head}</span></p>{row.description && <p className="break-words text-xs text-muted-foreground">{plainText(row.description)}</p>}<OperationResourceSummary resources={plan?.resources} head={row.operation_head} /><p className="break-words text-xs text-muted-foreground">{t("manufacturing.holdPoint", { defaultValue: "Hold Point" })}: {[row.before_start_template && `Before Start: ${row.before_start_template}`, row.after_work_template && `After Work: ${row.after_work_template}`, row.approval_template].filter(Boolean).join(" · ") || "—"}</p><p className="text-xs tabular-nums text-muted-foreground">{row.start_date || "—"} – {row.end_date || "—"}</p>{attachmentsEnabled && <Button type="button" variant="outline" size="sm" disabled={!row.name} onClick={() => setAttachmentScope({ row: row.name, label: row.operation_head })}>{t("attachments.open")}</Button>}</li>)}</ol>
       </div>}

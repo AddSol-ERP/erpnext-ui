@@ -58,7 +58,7 @@ def prepare_bom(project, production_item):
 	return bom
 
 
-def operation_defaults(schedule, routing):
+def operation_defaults(schedule, routing, catalog=None):
 	"""Only a unique routing row for the mapped Operation supplies defaults."""
 	heads = [item.operation_head for item in schedule.schedule_items]
 	if not heads or len(set(heads)) != len(heads):
@@ -80,6 +80,11 @@ def operation_defaults(schedule, routing):
 			"time_in_mins": source.get("time_in_mins"), "batch_size": source.get("batch_size") or 1,
 			"description": source.get("description"), "hour_rate": source.get("hour_rate")}
 
+	if catalog is not None:
+		for op in frappe.get_list("Operation", fields=["name", "custom_operation_head"],
+			order_by="name asc", limit_page_length=0):
+			if op.custom_operation_head not in heads:
+				catalog.append(dict(defaults(op.name), custom_operation_head=op.custom_operation_head or None))
 	unassigned = []
 	if any(head not in mapped for head in heads):
 		unassigned = frappe.get_list("Operation", filters={"custom_operation_head": ["is", "not set"]},
@@ -97,7 +102,7 @@ def operation_defaults(schedule, routing):
 
 
 @frappe.whitelist(allow_guest=False)
-def preview_direct_operations(project, sales_order, sales_order_item, operation_plan):
+def preview_direct_operations(project, sales_order, sales_order_item, operation_plan, include_catalog=0):
 	from erpnext_ui.operation_planning import validate_selected_schedule
 
 	order = frappe.get_doc("Sales Order", sales_order)
@@ -107,13 +112,20 @@ def preview_direct_operations(project, sales_order, sales_order_item, operation_
 		frappe.throw("Select a valid project sales order line.")
 	bom = prepare_bom(project, line.item_code)
 	schedule = validate_selected_schedule(operation_plan, project, bom.company, sales_order, sales_order_item)
+	if str(include_catalog) == "1":
+		catalog = []
+		rows = operation_defaults(schedule, bom.routing, catalog)
+		return {"rows": rows, "catalog": catalog}
 	return operation_defaults(schedule, bom.routing)
 
 
-def confirmed_operations(defaults, rows):
-	if not isinstance(rows, list) or len(rows) != len(defaults):
+def confirmed_operations(defaults, rows, catalog=None):
+	if not isinstance(rows, list) or not rows:
 		frappe.throw("Review all planned operations before creating the BOM.")
 	expected = {row["custom_operation_head"]: row for row in defaults}
+	additions = {row["operation"]: row for row in catalog or []}
+	planned_heads = set(expected)
+	used_heads = set()
 	used = set()
 	result = []
 	previous = 0
@@ -121,7 +133,14 @@ def confirmed_operations(defaults, rows):
 		if not isinstance(row, dict) or not isinstance(row.get("operation"), str):
 			frappe.throw("Invalid planned operation.")
 		head = row.get("custom_operation_head")
-		op = expected.pop(head, None) if isinstance(head, str) else None
+		if head is not None and not isinstance(head, str):
+			frappe.throw("Invalid operation head.")
+		if head and head in used_heads:
+			frappe.throw(f"Operation Head {head} can only be used once.")
+		used_heads.add(head)
+		op = expected.get(head) if head in planned_heads else additions.get(row["operation"])
+		if op and op["custom_operation_head"] != head:
+			frappe.throw("Operation mapping changed. Refresh the operation plan.")
 		if op and "choices" in op:
 			choice = next((item for item in op["choices"] if item["operation"] == row["operation"]), None)
 			op = dict(choice, custom_operation_head=head) if choice else None
@@ -265,7 +284,9 @@ def create_documents(project, production_item, quantity, source_warehouse, fg_wa
 	if operation_plan:
 		from erpnext_ui.operation_planning import validate_selected_schedule
 		schedule = validate_selected_schedule(operation_plan, project, bom.company, sales_order, sales_order_item)
-		operations = confirmed_operations(operation_defaults(schedule, bom.routing), operation_rows)
+		catalog = []
+		defaults = operation_defaults(schedule, bom.routing, catalog)
+		operations = confirmed_operations(defaults, operation_rows, catalog)
 		bom.routing = None
 		bom.with_operations = 1
 		bom.set("operations", operations)

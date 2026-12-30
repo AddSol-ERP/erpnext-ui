@@ -298,7 +298,7 @@ def prepare_plan(project, source, source_name, qty, source_warehouse, fg_warehou
 
 
 def apply_planned_operations(order, schedule, sequences=None):
-	"""Use only unambiguous BOM operations, in the schedule's order.
+	"""Use the confirmed direct BOM list or match regular BOM rows in schedule order.
 
 	A schedule head has no duration or workstation. Copying these from a unique
 	existing BOM operation preserves the data ERPNext needs to schedule work.
@@ -311,9 +311,16 @@ def apply_planned_operations(order, schedule, sequences=None):
 	chosen = []
 	for planned in schedule.schedule_items:
 		matches = by_head.get(planned.operation_head, [])
+		if sequences is not None and not matches:
+			continue
 		if len(matches) != 1:
 			frappe.throw(f"Operation head {planned.operation_head} needs exactly one matching BOM operation; found {len(matches)}. Update the BOM or choose BOM operations.")
 		chosen.append((planned, matches[0]))
+	if sequences is not None:
+		planned_names = {row.operation for _, row in chosen}
+		chosen.extend((None, row) for row in order.operations if row.operation not in planned_names)
+		if len(chosen) != len(sequences) or {row.operation for _, row in chosen} != set(sequences):
+			frappe.throw("Work Order operations must match the generated BOM.")
 	if not chosen:
 		frappe.throw("The selected operation plan has no operations.")
 	if sequences is not None:
@@ -325,6 +332,8 @@ def apply_planned_operations(order, schedule, sequences=None):
 	for index, (planned, row) in enumerate(chosen, start=1):
 		row.idx = index
 		row.sequence_id = sequences[row.operation] if sequences is not None else index
+		if planned is None:
+			continue
 		row.custom_operation_head = planned.operation_head
 		row.custom_approval_stage = None
 		row.custom_approval_role = None
