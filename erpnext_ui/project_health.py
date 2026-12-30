@@ -83,6 +83,7 @@ def _empty_health():
 		"cost": {"status": "no_data", "over_budget_percent": None},
 		"quality": {"status": "no_data", "accepted": 0, "rejected": 0, "pending": 0},
 		"schedule": {"status": "no_data", "days_late": None},
+		"operation_progress": {"status": "no_data", "operational_percent": None, "financial_percent": None},
 	}
 
 
@@ -176,6 +177,86 @@ def _quality_counts(project_names):
 	return counts
 
 
+def operation_progress_summaries(projects):
+	"""Weight finished operation contributions by each submitted Work Order quantity.
+
+	Only records returned by permission-aware list queries contribute. A Job Card
+	marks its operation complete when its submitted status is Completed; older
+	cards without ``operation_id`` match by Work Order + Operation.
+	"""
+	if not projects or not (
+		frappe.has_permission("Work Order", "read") and frappe.has_permission("Job Card", "read")
+	):
+		return {}
+	operation_meta = frappe.get_meta("Work Order Operation", cached=True)
+	progress_fields = ("custom_operation_percent", "custom_finance_percent")
+	if not all(operation_meta.has_field(field) for field in progress_fields):
+		return {}
+	work_orders = frappe.get_list(
+		"Work Order",
+		filters={"project": ["in", [project.name for project in projects]], "docstatus": 1},
+		fields=["name", "project", "qty"],
+		limit_page_length=0,
+	)
+	if not work_orders:
+		return {}
+	work_order_names = [row.name for row in work_orders]
+	# Parent Work Orders came from get_list above, which applies document read permissions.
+	operations = frappe.get_all(
+		"Work Order Operation",
+		filters={"parent": ["in", work_order_names], "parenttype": "Work Order"},
+		fields=["name", "parent", "operation", "custom_operation_percent", "custom_finance_percent"],
+	)
+	if not operations:
+		return {}
+	job_cards = frappe.get_list(
+		"Job Card",
+		filters={
+			"work_order": ["in", work_order_names],
+			"docstatus": 1,
+			"status": "Completed",
+			"is_corrective_job_card": 0,
+		},
+		fields=["work_order", "operation", "operation_id"],
+		limit_page_length=0,
+	)
+	finished_ids = {row.operation_id for row in job_cards if row.operation_id}
+	finished_keys = {(row.work_order, row.operation) for row in job_cards if not row.operation_id}
+	by_work_order = {}
+	for row in operations:
+		finished = row.name in finished_ids or (row.parent, row.operation) in finished_keys
+		progress = by_work_order.setdefault(row.parent, [0, 0])
+		if finished:
+			progress[0] += flt(row.custom_operation_percent)
+			progress[1] += flt(row.custom_finance_percent)
+	weights = {row.name: max(flt(row.qty), 0) for row in work_orders}
+	weighted = {project.name: [0, 0, 0, 0] for project in projects}
+	for order in work_orders:
+		weight = weights[order.name]
+		if weight <= 0:
+			continue
+		progress = by_work_order.get(order.name)
+		if progress is None:
+			continue
+		entry = weighted[order.project]
+		# Multi-level Work Orders can contain operations from more than one BOM;
+		# cap each measure at 100 before combining production quantities.
+		entry[0] += min(progress[0], 100) * weight
+		entry[1] += min(progress[1], 100) * weight
+		entry[2] += weight
+		entry[3] += 1
+	return {
+		name: {
+			"status": "available",
+			"operational_percent": round(values[0] / values[2], 1),
+			"financial_percent": round(values[1] / values[2], 1),
+			"work_orders": values[3],
+		}
+		for name, values in weighted.items()
+		if values[2] > 0
+	}
+
+
 @frappe.whitelist(allow_guest=False)
 def get_project_health(projects=None):
 	"""Return bounded traffic-light summaries for Project records the caller may read."""
@@ -241,5 +322,11 @@ def get_project_health(projects=None):
 			result[name]["quality"] = {"status": status, **counts}
 	except Exception:
 		frappe.log_error(title="Project health quality summary failed", message=frappe.get_traceback())
+
+	try:
+		for name, progress in operation_progress_summaries(projects).items():
+			result[name]["operation_progress"] = progress
+	except Exception:
+		frappe.log_error(title="Project operation progress summary failed", message=frappe.get_traceback())
 
 	return {"projects": result}

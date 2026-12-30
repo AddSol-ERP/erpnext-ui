@@ -3,6 +3,8 @@
 import frappe
 from frappe.utils import strip_html_tags
 
+from erpnext_ui.project_health import operation_progress_summaries
+
 KINDS = {
 	"plans": ("Production Plan", None),
 	"orders": ("Work Order", None),
@@ -111,9 +113,10 @@ def dashboard(project):
 			statuses[status] = statuses.get(status, 0) + 1
 		statistics[kind] = {"total": len(rows), "statuses": statuses,
 			"can_create": bool(frappe.has_permission(doctype, "create"))}
+	operation_progress = operation_progress_summaries([p]).get(p.name)
 	return {"project": {"name": p.name, "project_name": p.project_name, "company": p.company,
 		"status": p.status, "is_active": p.is_active, "percent_complete": p.percent_complete,
-		"expected_end_date": p.expected_end_date}, "statistics": statistics}
+		"expected_end_date": p.expected_end_date, "operation_progress": operation_progress}, "statistics": statistics}
 
 
 @frappe.whitelist()

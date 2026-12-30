@@ -196,6 +196,22 @@ def create_predesign_custom_fields():
 				"then to this row's hour_rate."
 			),
 		},
+		{
+			"dt": "BOM Operation",
+			"fieldname": "custom_operation_percent",
+			"label": "Operational Progress (%)",
+			"fieldtype": "Int",
+			"insert_after": "custom_after_work_template",
+			"description": "Operational progress contributed when this operation's Job Card is finished.",
+		},
+		{
+			"dt": "BOM Operation",
+			"fieldname": "custom_finance_percent",
+			"label": "Financial Progress (%)",
+			"fieldtype": "Int",
+			"insert_after": "custom_operation_percent",
+			"description": "Financial progress contributed when this operation's Job Card is finished.",
+		},
 		# --- Work Order operation snapshots ------------------------------
 		# Written once while the Work Order is still a draft so a later edit
 		# to the Routing, BOM or Operation cannot rewrite history.
@@ -217,10 +233,38 @@ def create_predesign_custom_fields():
 			"insert_after": "custom_operation_head",
 			"description": "Snapshot of the budget rate (company currency) when this Work Order was prepared.",
 		},
+		{
+			"dt": "Work Order Operation",
+			"fieldname": "custom_operation_percent",
+			"label": "Operational Progress (%)",
+			"fieldtype": "Int",
+			"insert_after": "custom_budget_rate",
+			"read_only": 1,
+			"description": "Snapshot of operational progress weight from the source Routing / BOM.",
+		},
+		{
+			"dt": "Work Order Operation",
+			"fieldname": "custom_finance_percent",
+			"label": "Financial Progress (%)",
+			"fieldtype": "Int",
+			"insert_after": "custom_operation_percent",
+			"read_only": 1,
+			"description": "Snapshot of financial progress weight from the source Routing / BOM.",
+		},
 	]
 
 	for field in fields:
-		if frappe.db.exists("Custom Field", {"dt": field["dt"], "fieldname": field["fieldname"]}):
+		existing = frappe.db.get_value(
+			"Custom Field", {"dt": field["dt"], "fieldname": field["fieldname"]}, "name"
+		)
+		if existing:
+			if field["dt"] == "BOM Operation" and field["fieldname"] in (
+				"custom_operation_percent",
+				"custom_finance_percent",
+			):
+				frappe.db.set_value(
+					"Custom Field", existing, "insert_after", field["insert_after"], update_modified=False
+				)
 			continue
 		frappe.get_doc(
 			{

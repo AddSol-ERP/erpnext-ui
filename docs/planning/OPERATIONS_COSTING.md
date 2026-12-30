@@ -39,8 +39,8 @@ are created, existing rows are never touched.
 | --- | --- | --- | --- |
 | `Operation` | `custom_operation_head` | Link -> Operation Head | master default |
 | `Operation` | `custom_budget_rate` | Currency | per hour, company currency; **never seeded** |
-| `BOM Operation` | `custom_operation_head`, `custom_budget_rate` | Link / Currency | covers `Routing.operations` *and* `BOM.operations` (one child DocType) |
-| `Work Order Operation` | same two | Link / Currency | snapshot, written while the Work Order is still a draft |
+| `BOM Operation` | `custom_operation_head`, `custom_budget_rate`, `custom_operation_percent`, `custom_finance_percent` | Link / Currency / whole-number percentages | covers `Routing.operations` *and* `BOM.operations` (one child DocType); each percentage is 0–100 and each Routing total is at most 100 |
+| `Work Order Operation` | same four | Link / Currency / whole-number percentages | snapshot, written while the Work Order is still a draft |
 
 `custom_` keeps them clear of anything ERPNext may add. Existing non-prefixed
 fields this app already owned (`Item.cost_head`, `Quotation.predesign_cost`,
@@ -60,6 +60,13 @@ Two rules keep that honest:
 * the report's **Rate Source** column says which of the two priced each row
   (*Budget Rate* / *Workstation hour_rate*), so a fallback row is never mistaken
   for an approved one.
+
+The two progress weights follow the same Routing → BOM → Work Order path, but
+are not defaults on the Operation master. Blank values contribute zero and
+explicit zeroes are copied. Routing validation rejects non-whole values, values
+outside 0–100, and a total above 100 for either dimension. Work Order values are
+read-only snapshots so later changes to a Routing or BOM do not rewrite the
+progress basis of existing manufacturing work.
 
 `hour_rate` itself still drives ERPNext's `operating_cost`; this app reads it only
 as the labelled fallback above and never writes it.
@@ -270,6 +277,22 @@ report roles, `options: "currency"` on every currency column.
 * Planned dates are only calendar-correct once Workstation working hours and
   holiday lists exist; otherwise they are start + duration. The report says so in
   its message instead of hiding it.
+
+### Project operation progress
+
+Project operational and financial progress are separate from ERPNext's native
+`Project.percent_complete`. A Work Order operation contributes its two Routing
+weights only after a submitted Job Card for that operation has status
+`Completed` (the Desk action is Finish). Job Cards match the operation by
+`operation_id`; older cards without that link fall back to Work Order + Operation.
+Draft, cancelled and corrective Job Cards do not count.
+
+Each submitted Work Order's finished-operation totals are capped at 100% per
+dimension. Project progress is the quantity-weighted average of those Work Order
+totals across Work Orders with operation rows and positive planned quantity. A
+missing readable Work Order or Job Card scope yields no progress data rather
+than exposing counts. The Project list card and overview show both percentages;
+native Project completion remains visible as its own value.
 
 ## 8. Rollout
 
