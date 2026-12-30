@@ -71,7 +71,12 @@ export default function ProjectHealthIndicators({ health, completion }) {
           return <div key={dimension} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1">
             <span className="truncate text-[10px] leading-none text-muted-foreground">{label}</span>
             <span className="text-[10px] font-semibold leading-none tabular-nums text-foreground">{Math.round(percent)}%</span>
-            <Progress value={percent} aria-label={label} className="col-span-2 h-1.5" />
+            <Progress
+              value={percent}
+              aria-label={label}
+              className="col-span-2 h-1.5"
+              indicatorClassName={dimension === "operational" ? "bg-success" : "bg-info"}
+            />
           </div>;
         })}
       </div>}

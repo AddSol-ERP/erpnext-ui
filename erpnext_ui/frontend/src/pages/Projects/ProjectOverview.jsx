@@ -59,7 +59,12 @@ function ProjectDashboard({ project }) {
                 <span className="text-xs text-muted-foreground">{t(`projects.health.${dimension}Progress`)}</span>
                 <span className="text-sm font-semibold tabular-nums">{Math.round(percent)}%</span>
               </div>
-              <Progress value={percent} aria-label={t(`projects.health.${dimension}Progress`)} className="h-2" />
+              <Progress
+                value={percent}
+                aria-label={t(`projects.health.${dimension}Progress`)}
+                className="h-2"
+                indicatorClassName={dimension === "operational" ? "bg-success" : "bg-info"}
+              />
             </div>;
           })}
         </div>}

@@ -205,10 +205,14 @@ def operation_progress_summaries(projects):
 	operations = frappe.get_all(
 		"Work Order Operation",
 		filters={"parent": ["in", work_order_names], "parenttype": "Work Order"},
-		fields=["name", "parent", "operation", "custom_operation_percent", "custom_finance_percent"],
+		fields=["name", "parent", "operation", "sequence_id", "bom", "custom_operation_percent", "custom_finance_percent"],
 	)
 	if not operations:
 		return {}
+	# Older submitted Work Orders retain zero-valued custom fields because snapshots
+	# are intentionally immutable. Resolve those legacy zeroes from readable source
+	# BOM/Routing rows at read time so finished work can still contribute progress.
+	weights_by_bom = _source_operation_weights(operations)
 	job_cards = frappe.get_list(
 		"Job Card",
 		filters={
@@ -227,8 +231,9 @@ def operation_progress_summaries(projects):
 		finished = row.name in finished_ids or (row.parent, row.operation) in finished_keys
 		progress = by_work_order.setdefault(row.parent, [0, 0])
 		if finished:
-			progress[0] += flt(row.custom_operation_percent)
-			progress[1] += flt(row.custom_finance_percent)
+			fallback = weights_by_bom.get((row.bom, row.operation, row.sequence_id), (0, 0))
+			progress[0] += flt(row.custom_operation_percent) or fallback[0]
+			progress[1] += flt(row.custom_finance_percent) or fallback[1]
 	weights = {row.name: max(flt(row.qty), 0) for row in work_orders}
 	weighted = {project.name: [0, 0, 0, 0] for project in projects}
 	for order in work_orders:
@@ -255,6 +260,52 @@ def operation_progress_summaries(projects):
 		for name, values in weighted.items()
 		if values[2] > 0
 	}
+
+
+def _source_operation_weights(operations):
+	"""Look up nonzero BOM/Routing progress weights for legacy Work Order rows."""
+	bom_names = sorted({row.bom for row in operations if row.bom})
+	if not bom_names or not frappe.has_permission("BOM", "read"):
+		return {}
+	boms = frappe.get_list(
+		"BOM", filters={"name": ["in", bom_names]}, fields=["name", "routing"], limit_page_length=0
+	)
+	bom_routes = {row.name: row.routing for row in boms if row.routing}
+	bom_rows = frappe.get_all(
+		"BOM Operation",
+		filters={"parenttype": "BOM", "parent": ["in", bom_names]},
+		fields=["parent", "operation", "sequence_id", "custom_operation_percent", "custom_finance_percent"],
+	)
+	weights = {
+		(row.parent, row.operation, row.sequence_id): (
+			flt(row.custom_operation_percent), flt(row.custom_finance_percent)
+		)
+		for row in bom_rows
+	}
+	routing_names = sorted(set(bom_routes.values()))
+	if not routing_names or not frappe.has_permission("Routing", "read"):
+		return {(bom, operation, sequence): value for (bom, operation, sequence), value in weights.items()}
+	readable_routes = set(
+		frappe.get_list("Routing", filters={"name": ["in", routing_names]}, pluck="name", limit_page_length=0)
+	)
+	routing_rows = frappe.get_all(
+		"BOM Operation",
+		filters={"parenttype": "Routing", "parent": ["in", list(readable_routes)]},
+		fields=["parent", "operation", "sequence_id", "custom_operation_percent", "custom_finance_percent"],
+	) if readable_routes else []
+	routing_weights = {
+		(route, row.operation, row.sequence_id): (
+			flt(row.custom_operation_percent), flt(row.custom_finance_percent)
+		)
+		for route, row in ((row.parent, row) for row in routing_rows)
+	}
+	resolved = {}
+	for operation in operations:
+		key = (operation.bom, operation.operation, operation.sequence_id)
+		bom_weight = weights.get(key, (0, 0))
+		route_weight = routing_weights.get((bom_routes.get(operation.bom), operation.operation, operation.sequence_id), (0, 0))
+		resolved[key] = tuple(bom_weight[index] or route_weight[index] for index in range(2))
+	return resolved
 
 
 @frappe.whitelist(allow_guest=False)
