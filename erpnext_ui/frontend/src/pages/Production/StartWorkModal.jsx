@@ -278,7 +278,7 @@ export default function StartWorkModal({
           </label>
           <div id="start-work-project">
             <LinkField
-              doctype="Project"
+              doctype="Project" nameField="project_name"
               value={project}
               onChange={setProject}
               placeholder={t("production.allProjects")}

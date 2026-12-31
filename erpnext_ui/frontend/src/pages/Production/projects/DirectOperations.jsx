@@ -131,8 +131,8 @@ export default function DirectOperations({ rows, catalog, canEditList, renderDet
             <FormField className="col-span-2 row-start-1 min-w-0 sm:col-span-1 sm:col-start-2" required label={t("manufacturing.workstation", { defaultValue: "Workstation" })}>
               <LinkField disabled={!row.operation} doctype="Workstation" value={row.workstation || ""} onChange={workstation => update(row, { workstation })} />
             </FormField>
-            <FormField className="min-w-0" required label={t("manufacturing.durationMinutes", { defaultValue: "Time (minutes)" })}>
-              <Input disabled={!row.operation} type="number" min="0" step="any" value={row.time_in_mins ?? ""} onChange={event => update(row, { time_in_mins: event.target.value })} />
+            <FormField className="min-w-0" required label={t("manufacturing.estimatedDays")}>
+              <Input disabled={!row.operation} type="number" aria-label={t("manufacturing.estimatedDays")} min="0" step="any" value={row.estimated_days ?? ""} onChange={event => update(row, { estimated_days: event.target.value })} />
             </FormField>
             </>}
           </div>

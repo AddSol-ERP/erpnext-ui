@@ -688,6 +688,7 @@
   "stepNumber": "Step {n}",
   "sequence": "Sequence",
   "workstation": "Workstation",
+  "estimatedDays": "Estimated Time (Days)",
   "durationMinutes": "Time (minutes)",
   "completeOperations": "Complete workstation and time for each operation in the plan review.",
   "requiredItems": "Required Items",

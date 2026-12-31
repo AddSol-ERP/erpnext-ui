@@ -368,7 +368,7 @@ export default function WorkOrderPreviewModal({
         <div className="min-w-0 space-y-2 border-b border-border p-3 md:overflow-y-auto md:border-b-0 md:border-e">
       <div className="space-y-2 border-b border-border pb-2 text-sm">
         <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
-        {fullDoc.project && <span className="min-w-0 flex-1 basis-36 break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{projectDetails?.project_name && projectDetails.project_name !== fullDoc.project ? `${projectDetails.project_name} · ${fullDoc.project}` : fullDoc.project}{projectDescription && projectDescription !== projectDetails?.project_name && ` · ${projectDescription}`}</span>}
+        {fullDoc.project && <span className="min-w-0 flex-1 basis-36 break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{projectDetails?.project_name || fullDoc.project}{projectDescription && projectDescription !== projectDetails?.project_name && ` · ${projectDescription}`}</span>}
         <div className="ms-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1"><span className="text-xs text-muted-foreground">{t("production.woQty", { produced: fullDoc.produced_qty || 0, total: fullDoc.qty || 0 })}</span><StatusBadge tone={statusUi.tone}>{t(statusUi.labelKey)}</StatusBadge></div>
         </div>
         <div className="min-w-0">

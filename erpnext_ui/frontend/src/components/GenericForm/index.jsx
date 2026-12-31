@@ -1421,11 +1421,11 @@ export default function GenericFormPage({ embedded, planningAccess }) {
       title: planningSchedule ? t("sales.costAndSchedule.tiles.operationSchedulePlan.title") : isNew
         ? t("common.createNew", { name: decodedDoctype })
         : docTitle,
-      subtitle: planningSchedule ? [projectContext, scheduleProjectName].filter(Boolean).join(" · ") : isNew
+      subtitle: planningSchedule ? (scheduleProjectName || projectContext) : isNew
         ? t("common.createNew", { name: decodedDoctype })
         : t("common.editing", { name: decodedDoctype }),
       breadcrumbs: [
-        ...((planningAccess || (projectContext && decodedDoctype === "PreDesign Cost")) ? operationPlanningBreadcrumbs(t, projectContext) : [
+        ...((planningAccess || (projectContext && decodedDoctype === "PreDesign Cost")) ? operationPlanningBreadcrumbs(t, projectContext, scheduleProjectName) : [
           { label: t("common.home"), path: "/" },
           { label: hubName, path: `/${hub}` },
         ]),
@@ -1495,6 +1495,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
       <Renderer
         key={field.fieldname}
         field={field}
+        nameField={field.options === "Project" && (planningAccess || isWorkOrderForm || isProjectPlan) ? "project_name" : undefined}
         filters={planningSchedule ? scheduleLinkFilters(field.fieldname, doc) : planningAccess && field.fieldname === "parent_operation_head"
           ? (doc.name ? { name: ["!=", doc.name] } : undefined) : undefined}
         value={value}

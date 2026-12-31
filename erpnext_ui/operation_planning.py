@@ -118,6 +118,18 @@ def get_sales_line_schedules(sales_order, sales_order_item):
 				"planned_capacity": row.planned_capacity, "capacity_unit": row.capacity_unit}
 				for scope, rows in (("plan", plan.get("plan_resource_assignments") or []), ("operation", plan.get("resource_assignments") or [])) for row in rows],
 		})
+	# Schedule read access does not imply permission to read linked masters.
+	resources = [row for plan in result for row in plan["resources"]]
+	for source, field in (("Employee", "employee_name"), ("Outsourced Team", "team_name")):
+		rows = [row for row in resources if row["resource_source"] == source and row["resource"]]
+		if not rows or not frappe.has_permission(source, "read"):
+			continue
+		names = {doc.name: doc.get(field) for doc in frappe.get_list(
+			source, filters={"name": ["in", list({row["resource"] for row in rows})]},
+			fields=["name", field], limit_page_length=0,
+		)}
+		for row in rows:
+			row["resource_name"] = names.get(row["resource"])
 	return result
 
 

@@ -684,6 +684,7 @@
   "stepNumber": "الخطوة {n}",
   "sequence": "الترتيب",
   "workstation": "محطة العمل",
+  "estimatedDays": "الوقت المقدر (بالأيام)",
   "durationMinutes": "الوقت (بالدقائق)",
   "completeOperations": "أكمل محطة العمل والوقت لكل عملية عند مراجعة الخطة.",
   "requiredItems": "الأصناف المطلوبة",

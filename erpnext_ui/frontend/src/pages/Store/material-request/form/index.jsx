@@ -1,3 +1,4 @@
+import { useProjectNames } from "@/pages/Production/useProjectNames";
 import { cn } from "cn";
 import { CONTAINER_TIER } from "../../../../config/containers";
 import UomPricingEstimate from "../../../../components/UomPricingEstimate";
@@ -112,6 +113,7 @@ export default function MaterialRequestForm() {
   // What the header project just filled in, so the UI can say so rather than
   // leaving the user to wonder why rows appeared.
   const [bomAdded, setBomAdded] = useState(null);
+  const projectNames = useProjectNames([bomAdded?.project, doc.project, newItem?.project, ...doc.items.map(row => row.project)]);
 
   // The Save button is registered into the page toolbar by an effect that
   // deliberately does not depend on `doc` (re-running it per keystroke would
@@ -914,7 +916,7 @@ export default function MaterialRequestForm() {
           error={fieldErrors.project}
         >
           <LinkField
-            doctype="Project"
+            doctype="Project" nameField="project_name" displayName={projectNames[doc.project] || null}
             value={doc.project}
             onChange={handleHeaderProjectChange}
             placeholder={t("store.projectItems.chooseProject")}
@@ -963,13 +965,13 @@ export default function MaterialRequestForm() {
           >
             {bomAdded.added > 0
               ? t("store.projectItems.filledFromBom", {
-                  project: bomAdded.project,
+                  project: projectNames[bomAdded.project] || bomAdded.project,
                   added: bomAdded.added,
                   total: bomAdded.total,
                 })
               : bomAdded.hasBom
-                ? t("store.projectItems.allPresent", { project: bomAdded.project })
-                : t("store.projectItems.noBom", { project: bomAdded.project })}
+                ? t("store.projectItems.allPresent", { project: projectNames[bomAdded.project] || bomAdded.project })
+                : t("store.projectItems.noBom", { project: projectNames[bomAdded.project] || bomAdded.project })}
           </p>
         ) : null}
 
@@ -998,7 +1000,7 @@ export default function MaterialRequestForm() {
               <div className="col-span-2 md:col-span-2">
                 <FormField label={t("store.labels.projectOptional")}>
                   <LinkField
-                    doctype="Project"
+                    doctype="Project" nameField="project_name" displayName={projectNames[row.project] || null}
                     value={row.project}
                     onChange={(v) => handleProjectChange(i, v)}
                     placeholder={t("store.projectItems.chooseProject", {
@@ -1196,7 +1198,7 @@ export default function MaterialRequestForm() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <FormField label={t("store.labels.projectOptional")}>
               <LinkField
-                doctype="Project"
+                doctype="Project" nameField="project_name" displayName={projectNames[newItem.project] || null}
                 value={newItem.project || ""}
                 onChange={(v) => {
                   updateNewItem("project", v || "");

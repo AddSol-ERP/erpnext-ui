@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { get } from "../../services/api";
 import { Input } from "@/components/ui/input";
+import { useMasterNames } from "../../pages/Production/useProjectNames";
 import { linkSearchTerm } from "./searchTerm";
 
 /** Wait this long after the last keystroke before hitting the search API. */
@@ -11,6 +12,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 export default function LinkField({
   doctype,
   displayName,
+  nameField,
   value,
   onChange,
   placeholder,
@@ -47,6 +49,11 @@ export default function LinkField({
   const [searchError, setSearchError] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
   const [show, setShow] = useState(false);
+  // Resolve labels separately. Link search, exact-match blur and commit always use IDs.
+  const names = useMasterNames(nameField ? [
+    ...(displayName === undefined ? [value] : []), ...(show ? options.map(option => option.value) : []),
+  ] : [], doctype, nameField);
+  const selectedName = (nameField && names[value]) || displayName;
   const [position, setPosition] = useState({});
 
   const inputRef = useRef(null);
@@ -301,8 +308,8 @@ export default function LinkField({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => commit(opt.value)}
             >
-              <span className={doctype === "Item" ? "whitespace-normal break-words text-sm font-medium [overflow-wrap:anywhere]" : "text-sm font-medium"}>{opt.value}</span>
-              {opt.description && (
+              <span className={nameField || doctype === "Item" ? "whitespace-normal break-words text-sm font-medium [overflow-wrap:anywhere]" : "text-sm font-medium"}>{(nameField && names[opt.value]) || opt.value}</span>
+              {nameField && names[opt.value] ? <span className="text-xs text-muted-foreground">{opt.value}</span> : opt.description && (
                 <span className={doctype === "Item" ? "whitespace-normal break-words text-xs text-muted-foreground [overflow-wrap:anywhere]" : "truncate text-xs text-muted-foreground"}>
                   {opt.description}
                 </span>
@@ -330,8 +337,8 @@ export default function LinkField({
           id={id}
           ref={inputRef}
           type="text"
-          value={!show && displayName && query === value ? displayName : query}
-          title={doctype === "Item" ? query : undefined}
+          value={selectedName && (!show || nameField) && query === value ? selectedName : query}
+          title={selectedName || (doctype === "Item" ? query : undefined)}
           onChange={(e) => handleSearch(e.target.value)}
           onFocus={handleFocus}
           onBlur={handleBlur}

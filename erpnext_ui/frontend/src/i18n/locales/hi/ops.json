@@ -684,6 +684,7 @@
   "stepNumber": "चरण {n}",
   "sequence": "क्रम",
   "workstation": "कार्य केंद्र",
+  "estimatedDays": "अनुमानित समय (दिन)",
   "durationMinutes": "समय (मिनट)",
   "completeOperations": "योजना की समीक्षा में हर ऑपरेशन का कार्य केंद्र और समय भरें।",
   "requiredItems": "आवश्यक आइटम",

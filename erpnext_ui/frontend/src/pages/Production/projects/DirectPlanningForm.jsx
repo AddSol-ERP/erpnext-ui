@@ -65,7 +65,7 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
     return () => { active = false; };
   }, [project, order, line, scheduleName]);
   const rows = preview?.name === scheduleName ? preview?.rows || [] : [];
-  const incomplete = !!schedule && (!rows.length || rows.some(row => !row.operation || !row.workstation || !(Number(row.time_in_mins) > 0)));
+  const incomplete = !!schedule && (!rows.length || rows.some(row => !row.operation || !row.workstation || !(Number(row.estimated_days) > 0)));
   const [showOperations, setShowOperations] = useState(false);
   const onViewPlan = () => setShowOperations(true);
   const closeOperations = () => setShowOperations(false);
@@ -86,8 +86,8 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
       source_warehouse: warehouses.source, fg_warehouse: warehouses.fg, planned_start: start.replace("T", " "),
       request_key: requestKey.current, plan_options: planOptions || draftOptions.current ? JSON.stringify(planOptions || draftOptions.current) : undefined,
       operation_plan: schedule?.name,
-      operation_rows: schedule ? JSON.stringify(rows.map(({ operation, custom_operation_head, sequence_id, workstation, time_in_mins }) =>
-        ({ operation, custom_operation_head, sequence_id, workstation, time_in_mins: Number(time_in_mins) }))) : undefined,
+      operation_rows: schedule ? JSON.stringify(rows.map(({ operation, custom_operation_head, sequence_id, workstation, estimated_days }) =>
+        ({ operation, custom_operation_head, sequence_id, workstation, estimated_days: Number(estimated_days) }))) : undefined,
       operation_source: schedule ? "Operation Plan" : undefined,
     });
     if (!response.message?.name) throw new Error(t("manufacturing.planSaveMissingName"));

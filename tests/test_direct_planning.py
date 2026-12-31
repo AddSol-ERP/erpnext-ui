@@ -82,8 +82,30 @@ class DirectPlanningTest(unittest.TestCase):
 		self.assertEqual([op["operation"] for op in ambiguous[1]["choices"]], ["Cut", "Saw"])
 		self.assertIsNone(ambiguous[1]["operation"])
 
+	def test_schedule_days_use_selected_shift_and_fixed_time(self):
+		self.frappe.get_list = Mock(return_value=[Doc(name="Cut", custom_operation_head="C", workstation="A")])
+		self.documents["Routing", "R"] = Doc(operations=[Doc(operation="Cut", workstation="B", hour_rate=99)])
+		self.documents["Workstation", "B"] = Doc(working_hours=[1], total_working_hours=6, hour_rate=20)
+		self.documents["Workstation", "A"] = Doc(working_hours=[], hour_rate=10)
+		item = Doc(operation_head="C", start_date=3, end_date=3)
+		utils = types.ModuleType("frappe.utils")
+		utils.date_diff = lambda end, start: end - start
+		with patch.dict(sys.modules, {"frappe.utils": utils}):
+			defaults = self.module.operation_defaults(Doc(schedule_items=[item]), "R")
+			self.assertEqual((defaults[0]["estimated_days"], defaults[0]["workstation"]), (1, "A"))
+			item.end_date = 5
+			self.assertEqual(self.module.operation_defaults(Doc(schedule_items=[item]), None)[0]["estimated_days"], 3)
+		row = dict(defaults[0], workstation="B", estimated_days=1.25)
+		op = self.module.confirmed_operations(defaults, [row])[0]
+		self.assertEqual((op["fixed_time"], op["time_in_mins"], op["hour_rate"]), (1, 450, 20))
+		self.assertNotIn("estimated_days", op)
+		self.assertEqual(self.module.confirmed_operations(defaults, defaults)[0]["time_in_mins"], 1440)
+		for invalid in (0, -1, float("nan"), None):
+			with self.assertRaises(ValueError):
+				self.module.confirmed_operations(defaults, [dict(row, estimated_days=invalid)])
+
 	def test_missing_mapping_allows_only_accessible_unassigned_operations(self):
-		self.frappe.get_list = Mock(side_effect=[[], ["UT"]])
+		self.frappe.get_list = Mock(side_effect=[[], [Doc(name="UT")]])
 		self.documents["Routing", "R"] = Doc(operations=[Doc(operation="UT", workstation="A", time_in_mins=15)])
 		self.documents["Workstation", "A"] = Doc(hour_rate=50)
 		head = "Inspection-UT Of butt joints (Cover & Bottom Up)"

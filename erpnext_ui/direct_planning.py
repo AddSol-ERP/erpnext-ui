@@ -59,13 +59,15 @@ def prepare_bom(project, production_item):
 
 
 def operation_defaults(schedule, routing, catalog=None):
-	"""Only a unique routing row for the mapped Operation supplies defaults."""
+	"""Prefer the Operation workstation. A unique routing supplies batch and cost defaults."""
 	heads = [item.operation_head for item in schedule.schedule_items]
 	if not heads or len(set(heads)) != len(heads):
 		frappe.throw("Select an operation plan with distinct operation heads.")
 	mapped = {}
+	stations = {}
 	for op in frappe.get_list("Operation", filters={"custom_operation_head": ["in", heads]},
-		fields=["name", "custom_operation_head"], limit_page_length=0):
+		fields=["name", "custom_operation_head", "workstation"], limit_page_length=0):
+		stations[op.name] = op.get("workstation")
 		mapped.setdefault(op.custom_operation_head, []).append(op.name)
 	sources = {}
 	if routing:
@@ -76,24 +78,33 @@ def operation_defaults(schedule, routing, catalog=None):
 	def defaults(name):
 		matches = sources.get(name, [])
 		source = matches[0] if len(matches) == 1 else {}
-		return {"operation": name, "workstation": source.get("workstation"),
+		station = stations.get(name) or source.get("workstation")
+		return {"operation": name, "workstation": station,
 			"time_in_mins": source.get("time_in_mins"), "batch_size": source.get("batch_size") or 1,
-			"description": source.get("description"), "hour_rate": source.get("hour_rate")}
+			"description": source.get("description"), "hour_rate": source.get("hour_rate") if station == source.get("workstation") else None}
 
 	if catalog is not None:
-		for op in frappe.get_list("Operation", fields=["name", "custom_operation_head"],
+		for op in frappe.get_list("Operation", fields=["name", "custom_operation_head", "workstation"],
 			order_by="name asc", limit_page_length=0):
+			stations[op.name] = op.get("workstation")
 			if op.custom_operation_head not in heads:
 				catalog.append(dict(defaults(op.name), custom_operation_head=op.custom_operation_head or None))
 	unassigned = []
 	if any(head not in mapped for head in heads):
-		unassigned = frappe.get_list("Operation", filters={"custom_operation_head": ["is", "not set"]},
-			pluck="name", order_by="name asc", limit_page_length=0)
+		for op in frappe.get_list("Operation", filters={"custom_operation_head": ["is", "not set"]},
+			fields=["name", "workstation"], order_by="name asc", limit_page_length=0):
+			stations[op.name] = op.get("workstation")
+			unassigned.append(op.name)
 	result = []
 	for index, head in enumerate(heads, 1):
 		names = mapped.get(head, [])
 		row = dict(defaults(names[0] if len(names) == 1 else None),
 			sequence_id=index, custom_operation_head=head)
+		item = schedule.schedule_items[index - 1]
+		if item.get("start_date") and item.get("end_date"):
+			from frappe.utils import date_diff
+
+			row["estimated_days"] = date_diff(item.end_date, item.start_date) + 1
 		if len(names) != 1:
 			row["choices"] = [defaults(name) for name in names or unassigned]
 			row["unmapped"] = not names
@@ -154,11 +165,25 @@ def confirmed_operations(defaults, rows, catalog=None):
 			frappe.throw("Use consecutive sequence numbers starting at 1. Parallel operations may share a number.")
 		previous = sequence
 		station = row.get("workstation")
-		minutes = row.get("time_in_mins")
-		if not isinstance(station, str) or not station.strip() or type(minutes) not in (int, float) or not math.isfinite(minutes) or minutes <= 0:
+		in_days = "estimated_days" in row
+		duration = row.get("estimated_days" if in_days else "time_in_mins")
+		if (not isinstance(station, str) or not station.strip() or type(duration) not in (int, float)
+			or not math.isfinite(duration) or duration <= 0):
 			frappe.throw(f"Enter a workstation and positive duration for {row['operation']}.")
 		workstation = frappe.get_doc("Workstation", station)
 		workstation.check_permission("read")
+		minutes = duration
+		op = op.copy()
+		op.pop("estimated_days", None)
+		if in_days:
+			# JobCard.check_workstation_time runs continuously without shifts.
+			# WorkOrder.calculate_time scales non-fixed minutes by qty / batch_size,
+			# but the schedule covers the entire sales line.
+			hours = float(workstation.total_working_hours or 0) if workstation.working_hours else 24
+			minutes *= hours * 60
+			if not math.isfinite(minutes) or minutes <= 0:
+				frappe.throw(f"Check the working hours for {station}.")
+			op["fixed_time"] = 1
 		if station != op["workstation"] or op["hour_rate"] is None:
 			op["hour_rate"] = workstation.hour_rate
 		result.append(dict(op, sequence_id=sequence, workstation=station, time_in_mins=minutes))
