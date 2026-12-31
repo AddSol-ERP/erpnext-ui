@@ -297,8 +297,8 @@ def prepare_plan(project, source, source_name, qty, source_warehouse, fg_warehou
 	return plan.as_dict()
 
 
-def apply_planned_operations(order, schedule):
-	"""Use only unambiguous BOM operations, in the schedule's order.
+def apply_planned_operations(order, schedule, sequences=None):
+	"""Use the confirmed direct BOM list or match regular BOM rows in schedule order.
 
 	A schedule head has no duration or workstation. Copying these from a unique
 	existing BOM operation preserves the data ERPNext needs to schedule work.
@@ -311,16 +311,29 @@ def apply_planned_operations(order, schedule):
 	chosen = []
 	for planned in schedule.schedule_items:
 		matches = by_head.get(planned.operation_head, [])
+		if sequences is not None and not matches:
+			continue
 		if len(matches) != 1:
 			frappe.throw(f"Operation head {planned.operation_head} needs exactly one matching BOM operation; found {len(matches)}. Update the BOM or choose BOM operations.")
 		chosen.append((planned, matches[0]))
+	if sequences is not None:
+		planned_names = {row.operation for _, row in chosen}
+		chosen.extend((None, row) for row in order.operations if row.operation not in planned_names)
+		if len(chosen) != len(sequences) or {row.operation for _, row in chosen} != set(sequences):
+			frappe.throw("Work Order operations must match the generated BOM.")
 	if not chosen:
 		frappe.throw("The selected operation plan has no operations.")
+	if sequences is not None:
+		if any(not sequences.get(row.operation) for _, row in chosen):
+			frappe.throw("Missing operation sequence in the generated BOM.")
+		chosen.sort(key=lambda pair: sequences[pair[1].operation])
 	order.set("operations", [row for _, row in chosen])
 	order.set("custom_approval_rules", [])
 	for index, (planned, row) in enumerate(chosen, start=1):
 		row.idx = index
-		row.sequence_id = index
+		row.sequence_id = sequences[row.operation] if sequences is not None else index
+		if planned is None:
+			continue
 		row.custom_operation_head = planned.operation_head
 		row.custom_approval_stage = None
 		row.custom_approval_role = None
@@ -404,7 +417,16 @@ def make_orders(plan_name, source_warehouse, wip_warehouse, fg_warehouse):
 			if not all(frappe.get_meta("Work Order Operation").has_field(field) for field in ("custom_preferred_start", "custom_preferred_end")):
 				frappe.throw("Update the app and run bench migrate before applying planned operation dates.")
 			if wo.custom_operation_source == "Operation Plan":
-				apply_planned_operations(wo, schedule)
+				sequences = None
+				if frappe.db.exists("UI Direct Planning Request", {"production_plan": plan.name, "bom": wo.bom_no}):
+					bom_ops = {op.operation: op for op in frappe.get_all("BOM Operation",
+						filters={"parent": wo.bom_no, "parenttype": "BOM"}, fields=["operation", "sequence_id", "custom_operation_head"])}
+					sequences = {name: op.sequence_id for name, op in bom_ops.items()}
+					for row in wo.operations:
+						source = bom_ops.get(row.operation)
+						if source and source.custom_operation_head:
+							row.custom_operation_head = source.custom_operation_head
+				apply_planned_operations(wo, schedule, sequences)
 			apply_schedule_dates(wo, schedule)
 		for row in wo.required_items:
 			row.source_warehouse = source_warehouse

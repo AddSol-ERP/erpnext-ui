@@ -58,6 +58,113 @@ def prepare_bom(project, production_item):
 	return bom
 
 
+def operation_defaults(schedule, routing, catalog=None):
+	"""Only a unique routing row for the mapped Operation supplies defaults."""
+	heads = [item.operation_head for item in schedule.schedule_items]
+	if not heads or len(set(heads)) != len(heads):
+		frappe.throw("Select an operation plan with distinct operation heads.")
+	mapped = {}
+	for op in frappe.get_list("Operation", filters={"custom_operation_head": ["in", heads]},
+		fields=["name", "custom_operation_head"], limit_page_length=0):
+		mapped.setdefault(op.custom_operation_head, []).append(op.name)
+	sources = {}
+	if routing:
+		doc = frappe.get_doc("Routing", routing)
+		doc.check_permission("read")
+		for row in doc.operations:
+			sources.setdefault(row.operation, []).append(row)
+	def defaults(name):
+		matches = sources.get(name, [])
+		source = matches[0] if len(matches) == 1 else {}
+		return {"operation": name, "workstation": source.get("workstation"),
+			"time_in_mins": source.get("time_in_mins"), "batch_size": source.get("batch_size") or 1,
+			"description": source.get("description"), "hour_rate": source.get("hour_rate")}
+
+	if catalog is not None:
+		for op in frappe.get_list("Operation", fields=["name", "custom_operation_head"],
+			order_by="name asc", limit_page_length=0):
+			if op.custom_operation_head not in heads:
+				catalog.append(dict(defaults(op.name), custom_operation_head=op.custom_operation_head or None))
+	unassigned = []
+	if any(head not in mapped for head in heads):
+		unassigned = frappe.get_list("Operation", filters={"custom_operation_head": ["is", "not set"]},
+			pluck="name", order_by="name asc", limit_page_length=0)
+	result = []
+	for index, head in enumerate(heads, 1):
+		names = mapped.get(head, [])
+		row = dict(defaults(names[0] if len(names) == 1 else None),
+			sequence_id=index, custom_operation_head=head)
+		if len(names) != 1:
+			row["choices"] = [defaults(name) for name in names or unassigned]
+			row["unmapped"] = not names
+		result.append(row)
+	return result
+
+
+@frappe.whitelist(allow_guest=False)
+def preview_direct_operations(project, sales_order, sales_order_item, operation_plan, include_catalog=0):
+	from erpnext_ui.operation_planning import validate_selected_schedule
+
+	order = frappe.get_doc("Sales Order", sales_order)
+	order.check_permission("read")
+	line = next((item for item in order.items if item.name == sales_order_item), None)
+	if not line or order.project != project:
+		frappe.throw("Select a valid project sales order line.")
+	bom = prepare_bom(project, line.item_code)
+	schedule = validate_selected_schedule(operation_plan, project, bom.company, sales_order, sales_order_item)
+	if str(include_catalog) == "1":
+		catalog = []
+		rows = operation_defaults(schedule, bom.routing, catalog)
+		return {"rows": rows, "catalog": catalog}
+	return operation_defaults(schedule, bom.routing)
+
+
+def confirmed_operations(defaults, rows, catalog=None):
+	if not isinstance(rows, list) or not rows:
+		frappe.throw("Review all planned operations before creating the BOM.")
+	expected = {row["custom_operation_head"]: row for row in defaults}
+	additions = {row["operation"]: row for row in catalog or []}
+	planned_heads = set(expected)
+	used_heads = set()
+	used = set()
+	result = []
+	previous = 0
+	for row in rows:
+		if not isinstance(row, dict) or not isinstance(row.get("operation"), str):
+			frappe.throw("Invalid planned operation.")
+		head = row.get("custom_operation_head")
+		if head is not None and not isinstance(head, str):
+			frappe.throw("Invalid operation head.")
+		if head and head in used_heads:
+			frappe.throw(f"Operation Head {head} can only be used once.")
+		used_heads.add(head)
+		op = expected.get(head) if head in planned_heads else additions.get(row["operation"])
+		if op and op["custom_operation_head"] != head:
+			frappe.throw("Operation mapping changed. Refresh the operation plan.")
+		if op and "choices" in op:
+			choice = next((item for item in op["choices"] if item["operation"] == row["operation"]), None)
+			op = dict(choice, custom_operation_head=head) if choice else None
+		if not op or op["operation"] != row["operation"]:
+			frappe.throw("Operation mapping changed. Refresh the operation plan.")
+		if row["operation"] in used:
+			frappe.throw(f"Select a different Operation for {head}. Each Operation can only be used once.")
+		used.add(row["operation"])
+		sequence = row.get("sequence_id")
+		if type(sequence) is not int or sequence < 1 or sequence not in (previous, previous + 1):
+			frappe.throw("Use consecutive sequence numbers starting at 1. Parallel operations may share a number.")
+		previous = sequence
+		station = row.get("workstation")
+		minutes = row.get("time_in_mins")
+		if not isinstance(station, str) or not station.strip() or type(minutes) not in (int, float) or not math.isfinite(minutes) or minutes <= 0:
+			frappe.throw(f"Enter a workstation and positive duration for {row['operation']}.")
+		workstation = frappe.get_doc("Workstation", station)
+		workstation.check_permission("read")
+		if station != op["workstation"] or op["hour_rate"] is None:
+			op["hour_rate"] = workstation.hour_rate
+		result.append(dict(op, sequence_id=sequence, workstation=station, time_in_mins=minutes))
+	return result
+
+
 def validate_placeholder(bom, expected_item):
 	"""Fail closed if native validation changed the placeholder or its cost.
 
@@ -165,7 +272,7 @@ def creation_options(payload):
 	return options
 
 
-def create_documents(project, production_item, quantity, source_warehouse, fg_warehouse, planned_start, sales_order=None, sales_order_item=None, options=None, operation_plan=None, operation_source=None):
+def create_documents(project, production_item, quantity, source_warehouse, fg_warehouse, planned_start, sales_order=None, sales_order_item=None, options=None, operation_plan=None, operation_source=None, operation_rows=None):
 	"""Create a BOM and plan in the caller's request transaction.
 
 	The caller must authorize the source line and handle idempotency. A failure
@@ -174,13 +281,27 @@ def create_documents(project, production_item, quantity, source_warehouse, fg_wa
 	frappe.has_permission("Production Plan", "create", throw=True)
 	frappe.has_permission("BOM", "submit", throw=True)
 	bom = prepare_bom(project, production_item)
+	if operation_plan:
+		from erpnext_ui.operation_planning import validate_selected_schedule
+		schedule = validate_selected_schedule(operation_plan, project, bom.company, sales_order, sales_order_item)
+		catalog = []
+		defaults = operation_defaults(schedule, bom.routing, catalog)
+		operations = confirmed_operations(defaults, operation_rows, catalog)
+		bom.routing = None
+		bom.with_operations = 1
+		bom.set("operations", operations)
+		expected_sequence = [(row["operation"], row["sequence_id"]) for row in operations]
 	expected_item = bom.get("items")[0].get("item_code")
 	bom.flags.direct_planning_placeholder = expected_item
 	try:
 		bom.insert()
 		validate_placeholder(bom, expected_item)
+		if operation_plan and [(row.get("operation"), row.get("sequence_id")) for row in bom.operations] != expected_sequence:
+			frappe.throw("BOM validation changed the planned operation sequence.")
 		bom.submit()
 		validate_placeholder(bom, expected_item)
+		if operation_plan and [(row.get("operation"), row.get("sequence_id")) for row in bom.operations] != expected_sequence:
+			frappe.throw("BOM submission changed the planned operation sequence.")
 	finally:
 		bom.flags.pop("direct_planning_placeholder", None)
 	plan = prepare_plan(project, bom.name, quantity, source_warehouse, fg_warehouse, planned_start)
@@ -203,7 +324,7 @@ def create_documents(project, production_item, quantity, source_warehouse, fg_wa
 
 
 @frappe.whitelist(allow_guest=False, methods=["POST"])
-def create_direct_plan(project, sales_order, sales_order_item, quantity, source_warehouse, fg_warehouse, planned_start, request_key, plan_options=None, operation_plan=None, operation_source=None):
+def create_direct_plan(project, sales_order, sales_order_item, quantity, source_warehouse, fg_warehouse, planned_start, request_key, plan_options=None, operation_plan=None, operation_source=None, operation_rows=None):
 	"""Create one plan per request key, using a project lock to serialize retries."""
 	from erpnext_ui.manufacturing import warehouse
 
@@ -224,7 +345,9 @@ def create_direct_plan(project, sales_order, sales_order_item, quantity, source_
 	options = creation_options(plan_options)
 	payload = [project, sales_order, sales_order_item, qty, source_warehouse, fg_warehouse, planned_start]
 	if operation_plan:
-		payload.append({"operation_plan": operation_plan, "operation_source": operation_source})
+		if isinstance(operation_rows, str):
+			operation_rows = json.loads(operation_rows)
+		payload.append({"operation_plan": operation_plan, "operation_source": operation_source, "operations": operation_rows})
 	if options:
 		payload.append(options)
 	digest = hashlib.sha256(json.dumps(payload, separators=(",", ":"), ensure_ascii=False, sort_keys=True).encode()).hexdigest()
@@ -242,11 +365,12 @@ def create_direct_plan(project, sales_order, sales_order_item, quantity, source_
 	row = next((row for row in order.items if row.name == sales_order_item), None)
 	if not row:
 		frappe.throw("Select a valid sales order item.")
-	if operation_plan:
-		if operation_source not in ("Operation Plan", "BOM"):
-			frappe.throw("Select an operation source for the selected operation plan.")
-		from erpnext_ui.operation_planning import validate_selected_schedule
-		validate_selected_schedule(operation_plan, project, project_doc.company, order.name, row.name)
+	if operation_plan and operation_source != "Operation Plan":
+		frappe.throw("Direct planning requires the selected Operation Plan.")
+	if not operation_plan and frappe.db.exists("Operation Schedule Plan", {
+		"sales_order": order.name, "sales_order_item": row.name, "docstatus": 1,
+	}):
+		frappe.throw("A submitted operation plan exists for this line. Reload and review its operations.")
 	stock_qty = float(row.stock_qty or 0)
 	if not math.isfinite(stock_qty) or qty > stock_qty:
 		frappe.throw("Production quantity must not exceed the sales order item quantity in stock UOM.")
@@ -276,7 +400,7 @@ def create_direct_plan(project, sales_order, sales_order_item, quantity, source_
 				if child_bom.company != project_doc.company:
 					frappe.throw("The subassembly BOM must belong to the project company.")
 	if operation_plan:
-		plan = create_documents(project, row.item_code, qty, source_warehouse, fg_warehouse, planned_start, order.name, row.name, options, operation_plan=operation_plan, operation_source=operation_source)
+		plan = create_documents(project, row.item_code, qty, source_warehouse, fg_warehouse, planned_start, order.name, row.name, options, operation_plan=operation_plan, operation_source=operation_source, operation_rows=operation_rows)
 	else:
 		plan = create_documents(project, row.item_code, qty, source_warehouse, fg_warehouse, planned_start, order.name, row.name, options)
 	# Internal idempotency record: permissions on the project, source, BOM and plan
