@@ -27,19 +27,32 @@ the blanks afterwards. Two properties make that safe:
 """
 
 import frappe
+from frappe.utils import cint, flt
 
 from erpnext_ui.planning_master_data import (
 	OPERATION_HEAD_FIELDS,
 	get_operation_defaults,
 )
 
+PROGRESS_FIELDS = ("custom_operation_percent", "custom_finance_percent")
+
 
 def sync_routing_operation_heads(doc, event=None):
 	"""Routing.validate: every row inherits its heads and rate from the Operation."""
+	_totals = dict.fromkeys(PROGRESS_FIELDS, 0)
 	previous = doc.get_doc_before_save()
 	old_rows = {row.name: row for row in (previous.get("operations") or [])} if previous else {}
 	for row in doc.get("operations") or []:
 		_fill(row)
+		for fieldname in PROGRESS_FIELDS:
+			value = row.get(fieldname)
+			if value in (None, ""):
+				continue
+			if flt(value) != cint(value) or not 0 <= cint(value) <= 100:
+				frappe.throw(
+					f"{row.operation}: {fieldname.replace('_', ' ')} must be a whole number from 0 to 100."
+				)
+			_totals[fieldname] += cint(value)
 		old = old_rows.get(row.name)
 		for field, point in (("custom_before_start_template", "Before Start"), ("custom_after_work_template", "After Work")):
 			value = row.get(field)
@@ -53,6 +66,10 @@ def sync_routing_operation_heads(doc, event=None):
 			template.check_permission("read")
 			if not template.enabled:
 				frappe.throw("Select an enabled approval rule.")
+	for fieldname, total in _totals.items():
+		if total > 100:
+			label = "Operational" if fieldname == "custom_operation_percent" else "Financial"
+			frappe.throw(f"Total {label} progress across Routing operations cannot exceed 100% (current total: {total}%).")
 
 
 def sync_bom_operation_heads(doc, event=None):
@@ -72,6 +89,7 @@ def sync_bom_operation_heads(doc, event=None):
 	routing_rows = routing_operation_rows(doc.get("routing")) if doc.get("routing") else []
 	for row, source in _pair_by_key(rows, routing_rows):
 		_fill(row, source)
+		_copy_progress(row, source)
 
 
 def sync_work_order_operation_snapshots(doc, event=None):
@@ -93,6 +111,10 @@ def sync_work_order_operation_snapshots(doc, event=None):
 
 	for row, plan in plan_work_order_rows(doc.get("operations") or []):
 		apply_fill_plan(row, plan)
+	# The standard Work Order copy field list omits custom values, so pair the
+	# source BOM rows again and snapshot progress before the Work Order is saved.
+	for row, source in plan_work_order_sources(doc.get("operations") or []):
+		_copy_progress(row, source)
 
 
 def plan_work_order_rows(rows, doctype="Work Order Operation"):
@@ -113,6 +135,18 @@ def plan_work_order_rows(rows, doctype="Work Order Operation"):
 		for row, match in _pair_by_position(group, source):
 			plans.append((row, fill_plan(doctype, row, match)))
 	return plans
+
+
+def plan_work_order_sources(rows):
+	"""Pair draft Work Order rows with BOM rows for progress snapshots."""
+	groups = {}
+	for row in rows:
+		groups.setdefault(row.get("bom") or "", []).append(row)
+	return [
+		(row, source)
+		for bom_name, group in groups.items()
+		for row, source in _pair_by_position(group, bom_operation_rows(bom_name) if bom_name else [])
+	]
 
 
 # ---------------------------------------------------------------------------
@@ -173,9 +207,9 @@ def bom_operation_rows(bom_name):
 
 
 def available_head_fields(doctype):
-	"""The custom head/rate columns that exist on ``doctype`` right now."""
+	"""The custom head/rate/progress columns that exist on ``doctype`` right now."""
 	meta = frappe.get_meta(doctype, cached=True)
-	return [fieldname for fieldname in OPERATION_HEAD_FIELDS if meta.has_field(fieldname)]
+	return [fieldname for fieldname in (*OPERATION_HEAD_FIELDS, *PROGRESS_FIELDS) if meta.has_field(fieldname)]
 
 
 # ---------------------------------------------------------------------------
@@ -217,3 +251,12 @@ def _operation_default(operation, fieldname):
 
 def _fill(row, source=None):
 	apply_fill_plan(row, fill_plan(row.doctype, row, source))
+
+
+def _copy_progress(row, source):
+	"""Copy explicit zeroes too; custom progress fields have no Operation defaults."""
+	if not source:
+		return
+	for fieldname in PROGRESS_FIELDS:
+		if row.get(fieldname) in (None, "") and source.get(fieldname) not in (None, ""):
+			row.set(fieldname, source.get(fieldname))
