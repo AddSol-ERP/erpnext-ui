@@ -43,13 +43,31 @@ function ProjectDashboard({ project }) {
     { key: "operationSchedulePlan", icon: CalendarDays, list: `${operationPlanningPath(project)}/Operation%20Schedule%20Plan` },
   ].filter(({ key }) => Object.hasOwn(statistics, key));
   const completion = Math.max(0, Math.min(100, Number(data?.project?.percent_complete) || 0));
+  const operationProgress = data?.project?.operation_progress;
 
   return <DashboardShell>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {!data && !error && <p>{t("common.loading")}</p>}
     {data && <>
-      <section className="space-y-4 rounded-md bg-card p-4 ring-1 ring-border">
+      <section className="space-y-4 rounded-none bg-card p-4 ring-1 ring-foreground/10">
         <div className="space-y-2"><div className="flex items-center justify-between gap-3"><span className="text-xs text-muted-foreground">{t("projects.completion")}</span><span className="text-sm font-semibold tabular-nums">{Math.round(completion)}%</span></div><Progress value={completion} aria-label={t("projects.completion")} className="h-2" /></div>
+        {operationProgress?.status === "available" && <div className="grid gap-4 sm:grid-cols-2">
+          {["operational", "financial"].map((dimension) => {
+            const percent = Math.max(0, Math.min(100, Number(operationProgress[`${dimension}_percent`]) || 0));
+            return <div key={dimension} className="space-y-2">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs text-muted-foreground">{t(`projects.health.${dimension}Progress`)}</span>
+                <span className="text-sm font-semibold tabular-nums">{Math.round(percent)}%</span>
+              </div>
+              <Progress
+                value={percent}
+                aria-label={t(`projects.health.${dimension}Progress`)}
+                className="h-2"
+                indicatorClassName={dimension === "operational" ? "bg-success" : "bg-info"}
+              />
+            </div>;
+          })}
+        </div>}
         <div className="grid gap-4 sm:grid-cols-3">
         <dl><dt className="text-xs text-muted-foreground">{t("projects.activity")}</dt><dd className="mt-1 text-sm font-medium">{t(data.project.is_active === "Yes" ? "projects.active" : "projects.inactive")}</dd></dl>
         <dl><dt className="text-xs text-muted-foreground">{t("common.status")}</dt><dd className="mt-1 text-sm font-medium">{data.project.status || "—"}</dd></dl>

@@ -78,6 +78,23 @@ class ManufacturingTests(unittest.TestCase):
 		self.assertEqual([row.sequence_id for row in order.operations], [1, 2])
 		self.assertEqual([(row.operation_row, row.approval_template) for row in order.custom_approval_rules], [("O2", "HOLD")])
 
+	def test_schedule_duration_applies_once_and_direct_override_survives(self):
+		planned = Doc(operation_head="Cut", start_date=3, end_date=4)
+		schedule = Doc(schedule_items=[planned])
+		planning = types.ModuleType("erpnext_ui.direct_planning")
+		planning.planned_minutes = lambda station, days: station.hours * days * 60
+		with patch.dict(sys.modules, {**modules, planning.__name__: planning}), patch.object(
+			utils, "date_diff", lambda end, start: end - start, create=True
+		), patch.object(manufacturing, "readable", return_value=Doc(hours=6)):
+			for qty in (12, 1250.5):
+				row = Doc(operation="Cut", custom_operation_head="Cut", workstation="A", time_in_mins=20 * qty)
+				order = Doc(qty=qty, operations=[row])
+				manufacturing.apply_planned_operations(order, schedule)
+				self.assertEqual((row.time_in_mins, row.batch_size), (720, qty))
+				row.time_in_mins = 240
+				manufacturing.apply_planned_operations(order, schedule, {"Cut": 1})
+				self.assertEqual(row.time_in_mins, 240)
+
 	def test_direct_order_keeps_added_rows_and_omits_removed_hold_points(self):
 		order = Doc(operations=[Doc(name=head, operation=head, custom_operation_head=head) for head in ("Cut", "Weld")])
 		schedule = Doc(schedule_items=[Doc(operation_head="Drill", approval_template="Removed"),

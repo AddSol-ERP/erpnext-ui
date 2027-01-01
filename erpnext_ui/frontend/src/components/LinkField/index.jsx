@@ -12,7 +12,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 export default function LinkField({
   doctype,
   displayName,
-  nameField,
+  nameField = doctype === "Project" ? "project_name" : undefined,
   value,
   onChange,
   placeholder,
@@ -309,7 +309,7 @@ export default function LinkField({
               onClick={() => commit(opt.value)}
             >
               <span className={nameField || doctype === "Item" ? "whitespace-normal break-words text-sm font-medium [overflow-wrap:anywhere]" : "text-sm font-medium"}>{(nameField && names[opt.value]) || opt.value}</span>
-              {nameField && names[opt.value] ? <span className="text-xs text-muted-foreground">{opt.value}</span> : opt.description && (
+              {!(nameField && names[opt.value]) && opt.description && (
                 <span className={doctype === "Item" ? "whitespace-normal break-words text-xs text-muted-foreground [overflow-wrap:anywhere]" : "truncate text-xs text-muted-foreground"}>
                   {opt.description}
                 </span>

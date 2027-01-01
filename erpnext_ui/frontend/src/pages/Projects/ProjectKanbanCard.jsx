@@ -14,7 +14,7 @@ export default function ProjectKanbanCard({ project, health, onOpen }) {
     <button
       type="button"
       onClick={() => onOpen(project)}
-      className="group flex min-h-44 min-w-0 flex-col bg-card p-3.5 text-start transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-4"
+      className="group flex min-h-44 min-w-0 flex-col bg-card p-3.5 text-start ring-1 ring-foreground/10 shadow-soft transition-shadow hover:shadow-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-4"
     >
       <span className="flex min-w-0 items-center gap-3">
         <RecordImage src={project.customer_image} title={project.project_name || project.name} icon={FolderKanban} imageClassName="bg-background object-contain p-0.5" />

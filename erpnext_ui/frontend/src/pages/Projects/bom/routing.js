@@ -1,5 +1,5 @@
 // Copy business values only; Routing child identities must never reach a BOM.
-const OPERATION_FIELDS = ["operation", "workstation", "workstation_type", "time_in_mins", "hour_rate", "description", "sequence_id", "batch_size", "set_cost_based_on_bom_qty", "cost_per_unit", "custom_approval_template", "custom_before_start_template", "custom_after_work_template"];
+const OPERATION_FIELDS = ["operation", "workstation", "workstation_type", "time_in_mins", "fixed_time", "hour_rate", "description", "sequence_id", "batch_size", "set_cost_based_on_bom_qty", "cost_per_unit", "custom_approval_template", "custom_before_start_template", "custom_after_work_template"];
 const APPROVAL_FIELDS = ["approval_template", "approval_point", "perspective", "instruction", "instruction_snapshot", "approval_role", "note", "attachment_required"];
 export const operationsEnabled = (doc) => Number(doc.with_operations) === 1;
 export function routingOperations(routing) {

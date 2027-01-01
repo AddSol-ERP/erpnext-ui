@@ -99,8 +99,11 @@ export default function OrganizationChart({ context = "ess" }) {
         <input className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm sm:ms-auto sm:w-64" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("ess.organization.search")} aria-label={t("ess.organization.search")} />
       </div>
       {filtering ? <section><h2 className="mb-3 font-medium">{t("ess.organization.searchResults")}</h2>{matches.length ? <div className="org-grid">{matches.map((item) => renderPerson(item))}</div> : <p className="text-sm text-muted-foreground">{t("ess.organization.noResults")}</p>}</section> : person ? <>
-        {ancestors.length > 0 && <nav aria-label={t("ess.organization.reportingLine")} className="org-ancestors">{ancestors.map((item) => <div key={item.name} className="org-ancestor">{renderPerson(item)}</div>)}</nav>}
-        <div className="org-focus">{renderPerson(person, true)}</div>
+        <nav aria-label={t("ess.organization.reportingLine")} className="org-hierarchy">
+          {ancestors.map((item) => <div key={item.name} className="contents">{renderPerson(item)}<span className="org-connector" aria-hidden="true" /></div>)}
+          {renderPerson(person, true)}
+        </nav>
+        <span className="org-connector" aria-hidden="true" />
         <section className="org-reports"><h2 className="mb-3 flex items-center gap-2 font-medium">{t("ess.organization.reports")} <span className="text-sm text-muted-foreground">({reports.length})</span></h2>{reports.length ? <div className="org-grid org-report-grid">{reports.map((item) => renderPerson(item))}</div> : <p className="text-sm text-muted-foreground">{t("ess.organization.noReports")}</p>}</section>
       </> : <section><h2 className="mb-3 font-medium">{t("ess.organization.topLevel")}</h2>{tree.roots.length ? <div className="org-grid">{tree.roots.map((id) => renderPerson(tree.byId.get(id)))}</div> : <p className="text-sm text-muted-foreground">{t("ess.organization.noResults")}</p>}</section>}
     </CardContent></Card>}

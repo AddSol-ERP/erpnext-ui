@@ -10,6 +10,33 @@ from frappe.utils import get_datetime
 
 
 class PreferredScheduleWorkOrder(WorkOrder):
+	def update_work_order_qty_in_so(self):
+		# ERPNext v15 WorkOrder.update_work_order_qty_in_so aggregates repeated
+		# item codes across the order. ProductionPlan.get_so_items instead reads
+		# this value per sales line, in sales UOM, before applying its factor.
+		if (not self.production_plan or not self.bom_no or not self.sales_order_item
+			or not self.sales_order or self.production_plan_sub_assembly_item or self.product_bundle_item
+			or not frappe.db.exists("UI Direct Planning Request", {
+				"production_plan": self.production_plan, "bom": self.bom_no, "project": self.project,
+			})):
+			return super().update_work_order_qty_in_so()
+
+		factor = frappe.db.get_value("Sales Order Item", {
+			"name": self.sales_order_item, "parent": self.sales_order, "item_code": self.production_item,
+			"stock_uom": self.stock_uom,
+		}, "conversion_factor", for_update=True)
+		if not factor or factor <= 0:
+			frappe.throw("Check the Sales Order line and its stock UOM conversion factor.")
+		# Called on submit, close and cancellation after the new status is stored.
+		stock_qty = frappe.db.sql("""
+			SELECT COALESCE(SUM(qty), 0) FROM `tabWork Order`
+			WHERE sales_order = %s AND sales_order_item = %s AND production_item = %s
+			  AND docstatus = 1 AND status != 'Closed'
+			FOR UPDATE
+		""", (self.sales_order, self.sales_order_item, self.production_item))[0][0]
+		frappe.db.set_value("Sales Order Item", self.sales_order_item, "work_order_qty",
+			float(stock_qty) / float(factor))
+
 	def create_job_card(self):
 		# Native on_submit calls this method. Explicit release invokes the same
 		# native scheduler after taking a Work Order lock and checking permissions.

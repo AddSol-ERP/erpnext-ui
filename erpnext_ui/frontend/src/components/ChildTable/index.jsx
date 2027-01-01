@@ -67,6 +67,7 @@ export default function ChildTable({
   simplifiedMaterialEditor = false,
   inlineBomFields = false,
   precisionDoctype,
+  routingOperationEditor = false,
   attachmentDoctype,
   attachmentDocname,
   approvalOperations,
@@ -170,12 +171,18 @@ export default function ChildTable({
     const value = Number(cellValue(row, totalField));
     return Number.isFinite(value) ? sum + value : sum;
   }, 0) : null;
-  const duration = useOperationDays(singleScrollOperationEditor ? data : []);
+  const operationTimes = compactBomOperations || routingOperationEditor;
+  const duration = useOperationDays(operationTimes ? data : []);
+  // A table has one unit header. Keep minutes for a mixed table until every
+  // station resolves, so a value is never shown under the wrong unit.
+  const tableDays = operationTimes && data.every(row => duration(row));
+  const timeInDays = (column, row) => operationTimes && column.field === "time_in_mins"
+    && (singleScrollOperationEditor || tableDays) && duration(row);
   const employees = useMasterNames(resourceFields ? data.map((r) => r.employee) : [], "Employee", "employee_name");
   const teams = useMasterNames(resourceFields ? data.map((r) => r.outsourced_team) : [], "Outsourced Team", "team_name");
   const displayValue = (row, column) => {
     const value = cellValue(row, column.field);
-    if (singleScrollOperationEditor && column.field === "time_in_mins") return duration(row)?.days ?? value;
+    if (timeInDays(column, row)) return duration(row).days;
     if (resourceFields && column.field === "employee" && employees[value]) return employees[value];
     if (resourceFields && column.field === "outsourced_team" && teams[value]) return teams[value];
     if (column.type === "checkbox") return t(Number(value) === 1 ? "common.yes" : "common.no");
@@ -207,6 +214,11 @@ export default function ChildTable({
     const updated = [...data];
     updated[rowIndex] = { ...updated[rowIndex] };
     updated[rowIndex][field] = val;
+    // ERPNext WorkOrder.calculate_time scales non-fixed BOM and Routing times
+    // by quantity. An estimate entered in days covers the entire operation.
+    if ((precisionDoctype === "BOM Operation" || routingOperationEditor) && field === "time_in_mins") {
+      updated[rowIndex].fixed_time = 1;
+    }
     if (resourceFields && ["resource_type", "outsourced_team"].includes(field)) {
       const isType = field === "resource_type";
       if (isType) {
@@ -323,7 +335,7 @@ export default function ChildTable({
     if (changedCol?.type === "link" && changedCol.options) {
       const dependentCols = columns.filter((column) => column.fetchFrom?.startsWith(field + "."));
       // A planner may already have selected a station before choosing the operation.
-      const defaultStation = singleScrollOperationEditor && field === "operation" && val &&
+      const defaultStation = operationTimes && field === "operation" && val &&
         !updated[rowIndex].workstation && columns.some(col => col.field === "workstation" && !col.readOnly);
       if (defaultStation && !dependentCols.some(col => col.field === "workstation")) {
         dependentCols.push({ field: "workstation", fetchFrom: "operation.workstation" });
@@ -476,6 +488,12 @@ export default function ChildTable({
     return <div className="mt-1 space-y-1 whitespace-normal text-xs text-warning"><p>{t("operationPlanning.ruleConflict")} · {t("manufacturing.holdPoint", { defaultValue: "Hold Point" })}: {plannedRules.join(", ") || "—"}</p>{includeAction && row.name && onApplyPlannedRule && !disabled && differences.map(([point, value]) => <Button key={point} type="button" variant="outline" size="sm" onClick={() => onApplyPlannedRule(row.name, { point, value }, row.operation)}>{t("operationPlanning.usePlannedRule")} · {point}</Button>)}</div>;
   };
   const renderCell = (row, col, rowIndex, mobile = false) => (
+    inlineBomFields && !disabled && !col.readOnly && timeInDays(col, row) ? (
+      <Input type="number" min="0" step="any" className="h-8 w-full px-2 text-end tabular-nums"
+        aria-label={operationLabel(col, row)} value={duration(row).days}
+        onChange={event => handleChange(rowIndex, col.field,
+          event.target.value === "" ? "" : Number(event.target.value) * duration(row).minutes)} />
+    ) :
     inlineBomFields && !disabled && !col.readOnly && col.type === "number" && ["qty", "stock_qty", "rate", "custom_purchase_rate", "hour_rate", "time_in_mins"].includes(col.field) && !(col.field === "rate" && row.is_stock_item != null && Number(row.is_stock_item) === 1) ? (
       precisionSupported && isBomMoneyField(col.field, col.fieldtype) ? <BomMoneyInput className={`${mobile ? "w-full" : "w-24"} h-7 px-2 text-end text-xs tabular-nums`} value={row[col.field] ?? ""} aria-label={`${col.label} · ${t("common.row", { n: rowIndex + 1 })}`} onChange={(value) => handleChange(rowIndex, col.field, value)} /> : <Input type="number" step="any" className={`${mobile ? "w-full" : "w-24"} h-7 px-2 text-end text-xs tabular-nums`} value={row[col.field] ?? ""}
         aria-label={`${col.label} · ${t("common.row", { n: rowIndex + 1 })}`} onChange={(event) => handleChange(rowIndex, col.field, event.target.value)} />
@@ -514,12 +532,12 @@ export default function ChildTable({
     if (column.field === "custom_store_work_order") return { ...(company ? { company } : {}), ...(row.project ? { project: row.project } : {}) };
     return column.filters;
   };
-  const operationLabel = (column, row) => singleScrollOperationEditor && column.field === "time_in_mins" && duration(row)
+  const operationLabel = (column, row) => timeInDays(column, row)
     ? t("manufacturing.estimatedDays") : column.label;
   const renderEditorColumn = (column) => {
-    const estimate = singleScrollOperationEditor && column.field === "time_in_mins" && duration(data[editingRow]);
+    const estimate = operationTimes && column.field === "time_in_mins" && duration(data[editingRow]);
     if (estimate) return <FormField key={column.field} htmlFor="child-row-time_in_mins"
-      label={operationLabel(column, data[editingRow])} required={column.required}>
+      label={t("manufacturing.estimatedDays")} required={column.required}>
       <Input id="child-row-time_in_mins" type="number" min="0" step="any" disabled={disabled || column.readOnly}
         value={estimate.days} onChange={event => handleChange(editingRow, column.field,
           event.target.value === "" ? "" : Number(event.target.value) * estimate.minutes)} />
@@ -530,8 +548,8 @@ export default function ChildTable({
             <FieldRenderer displayName={resourceFields && ["employee", "outsourced_team"].includes(column.field) && data[editingRow][column.field] ? displayValue(data[editingRow], column) : undefined} id={`child-row-${column.field}`} type={column.type} value={data[editingRow][column.field]} options={column.options}
               disabled={disabled || column.readOnly} onChange={(next) => handleChange(editingRow, column.field, next)} />
             <label htmlFor={`child-row-${column.field}`}>{column.label}{column.required && !disabled && <span className="ms-1 text-destructive">*</span>}</label>
-          </div> : <FormField key={column.field} htmlFor={`child-row-${column.field}`} label={column.label} required={(column.required || (resourceFields && column.field === resourceFields[data[editingRow]?.resource_source])) && !disabled} className={singleScrollOperationEditor && column.field === "description" ? "xl:col-span-2" : column.type === "link" && column.options === "Item" ? "sm:col-span-2" : undefined}>
-            {column.field === "operation_row" && approvalOperations ? <FormSelect value={data[editingRow][column.field] || ""} placeholder={t("production.selectOperation")} options={approvalOperations.filter((operation) => operation.name).map((operation, index) => ({ value: operation.name, label: `${index + 1}. ${operation.operation || "—"}` }))} disabled={disabled} onChange={(next) => handleChange(editingRow, column.field, next)} /> : precisionSupported && column.type === "number" && isBomMoneyField(column.field, column.fieldtype) ? <BomMoneyInput aria-label={column.label} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : data[editingRow][column.field]} disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} onChange={(next) => handleChange(editingRow, column.field, next)} /> : <FieldRenderer nameField={resourceFields ? { employee: "employee_name", outsourced_team: "team_name" }[column.field] : undefined} displayName={resourceFields && ["employee", "outsourced_team"].includes(column.field) && data[editingRow][column.field] ? displayValue(data[editingRow], column) : undefined} id={`child-row-${column.field}`} label={column.label} type={column.type} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : column.field === "custom_pricing_uom" && bomItemPricing?.item === editingBomItem ? (data[editingRow][column.field] || bomItemPricing.state?.pricing_uom || "") : (disabled || column.readOnly) && precisionSupported && ["Currency", "Float"].includes(column.fieldtype) && precision?.[column.field] != null && data[editingRow][column.field] != null && data[editingRow][column.field] !== "" ? Number(data[editingRow][column.field]).toFixed(precision[column.field]) : data[editingRow][column.field]} options={column.options} filters={editorFilters(column) || (column.options === "UI Operation Approval Instruction" ? { enabled: 1, ...(data[editingRow].perspective ? { perspective: data[editingRow].perspective } : {}), ...(data[editingRow].approval_point ? { approval_point: data[editingRow].approval_point } : {}) } : undefined)}
+          </div> : <FormField key={column.field} htmlFor={`child-row-${column.field}`} label={column.label} required={(column.required || (resourceFields && column.field === resourceFields[data[editingRow]?.resource_source])) && !disabled} className={routingOperationEditor && ["custom_operation_percent", "custom_finance_percent"].includes(column.field) ? "sm:col-start-1" : singleScrollOperationEditor && column.field === "description" ? "xl:col-span-2" : column.type === "link" && column.options === "Item" ? "sm:col-span-2" : undefined}>
+          {column.field === "operation_row" && approvalOperations ? <FormSelect value={data[editingRow][column.field] || ""} placeholder={t("production.selectOperation")} options={approvalOperations.filter((operation) => operation.name).map((operation, index) => ({ value: operation.name, label: `${index + 1}. ${operation.operation || "—"}` }))} disabled={disabled} onChange={(next) => handleChange(editingRow, column.field, next)} /> : precisionSupported && column.type === "number" && isBomMoneyField(column.field, column.fieldtype) ? <BomMoneyInput aria-label={column.label} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : data[editingRow][column.field]} disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} onChange={(next) => handleChange(editingRow, column.field, next)} /> : <FieldRenderer nameField={resourceFields ? { employee: "employee_name", outsourced_team: "team_name" }[column.field] : undefined} displayName={resourceFields && ["employee", "outsourced_team"].includes(column.field) && data[editingRow][column.field] ? displayValue(data[editingRow], column) : undefined} id={`child-row-${column.field}`} label={column.label} type={column.type} value={precisionDoctype === "BOM Item" && column.field === totalField ? cellValue(data[editingRow], column.field) : column.field === "custom_pricing_uom" && bomItemPricing?.item === editingBomItem ? (data[editingRow][column.field] || bomItemPricing.state?.pricing_uom || "") : (disabled || column.readOnly) && precisionSupported && ["Currency", "Float"].includes(column.fieldtype) && precision?.[column.field] != null && data[editingRow][column.field] != null && data[editingRow][column.field] !== "" ? Number(data[editingRow][column.field]).toFixed(precision[column.field]) : data[editingRow][column.field]} options={column.options} filters={editorFilters(column) || (column.options === "UI Operation Approval Instruction" ? { enabled: 1, ...(data[editingRow].perspective ? { perspective: data[editingRow].perspective } : {}), ...(data[editingRow].approval_point ? { approval_point: data[editingRow].approval_point } : {}) } : undefined)}
               disabled={disabled || column.readOnly || (precisionDoctype === "BOM Item" && column.field === totalField)} attachmentDoctype={attachmentDoctype} attachmentDocname={attachmentDocname} attachmentField={column.field} onChange={(next) => handleChange(editingRow, column.field, next)} />}
             {pricingSide && column.field === "custom_chargeable_qty" && <UomPricingEstimate row={data[editingRow]} side={pricingSide} readOnly={disabled || !!data[editingRow].docstatus} fixedMoneyDecimals={precisionDoctype === "BOM Item"} />}
             {renderDateVariance(data[editingRow], column.field)}
@@ -606,7 +624,7 @@ export default function ChildTable({
         </div> : <div key={rowIndex} className="border-b border-border/60 px-3 py-2">
           <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-muted-foreground">{t("common.row", { n: rowIndex + 1 })}</span>{renderActions(rowIndex)}</div>
           <dl className={`grid min-w-0 grid-cols-2 gap-x-3 gap-y-2 ${responsiveCards ? "lg:grid-cols-4" : ""}`}>
-            {visibleColumns.map((col) => <div key={col.field} className={`min-w-0 ${["item_code", "item_name", "description", "operation"].includes(col.field) ? "col-span-2" : ""}`}><dt className="text-xs text-muted-foreground">{col.label}</dt><dd className="mt-0.5 min-w-0 text-sm">{renderCell(row, col, rowIndex, true)}</dd></div>)}
+            {visibleColumns.map((col) => <div key={col.field} className={`min-w-0 ${["item_code", "item_name", "description", "operation"].includes(col.field) ? "col-span-2" : ""}`}><dt className="text-xs text-muted-foreground">{operationLabel(col, row)}</dt><dd className="mt-0.5 min-w-0 text-sm">{renderCell(row, col, rowIndex, true)}</dd></div>)}
           </dl>
           {bomOperationApprovals && <div className="mt-2">{renderBomOperationApprovals(row, rowIndex)}</div>}
           {rowAttachments && <div className="mt-2">{renderAttachmentActions(row, rowIndex)}</div>}
@@ -621,7 +639,7 @@ export default function ChildTable({
               <TableHead className={`${headClass} w-10`}>#</TableHead>
 
               {visibleColumns.map((col) => (
-                <TableHead key={col.field} className={`${headClass} ${columnWidth(col)}`}>{col.label}</TableHead>
+                <TableHead key={col.field} className={`${headClass} ${columnWidth(col)}`}>{tableDays && col.field === "time_in_mins" ? t("manufacturing.estimatedDays") : col.label}</TableHead>
               ))}
 
               {bomOperationApprovals && <TableHead className={`${headClass} min-w-[22rem]`}>{t("manufacturing.holdPoint", { defaultValue: "Hold Point" })}</TableHead>}

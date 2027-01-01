@@ -8,7 +8,7 @@ import uuid
 import frappe
 
 
-def prepare_bom(project, production_item):
+def prepare_bom(project, line, quantity):
 	"""Return a native BOM draft after checking project, settings and permissions.
 
 	This does not submit the BOM or create a plan. The native controller can
@@ -36,10 +36,21 @@ def prepare_bom(project, production_item):
 		frappe.throw("The placeholder must be an enabled non-stock item without variants.")
 	if settings.placeholder_uom != placeholder.stock_uom:
 		frappe.throw("The placeholder UOM must match its stock UOM.")
-	item = frappe.get_doc("Item", production_item)
+	item = frappe.get_doc("Item", line.item_code)
 	item.check_permission("read")
 	if item.disabled or item.has_variants or not item.is_stock_item or not item.stock_uom:
 		frappe.throw("Select an enabled finished stock item without variants.")
+	# SellingController.set_qty_as_per_stock_uom already applied the order's
+	# factor. The picker sends stock units, including for partial quantities.
+	# BOM.validate_main_item forces the header UOM to the finished item's stock
+	# UOM. Never put the sales conversion on the non-stock placeholder row.
+	factor = float(line.conversion_factor or 0)
+	if not line.uom or line.stock_uom != item.stock_uom:
+		frappe.throw("Check the Sales Order line UOM and the finished item's stock UOM.")
+	if not math.isfinite(factor) or factor <= 0 or (line.uom == line.stock_uom and factor != 1):
+		frappe.throw("Check the conversion factor on the Sales Order line.")
+	if not math.isfinite(quantity) or quantity <= 0:
+		frappe.throw("Production quantity must be positive.")
 	if item.name == placeholder.name:
 		frappe.throw("The placeholder item cannot be the finished item.")
 	currency = frappe.get_cached_value("Company", company, "default_currency")
@@ -49,7 +60,7 @@ def prepare_bom(project, production_item):
 		frappe.get_doc("Routing", settings.routing).check_permission("read")
 	bom = frappe.new_doc("BOM")
 	bom.update({"project": project_doc.name, "company": company, "item": item.name,
-		"uom": item.stock_uom, "quantity": 1, "currency": currency, "is_active": 1,
+		"uom": line.stock_uom, "quantity": quantity, "currency": currency, "is_active": 1,
 		"is_default": 0, "with_operations": int(bool(settings.routing)),
 		"routing": settings.routing or None, "rm_cost_as_per": "Valuation Rate"})
 	bom.append("items", {"item_code": placeholder.name, "qty": 1, "uom": placeholder.stock_uom,
@@ -121,13 +132,22 @@ def preview_direct_operations(project, sales_order, sales_order_item, operation_
 	line = next((item for item in order.items if item.name == sales_order_item), None)
 	if not line or order.project != project:
 		frappe.throw("Select a valid project sales order line.")
-	bom = prepare_bom(project, line.item_code)
-	schedule = validate_selected_schedule(operation_plan, project, bom.company, sales_order, sales_order_item)
+	bom = prepare_bom(project, line, line.stock_qty)
+	schedule = validate_selected_schedule(operation_plan, project, bom.company, line.parent, line.name)
 	if str(include_catalog) == "1":
 		catalog = []
 		rows = operation_defaults(schedule, bom.routing, catalog)
 		return {"rows": rows, "catalog": catalog}
 	return operation_defaults(schedule, bom.routing)
+
+
+def planned_minutes(workstation, days):
+	"""Use the selected station's shift, or continuous time as in JobCard.check_workstation_time."""
+	hours = float(workstation.total_working_hours or 0) if workstation.working_hours else 24
+	minutes = days * hours * 60
+	if not math.isfinite(minutes) or minutes <= 0:
+		frappe.throw(f"Check the planned duration and working hours for {workstation.name}.")
+	return minutes
 
 
 def confirmed_operations(defaults, rows, catalog=None):
@@ -172,18 +192,12 @@ def confirmed_operations(defaults, rows, catalog=None):
 			frappe.throw(f"Enter a workstation and positive duration for {row['operation']}.")
 		workstation = frappe.get_doc("Workstation", station)
 		workstation.check_permission("read")
-		minutes = duration
+		minutes = planned_minutes(workstation, duration) if in_days else duration
 		op = op.copy()
 		op.pop("estimated_days", None)
-		if in_days:
-			# JobCard.check_workstation_time runs continuously without shifts.
-			# WorkOrder.calculate_time scales non-fixed minutes by qty / batch_size,
-			# but the schedule covers the entire sales line.
-			hours = float(workstation.total_working_hours or 0) if workstation.working_hours else 24
-			minutes *= hours * 60
-			if not math.isfinite(minutes) or minutes <= 0:
-				frappe.throw(f"Check the working hours for {station}.")
-			op["fixed_time"] = 1
+		# Even older clients sending minutes confirm a whole operation. Without
+		# fixed_time, WorkOrder.calculate_time scales it by qty / batch_size.
+		op["fixed_time"] = 1
 		if station != op["workstation"] or op["hour_rate"] is None:
 			op["hour_rate"] = workstation.hour_rate
 		result.append(dict(op, sequence_id=sequence, workstation=station, time_in_mins=minutes))
@@ -297,7 +311,7 @@ def creation_options(payload):
 	return options
 
 
-def create_documents(project, production_item, quantity, source_warehouse, fg_warehouse, planned_start, sales_order=None, sales_order_item=None, options=None, operation_plan=None, operation_source=None, operation_rows=None):
+def create_documents(project, line, quantity, source_warehouse, fg_warehouse, planned_start, options=None, operation_plan=None, operation_source=None, operation_rows=None):
 	"""Create a BOM and plan in the caller's request transaction.
 
 	The caller must authorize the source line and handle idempotency. A failure
@@ -305,10 +319,10 @@ def create_documents(project, production_item, quantity, source_warehouse, fg_wa
 	"""
 	frappe.has_permission("Production Plan", "create", throw=True)
 	frappe.has_permission("BOM", "submit", throw=True)
-	bom = prepare_bom(project, production_item)
+	bom = prepare_bom(project, line, quantity)
 	if operation_plan:
 		from erpnext_ui.operation_planning import validate_selected_schedule
-		schedule = validate_selected_schedule(operation_plan, project, bom.company, sales_order, sales_order_item)
+		schedule = validate_selected_schedule(operation_plan, project, bom.company, line.parent, line.name)
 		catalog = []
 		defaults = operation_defaults(schedule, bom.routing, catalog)
 		operations = confirmed_operations(defaults, operation_rows, catalog)
@@ -327,16 +341,20 @@ def create_documents(project, production_item, quantity, source_warehouse, fg_wa
 		validate_placeholder(bom, expected_item)
 		if operation_plan and [(row.get("operation"), row.get("sequence_id")) for row in bom.operations] != expected_sequence:
 			frappe.throw("BOM submission changed the planned operation sequence.")
+		if bom.uom != line.stock_uom or not math.isclose(bom.quantity, quantity, rel_tol=0, abs_tol=1e-9):
+			frappe.throw("The generated BOM output must match the selected production quantity and stock UOM.")
+		if operation_plan and any(not row.get("fixed_time") for row in bom.operations):
+			frappe.throw("The generated BOM must use Fixed Time for planned operations.")
 	finally:
 		bom.flags.pop("direct_planning_placeholder", None)
 	plan = prepare_plan(project, bom.name, quantity, source_warehouse, fg_warehouse, planned_start)
-	if sales_order and sales_order_item:
-		plan.append("sales_orders", {"sales_order": sales_order})
-		plan.po_items[0].sales_order = sales_order
-		plan.po_items[0].sales_order_item = sales_order_item
-		if operation_plan:
-			plan.po_items[0].custom_operation_schedule_plan = operation_plan
-			plan.po_items[0].custom_operation_source = operation_source
+	# Retain the exact source row and its transaction UOM and conversion factor.
+	plan.append("sales_orders", {"sales_order": line.parent})
+	plan.po_items[0].sales_order = line.parent
+	plan.po_items[0].sales_order_item = line.name
+	if operation_plan:
+		plan.po_items[0].custom_operation_schedule_plan = operation_plan
+		plan.po_items[0].custom_operation_source = operation_source
 	for field, value in (options or {}).items():
 		if field in PLAN_OPTION_TABLES:
 			plan.set(field, [])
@@ -424,10 +442,10 @@ def create_direct_plan(project, sales_order, sales_order_item, quantity, source_
 				child_bom.check_permission("read")
 				if child_bom.company != project_doc.company:
 					frappe.throw("The subassembly BOM must belong to the project company.")
-	if operation_plan:
-		plan = create_documents(project, row.item_code, qty, source_warehouse, fg_warehouse, planned_start, order.name, row.name, options, operation_plan=operation_plan, operation_source=operation_source, operation_rows=operation_rows)
-	else:
-		plan = create_documents(project, row.item_code, qty, source_warehouse, fg_warehouse, planned_start, order.name, row.name, options)
+	plan = create_documents(
+		project, row, qty, source_warehouse, fg_warehouse, planned_start, options,
+		operation_plan=operation_plan, operation_source=operation_source, operation_rows=operation_rows,
+	)
 	# Internal idempotency record: permissions on the project, source, BOM and plan
 	# are checked above; this bookkeeping DocType is not writable by clients.
 	frappe.get_doc({"doctype": "UI Direct Planning Request", "request_key": key, "project": project,

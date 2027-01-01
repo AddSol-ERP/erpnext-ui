@@ -1581,6 +1581,7 @@ export default function GenericFormPage({ embedded, planningAccess }) {
                   inlineVendorFiles={decodedDoctype === "BOM" && cf.options === "BOM Approved Vendor File"}
                   inlineBomFields={decodedDoctype === "BOM"}
                   precisionDoctype={decodedDoctype === "BOM" ? cf.options : undefined}
+                  routingOperationEditor={decodedDoctype === "Routing" && cf.options === "BOM Operation"}
                   title={isEmbedded && isProjectPlan && cf.fieldname === "mr_items" ? t("productionPlanForm.materials") : cf.label}
                   operationRules={["BOM Operation", "Work Order Operation"].includes(cf.options) ? doc.custom_approval_rules || [] : undefined}
                   approvalChoiceOverride={decodedDoctype === "BOM" && cf.options === "BOM Operation"}
