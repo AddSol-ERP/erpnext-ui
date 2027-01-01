@@ -300,8 +300,8 @@ def prepare_plan(project, source, source_name, qty, source_warehouse, fg_warehou
 def apply_planned_operations(order, schedule, sequences=None):
 	"""Use the confirmed direct BOM list or match regular BOM rows in schedule order.
 
-	A schedule head has no duration or workstation. Copying these from a unique
-	existing BOM operation preserves the data ERPNext needs to schedule work.
+	Direct plans already have confirmed estimates. For a regular BOM the
+	explicit Operation Plan choice uses inclusive dates on the new draft only.
 	"""
 	by_head = {}
 	for row in order.get("operations") or []:
@@ -332,6 +332,13 @@ def apply_planned_operations(order, schedule, sequences=None):
 	for index, (planned, row) in enumerate(chosen, start=1):
 		row.idx = index
 		row.sequence_id = sequences[row.operation] if sequences is not None else index
+		if sequences is None and planned.get("start_date") and planned.get("end_date") and row.workstation:
+			from frappe.utils import date_diff
+			from erpnext_ui.direct_planning import planned_minutes
+
+			station = readable("Workstation", row.workstation)
+			row.time_in_mins = planned_minutes(station, date_diff(planned.end_date, planned.start_date) + 1)
+			row.batch_size = order.qty
 		if planned is None:
 			continue
 		row.custom_operation_head = planned.operation_head
@@ -420,10 +427,17 @@ def make_orders(plan_name, source_warehouse, wip_warehouse, fg_warehouse):
 				sequences = None
 				if frappe.db.exists("UI Direct Planning Request", {"production_plan": plan.name, "bom": wo.bom_no}):
 					bom_ops = {op.operation: op for op in frappe.get_all("BOM Operation",
-						filters={"parent": wo.bom_no, "parenttype": "BOM"}, fields=["operation", "sequence_id", "custom_operation_head"])}
+						filters={"parent": wo.bom_no, "parenttype": "BOM"}, fields=["operation", "sequence_id", "custom_operation_head", "fixed_time", "time_in_mins"])}
 					sequences = {name: op.sequence_id for name, op in bom_ops.items()}
 					for row in wo.operations:
 						source = bom_ops.get(row.operation)
+						# The native Work Order child has no persistent fixed_time column.
+						# Restore the confirmed total only during initial direct-plan mapping.
+						if source and source.fixed_time:
+							row.time_in_mins = source.time_in_mins
+							# WorkOrder.create_job_card schedules the full row for each batch.
+							# This estimate covers one run of the entire finished quantity.
+							row.batch_size = wo.qty
 						if source and source.custom_operation_head:
 							row.custom_operation_head = source.custom_operation_head
 				apply_planned_operations(wo, schedule, sequences)

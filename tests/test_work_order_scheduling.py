@@ -21,6 +21,12 @@ class NativeWorkOrder:
 	def get(self, name):
 		return getattr(self, name, None)
 
+	def get_doc_before_save(self):
+		return None
+
+	def update_work_order_qty_in_so(self):
+		return "native"
+
 	def validate(self):
 		pass
 
@@ -72,6 +78,31 @@ class ScheduleTests(unittest.TestCase):
 		self.row = Row(idx=1, operation="Weld", time_in_mins=60)
 		self.order.operations = [self.row]
 		frappe.msgprint.reset_mock()
+
+	def test_direct_progress_is_line_scoped_and_uses_sales_units(self):
+		db = Mock()
+		self.order.production_plan = "PP"
+		self.order.project = "P"
+		self.order.bom_no = "BOM"
+		self.order.sales_order = "SO"
+		self.order.sales_order_item = "LINE"
+		self.order.production_item = "FG"
+		self.order.product_bundle_item = self.order.production_plan_sub_assembly_item = None
+		self.order.stock_uom = "Kg"
+		with patch.object(frappe, "db", db, create=True):
+			db.exists.return_value = False
+			self.assertEqual(self.order.update_work_order_qty_in_so(), "native")
+			db.set_value.assert_not_called()
+			db.exists.return_value = True
+			db.get_value.return_value = 12.5
+			for stock, sales in [(125, 10), (37.5, 3), (0, 0)]:
+				db.sql.return_value = [(stock,)]
+				self.order.update_work_order_qty_in_so()
+				self.assertEqual(db.sql.call_args.args[1], ("SO", "LINE", "FG"))
+				db.set_value.assert_called_with("Sales Order Item", "LINE", "work_order_qty", sales)
+			db.get_value.return_value = 0
+			with self.assertRaisesRegex(ValueError, "conversion factor"):
+				self.order.update_work_order_qty_in_so()
 
 	def test_preferred_start_moves_operation_without_changing_duration(self):
 		self.row.custom_preferred_start = "2026-11-27 11:00:00"
@@ -135,7 +166,7 @@ class ScheduleTests(unittest.TestCase):
 	def test_invalid_preferred_window_is_rejected(self):
 		self.row.custom_preferred_start = "2026-11-27 11:00:00"
 		self.row.custom_preferred_end = "2026-11-27 10:00:00"
-		with self.assertRaisesRegex(ValueError, "preferred end"):
+		with patch.object(frappe, "get_meta", return_value=Mock(has_field=Mock(return_value=False)), create=True), self.assertRaisesRegex(ValueError, "preferred end"):
 			self.order.validate()
 
 	def test_missed_end_target_warns_after_native_scheduling(self):

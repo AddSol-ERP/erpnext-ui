@@ -1,3 +1,4 @@
+import { productionQuantityText } from "./productionQuantity";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { get } from "../../../services/api";
@@ -10,7 +11,7 @@ import { fetchAttachmentConfig } from "../../../lib/attachments";
 import { OperationResourceSummary } from "./PlannedResources.jsx";
 import { planLevelResources, resourceText } from "./plannedResourceData";
 
-export default function OperationPlanDetails({ schedule, projectName, scrollable = false, renderOperations }) {
+export default function OperationPlanDetails({ schedule, productionQty, projectName, scrollable = false, renderOperations }) {
   const { t } = useTranslation();
   const [state, setState] = useState({ key: "", plan: null, error: "" });
   const [attachmentsEnabled, setAttachmentsEnabled] = useState(false);
@@ -34,7 +35,7 @@ export default function OperationPlanDetails({ schedule, projectName, scrollable
     [t("common.customer", { defaultValue: "Customer" }), schedule.customer],
     [t("manufacturing.productionItem"), [schedule.item_code, schedule.item_name !== schedule.item_code && schedule.item_name].filter(Boolean).join(" · ")],
     [t("manufacturing.pendingSalesItem", { defaultValue: "Sales Order line" }), `${schedule.sales_order} · ${schedule.row}`],
-    [t("manufacturing.productionQuantity", { defaultValue: "Quantity" }), `${schedule.qty ?? "—"} ${schedule.uom || ""}`],
+    [t("manufacturing.qty"), <bdi dir="ltr">{productionQuantityText(schedule, productionQty ?? schedule.pending_qty ?? schedule.stock_qty)}</bdi>],
   ];
   const plan = state.key === key ? state.plan : null;
   const rows = plan?.items || [];

@@ -27,5 +27,5 @@ export function useProjectHeading(id) {
 }
 
 export function formatProject(project, name) {
-  return project && name && name !== project ? `${project} · ${name}` : project || "";
+  return name || project || "";
 }

@@ -2,6 +2,7 @@ import LinkField from "../../LinkField";
 
 export default function LinkFieldWrapper({
   field,
+  nameField,
   value,
   onChange,
   error,
@@ -12,6 +13,7 @@ export default function LinkFieldWrapper({
   return (
     <div className="flex flex-col gap-1" aria-invalid={error ? true : undefined}>
       <LinkField
+        nameField={nameField}
         doctype={field.options}
         filters={filters}
         id={field.fieldname}

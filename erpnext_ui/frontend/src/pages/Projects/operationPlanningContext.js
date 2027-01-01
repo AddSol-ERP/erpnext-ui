@@ -2,11 +2,11 @@ export function operationPlanningPath(project) {
   return `/projects/view/${encodeURIComponent(project)}/operation-planning`;
 }
 
-export function operationPlanningBreadcrumbs(t, project) {
+export function operationPlanningBreadcrumbs(t, project, projectName) {
   return [
     { label: t("common.home"), path: "/" },
     { label: t("projects.title"), path: "/projects" },
-    { label: project, path: `/projects/view/${encodeURIComponent(project)}` },
+    { label: projectName || project, path: `/projects/view/${encodeURIComponent(project)}` },
   ];
 }
 

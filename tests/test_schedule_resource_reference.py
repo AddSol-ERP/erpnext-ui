@@ -27,9 +27,10 @@ class ScheduleResourceReferenceTests(unittest.TestCase):
             resource_assignments=[Row(operation_head="Cut", resource_type="Machine", resource_source="Workstation", workstation="Saw", planned_capacity=3, capacity_unit="Hours")])
         plan.check_permission = Mock()
         self.frappe.get_doc.side_effect = lambda doctype, _name: order if doctype == "Sales Order" else plan
-        self.frappe.get_list.return_value = [Row(name="PLAN")]
+        self.frappe.get_list.side_effect = lambda dt, **kw: [Row(name="PLAN")] if dt == "Operation Schedule Plan" else [Row(name="EMP", employee_name="Sam")]
         resources = self.lookup("SO", "LINE")[0]["resources"]
         self.assertEqual([(row["scope"], row["operation_head"], row["resource"]) for row in resources], [("plan", None, "EMP"), ("operation", "Cut", "Saw")])
+        self.assertEqual(resources[0]["resource_name"], "Sam")
         order.check_permission.assert_called_with("read")
         plan.check_permission.assert_called_with("read")
 

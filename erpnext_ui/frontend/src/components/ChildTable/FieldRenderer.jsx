@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import FilePicker from "../Attachments/FilePicker";
 import TextEditorField from "../GenericForm/fieldTypes/TextEditorField";
 
-function FieldRenderer({ displayName, type, value, options, onChange, id, label, disabled = false, filters, attachmentDoctype, attachmentDocname, attachmentField, attachmentLabel, attachmentCamera = false }) {
+function FieldRenderer({ nameField, displayName, type, value, options, onChange, id, label, disabled = false, filters, attachmentDoctype, attachmentDocname, attachmentField, attachmentLabel, attachmentCamera = false }) {
   const [uploading, setUploading] = useState(false);
   const { t } = useTranslation();
   switch (type) {
@@ -87,7 +87,7 @@ function FieldRenderer({ displayName, type, value, options, onChange, id, label,
 
     case "link":
       return (
-        <LinkField displayName={displayName}
+        <LinkField nameField={nameField} displayName={displayName}
           id={id}
           doctype={options}
           filters={filters}

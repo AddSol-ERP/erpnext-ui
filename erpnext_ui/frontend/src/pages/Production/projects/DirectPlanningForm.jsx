@@ -1,3 +1,4 @@
+import { productionQuantityText } from "./productionQuantity";
 import { normalizeOperationPreview } from "./operationSequence";
 import OperationPlanningModal from "./OperationPlanningModal";
 import OperationPlanDetails from "./OperationPlanDetails";
@@ -65,11 +66,11 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
     return () => { active = false; };
   }, [project, order, line, scheduleName]);
   const rows = preview?.name === scheduleName ? preview?.rows || [] : [];
-  const incomplete = !!schedule && (!rows.length || rows.some(row => !row.operation || !row.workstation || !(Number(row.time_in_mins) > 0)));
+  const incomplete = !!schedule && (!rows.length || rows.some(row => !row.operation || !row.workstation || !(Number(row.estimated_days) > 0)));
   const [showOperations, setShowOperations] = useState(false);
   const onViewPlan = () => setShowOperations(true);
   const closeOperations = () => setShowOperations(false);
-  const operationEditor = schedule && <OperationPlanDetails schedule={schedule} projectName={data.project.project_name || project}
+  const operationEditor = schedule && <OperationPlanDetails schedule={schedule} productionQty={qty} projectName={data.project.project_name || project}
     renderOperations={renderDetails => <DirectOperations renderDetails={renderDetails} catalog={preview?.name === scheduleName ? preview.catalog || [] : []} canEditList={preview?.canEditList}
     rows={rows}
     error={preview?.name === scheduleName && (preview.invalid ? t("manufacturing.invalidPreview") : preview.error)}
@@ -86,8 +87,8 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
       source_warehouse: warehouses.source, fg_warehouse: warehouses.fg, planned_start: start.replace("T", " "),
       request_key: requestKey.current, plan_options: planOptions || draftOptions.current ? JSON.stringify(planOptions || draftOptions.current) : undefined,
       operation_plan: schedule?.name,
-      operation_rows: schedule ? JSON.stringify(rows.map(({ operation, custom_operation_head, sequence_id, workstation, time_in_mins }) =>
-        ({ operation, custom_operation_head, sequence_id, workstation, time_in_mins: Number(time_in_mins) }))) : undefined,
+      operation_rows: schedule ? JSON.stringify(rows.map(({ operation, custom_operation_head, sequence_id, workstation, estimated_days }) =>
+        ({ operation, custom_operation_head, sequence_id, workstation, estimated_days: Number(estimated_days) }))) : undefined,
       operation_source: schedule ? "Operation Plan" : undefined,
     });
     if (!response.message?.name) throw new Error(t("manufacturing.planSaveMissingName"));
@@ -132,7 +133,13 @@ export default function DirectPlanningForm({ project, data, schedule, visible, o
     {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
     {<div className="grid gap-3 sm:grid-cols-2">
       <FormField label={t("manufacturing.productionItem")} required><SalesItemSearch rows={items} value={selected?.item_code || ""} selected={item} disabled={busy || loading || schedulesLoading || !!schedule} t={t} onSelect={(row) => { requestKey.current = null; draftOptions.current = null; setItem(row.row); setQty(row.pending_qty ?? ""); onItemSelected?.(row); }} />{schedule && <p className="break-all text-xs text-muted-foreground">{t("manufacturing.pendingSalesItem")}: {schedule.row}</p>}</FormField>
-      <FormField label={t("manufacturing.productionQuantity")} required><Input type="number" min="0" step="any" value={qty} disabled={busy} onChange={(e) => change(setQty)(e.target.value)} />{selected && <p className="text-xs text-muted-foreground">{t("manufacturing.pendingProductionQuantity", { qty: selected.pending_qty, uom: selected.stock_uom })}</p>}</FormField>
+      <FormField label={selected ? `${t("manufacturing.qty")} (${selected.stock_uom})` : t("manufacturing.productionQuantity")} required>
+        <Input type="number" min="0" step="any" value={qty} disabled={busy} onChange={(e) => change(setQty)(e.target.value)} />
+        {selected && <div className="break-words text-xs text-muted-foreground">
+          <p>{t("manufacturing.pendingProductionQuantity", { qty: selected.pending_qty, uom: selected.stock_uom })}</p>
+          {selected.uom !== selected.stock_uom && validQty && <p dir="ltr">{productionQuantityText(selected, qty)}</p>}
+        </div>}
+      </FormField>
     </div>}
     {validItem && <div className="mt-4 space-y-4 border-t border-border/60 pt-4"><div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
       <FormField label={t("manufacturing.start")} required><Input type="datetime-local" value={start} disabled={busy} onChange={(e) => change(setStart)(e.target.value)} /></FormField>
